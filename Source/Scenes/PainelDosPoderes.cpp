@@ -72,14 +72,15 @@ namespace {
     const Vector3 kCinza(0.62f, 0.65f, 0.72f);
 }
 
-PainelDosPoderes::PainelDosPoderes(Scene& cena, const Letras& letras, const std::size_t quem, const Lugar& lugar)
-    : mCena(cena), mGame(cena.GetGame()), mLetras(letras), mQuem(quem), mLugar(lugar),
+PainelDosPoderes::PainelDosPoderes(Scene& cena, const Letras& letras, const std::size_t quem, const Lugar& lugar,
+                                   const Quais quais)
+    : mCena(cena), mGame(cena.GetGame()), mLetras(letras), mQuem(quem), mLugar(lugar), mQuais(quais),
       mLarguraDaLista(lugar.metade ? kListaDaMetade : kLista),
       mMeioDoDetalhe(lugar.x + (mLarguraDaLista + kEntre + lugar.largura) / 2.0f),
       mLarguraDoDetalhe(lugar.largura - mLarguraDaLista - kEntre)
 {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
-    if (a) mItens = QuadroDosPoderes::Itens(*a, mQuem);
+    if (a) mItens = quais == Quais::Livres ? QuadroDosPoderes::Livres(*a, mQuem) : QuadroDosPoderes::Itens(*a, mQuem);
     const Vector2 meio(mLugar.x + mLugar.largura / 2.0f, kTopo + kAltura / 2.0f);
     if (mItens.empty()) {
         CriarQuadro(meio, mLugar.largura);
@@ -197,6 +198,12 @@ void PainelDosPoderes::ArrumarLista() {
     if (mTopo + kCabem < static_cast<int>(mLinhas.size())) seta(kTopo + kAltura - 18.0f, 9.0f);
 }
 
+QuadroDosPoderes::Detalhe PainelDosPoderes::DetalheDo(const Semestre::Andamento& a, const QuadroDosPoderes::Item& item) const {
+    const Materias::Lista& materias = Materias::Carregadas();
+    if (mQuais == Quais::Livres) return QuadroDosPoderes::DetalharLivre(a, mQuem, item, materias, mLugar.metade);
+    return QuadroDosPoderes::Detalhar(a, mQuem, item, mGame->DaEscolhaDoSemestre(mQuem).aFrente, materias);
+}
+
 void PainelDosPoderes::CriarDetalhe() {
     // A cena leva os atores dela no fim do quadro, antes de desenhar.
     for (Actor* ator : mDetalhe) ator->SetState(ActorState::Destroy);
@@ -207,8 +214,7 @@ void PainelDosPoderes::CriarDetalhe() {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     if (!a) return;
     const QuadroDosPoderes::Item& item = mItens[static_cast<std::size_t>(mCursor)];
-    const QuadroDosPoderes::Detalhe d =
-        QuadroDosPoderes::Detalhar(*a, mQuem, item, mGame->DaEscolhaDoSemestre(mQuem).aFrente, Materias::Carregadas());
+    const QuadroDosPoderes::Detalhe d = DetalheDo(*a, item);
     const float largura = mLarguraDoDetalhe - 28.0f;
     const auto texto = [&](const std::string& conteudo, const float x, const float y, const int letra, const float cabe, const Vector3& cor) {
         DrawTextComponent* t = Texto(conteudo, Vector2(mMeioDoDetalhe + x, kTopo + y), letra, cabe, cor);
@@ -256,7 +262,9 @@ void PainelDosPoderes::CriarDetalhe() {
         texto(d.numeros[k].texto, x, kNumerosEm, 16, d.numeros.size() > 1 ? coluna - 4.0f : largura, Color::LightBlue);
     }
     for (std::size_t k = 0; k < d.notas.size(); ++k) {
-        texto(d.notas[k], 0.0f, kNotasEm + kEntreNotas * static_cast<float>(k), 16, largura, kCinza);
+        // Na escolha livre, o que ele fecha e o que mais importa: salta aos olhos.
+        const bool fecha = mQuais == Quais::Livres && (mLugar.metade || d.notas[k].rfind("Fecha o combo", 0) == 0 || d.notas[k].rfind("Ativa a conex", 0) == 0);
+        texto(d.notas[k], 0.0f, kNotasEm + kEntreNotas * static_cast<float>(k), 16, largura, fecha ? Color::Gold : kCinza);
     }
 }
 
@@ -290,14 +298,19 @@ void PainelDosPoderes::CriarPrevias(const QuadroDosPoderes::Item& item) {
 
 void PainelDosPoderes::ProcessarInput(const Uint8* keyState) {
     const Painel::Jogador eu = mQuem == 1 ? Painel::Jogador::Dois : Painel::Jogador::Um;
-    int passo = 0;
-    if (mBordaCima.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Cima))) passo -= 1;
-    if (mBordaBaixo.Bateu(Painel::Apertado(keyState, eu, Painel::Direcao::Baixo))) passo += 1;
-    if (passo == 0 || mItens.size() < 2) return;
-    mCursor = QuadroDosPoderes::Mover(mCursor, passo, static_cast<int>(mItens.size()));
+    const auto bateu = [&](Repeticao& r, const Painel::Direcao lado) { return r.Bateu(Painel::Apertado(keyState, eu, lado), mTempo) ? 1 : 0; };
+    const int passo = bateu(mBaixo, Painel::Direcao::Baixo) - bateu(mCima, Painel::Direcao::Cima);
+    const int secao = bateu(mDireita, Painel::Direcao::Direita) - bateu(mEsquerda, Painel::Direcao::Esquerda);
+    if ((passo == 0 && (secao == 0 || mQuais != Quais::Livres)) || mItens.size() < 2) return;
+    mCursor = passo != 0 ? QuadroDosPoderes::Mover(mCursor, passo, static_cast<int>(mItens.size()))
+                         : QuadroDosPoderes::MoverSecao(mItens, mCursor, secao);
     SonsDeMenu::Mudar(mGame);
     ArrumarLista();
     CriarDetalhe();
+}
+
+void PainelDosPoderes::PiscarNoCursor(const bool claro) {
+    if (mFoco) mFoco->SetClarao(claro);
 }
 
 void PainelDosPoderes::Atualizar(const float deltaTime) {

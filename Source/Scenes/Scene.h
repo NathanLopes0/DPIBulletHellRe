@@ -36,6 +36,7 @@ public:
         Semestre,   ///< o Modo Semestre entre as provas, e o fim dele (TelaDoSemestre)
         Poderes,    ///< o que o aluno tem no semestre, em detalhe (TelaDosPoderes)
         Aprendizado,///< a escolha do aprendizado depois de cada prova aprovada (EscolhaDoAprendizado)
+        EscolhaLivre,///< a de antes da prova final: um qualquer dos que ainda nao tem (EscolhaLivre)
         Melhorias,  ///< onde se gastam as horas complementares do semestre (TelaDasMelhorias)
         Cosmeticos, ///< e a loja dos cosmeticos, ao lado (TelaDosCosmeticos)
         Atualizacao ///< a versao nova sendo baixada, antes do menu (TelaDeAtualizacao)

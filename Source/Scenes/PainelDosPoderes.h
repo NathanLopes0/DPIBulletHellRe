@@ -14,7 +14,8 @@
 #include <SDL_stdinc.h>
 
 #include "PreviaDoPoder.h"
-#include "../Entrada/Borda.h"
+#include "../Curso/Semestre.h"
+#include "../Entrada/Repeticao.h"
 #include "../Interface/QuadroDosPoderes.h"
 #include "../Motor/Math.h"
 
@@ -30,8 +31,11 @@ class Scene;
 /// O lado de um aluno na tela dos poderes (TelaDosPoderes): a esquerda, a lista dos poderes, dos combos e das conexoes
 /// dele, em que o manche anda; a direita, o detalhe do que esta no cursor, com a previa animada. A lista comprida rola.
 /// Sozinho, a tela inteira; em dupla, metade dela para cada um.
+/// Na escolha livre (EscolhaLivre), os que ele ainda nao tem, com o que cada um fecha: para os lados, o manche pula de
+/// uma parte da lista para a outra.
 class PainelDosPoderes {
 public:
+    enum class Quais { OsDele, Livres };
     struct Lugar {
         float x = 0.0f;         ///< a beira esquerda (px)
         float largura = 0.0f;
@@ -43,10 +47,14 @@ public:
         Font* rotulo = nullptr;   ///< a dos rotulos das previas (Fontes::kPlacar)
     };
 
-    PainelDosPoderes(Scene& cena, const Letras& letras, std::size_t quem, const Lugar& lugar);
+    PainelDosPoderes(Scene& cena, const Letras& letras, std::size_t quem, const Lugar& lugar, Quais quais = Quais::OsDele);
 
     void ProcessarInput(const Uint8* keyState);
     void Atualizar(float deltaTime);
+    /// O item do cursor; nulo na lista vazia.
+    [[nodiscard]] const QuadroDosPoderes::Item* NoCursor() const { return mItens.empty() ? nullptr : &mItens[static_cast<std::size_t>(mCursor)]; }
+    /// A linha do cursor pisca, clara (Confirmacao::Clarao).
+    void PiscarNoCursor(bool claro);
     /// Tira da cena tudo o que ele desenha. Depois disto, so resta destrui-lo.
     void Fechar();
 
@@ -79,12 +87,15 @@ private:
     void CriarDetalhe();
     void CriarPrevias(const QuadroDosPoderes::Item& item);
     [[nodiscard]] SDL_Color CorDo(const QuadroDosPoderes::Item& item) const;
+    /// O detalhe do item, como a lista pede.
+    [[nodiscard]] QuadroDosPoderes::Detalhe DetalheDo(const Semestre::Andamento& a, const QuadroDosPoderes::Item& item) const;
 
     Scene& mCena;
     Game* mGame;
     Letras mLetras;
     std::size_t mQuem;
     Lugar mLugar;
+    Quais mQuais;
     float mLarguraDaLista;
     /// O meio e a largura do detalhe.
     float mMeioDoDetalhe;
@@ -108,6 +119,8 @@ private:
     /// Segundos desde que o cursor chegou ao item: a previa comeca do comeco.
     float mNoItem = 0.0f;
 
-    Borda mBordaCima{true};
-    Borda mBordaBaixo{true};
+    Repeticao mCima{true};
+    Repeticao mBaixo{true};
+    Repeticao mEsquerda{true};
+    Repeticao mDireita{true};
 };

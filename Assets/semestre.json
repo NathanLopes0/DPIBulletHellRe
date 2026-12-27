@@ -66,7 +66,7 @@
   "final": {
     "materia": "INF216", "nivel": "dificil", "aperto": 3, "apertoDaDupla": 1,
     "musica": "fase_final.ogg", "musicaPorFase": true,
-    "horas": { "aprovada": 120, "reprovada": 10 }
+    "horas": { "aprovada": 120 }
   },
 
   // As horas complementares (requisitos-semestre.md, S14): quanto cada semestre rende. "porProva": as de

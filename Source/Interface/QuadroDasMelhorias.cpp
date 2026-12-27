@@ -71,17 +71,18 @@ std::string Saldo(const int horas) { return EmHoras(horas) + " para gastar"; }
 std::string Botao(const std::vector<int>& saldos) { return "HORAS COMPLEMENTARES: " + DeCadaUm(saldos); }
 
 std::string DaProva(const int horas) {
-    if (horas <= 0) return "";
-    return "+" + Complementares(horas) + ".";
+    if (horas < 0) return "-" + Complementares(-horas) + " pela derrota na prova final.";
+    return horas == 0 ? "" : "+" + Complementares(horas) + ".";
 }
 
 std::string Substitutiva(const bool dupla) {
     return std::string("Prova Substitutiva: ") + (dupla ? "vocês fazem" : "você faz") + " esta prova de novo.";
 }
 
-std::string DoSemestre(const int horas, const std::vector<int>& saldos) {
+std::string DoSemestre(const int horas, const std::vector<int>& saldos, const int perdidas) {
     if (horas <= 0) return "";
-    const std::string rendeu = "O semestre rendeu " + Complementares(horas);
+    const std::string rendeu = perdidas > 0 ? "A derrota levou " + EmHoras(perdidas) + ", e o semestre rendeu só " + Complementares(horas)
+                                            : "O semestre rendeu " + Complementares(horas);
     if (saldos.size() == 1) return rendeu + ": agora você tem " + DeCadaUm(saldos) + ".";
     return rendeu + " para cada pessoa: agora, " + DeCadaUm(saldos) + ".";
 }

@@ -97,6 +97,9 @@ public:
     // Resumes the sound if it is currently paused.
     void ResumeSound(SoundHandle sound);
 
+    /// Para esse som. Nada, se ele ja acabou.
+    void StopSound(SoundHandle sound);
+
     // ---- A musica: o som em laco (LeitorDaMusica.h) ----
 
     /// Em que segundo ela esta. Nada, se ela nao toca, ou se a placa abriu num formato que o leitor nao le.

@@ -35,7 +35,7 @@ public:
 
     /// 'campo': a contagem fica no meio dele.
     /// 'noSemestre': sem o Recomecar (a prova do semestre nao se refaz), e o Sair tranca o semestre. 'naFinal': e a
-    /// prova final, e o Sair so desiste dela.
+    /// prova final, e o Sair a perde.
     PausaDaBatalha(Scene& cena, Font* fonte, const SDL_FRect& campo, bool noSemestre = false,
                    bool naFinal = false);
     ~PausaDaBatalha();

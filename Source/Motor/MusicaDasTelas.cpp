@@ -9,10 +9,13 @@
 #include "../Curso/Materias.h"
 
 namespace {
+    /// Enquanto a prova final do semestre espera (Ferramentas/musicas/convite_gamer.py).
+    constexpr const char* kDaProvaGamer = "convite_gamer.ogg";
+
     /// As telas em que ela comeca, se ainda nao toca.
     bool ComecaEm(const Scene::SceneType cena) {
         return cena == Scene::SceneType::StageSelect || cena == Scene::SceneType::Semestre ||
-               cena == Scene::SceneType::Aprendizado;
+               cena == Scene::SceneType::Aprendizado || cena == Scene::SceneType::EscolhaLivre;
     }
 
     /// As telas que se abrem da selecao de fases, ou da do semestre, ou de uma destas, e voltam para ela.
@@ -34,14 +37,28 @@ namespace {
     }
 }
 
-void MusicaDasTelas::TrocarDeCena(const Scene::SceneType nova) {
+void MusicaDasTelas::TrocarDeCena(const Scene::SceneType nova, const bool provaGamer) {
+    const char* qual = provaGamer ? kDaProvaGamer : Materias::kMusicaDaSelecao;
     const bool comeca = ComecaEm(nova);
-    if (!comeca && !SegueEm(nova)) mMusica.Reset();
+    if ((!comeca && !SegueEm(nova)) || mQual != qual) mMusica.Reset();
     mAudio.StopAllSounds(mMusica);
-    if (!comeca || mAudio.NoAr(mMusica)) return;
+    if (comeca && !mAudio.NoAr(mMusica)) Tocar(qual);
+}
 
-    mMusica = mAudio.PlaySound(Materias::kMusicaDaSelecao, true);
+void MusicaDasTelas::Calar() {
+    if (mAudio.NoAr(mMusica)) mAudio.StopSound(mMusica);
+    mMusica.Reset();
+}
+
+void MusicaDasTelas::TocarAProvaGamer() {
+    Calar();
+    Tocar(kDaProvaGamer);
+}
+
+void MusicaDasTelas::Tocar(const char* qual) {
+    mQual = qual;
+    mMusica = mAudio.PlaySound(qual, true);
     if (!mMusica.IsValid()) return;
     mAudio.SetSoundVolume(mMusica, kVolume);
-    SDL_Log("TELAS: tocando %s.", Materias::kMusicaDaSelecao);
+    SDL_Log("TELAS: tocando %s.", qual);
 }

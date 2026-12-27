@@ -5,6 +5,7 @@
 #include "QuadroDosPoderes.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "QuadroDoSemestre.h"
 #include "../Curso/Aprendizados/Combos.h"
@@ -36,6 +37,13 @@ namespace {
     std::string NomeDaMateria(const Materias::Lista& materias, const std::string& codigo) {
         const Materias::Materia* m = materias.Por(materias.IndiceDe(codigo));
         return m ? m->nome : codigo;
+    }
+
+    /// "INF 220 · Prof. Salles": a materia do poder.
+    std::string DeOnde(const Aprendizados::Descricao& d, const Materias::Lista& materias) {
+        const Materias::Materia* m = materias.Por(materias.IndiceDe(d.materia));
+        if (!m) return d.materia;
+        return m->nome + (m->professor.empty() ? "" : " · Prof. " + m->professor);
     }
 
     /// Com o que o poder 'id' do aluno se conecta: o que ja vale primeiro, e depois o que ainda pode valer, so com as
@@ -83,6 +91,7 @@ std::vector<Item> Itens(const Semestre::Andamento& a, const std::size_t quem) {
         item.curto = d.curto;
         item.id = id;
         item.pecas = {id};
+        item.secao = "PODERES";
         itens.push_back(std::move(item));
     }
     for (const Tipo tipo : Aprendizados::kTipos) {
@@ -97,6 +106,7 @@ std::vector<Item> Itens(const Semestre::Andamento& a, const std::size_t quem) {
         item.nota = std::to_string(tem) + "/" + std::to_string(Combos::kParaCombo);
         item.ativo = fechado;
         item.id = d.id;
+        item.secao = "COMBOS";
         for (const Id id : meu.Itens()) {
             if (!Combos::E(id) && Aprendizados::Da(id).tipo == tipo) item.pecas.push_back(id);
         }
@@ -111,12 +121,54 @@ std::vector<Item> Itens(const Semestre::Andamento& a, const std::size_t quem) {
         item.nota = nota;
         item.conexao = c;
         item.pecas = {d.a, d.b};
+        item.secao = "CONEXÕES";
         itens.push_back(std::move(item));
     };
     for (const Aprendizados::Conexao c : Conexoes::Ativas(meu)) conexao(c, "");
     if (const Aprendizados::Caderno* parceiro = a.DoParceiro(quem)) {
         for (const Aprendizados::Conexao c : Conexoes::EntreOsDois(meu, *parceiro)) conexao(c, QuadroDoSemestre::NomeDoAluno(1 - quem));
     }
+    return itens;
+}
+
+std::vector<Item> Livres(const Semestre::Andamento& a, const std::size_t quem) {
+    const Aprendizados::Caderno& meu = a.Caderno(quem);
+    const Aprendizados::Caderno* parceiro = a.DoParceiro(quem);
+    struct Livre {
+        Item item;
+        int secao;     ///< a ordem dela na lista
+        int fecha;     ///< quantas coisas ele fecha
+    };
+    constexpr int kClasses = static_cast<int>(Aprendizados::kTipos.size());
+    std::vector<Livre> livres;
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        if (Combos::E(d.id) || meu.Tem(d.id)) continue;
+        Livre l;
+        l.item.nome = d.nome;
+        l.item.curto = d.curto;
+        l.item.id = d.id;
+        l.item.pecas = {d.id};
+        const std::size_t conexoes = Conexoes::Fecha(meu, d.id).size() + (parceiro ? Conexoes::FechaComOParceiro(meu, *parceiro, d.id).size() : 0);
+        const bool combo = Combos::Fecha(meu, d.id).has_value();
+        const int classe = static_cast<int>(d.tipo);
+        l.fecha = static_cast<int>(conexoes) + (combo ? 1 : 0);
+        if (combo) {
+            l.secao = classe;
+            l.item.secao = "FECHA O COMBO DE " + Aprendizados::NomeDoTipo(d.tipo);
+        } else if (conexoes > 0) {
+            l.secao = kClasses;
+            l.item.secao = "ATIVA UMA CONEXÃO";
+        } else {
+            l.secao = kClasses + 1 + classe;
+            l.item.secao = Combos::Etiqueta(meu, d.tipo);
+        }
+        livres.push_back(std::move(l));
+    }
+    std::stable_sort(livres.begin(), livres.end(), [](const Livre& x, const Livre& y) {
+        return x.secao != y.secao ? x.secao < y.secao : x.fecha > y.fecha;
+    });
+    std::vector<Item> itens;
+    for (Livre& l : livres) itens.push_back(std::move(l.item));
     return itens;
 }
 
@@ -132,10 +184,7 @@ bool TemOQueVer(const Semestre::Andamento& a, const std::size_t quem) { return !
 std::vector<Linha> Linhas(const std::vector<Item>& itens) {
     std::vector<Linha> linhas;
     for (std::size_t k = 0; k < itens.size(); ++k) {
-        if (k == 0 || itens[k].grupo != itens[k - 1].grupo) {
-            const Grupo g = itens[k].grupo;
-            linhas.push_back({-1, g == Grupo::Poder ? "PODERES" : g == Grupo::Combo ? "COMBOS" : "CONEXÕES"});
-        }
+        if (k == 0 || itens[k].secao != itens[k - 1].secao) linhas.push_back({-1, itens[k].secao});
         linhas.push_back({static_cast<int>(k), ""});
     }
     return linhas;
@@ -143,6 +192,18 @@ std::vector<Linha> Linhas(const std::vector<Item>& itens) {
 
 int Mover(const int atual, const int passo, const int quantos) {
     return quantos <= 0 ? 0 : ((atual + passo) % quantos + quantos) % quantos;
+}
+
+int MoverSecao(const std::vector<Item>& itens, const int atual, const int passo) {
+    std::vector<int> comecos;
+    int minha = 0;
+    for (int k = 0; k < static_cast<int>(itens.size()); ++k) {
+        const std::size_t i = static_cast<std::size_t>(k);
+        if (k == 0 || itens[i].secao != itens[i - 1].secao) comecos.push_back(k);
+        if (k == atual) minha = static_cast<int>(comecos.size()) - 1;
+    }
+    if (comecos.empty()) return 0;
+    return comecos[static_cast<std::size_t>(Mover(minha, passo, static_cast<int>(comecos.size())))];
 }
 
 int Topo(const std::vector<Linha>& linhas, const int cursor, const int topo, const int cabem) {
@@ -186,11 +247,48 @@ Detalhe Detalhar(const Semestre::Andamento& a, const std::size_t quem, const Ite
     }
 
     detalhe.etiqueta = Aprendizados::NomeDoTipo(d.tipo);
-    const Materias::Materia* m = materias.Por(materias.IndiceDe(d.materia));
-    detalhe.deOnde = m ? m->nome : d.materia;
-    if (m && !m->professor.empty()) detalhe.deOnde += " · Prof. " + m->professor;
+    detalhe.deOnde = DeOnde(d, materias);
     detalhe.numeros = d.numeros;
     detalhe.notas = NotasDo(a, quem, item.id, aFrente, materias);
+    return detalhe;
+}
+
+Detalhe DetalharLivre(const Semestre::Andamento& a, const std::size_t quem, const Item& item, const Materias::Lista& materias,
+                      const bool curto) {
+    const Aprendizados::Descricao& d = Aprendizados::Da(item.id);
+    const Aprendizados::Caderno& meu = a.Caderno(quem);
+    Detalhe detalhe;
+    detalhe.etiqueta = Combos::Etiqueta(meu, d.tipo);
+    detalhe.deOnde = DeOnde(d, materias);
+    detalhe.frase = d.linha;
+    detalhe.numeros = d.numeros;
+
+    // O que ele fecha, e o que isso faz.
+    std::vector<std::pair<std::string, std::string>> fecha;
+    if (const auto combo = Combos::Fecha(meu, item.id)) {
+        const Aprendizados::Descricao& c = Aprendizados::Da(*combo);
+        fecha.emplace_back("Fecha o combo de " + NaFrase(d.tipo) + ": " + c.nome + ".", c.linha);
+    }
+    const auto conexoes = [&](const std::vector<Aprendizados::Conexao>& quais, const std::string& deQuem) {
+        for (const Aprendizados::Conexao c : quais) {
+            const Conexoes::Descricao& conexao = Conexoes::Da(c);
+            fecha.emplace_back("Ativa a conexão " + conexao.nome + ", com " + Aprendizados::Da(Par(conexao, item.id)).nome + deQuem + ".",
+                               conexao.linha);
+        }
+    };
+    conexoes(Conexoes::Fecha(meu, item.id), "");
+    if (const Aprendizados::Caderno* parceiro = a.DoParceiro(quem)) {
+        conexoes(Conexoes::FechaComOParceiro(meu, *parceiro, item.id), " de " + QuadroDoSemestre::NomeDoAluno(1 - quem));
+    }
+    // Uma linha para cada, e a do que faz enquanto sobrar lugar.
+    std::size_t sobram = curto || fecha.size() >= kNotas ? 0 : kNotas - fecha.size();
+    for (const auto& [oQue, faz] : fecha) {
+        if (detalhe.notas.size() >= kNotas) break;
+        detalhe.notas.push_back(oQue);
+        if (sobram == 0) continue;
+        detalhe.notas.push_back(faz);
+        --sobram;
+    }
     return detalhe;
 }
 

@@ -6,6 +6,7 @@
 
 #include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../Curso/Aprendizados/Conexoes.h"
@@ -17,14 +18,14 @@
 namespace QuadroDoSemestre {
 
     /// "SEMESTRE" enquanto ele corre; no fim, "SEMESTRE CONCLUÍDO" (todas aprovadas, com a prova final por fazer ou
-    /// nao), "SEMESTRE 100% CONCLUÍDO" (passou nela tambem), "FIM DO SEMESTRE" (reprovou numa) ou "SEMESTRE
-    /// TRANCADO" (desistiu).
+    /// nao), "SEMESTRE 100% CONCLUÍDO" (passou nela tambem), "GAME OVER" (perdeu nela), "FIM DO SEMESTRE" (reprovou
+    /// numa das outras) ou "SEMESTRE TRANCADO" (desistiu).
     std::string Titulo(const Semestre::Andamento& a);
 
     /// O titulo da faixa do modo, na tela de dificuldade: "MODO SEMESTRE" - ou, com um semestre guardado na prova
     /// 'prova' (1, 2, 3...) de 'quantas', "CONTINUAR O SEMESTRE: PROVA 4 DE 8". Zero, sem nenhum. Na prova final
-    /// ('aFinal'), "CONTINUAR O SEMESTRE: PROVA FINAL".
-    std::string DaFaixa(int prova, int quantas, bool aFinal = false);
+    /// ('aFinal'), "CONTINUAR O SEMESTRE: PROVA FINAL" - e, se o jogo fechou no meio dela ('perdida'), so falta o fim.
+    std::string DaFaixa(int prova, int quantas, bool aFinal = false, bool perdida = false);
 
     /// A linha de baixo do titulo: a materia da vez, "INF 250 - Organização de Computadores"; no fim, como acabou.
     std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);
@@ -34,9 +35,9 @@ namespace QuadroDoSemestre {
     /// (SubstitutivaChega.h).
     std::string Regra(const Semestre::Andamento& a);
 
-    /// O convite da prova final (Semestre::Andamento::NaFinal), no lugar da regra: por que ela abriu e quantas
-    /// 'horas' passar nela rende.
-    std::string Convite(int horas);
+    /// O convite da prova final (Semestre::Andamento::NaFinal), no lugar da regra: quantas 'horas' passar nela rende, e
+    /// o que reprovar custa. Na substitutiva dela, so o que custa. As duas linhas dele.
+    std::pair<std::string, std::string> Convite(const Semestre::Andamento& a, int horas);
 
     /// Como esta a prova 'prova' (0, 1, 2...), para o cartao dela.
     enum class Estado {

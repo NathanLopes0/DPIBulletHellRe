@@ -208,6 +208,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
         Source/Interface/SubstitutivaChega.h
+        Source/Interface/ProvaGamerAbre.h
         Source/Interface/NasPilastras.cpp
         Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp
@@ -234,6 +235,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Entrada/Manches.cpp
         Source/Entrada/Manches.h
         Source/Entrada/Borda.h
+        Source/Entrada/Repeticao.h
         Source/Entrada/TeclasPresas.h
         Source/Entrada/EixoDoManche.h
         Source/Aluno/Sessao.cpp
@@ -475,10 +477,16 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/EscolhaDaDificuldade.h
         Source/Scenes/ChegadaDaSubstitutiva.cpp
         Source/Scenes/ChegadaDaSubstitutiva.h
+        Source/Scenes/AberturaDaProvaFinal.cpp
+        Source/Scenes/AberturaDaProvaFinal.h
         Source/Scenes/TelaDoSemestre.cpp
         Source/Scenes/TelaDoSemestre.h
         Source/Scenes/EscolhaDoAprendizado.cpp
         Source/Scenes/EscolhaDoAprendizado.h
+        Source/Scenes/EscolhaLivre.cpp
+        Source/Scenes/EscolhaLivre.h
+        Source/Scenes/QuadroGamer.cpp
+        Source/Scenes/QuadroGamer.h
         Source/Scenes/MesaDeCartas.cpp
         Source/Scenes/MesaDeCartas.h
         Source/Scenes/PreviaDoPoder.cpp
@@ -1226,6 +1234,7 @@ add_executable(dpi_tests
         tests/test_semestre_em_dupla.cpp
         tests/test_semestre_guardado.cpp
         tests/test_prova_final.cpp
+        tests/test_prova_gamer_abre.cpp
         tests/test_quadro_dos_poderes.cpp
         tests/test_agravantes.cpp
         tests/test_zonas.cpp
@@ -1314,6 +1323,7 @@ add_executable(dpi_tests
         Source/Interface/SemestreAparece.cpp
         Source/Interface/SemestreAparece.h
         Source/Interface/SubstitutivaChega.h
+        Source/Interface/ProvaGamerAbre.h
         Source/Interface/NasPilastras.cpp
         Source/Interface/NasPilastras.h
         Source/Interface/Manual.cpp

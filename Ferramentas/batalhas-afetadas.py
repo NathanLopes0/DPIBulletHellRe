@@ -115,7 +115,7 @@ SEMESTRE = [
      'as fases da prova final do semestre: so a Prova::aFinal as pede (IBossFactory)'),
 ]
 SEMESTRE_TELAS = [
-    (r'^Source/Scenes/(TelaDoSemestre|TelaDosPoderes|PainelDosPoderes|PreviaDoPoder|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
+    (r'^Source/Scenes/(TelaDoSemestre|TelaDosPoderes|PainelDosPoderes|PreviaDoPoder|EscolhaDoAprendizado|EscolhaLivre|MesaDeCartas)\.(cpp|h)$',
      'as telas entre as provas: so o Game as abre, e so no semestre'),
     (r'^Source/(Scenes/(TelaDasMelhorias|ListaDeMelhorias)|Interface/QuadroDasMelhorias)\.(cpp|h)$',
      'onde se gastam as horas complementares: do botao embaixo da faixa do modo, da tela do semestre e do fim dele'),
@@ -128,6 +128,9 @@ SEMESTRE_TELAS = [
      'o modo aparecendo na tela de dificuldade, no dia em que o aluno o abre (Game::SemestreParaRevelar)'),
     (r'^Source/(Interface/SubstitutivaChega|Scenes/ChegadaDaSubstitutiva)\.(cpp|h)$',
      'a Prova Substitutiva chegando na tela do semestre: so a TelaDoSemestre a cria'),
+    (r'^Source/(Interface/ProvaGamerAbre|Scenes/AberturaDaProvaFinal)\.(cpp|h)$',
+     'a prova final do semestre se abrindo: so a TelaDoSemestre a cria'),
+    (r'^Source/Entrada/Repeticao\.h$', 'o botao segurado que repete: so a lista dos poderes o usa'),
     (r'^Source/Scenes/Battle/GradeDoSemestre\.(cpp|h)$',
      'a grade da luta do semestre: a Battle so a cria com EmSemestre()'),
     (r'^Source/Components/DrawComponents/DrawGradeDoSemestreComponent\.(cpp|h)$',

@@ -349,7 +349,7 @@ TEST_CASE("Dados: a prova final do semestre e a INF 216, com as fases dela, e ca
     // rende tanto quanto ela.
     CHECK(regras.aFinal.etapa.aperto == 3);
     CHECK(regras.aFinal.etapa.nivel == Dificuldade::Nivel::Dificil);
-    CHECK(regras.horas.daFinal.aprovada > std::accumulate(regras.horas.porProva.begin(), regras.horas.porProva.end(), 0));
+    CHECK(regras.horas.daFinal > std::accumulate(regras.horas.porProva.begin(), regras.horas.porProva.end(), 0));
 
     const std::string& chefe = materias.materias[static_cast<std::size_t>(regras.aFinal.materia)].chefe;
     for (const std::string& c : Chefes()) {
