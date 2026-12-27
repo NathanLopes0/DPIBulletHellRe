@@ -111,6 +111,8 @@ SEMESTRE = [
      'as regras do semestre: so o Semestre::Carregadas as le, e so ao comecar um'),
     (r'^Assets/Attacks/[^/]+/fases-semestre\.json$',
      'as fases extras de um professor: so entram na luta se a prova do semestre as pede (IBossFactory)'),
+    (r'^Assets/Attacks/[^/]+/fases-final\.json$',
+     'as fases da prova final do semestre: so a Prova::aFinal as pede (IBossFactory)'),
 ]
 SEMESTRE_TELAS = [
     (r'^Source/Scenes/(TelaDoSemestre|TelaDosPoderes|PainelDosPoderes|PreviaDoPoder|EscolhaDoAprendizado|MesaDeCartas)\.(cpp|h)$',
@@ -165,8 +167,8 @@ PORTAS = {
     'Source/Scenes/EscolhaDaDificuldade.cpp': 'a entrada do semestre no menu, so quando escolhida, e a revelacao'
                                               ' dela, uma vez por aluno',
     'Source/Scenes/Scene.h': 'so os tres SceneType das telas do semestre',
-    'Source/Actors/Teachers/Bosses/Ferreira.h': 'so o nome: o metodo PoderesDoAluno e a fase da INF 216,'
-                                                ' sem relacao com o semestre',
+    'Source/Actors/Teachers/Bosses/Ferreira.h': 'o metodo PoderesDoAluno e so o nome; a prova final do semestre'
+                                                ' (mSuprema) so vale com Battle::EhAProvaFinal()',
     'Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp': 'so o nome do metodo Ferreira::PoderesDoAluno',
     # O placar (passo 14): o recorde do semestre e dado da ficha; nenhum destes chama o semestre na luta.
     'Source/Aluno/RecordeDoSemestre.h': 'a marca e as mencoes do semestre: dado puro, nao chama o semestre',
@@ -460,6 +462,11 @@ def escolher(arquivos, repo, cmake=None):
         if a == 'Ferramentas/semestre-inteiro.sh':
             e.inteiro = True
             e.motivos.append(f'semestre   {nome} (o semestre inteiro)')
+            return
+        if a == 'Ferramentas/desenhos-no-lugar.sh':
+            # O workflow o roda junto com qualquer luta do semestre: a de fumaca basta.
+            e.somar_semestre({FUMACA_SEMESTRE} & set(lutas))
+            e.motivos.append(f'semestre   {nome} (os desenhos dos poderes no lugar, com a fumaca {FUMACA_SEMESTRE})')
             return
         porque = _casa(SEMESTRE, a)
         tela = _casa(SEMESTRE_TELAS, a)

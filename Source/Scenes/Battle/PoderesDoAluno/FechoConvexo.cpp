@@ -26,7 +26,7 @@ namespace {
 
     class FechoConvexo final : public ACadaRaspoes {
     public:
-        explicit FechoConvexo(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit FechoConvexo(Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();

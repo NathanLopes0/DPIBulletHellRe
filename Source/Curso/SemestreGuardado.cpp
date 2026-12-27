@@ -25,9 +25,11 @@ namespace {
     }
 
     json DaProva(const Semestre::Prova& p, const Materias::Lista& materias) {
-        return {{"materia", materias.CodigoDe(p.materia)}, {"nivel", Dificuldade::Chave(p.nivel)},
-                {"agravante", p.agravante}, {"fasesExtras", p.fasesExtras}, {"aperto", p.aperto},
-                {"apertoDaDupla", p.apertoDaDupla}};
+        json j = {{"materia", materias.CodigoDe(p.materia)}, {"nivel", Dificuldade::Chave(p.nivel)},
+                  {"agravante", p.agravante}, {"fasesExtras", p.fasesExtras}, {"aperto", p.aperto},
+                  {"apertoDaDupla", p.apertoDaDupla}};
+        if (p.aFinal) j["final"] = true;
+        return j;
     }
 
     Semestre::Prova LerProva(const json& j, const Materias::Lista& materias) {
@@ -38,6 +40,7 @@ namespace {
         p.fasesExtras = Inteiro(j, "fasesExtras", 0, Semestre::kMaximoDeFasesExtras);
         p.aperto = Inteiro(j, "aperto", 0, Ajuste::kMaiorAperto);
         p.apertoDaDupla = Inteiro(j, "apertoDaDupla", 0, Ajuste::kMaiorApertoDaDupla);
+        p.aFinal = LeituraDeJson::Booleano(j, "final", false);
         return p;
     }
 
@@ -130,6 +133,8 @@ std::optional<Dados> Desserializar(const std::string& texto, const Materias::Lis
         for (const json& p : j["provas"]) {
             d.retrato.provas.push_back(LerProva(p, materias));
             if (d.retrato.provas.back().materia < 0) return std::nullopt;   // a materia saiu do curso
+            // A prova final e so a ultima.
+            if (d.retrato.provas.back().aFinal && d.retrato.provas.size() < j["provas"].size()) return std::nullopt;
         }
         for (const json& n : j["notas"]) {
             // Em curso, so ha aprovadas: a reprovada encerra o semestre.

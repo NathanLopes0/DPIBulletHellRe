@@ -1,0 +1,213 @@
+{
+ "frames": [
+  {
+   "filename": "DPIBHFerreiraMotorMaos 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 104
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorMaos 1.png",
+   "frame": {
+    "x": 104,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 104
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorMaos 2.png",
+   "frame": {
+    "x": 208,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 104
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorMaos 3.png",
+   "frame": {
+    "x": 312,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 104
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorMaos 4.png",
+   "frame": {
+    "x": 416,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 104
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorMaos 5.png",
+   "frame": {
+    "x": 520,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 104
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorMaos 6.png",
+   "frame": {
+    "x": 624,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 104
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "desenhar_motor.py",
+  "version": "1.0",
+  "image": "DPIBHFerreiraMotorMaos.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 728,
+   "h": 104
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "Mouse",
+    "from": 0,
+    "to": 0,
+    "direction": "forward"
+   },
+   {
+    "name": "MouseAperta",
+    "from": 1,
+    "to": 1,
+    "direction": "forward"
+   },
+   {
+    "name": "Direcional",
+    "from": 2,
+    "to": 2,
+    "direction": "forward"
+   },
+   {
+    "name": "Cima",
+    "from": 3,
+    "to": 3,
+    "direction": "forward"
+   },
+   {
+    "name": "Baixo",
+    "from": 4,
+    "to": 4,
+    "direction": "forward"
+   },
+   {
+    "name": "Esquerda",
+    "from": 5,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "Direita",
+    "from": 6,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}

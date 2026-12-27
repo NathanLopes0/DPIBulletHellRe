@@ -41,7 +41,9 @@ namespace {
     class EstadoMorto final : public Poder {
     public:
         explicit EstadoMorto(Campo& campo)
-            : mCarimbo(campo), mRotulo(campo.Texto(14, 80)), mAndar(campo.andares.Reservar(2.0f * kEstado + 6.0f, true)) {
+            : mCarimbo(campo), mRotulo(campo.Texto(14, 80)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kEntreEstados * static_cast<float>(kPalavra - 1) + 2.0f * kEstado,
+                                    2.0f * kEstado + 6.0f, Campo::Vez::Sempre)) {
             mRotulo->SetText("sem saída");
             mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
@@ -138,11 +140,12 @@ namespace {
         /// palavra, os tres piscam.
         void DesenharOAutomato(Campo& campo) const {
             const bool completa = mDesdeAPalavra < kVidaDaPalavra;
-            if (!completa && (Morto() || Agora() < mLe)) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if ((!completa && (Morto() || Agora() < mLe)) || !lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
             const float some = completa ? 1.0f - mDesdeAPalavra / kVidaDaPalavra : 1.0f;
             const int lidas = completa ? kPalavra : static_cast<int>(mLeitura.letras.size());
-            const Vector2 meio = campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar) + kEstado);
+            const Vector2 meio = *lugar - Vector2(0.0f, kEstado);
             const float primeiro = -kEntreEstados * static_cast<float>(kPalavra - 1) / 2.0f;
             for (int k = 0; k < kPalavra; ++k) {
                 const Vector2 onde = meio + Vector2(primeiro + kEntreEstados * static_cast<float>(k), 0.0f);
@@ -157,7 +160,7 @@ namespace {
 
         Carimbo mCarimbo;
         DrawTextComponent* mRotulo = nullptr;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         Leitura mLeitura;
         /// Quando o professor caiu pela ultima vez (negativo: nunca) e quando o automato volta a ler (s do
         /// relogio do poder).

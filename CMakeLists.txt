@@ -273,6 +273,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Foco.h
         Source/Curso/Aprendizados/Andares.cpp
         Source/Curso/Aprendizados/Andares.h
+        Source/Curso/Aprendizados/DesenhosPresos.cpp
+        Source/Curso/Aprendizados/DesenhosPresos.h
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Conexoes.h
         Source/Curso/Aprendizados/Ritmo.cpp
@@ -372,6 +374,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/BolhaDaEstrela.h
+        Source/Interface/EstrelasDoBolso.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
@@ -579,6 +582,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.cpp
         Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ConferenciaDosDesenhos.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ConferenciaDosDesenhos.h
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overclock.cpp
@@ -890,6 +895,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Sequenciamento.h
         Source/Attacks/JogosDigitais.cpp
         Source/Attacks/JogosDigitais.h
+        Source/Attacks/MotorDoJogo.cpp
+        Source/Attacks/MotorDoJogo.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp
@@ -932,6 +939,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawCemPerdidoComponent.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp
+        Source/Components/DrawComponents/DrawMotorDoJogoComponent.cpp
+        Source/Components/DrawComponents/DrawMotorDoJogoComponent.h
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.h
         Source/Components/DrawComponents/CenasDoFundo.cpp
         Source/Components/DrawComponents/CenasDoFundo.h
@@ -968,6 +977,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/Ferreira.cpp
         Source/Actors/Teachers/Bosses/FerreiraInterface.cpp
         Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp
+        Source/Actors/Teachers/Bosses/FerreiraMotor.cpp
         Source/Actors/Teachers/Bosses/FerreiraFisica.cpp
         Source/Actors/Teachers/Bosses/FerreiraRegras.cpp
         Source/Actors/Teachers/Bosses/FerreiraLancamento.cpp
@@ -1075,6 +1085,7 @@ add_executable(dpi_tests
         tests/test_michel.cpp
         tests/test_sabrina.cpp
         tests/test_ferreira.cpp
+        tests/test_motor_do_jogo.cpp
         tests/test_festa_da_matricula.cpp
         tests/test_cadencia.cpp
         tests/test_limite_de_som.cpp
@@ -1148,6 +1159,7 @@ add_executable(dpi_tests
         tests/test_transicao.cpp
         tests/test_ponto_extra.cpp
         tests/test_estrelas.cpp
+        tests/test_desenhos_dos_poderes.cpp
         tests/test_foco.cpp
         tests/test_ajuda.cpp
         tests/test_ajudas_puras.cpp
@@ -1212,6 +1224,7 @@ add_executable(dpi_tests
         tests/test_nas_pilastras.cpp
         tests/test_semestre_em_dupla.cpp
         tests/test_semestre_guardado.cpp
+        tests/test_prova_final.cpp
         tests/test_quadro_dos_poderes.cpp
         tests/test_agravantes.cpp
         tests/test_zonas.cpp
@@ -1345,6 +1358,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Estrelas.cpp
         Source/Curso/Aprendizados/Foco.cpp
         Source/Curso/Aprendizados/Andares.cpp
+        Source/Curso/Aprendizados/DesenhosPresos.cpp
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Alvos.cpp
         Source/Curso/Aprendizados/Ritmo.cpp
@@ -1413,6 +1427,7 @@ add_executable(dpi_tests
         Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/BolhaDaEstrela.h
+        Source/Interface/EstrelasDoBolso.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
@@ -1618,6 +1633,8 @@ add_executable(dpi_tests
         Source/Attacks/Sequenciamento.h
         Source/Attacks/JogosDigitais.cpp
         Source/Attacks/JogosDigitais.h
+        Source/Attacks/MotorDoJogo.cpp
+        Source/Attacks/MotorDoJogo.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp

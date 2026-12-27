@@ -23,6 +23,7 @@
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Interface/EstrelasDoBolso.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/AudioSystem.h"
 #include "../../../Motor/Game.h"
@@ -39,18 +40,27 @@ namespace PoderesDoAluno {
         /// Os carimbos em cima do aluno: do ultimo desenho ao primeiro, e de um ao outro (px).
         constexpr float kFolga = 8.0f;
         constexpr float kEntreLinhas = 20.0f;
-        /// O nome de uma conexao nunca bate mais perto do aluno que isto (px): os carimbos de quem desenha uma
-        /// figura em volta dele vao ate 70 px (o do automato que rejeita).
-        constexpr float kNomeDaConexao = 96.0f;
-        /// Ate onde vao as estrelas do bolso, do centro do aluno (px).
-        constexpr float kEstrelasDoBolso = 62.0f;
+        /// Os lugares dos desenhos: onde comecam, por fora do corpo do aluno, e ate onde vao (px). Mais longe que isto,
+        /// nao parecem mais dele, e tomam a tela.
+        constexpr float kEmCima = 38.0f;
+        constexpr float kAteEmCima = 130.0f;
+        constexpr float kDoLado = 34.0f;
+        constexpr float kAteDoLado = 120.0f;
+        /// Os de um lado, na altura do aluno, vao ate aqui para baixo do centro dele (px): o chao do campo.
+        constexpr float kEmBaixo = 64.0f;
+        /// Entre uma figura em volta do aluno e os lugares (px).
+        constexpr float kDaFigura = 3.0f;
+        /// Uma fileira em cima do aluno: a fita da maquina de Turing, com o estado dela, ocupa uma.
+        constexpr float kFileira = 170.0f;
     }
 
-    Campo::Campo(Battle& b, Player& a, const int ordem) : batalha(b), aluno(a), mOrdem(ordem) {
-        // As estrelas do bolso giram dos lados do aluno (BattleHUD): as colunas comecam por fora delas.
+    Campo::Campo(Battle& b, Player& a, const int ordem)
+        : batalha(b), aluno(a), mEmCima(kEmCima, kAteEmCima, kFileira), mAEsquerda(kDoLado, kAteDoLado, 0.0f),
+          mADireita(kDoLado, kAteDoLado, 0.0f), mOrdem(ordem) {
+        // As estrelas do bolso ficam dos lados do aluno: os lugares de la comecam por fora delas.
         if (a.CabemNoBolso() > 0) {
-            aEsquerda.Livrar(kEstrelasDoBolso);
-            aDireita.Livrar(kEstrelasDoBolso);
+            mAEsquerda.Livrar(EstrelasDoBolso::kAte);
+            mADireita.Livrar(EstrelasDoBolso::kAte);
         }
         auto efeitos = std::make_unique<Actor>(&b);
         mLinhas = efeitos->AddComponent<DrawLinhasComponent>(ordem);
@@ -79,10 +89,11 @@ namespace PoderesDoAluno {
 
     bool Campo::EmDupla() const { return batalha.Jogadores().size() >= 2; }
 
-    DrawTextComponent* Campo::Texto(const int tamanho, const int largura) const {
+    DrawTextComponent* Campo::Texto(const int tamanho, const int largura, const bool doCarimbo) {
         DrawTextComponent* t =
             CriarTexto(batalha, batalha.FonteDoPlacar(), " ", Vector2::Zero, tamanho, largura, tamanho + 8, mOrdem + 2);
         t->SetIsVisible(false);
+        if (!doCarimbo) mTextos.push_back(t);
         return t;
     }
 
@@ -208,27 +219,108 @@ namespace PoderesDoAluno {
         return soma > 0.0f ? std::optional<float>(soma) : std::nullopt;
     }
 
-    Vector2 Campo::LugarDoCarimbo(const float aoMenos) {
-        const int linha = andares.Linha(mRelogio, Carimbo::kVida);
-        return Centro() - Vector2(0.0f, std::max(andares.Topo() + kFolga, aoMenos) + kEntreLinhas * static_cast<float>(linha));
+    const Aprendizados::Andares& Campo::Andares(const Lado lado) const {
+        return lado == Lado::EmCima ? mEmCima : lado == Lado::AEsquerda ? mAEsquerda : mADireita;
     }
 
-    Vector2 Campo::LugarDoNomeDaConexao() {
-        // Uma linha alem das tomadas: a peca que a conexao faz agir bate o carimbo dela logo depois.
-        const int tomadas = andares.Linhas(mRelogio) + 1;
-        const float carimbos = andares.Topo() + kFolga + kEntreLinhas * static_cast<float>(tomadas);
-        const int linha = mNomesDasConexoes.Linha(mRelogio, Carimbo::kVida);
-        return Centro() - Vector2(0.0f, std::max(carimbos, kNomeDaConexao) + kEntreLinhas * static_cast<float>(linha));
+    Campo::Reserva Campo::Reservar(const Lado lado, const float largura, const float altura, const Vez vez) {
+        // Em cima, as fileiras se empilham na altura; de um lado, na largura.
+        const int andar = lado == Lado::EmCima    ? mEmCima.Reservar(largura, altura, vez)
+                          : lado == Lado::AEsquerda ? mAEsquerda.Reservar(altura, largura, vez)
+                                                    : mADireita.Reservar(altura, largura, vez);
+        mReservas.push_back({lado, andar});
+        return mReservas.back();
+    }
+
+    std::optional<Vector2> Campo::Onde(const Reserva& reserva) const {
+        const auto lugar = Andares(reserva.lado).Onde(reserva.andar);
+        if (!lugar) return std::nullopt;
+        switch (reserva.lado) {
+            case Lado::AEsquerda: return Centro() - Vector2(lugar->pe, 0.0f);
+            case Lado::ADireita: return Centro() + Vector2(lugar->pe, 0.0f);
+            case Lado::EmCima: break;
+        }
+        return Centro() + Vector2(lugar->meio, -lugar->pe);
+    }
+
+    void Campo::Livrar(const Lado lado, const float ate) {
+        switch (lado) {
+            case Lado::EmCima:
+                mEmCima.Livrar(ate);
+                mProprios.push_back({Vector2(-0.5f * kFileira, -ate), Vector2(0.5f * kFileira, 0.0f)});
+                return;
+            case Lado::AEsquerda:
+                mAEsquerda.Livrar(ate);
+                mProprios.push_back({Vector2(-ate, -kEmCima), Vector2(0.0f, kEmBaixo)});
+                return;
+            case Lado::ADireita:
+                mADireita.Livrar(ate);
+                mProprios.push_back({Vector2(0.0f, -kEmCima), Vector2(ate, kEmBaixo)});
+                return;
+        }
+    }
+
+    void Campo::EmVolta(const float raio) {
+        mProprios.push_back({Vector2(-raio, -raio), Vector2(raio, raio)});
+        if (raio > EstrelasDoBolso::kAte) return;
+        for (Aprendizados::Andares* lado : {&mEmCima, &mAEsquerda, &mADireita}) lado->Livrar(raio + kDaFigura);
+    }
+
+    void Campo::DesenhaLonge() {
+        constexpr float kSemFim = std::numeric_limits<float>::infinity();
+        mProprios.push_back({Vector2(-kSemFim, -kSemFim), Vector2(kSemFim, kSemFim)});
+    }
+
+    std::optional<Aprendizados::DesenhosPresos::Traco> Campo::Ocupa(const Reserva& reserva) const {
+        const auto lugar = Andares(reserva.lado).Onde(reserva.andar);
+        if (!lugar) return std::nullopt;
+        const float ate = lugar->pe + lugar->altura;
+        switch (reserva.lado) {
+            case Lado::AEsquerda: return {{Vector2(-ate, -kEmCima), Vector2(-lugar->pe, kEmBaixo)}};
+            case Lado::ADireita: return {{Vector2(lugar->pe, -kEmCima), Vector2(ate, kEmBaixo)}};
+            case Lado::EmCima: break;
+        }
+        const float metade = 0.5f * lugar->largura;
+        return {{Vector2(lugar->meio - metade, -ate), Vector2(lugar->meio + metade, -lugar->pe)}};
+    }
+
+    std::optional<float> Campo::AcimaDoAluno(const LinhaDeCarimbo& linha, const void* quem) {
+        float acima = mEmCima.Topo() + kFolga;
+        if (linha.daConexao) {
+            // Uma linha alem das tomadas: a peca que a conexao faz agir bate o carimbo dela logo depois.
+            const int tomadas = std::min(mEmCima.Linhas(mRelogio) + 1, static_cast<int>(Aprendizados::Andares::kLinhas));
+            acima += kEntreLinhas * static_cast<float>(tomadas);
+        }
+        const std::optional<int> k = (linha.daConexao ? mNomesDasConexoes : mEmCima).Linha(quem, mRelogio, Carimbo::kVida);
+        if (!k) return std::nullopt;
+        return std::max(acima, linha.aoMenos) + kEntreLinhas * static_cast<float>(*k);
     }
 
     // ---- O carimbo ----
 
-    Carimbo::Carimbo(const Campo& campo) : mTexto(campo.Texto(18, 160)) {}
+    Carimbo::Carimbo(Campo& campo) : mTexto(campo.Texto(18, 160, true)) {}
 
-    void Carimbo::Bater(const std::string& texto, const Vector2 onde, const SDL_Color cor) {
+    void Carimbo::Bater(const std::string& texto, const Campo::LinhaDeCarimbo& linha, const SDL_Color cor) {
+        if (const std::optional<float> acima = linha.campo->AcimaDoAluno(linha, this)) {
+            Bater(texto, *linha.campo, *acima, cor);
+            return;
+        }
+        mIdade = -1.0f;
+        mTexto->SetIsVisible(false);
+    }
+
+    void Carimbo::Bater(const std::string& texto, const Campo& campo, const float acima, const SDL_Color cor) {
+        const Vector2 dele(0.0f, -acima);
+        Bater(texto, campo.Centro() + dele, cor);
+        mCampo = &campo;
+        mOnde = dele;
+    }
+
+    void Carimbo::Bater(const std::string& texto, const Vector2& onde, const SDL_Color cor) {
         mTexto->SetText(texto);
         mTexto->SetColor(ParaVector3(cor));
         mTexto->SetIsVisible(true);
+        mCampo = nullptr;
         mOnde = onde;
         mIdade = 0.0f;
         mTexto->GetOwner()->SetPosition(onde);
@@ -245,7 +337,8 @@ namespace PoderesDoAluno {
         // Pula: sobe depressa, quica de leve e para.
         const float u = mIdade / kVida;
         const float pulo = 22.0f * (1.0f - (1.0f - u) * (1.0f - u)) + 6.0f * Math::Sin(Math::Pi * std::min(1.0f, u * 3.0f));
-        mTexto->GetOwner()->SetPosition(mOnde - Vector2(0.0f, pulo));
+        const Vector2 onde = mCampo ? mCampo->Centro() + mOnde : mOnde;
+        mTexto->GetOwner()->SetPosition(onde - Vector2(0.0f, pulo));
     }
 
     // ---- O relogio do poder e as alavancas ----

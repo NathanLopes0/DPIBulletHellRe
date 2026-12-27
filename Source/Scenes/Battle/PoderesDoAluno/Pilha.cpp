@@ -42,6 +42,7 @@ namespace {
     class Pilha final : public Poder {
     public:
         explicit Pilha(Campo& campo) : mCarimbo(campo) {
+            campo.Livrar(Campo::Lado::ADireita, kAoLado + 0.5f * kLarguraDoBloco);
             auto capivara = std::make_unique<Actor>(&campo.batalha);
             capivara->SetScale(kEscala);
             auto* anim = capivara->AddComponent<DrawAnimatedComponent>(Caminhos::Asset(std::string(kFolha) + ".png"),

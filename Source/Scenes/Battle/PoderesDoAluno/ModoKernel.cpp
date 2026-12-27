@@ -27,7 +27,7 @@ namespace {
 
     class ModoKernel final : public Poder {
     public:
-        explicit ModoKernel(const Campo& campo) : mCarimbo(campo) {}
+        explicit ModoKernel(Campo& campo) : mCarimbo(campo) {}
 
         void Reger(Campo& campo, const std::vector<Poder*>& classe) override {
             for (Poder* p : classe) p->AcelerarNoFoco(kRapidez);

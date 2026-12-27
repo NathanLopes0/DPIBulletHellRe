@@ -23,7 +23,7 @@ namespace {
 
     class Particao final : public Poder {
     public:
-        explicit Particao(Campo& campo) : mCarimbo(campo) {}
+        explicit Particao(Campo& campo) : mCarimbo(campo) { campo.DesenhaLonge(); }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);

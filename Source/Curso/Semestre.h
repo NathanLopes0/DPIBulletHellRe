@@ -21,7 +21,8 @@
 /// Dificil, cada vez mais dificeis, com um aprendizado escolhido depois de cada aprovacao
 /// (Documentacao/requisitos-semestre.md). Aqui mora o que e regra - quem abre o modo, as provas do
 /// semestre e o andamento dele -; quem joga, mostra e grava e o resto do jogo. Nao conhece Game,
-/// Scene nem SDL.
+/// Scene nem SDL. Depois da oitava, quem joga com tudo o que ha para comprar e ja passou na INF 216 pode
+/// fazer mais uma, a prova final (D21).
 namespace Semestre {
 
     /// O modo abre para quem ja passou no TCC (a materia com Materia::orientacao), sozinho ou em dupla,
@@ -33,6 +34,8 @@ namespace Semestre {
     /// A atividade de quem ja viu o modo aparecer (Interface/SemestreAparece.h): vai para a ficha, como a
     /// da materia secreta (Materias::ChaveDaRevelacao).
     constexpr const char* kChaveDaRevelacao = "revelado@semestre";
+    /// A de quem passou na prova final (Andamento::PassouNaFinal).
+    constexpr const char* kChaveDaFinal = "passou@prova-final";
     /// Se este aluno abriu o modo e ainda nao o viu aparecer. So conta quem abriu por conta propria: o
     /// amigo da dupla tem a revelacao dele no dia em que passar no TCC.
     bool FaltaRevelar(const Materias::Lista& materias, const Progresso& progresso);
@@ -76,10 +79,21 @@ namespace Semestre {
         Materias::Musica musica;
     };
 
+    /// A prova final do semestre (requisitos-semestre.md, D21): a materia dela e a etapa, sem grupo - ela nao e
+    /// sorteada. O que ela rende esta nas horas (HorasDoSemestre::Tabela::daFinal).
+    struct Final {
+        int materia = -1;   ///< o indice em Materias::Lista; negativo, o semestre nao tem prova final
+        Etapa etapa;
+
+        [[nodiscard]] bool Existe() const { return materia >= 0; }
+    };
+
     /// Assets/semestre.json lido.
     struct Regras {
         std::vector<Grupo> grupos;
         std::vector<Etapa> etapas;
+        /// Fora das etapas: o semestre se conclui sem ela.
+        Final aFinal;
         /// Qual sequencia de provas e esta, de 1 para cima. Sobe quando a dificuldade das provas muda:
         /// o recorde de uma sequencia nao se compara com o de outra (RecordeDoSemestre::Melhor).
         int sequencia = 1;
@@ -93,7 +107,7 @@ namespace Semestre {
         /// O grupo de nome 'nome', ou nulo.
         [[nodiscard]] const Grupo* GrupoDe(const std::string& nome) const;
 
-        /// A etapa da prova 'prova' (0, 1, 2...), ou nulo.
+        /// A etapa da prova 'prova' (0, 1, 2...), ou nulo. A prova final vem depois da ultima.
         [[nodiscard]] const Etapa* EtapaDe(int prova) const;
     };
 
@@ -111,7 +125,15 @@ namespace Semestre {
         int fasesExtras = 0;
         int aperto = 0;
         int apertoDaDupla = 0;
+        bool aFinal = false;   ///< a prova final, depois do semestre concluido (Andamento::AbrirAFinal)
     };
+
+    /// A prova final das 'regras', como Prova. Sem ela no arquivo, a materia dela e negativa.
+    Prova DaFinal(const Regras& regras);
+
+    /// Quem pode fazer a prova final: quem ja passou na materia dela, em qualquer nivel, e jogou este semestre com
+    /// todas as melhorias no ultimo nivel ('melhorias': as dele, Andamento::Melhorias).
+    bool AbreAFinal(const Regras& regras, const Progresso& progresso, const HorasDoSemestre::Efeitos& melhorias);
 
     /// As provas do semestre da semente 'semente', uma por etapa: a materia sorteada do grupo da
     /// etapa, sem repetir nenhuma no semestre. Nas etapas seguidas do mesmo grupo, as sorteadas vao
@@ -218,13 +240,30 @@ namespace Semestre {
 
         /// Reprovou numa prova, trancou, ou fez todas.
         [[nodiscard]] bool Acabou() const;
-        /// Passou em todas.
+        /// Passou em todas. A prova final nao conta: quem reprova nela, ou nem a faz, continua com o semestre
+        /// concluido.
         [[nodiscard]] bool Concluido() const;
         [[nodiscard]] int Aprovadas() const;
-        /// O coeficiente de rendimento: a media das notas tiradas, a da reprovada inclusive (D7).
-        /// Zero sem nenhuma.
+        /// O coeficiente de rendimento: a media das notas tiradas, a da reprovada inclusive (D7), e sem a da prova
+        /// final. Zero sem nenhuma.
         [[nodiscard]] float CR() const;
         [[nodiscard]] const std::vector<float>& Notas() const { return mNotas; }
+
+        // ---- A prova final (D21) ----
+
+        /// Quantas provas o semestre tem, sem contar a final.
+        [[nodiscard]] int Regulares() const { return static_cast<int>(mProvas.size()) - (TemAFinal() ? 1 : 0); }
+        /// Com o semestre concluido, mais uma prova: ele volta a andar, com a escolha da ultima e a final por fazer.
+        /// Devolve se abriu: so depois de concluido, e uma vez.
+        bool AbrirAFinal(Prova prova);
+        /// Quem joga nao quis: a prova final por fazer some, e o semestre fica como tinha acabado.
+        void RecusarAFinal();
+        /// Ha uma prova final neste semestre, por fazer ou feita.
+        [[nodiscard]] bool TemAFinal() const { return !mProvas.empty() && mProvas.back().aFinal; }
+        /// A prova da vez e ela.
+        [[nodiscard]] bool NaFinal() const { return TemAFinal() && !Acabou() && Feitas() == Regulares(); }
+        /// Ela foi feita, e com nota para passar.
+        [[nodiscard]] bool PassouNaFinal() const;
 
         // ---- As horas complementares (Aluno/HorasDoSemestre.h) ----
 

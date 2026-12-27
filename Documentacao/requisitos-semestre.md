@@ -83,6 +83,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D18 | A classe Raspão | **Decidido** (23/12/2026): os efeitos que acontecem quando o aluno passa de raspão em tantos tiros viram uma classe, com uma *build* só deles, **no lugar da de movimento** (4.9). Se a primeira carta de cada classe libera algo, como a do Ponto Extra libera, fica para depois (a da classe Foco libera; D20) |
 | D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre não paga três melhorias, passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
 | D20 | O Modo Foco no semestre | **Decidido** (25/12/2026): o aluno começa o semestre **sem** o Modo Foco, e ele é uma **classe de poderes**, com um em cada matéria que dá carta, como a do Ponto Extra (D16). O primeiro dela o libera, e a carta diz isso. Cada um faz alguma coisa enquanto o aluno segura o foco, ou quando ele solta, e três fecham um combo (4.10). Como o foco deixa o aluno mais lento, a recompensa tem de valer a lentidão, e a classe tem de ter como se defender dentro dele. **Depois de o Nathan jogar**, no mesmo dia: os poderes continuam fortes, mas os da classe juntos não podem proteger mais que uma *build* de defesa, e a hitbox nunca fica com menos de 3 px (4.10, 7.14). **Proposta**: os treze poderes, as onze conexões, o combo e os números |
+| D21 | A prova final | **Decidido** (26/12/2026): depois da oitava prova, uma nona, que se pode recusar: a INF 216 refeita para ser a luta mais difícil do jogo. Abre para quem já passou na INF 216 do curso e concluiu o semestre com **todas** as melhorias no último nível, rende muitas horas, e termina numa **Fase Final** com outra arte, outro cenário e outros ataques (S15). **Proposta**: o semestre já está concluído quando ela é oferecida, e reprovar nela não o desfaz; ela não entra no CR nem no recorde; na dupla, basta um dos dois cumprir as duas condições; as 120 h; e cada peça das provas |
 
 ## 3. Os sistemas
 
@@ -1039,6 +1040,65 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 prova rende são os primeiros botões, e estão no `semestre.json`. Não foi medido quanto cada
 melhoria muda a chance de passar em cada prova.
 
+### S15. A prova final — *feito em 27/12/2026*
+
+A nona prova (D21; #140). O molde é a INF 216, com a essência de cada uma das sete provas, e um fim que ela não
+tinha. Na branch `feat/batalha-secreta-do-semestre`, até o Nathan jogar.
+
+**Quem a vê.** Na hora em que a oitava é aprovada, `Semestre::AbreAFinal` olha a ficha (passou na INF 216 do curso, em
+qualquer nível) e as melhorias com que o semestre foi jogado (todas no nível 3). Se vale, `Andamento::AbrirAFinal`
+põe mais uma prova no fim, e a tela do semestre a mostra num cartão magenta, com o convite e as opções **Enfrentar a
+prova final** e **Encerrar o semestre**. Só aceitar abre a escolha do poder da oitava prova.
+
+- **O semestre já está concluído.** O recorde e as horas dele são gravados antes da oferta. Recusar, sair no meio ou reprovar
+  não desfaz nada (`Andamento::Concluido`), e a nota dela fica fora do CR. Dá para guardar o semestre com ela por
+  fazer.
+- **Quanto rende**: 120 h para quem passa, 10 h para quem reprova sem zerar (`"final"` no `semestre.json`). Um semestre
+  de 90 em tudo rende 31 h.
+- **A Prova Substitutiva** do nível 3, se ainda não foi gasta, vale nela também.
+
+**As sete provas** têm as fases, os tiros e as durações de sempre (`fases-final.json`), no Difícil, com o aperto 3, os
+graus mais altos (`JogosDigitais::DegrauDaFinal`) e uma peça a mais em cada uma:
+
+| Prova | O que ela tem a mais |
+|---|---|
+| 1. A barra da nota | cada vez que a barra vira, a ponta dela cospe um leque mirado; e a onda do Ponto Extra não destrói mais a nota |
+| 2. A câmera | as tarjas do cinema escondem o alto e o pé do campo |
+| 3. A física | nada novo, só mais cheia e mais rápida: ela já é a mais longa |
+| 4. O fogo amigo | três cobras, e a Dúvida que volta mira em quem a mandou |
+| 5. O FPS | o jogo engasga: o vermelho para, e depois anda de uma vez tudo o que devia (o traço mostra até onde) |
+| 6. O save | um segundo disquete, corrompido, que só persegue |
+| 7. Os poderes | o professor compra um "conteúdo adicional": um poder que nem estava nas cápsulas |
+
+Depois da sétima, com 40, vêm **os créditos**, que na INF 216 são o prêmio e aqui são uma prova: a letra que ninguém
+acende pisca e cai em quem joga. Com 60 no fim deles, a linha "BUGS CONHECIDOS · NENHUM" se corrige sozinha para "· 1".
+
+**A Fase Final** (`MotorDoJogo.h`, puro, e `FerreiraMotor.cpp`): o jogo cai (*segmentation fault*), o terminal abre o
+depurador, e o bug é o professor. O campo vira o editor do motor, ele vira o próprio motor, e a luta segue pelo laço que
+todo jogo tem, com a linha da vez acesa no fundo:
+
+| Ato | O que faz |
+|---|---|
+| `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor |
+| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas |
+| `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender |
+| `while (jogando)` | os três, três voltas, cada uma mais curta. Com 60, o `break`: o motor racha, estoura, e o professor volta |
+
+- **A integridade**, a barra do alto: quem a zera passa para o ato seguinte antes do tempo, e ganha 3 pontos. Nenhum ato
+  acaba antes de 60% dele. No laço ela só conta quanto falta para o `break`.
+- **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) tem uma parte para cada fase: trava nos picos de
+  `dt`, acelera e sobe um tom a cada volta do laço, e vai para o fim dela, em ré maior, quando o motor racha.
+- **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
+
+**O que foi medido** (27/12/2026, piloto `segue`, `--imortal`, com todas as melhorias e o caderno do piloto que monta
+*build*): na Fase Final sozinha, começando com 40 de nota, ele leva de 16 a 29 acertos e reprova nas quatro sementes, com
+o laço tirando mais que os outros três atos juntos. Cada acerto que tira nota tira 8,7. O piloto não é medida do que uma pessoa
+consegue, e **ninguém passou nela ainda**: os primeiros botões são o `aperto` no `semestre.json`, os degraus de `DegrauDaFinal` e as
+constantes do `MotorDoJogo.h`.
+
+**Para jogá-la direto**: `--semestre --etapa 9 --melhorias todas --aprendizados montador`; com `--estado StateTen`, da
+Fase Final em diante (`build-e-testes.md`). Ela não tem linha de base ainda.
+
 ## 4. A ordem
 
 | Passo | Branch | O que entra | Jogável? |
@@ -1317,14 +1377,21 @@ nada muda.
   gasto. A primeira versão não tinha nenhum dos dois freios, e se pagava sozinha (7.9).
 - **O *overflow*** (S12), o quinto combo: o professor solta o dobro (o triplo, até 25/12/2026), e a estrela que não cabe
   estoura. Quanto ele solta é uma constante (`Overflow::kVezes`).
-- **Os andares** (`Andares`): os poderes da classe agem todos no mesmo gasto. Cada desenho em
-  cima do aluno reserva o andar dele, e os carimbos sobem por cima de todos, um por linha.
-  Desde 26/12/2026 vale para os poderes de todas as classes, e também dos lados
-  (`Campo::aEsquerda` e `Campo::aDireita`), por fora das estrelas do bolso. Quem solta Dúvidas
-  do próprio desenho (a fita da máquina de Turing, o disco do *swap*) fica colado no aluno
-  (`Colar`), e o que não sai do lugar (os nós da lista) empurra os outros (`Livrar`). Só o
-  desenho muda de lugar: a Dúvida sai de onde sempre saiu. Poder novo que desenha perto do
-  aluno reserva o lugar dele e bate o carimbo em `Campo::LugarDoCarimbo`.
+- **Os andares** (`Andares`): os poderes agem ao mesmo tempo, e cada um desenha perto do aluno.
+  Cada desenho reserva o lugar dele quando o poder nasce (`Campo::Reservar`): em cima do aluno,
+  em fileiras em que os pequenos ficam lado a lado, ou de um dos lados, um por fileira, por fora
+  das estrelas do bolso. A preferência é de quem solta Dúvidas (`Colado`), depois do que está
+  sempre lá (`Sempre`) e do que só aparece agindo (`SoAoAgir`).
+  **Ninguém vai para longe**: em cima, até 130 px do centro do aluno, e dos lados, até 120. O que
+  passaria daí não aparece, e a barra dele na grade do canto (S8) continua. Os carimbos vão por
+  cima de tudo, em até três linhas, e andam com o aluno (`Campo::LugarDoCarimbo`).
+  O que não sai do lugar se declara, e os outros desviam: um anel em volta do aluno
+  (`Campo::EmVolta`) ou um desenho de um lado só (`Campo::Livrar`). Um ajudante, ou uma linha que
+  cruza o campo, também se declara (`Campo::DesenhaLonge`).
+  Só o desenho muda de lugar: a Dúvida que sai dele sai de um ponto fixo. Quem confere é o
+  `Ferramentas/desenhos-no-lugar.sh`, em cada push: joga com todos os poderes do catálogo e
+  reprova o que desenha preso ao aluno sem reservar nem declarar. Na dupla, os desenhos de um
+  ainda passam pelos do outro quando os dois ficam colados; a cor diz de quem é cada um.
 - **As oito provas** (D17): três fáceis, duas médias, duas difíceis e uma optativa. A cada uma, a
   prova piora em alguma coisa: o grupo, o agravante, as fases extras ou o aperto.
 - **O aperto** (`"aperto"` no `semestre.json`, `Ajuste::Apertada`): o contrário do ajuste automático de
@@ -1731,7 +1798,7 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   freiam por igual (`ProjectileManager::Frear`), e o professor, aos pulsos: de cada 0,07 s, ele
   só anda e atira na parte dele (`Overclock::ProfessorAnda`) — se ele seguisse na rapidez de
   sempre, os tiros sairiam uns em cima dos outros, e chegariam num bloco só. Levar tiro
-  esquenta: na subida, corta pela metade o que o clock subiu. *Se vê*: a onda quadrada embaixo
+  esquenta: na subida, corta pela metade o que o clock subiu. *Se vê*: a onda quadrada em cima
   do aluno, que aperta e acelera com o clock; de 5 GHz em diante, o mostrador; na câmera lenta,
   o véu no campo e o anel do que falta.
 - **ECC** (defesa). *Joga*: armado — a primeira vez aos 6 s de luta, e de novo
@@ -2103,7 +2170,7 @@ uma a cada duas.
   próxima já mira.
 - ***outlier*** (defesa). *Joga*: a cada 15 s, por 2,5 s, o aluno fica fora da
   curva: os tiros que chegam a 90 px dele desviam. *Se vê*: o sino da gaussiana
-  embaixo do aluno, com ele lá na cauda (`3σ`); o tiro que desvia deixa um traço
+  em cima do aluno, com a cauda acesa (`3σ`); o tiro que desvia deixa um traço
   curvo. O desvio vira o tiro para longe do aluno, até 540 graus por segundo,
   sem mudar a rapidez. A redundância (S12) adianta a próxima vez.
 - **k-médias** (campo). *Joga*: a cada 12 s, os tiros do professor a 220 px do
@@ -2163,7 +2230,7 @@ uma a cada duas.
 - **caso de borda** (raspão). *Joga*: raspar é testar a borda, e uma borda pede três testes — um a
   menos, ela, e um a mais. No terceiro raspão o teste falha: achado o defeito, as oito próximas
   Dúvidas do gatilho valem dois acertos cada uma na nota. *Se vê*: `n - 1`, `n` e `n + 1`, um por
-  raspão; depois, um risco embaixo do aluno por Dúvida que ainda sai carregada, e o anel branco
+  raspão; depois, um risco em cima do aluno por Dúvida que ainda sai carregada, e o anel branco
   nas que voam.
 - **bala de prata** (tiro; o quinto) — *da reserva* —, carregada pelo aluno desde a
   revisão do equilíbrio (7.8). *Joga*: dezesseis acertos no professor a carregam, e

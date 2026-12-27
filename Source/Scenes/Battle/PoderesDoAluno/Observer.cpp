@@ -37,7 +37,7 @@ namespace {
 
     class ObserverDoAluno final : public Poder {
     public:
-        explicit ObserverDoAluno(Campo& campo) : mCarimbo(campo) {}
+        explicit ObserverDoAluno(Campo& campo) : mCarimbo(campo) { campo.DesenhaLonge(); }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);

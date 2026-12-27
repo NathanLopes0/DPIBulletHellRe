@@ -226,10 +226,12 @@ TEST_CASE("Fases: as listas de nomes validos") {
 
     CHECK(NomeDeFaseExiste("StateOne"));
     CHECK(NomeDeFaseExiste("StateFinal"));
-    // As fases a mais existem para quem tem mais de tres (o Lucas Ferreira tem sete e os creditos).
+    // As fases a mais existem para quem tem mais de tres (o Lucas Ferreira tem sete e os creditos, e doze e o laco na
+    // prova final do semestre).
     CHECK(NomeDeFaseExiste("StateFive"));
     CHECK(NomeDeFaseExiste("StateSeven"));
-    CHECK_FALSE(NomeDeFaseExiste("StateEight"));
+    CHECK(NomeDeFaseExiste("StateTwelve"));
+    CHECK_FALSE(NomeDeFaseExiste("StateThirteen"));
     CHECK_FALSE(NomeDeFaseExiste("statefive"));
 }
 

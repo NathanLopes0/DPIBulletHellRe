@@ -39,7 +39,7 @@ namespace {
 
     class Rejeita final : public Poder {
     public:
-        explicit Rejeita(Campo& campo) : mCarimbo(campo) {}
+        explicit Rejeita(Campo& campo) : mCarimbo(campo) { campo.EmVolta(kAnel + kEstado); }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);

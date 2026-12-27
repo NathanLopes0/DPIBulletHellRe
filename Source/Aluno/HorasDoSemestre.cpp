@@ -55,6 +55,10 @@ Nivel Tabela::De(const Melhoria m, const int nivel) const {
 }
 
 int DaProva(const Tabela& tabela, const int prova, const float nota) {
+    if (!tabela.Vazia() && prova == static_cast<int>(tabela.porProva.size())) {
+        if (nota <= Nota::kNotaMinima) return 0;
+        return nota >= Nota::kNotaAprovacao ? tabela.daFinal.aprovada : tabela.daFinal.reprovada;
+    }
     if (prova < 0 || prova >= static_cast<int>(tabela.porProva.size()) || nota <= Nota::kNotaMinima) return 0;
     if (nota < Nota::kNotaAprovacao) return tabela.reprovada;
     int daNota = 0;

@@ -46,7 +46,11 @@ namespace {
     class Swap final : public Poder {
     public:
         explicit Swap(Campo& campo)
-            : mContador(campo.Texto(17, 30)), mColuna(campo.aEsquerda.Colar(2.0f * kDiscoX + 5.0f)), mVistos(Raspao::kMemoria) {
+            : mContador(campo.Texto(17, 30)),
+              mLugar(campo.Reservar(Campo::Lado::AEsquerda, 2.0f * kDiscoX + 5.0f, 2.0f * kDiscoY, Campo::Vez::Colado)),
+              mVistos(Raspao::kMemoria) {
+            // O disco mora no pe do campo: com o aluno la em cima, ele fica, e so anda para os lados com ele.
+            campo.DesenhaLonge();
             mContador->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -77,7 +81,8 @@ namespace {
         void Desenhar(Campo& campo) override {
             // Desenhado por fora das estrelas do bolso, na coluna dele; as Duvidas saem de onde sempre sairam
             // (Disco).
-            const Vector2 disco = Disco(campo, std::max(kAoLado, campo.aEsquerda.Pe(mColuna) + kDiscoX));
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            const Vector2 disco = Disco(campo, lugar ? campo.Centro().x - lugar->x + kDiscoX : kAoLado);
             DrawLinhasComponent& l = campo.Linhas();
             // O risco de cada um encolhendo ate o disco.
             for (const Risco& r : mRiscos) {
@@ -158,7 +163,7 @@ namespace {
         }
 
         DrawTextComponent* mContador = nullptr;
-        int mColuna = 0;
+        Campo::Reserva mLugar;
         S::Disco mDisco;
         Acerto::Memoria mVistos;
         std::vector<Risco> mRiscos;

@@ -68,6 +68,11 @@ void Ferreira::AtualizarCreditos(const float te, const float deltaTime) {
     if (!DentroDoCampo(GetPosition(), 60.0f)) SetPosition(Vector2(c.x + c.w + 60.0f, c.y + 84.0f));
     mAlvo = Vector2(c.x + c.w - 96.0f, c.y + 84.0f);
     mSemLevarTiro = true;
+    if (mBugDesde >= 0.0f) {
+        // Os creditos ja sairam da tela: so a linha dos bugs.
+        MostrarOBug(te);
+        return;
+    }
 
     // As linhas sobem juntas; cada uma vira letras quando entra no campo.
     if (mCreditos.size() != kCreditos.size()) mCreditos.assign(kCreditos.size(), LinhaDeCredito{});
@@ -125,6 +130,106 @@ void Ferreira::AtualizarCreditos(const float te, const float deltaTime) {
     }
     AtualizarConfete(deltaTime);
     AcenderAsLetras();
+    if (mSuprema) {
+        DerrubarAsLetras(te);
+        MostrarOBug(te);
+    }
+}
+
+void Ferreira::DerrubarAsLetras(const float te) {
+    using namespace Lancamento;
+    const SDL_FRect c = Campo();
+    const Degrau& g = mDegrauDoLancamento;
+    if (mBugDesde >= 0.0f) return;
+    if (te >= kComecamACair && te >= mProximaQueda) {
+        mProximaQueda = te + EntreQuedasEm(te, MotorDoJogo::kDuracaoDosCreditos, g);
+        // Uma das apagadas que estao acima de quem joga, e nao longe demais dele no x.
+        const Vector2 alvo = PosicaoDoAluno();
+        std::vector<std::pair<size_t, size_t>> podem;
+        for (size_t i = 0; i < mCreditos.size(); ++i) {
+            const LinhaDeCredito& l = mCreditos[i];
+            for (size_t j = 0; j < l.letras.size() && j < l.acesas.size(); ++j) {
+                if (!l.letras[j] || l.acesas[j]) continue;
+                const Vector2 onde = l.letras[j]->GetPosition();
+                if (onde.y < c.y + 20.0f || onde.y > alvo.y - kAcimaDoAluno || std::fabs(onde.x - alvo.x) > 420.0f) continue;
+                podem.emplace_back(i, j);
+            }
+        }
+        if (!podem.empty()) {
+            const auto [i, j] = podem[static_cast<size_t>(mSorteio.Inteiro(0, static_cast<int>(podem.size()) - 1))];
+            // Sai da linha dela: ninguem mais a acende.
+            BossProjectile*& p = mCreditos[i].letras[j];
+            Cara(p, CaraDaLetra(mCreditos[i].codigos[j], false));
+            mLetrasQueCaem.push_back(LetraQueCai{p, te + kAvisoDaLetra, false});
+            p = nullptr;
+        }
+    }
+    for (LetraQueCai& l : mLetrasQueCaem) {
+        if (!l.p) continue;
+        const Vector2 onde = l.p->GetPosition();
+        if (!l.solta) {
+            // Pisca, com o traco de para onde ela vai cair.
+            const Vector2 falta = PosicaoDoAluno() - onde;
+            const Vector2 rumo = falta * (1.0f / std::max(1.0f, falta.Length()));
+            if (Aceso(te, 0.09f)) Circulo(onde, 17.0f, kPerigo, 12);
+            Seta(onde + rumo * 20.0f, onde + rumo * 62.0f, kPerigo);
+            if (te < l.em) continue;
+            l.solta = true;
+            l.p->DefinirEnfeite(false);
+            Andar(l.p, rumo * g.velocidadeDaQueda);
+            SomDoDisparo();
+            continue;
+        }
+        l.p->RenovarTempoDeVida();
+        Circulo(onde, 15.0f, kPerigo, 12);
+        if (!DentroDoCampo(onde, 30.0f)) Matar(l.p);
+    }
+}
+
+void Ferreira::MostrarOBug(const float te) {
+    using namespace Lancamento;
+    if (mBugDesde < 0.0f) {
+        // So quem ja passou ve o que os creditos escondem; sem a nota, eles seguem ate o fim.
+        if (te < MotorDoJogo::kDuracaoDosCreditos - kSegundosDoBug || Nota() < MotorDoJogo::NotaMinimaNoFimDe(mFase)) return;
+        mBugDesde = te;
+        for (LinhaDeCredito& l : mCreditos) MatarTodos(l.letras);
+        for (LetraQueCai& l : mLetrasQueCaem) Matar(l.p);
+        mConfete.clear();
+        mCreditosParados = false;
+        TocarSom("toque.wav");
+    }
+    const SDL_FRect c = Campo();
+    const Vector2 meio(c.x + c.w / 2.0f, c.y + c.h * 0.46f);
+    const bool corrigido = te - mBugDesde >= kCorrigeOBug;
+    if (mLinhaDoBug.empty() || corrigido != mBugCorrigido) {
+        if (corrigido) {
+            mGlitch = JogosDigitais::kGlitch;
+            TocarSom("branco.wav");
+        }
+        mBugCorrigido = corrigido;
+        MatarTodos(mLinhaDoBug);
+        mLinhaDoBug.clear();
+        const std::vector<char32_t> letras = Letras(corrigido ? kComUmBug : kSemBugs);
+        const int n = static_cast<int>(letras.size());
+        for (int j = 0; j < n; ++j) {
+            // O numero que mudou acende sozinho.
+            const std::string cara = CaraDaLetra(letras[static_cast<size_t>(j)], corrigido && j == n - 1);
+            if (cara.empty()) continue;
+            BossProjectile* p = Peca(kGatilhoDaLetra, Vector2(XDaLetra(j, n, meio.x), meio.y), cara);
+            if (!p) continue;
+            p->DefinirEnfeite(true);
+            mLinhaDoBug.push_back(p);
+        }
+    }
+    for (BossProjectile* p : mLinhaDoBug) {
+        if (p) p->RenovarTempoDeVida();
+    }
+    // O cursor de quem edita, no fim da linha, e o ponto que treme cada vez mais.
+    if (!mLinhaDoBug.empty() && mLinhaDoBug.back()) {
+        const Vector2 fim = mLinhaDoBug.back()->GetPosition();
+        if (Aceso(te, 0.22f)) Preencher(fim + Vector2(16.0f, -13.0f), fim + Vector2(19.0f, 13.0f), corrigido ? kPerigo : kGuia);
+        if (corrigido) Circulo(fim, 20.0f + 3.0f * Math::Sin(mRelogio * 22.0f), kPerigo, 16);
+    }
 }
 
 void Ferreira::AcenderAsLetras() {
@@ -147,7 +252,7 @@ void Ferreira::AcenderAsLetras() {
                 ++mLetrasAcesas;
                 Cara(p, CaraDaLetra(l.codigos[j], true));
                 b->Faiscar(p->GetPosition(), Hud::Faisca::Coleta);
-                b->Conquistar(kPremioPorLetra);
+                b->Conquistar(mDegrauDoLancamento.premio);
                 tiro->Gastar();
                 gastou = true;
             }
@@ -168,7 +273,7 @@ void Ferreira::AcenderAsLetras() {
                 ++mLetrasAcesas;
                 Cara(p, CaraDaLetra(l.codigos[j], true));
                 b->Faiscar(p->GetPosition(), Hud::Faisca::Coleta);
-                b->Conquistar(kPremioPorLetra);
+                b->Conquistar(mDegrauDoLancamento.premio);
                 b->AcendeuComOFio(p->GetPosition());
             }
         }
@@ -178,7 +283,7 @@ void Ferreira::AcenderAsLetras() {
 // ---- O piloto da simulacao ----
 
 std::optional<float> Ferreira::MiraDoPiloto(const Vector2 aluno) const {
-    if (mFase != Lancamento::kFase) return std::nullopt;
+    if (mFase != FaseDosCreditos()) return std::nullopt;
     // Os creditos: a letra apagada mais perto, no x.
     std::optional<float> melhor;
     for (const LinhaDeCredito& l : mCreditos) {

@@ -46,7 +46,7 @@ void RelogioDaFase::Seguir(const Boss& chefe, const float restante) {
     const auto largura = desenho->GetSpriteWidth();
     const auto altura = desenho->GetSpriteHeight();
 
-    const float dx = static_cast<float>(largura) / 2.5f;
+    const float dx = static_cast<float>(largura) / 2.5f + chefe.FolgaDoRelogio();
     const float dy = static_cast<float>(altura) / 4.f;
     mCapsula->SetPosition(Vector2(posicao.x + dx, posicao.y - dy));
     mRelogio->SetPosition(mCapsula->GetPosition() + Vector2(kLarguraDaAmpulheta / 2.0f, static_cast<float>(altura) / 1.4f + 6.0f));

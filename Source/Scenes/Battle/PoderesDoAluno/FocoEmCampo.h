@@ -29,7 +29,7 @@ namespace PoderesDoAluno {
     /// O molde deles: o que cada um conta com o foco segurado, e o que faz na hora em que o aluno o solta.
     class PoderDoFoco : public Poder {
     public:
-        explicit PoderDoFoco(const Campo& campo) : mCarimbo(campo) {}
+        explicit PoderDoFoco(Campo& campo) : mCarimbo(campo) {}
 
         void Atualizar(Campo& campo, float deltaTime) final;
         void AcelerarNoFoco(const float vezes) final { mRapidez = vezes; }

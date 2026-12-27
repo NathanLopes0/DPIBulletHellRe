@@ -27,7 +27,7 @@ namespace {
 
     class Redirecionado final : public Poder {
     public:
-        explicit Redirecionado(Campo& campo) : mCarimbo(campo) {}
+        explicit Redirecionado(Campo& campo) : mCarimbo(campo) { campo.EmVolta(kAlcance); }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);

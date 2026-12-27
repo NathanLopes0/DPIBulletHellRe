@@ -123,6 +123,9 @@ do jogo usa ~2,5 GB (na do semestre, com a janela pequena, 0,3), então no máxi
 - `Ferramentas/parado-reprova.sh` confere que o piloto parado não aprova com ninguém.
 - `Ferramentas/semestre-inteiro.sh` joga as oito provas seguidas, com as telas entre elas,
   sozinho e em dupla (~13 min no GitHub); só confere que o semestre chega ao fim.
+- `Ferramentas/desenhos-no-lugar.sh` (~2 min) confere que nenhum poder do semestre desenha por
+  cima de outro nem longe do aluno. Poder novo que desenha perto do aluno reserva o lugar com
+  `Campo::Reservar` ou declara a figura (`EmVolta`, `Livrar`, `DesenhaLonge`).
 - O CI roda a suíte, os testes do classificador, os sanitizers e o que
   `Ferramentas/batalhas-afetadas.py` escolhe nas duas linhas de base. Uma branch de passo
   compara com a `feat/modo-semestre`; um push nela, com o commit de antes do push (só o que

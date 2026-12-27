@@ -67,19 +67,8 @@ float DrawTextComponent::LarguraNatural() const
     return static_cast<float>(w) / mEscala;
 }
 
-void DrawTextComponent::Draw(SDL_Renderer *renderer)
+Vector2 DrawTextComponent::Ocupa() const
 {
-    if (!IsVisible()) return;
-
-    // A tela mudou de tamanho: o texto e desenhado de novo, nitido no tamanho novo.
-    const float escalaDaTela = EscalaDaTela(renderer);
-    if (std::fabs(escalaDaTela - mEscala) > 0.001f) {
-        mEscala = escalaDaTela;
-        Redesenhar();
-    }
-
-    const Vector2 pos = mOwner->GetPosition();
-
     auto largura = static_cast<float>(mWidth);
     auto altura = static_cast<float>(mHeight);
 
@@ -99,11 +88,28 @@ void DrawTextComponent::Draw(SDL_Renderer *renderer)
             altura  = h * encolhe;
         }
     }
+    return Vector2(largura, altura);
+}
+
+void DrawTextComponent::Draw(SDL_Renderer *renderer)
+{
+    if (!IsVisible()) return;
+
+    // A tela mudou de tamanho: o texto e desenhado de novo, nitido no tamanho novo.
+    const float escalaDaTela = EscalaDaTela(renderer);
+    if (std::fabs(escalaDaTela - mEscala) > 0.001f) {
+        mEscala = escalaDaTela;
+        Redesenhar();
+    }
+
+    const Vector2 pos = mOwner->GetPosition();
+
+    const Vector2 ocupa = Ocupa();
 
     // O canto cai num pixel inteiro da tela: no tamanho natural, cada pixel da textura e um da tela.
     const auto noPixel = [this](const float v) { return std::round(v * mEscala) / mEscala; };
-    const float esquerda = mAEsquerda ? pos.x - static_cast<float>(mWidth) / 2.0f : pos.x - largura / 2.0f;
-    const SDL_FRect renderQuad = {noPixel(esquerda), noPixel(pos.y - altura / 2.0f), largura, altura};
+    const float esquerda = mAEsquerda ? pos.x - static_cast<float>(mWidth) / 2.0f : pos.x - ocupa.x / 2.0f;
+    const SDL_FRect renderQuad = {noPixel(esquerda), noPixel(pos.y - ocupa.y / 2.0f), ocupa.x, ocupa.y};
 
     SDL_RenderCopyExF(renderer, mTextSurface, nullptr, &renderQuad, 0.0, nullptr, SDL_FLIP_NONE);
 }

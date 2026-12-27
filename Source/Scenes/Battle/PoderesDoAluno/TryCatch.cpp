@@ -25,6 +25,8 @@ namespace {
     constexpr float kMeia = 34.0f;
     constexpr float kAba = 9.0f;
     constexpr float kTraco = 3.0f;
+    /// A altura do "try" (px).
+    constexpr float kRotulo = 18.0f;
     /// Ao capturar, as chaves se fecham no aluno neste tempo (s), num clarao (px).
     constexpr float kFecha = 0.45f;
     constexpr float kClarao = 74.0f;
@@ -41,7 +43,9 @@ namespace {
 
     class TryCatch final : public Poder {
     public:
-        explicit TryCatch(Campo& campo) : mCarimbo(campo), mTry(campo.Texto(17, 50)) {
+        explicit TryCatch(Campo& campo) : mCarimbo(campo), mTry(campo.Texto(17, 50)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, 32.0f, kRotulo, Campo::Vez::SoAoAgir)) {
+            campo.EmVolta(kLado + kAba);
             mTry->SetText("try");
             mTry->SetColor(ParaVector3(campo.Cor()));
         }
@@ -75,7 +79,8 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             const bool aberto = Aberto();
-            mTry->SetIsVisible(aberto);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            mTry->SetIsVisible(aberto && lugar);
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
             if (mDesdeOCatch < kFecha) {
@@ -89,7 +94,7 @@ namespace {
             const SDL_Color cor = campo.Cor(230);
             Chave(l, c.x - kLado, c.y, 1.0f, cor);
             Chave(l, c.x + kLado, c.y, -1.0f, cor);
-            mTry->GetOwner()->SetPosition(c + Vector2(-kLado - 20.0f, -kMeia - 4.0f));
+            if (lugar) mTry->GetOwner()->SetPosition(*lugar - Vector2(0.0f, 0.5f * kRotulo));
         }
 
         /// Enchendo ate o proximo bloco; aceso enquanto ele esta aberto. Capturado, ele fecha antes.
@@ -106,6 +111,7 @@ namespace {
 
         Carimbo mCarimbo;
         DrawTextComponent* mTry = nullptr;
+        Campo::Reserva mLugar;
         int mVezes = 0;
         bool mCapturou = false;
         /// Ha quanto tempo (s) capturou o ultimo.

@@ -33,6 +33,7 @@ namespace {
     class Fork final : public Poder {
     public:
         explicit Fork(Campo& campo) : mCarimbo(campo), mPid(campo.Texto(13, 60)) {
+            campo.DesenhaLonge();
             mPid->SetColor(ParaVector3(campo.Cor()));
         }
 

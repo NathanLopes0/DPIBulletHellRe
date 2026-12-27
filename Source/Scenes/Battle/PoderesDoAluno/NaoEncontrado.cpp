@@ -43,7 +43,9 @@ namespace {
     class NaoEncontrado final : public Poder {
     public:
         explicit NaoEncontrado(Campo& campo)
-            : mCarimbo(campo), m404(campo.Texto(22, 70)), mAndar(campo.andares.Reservar(kRotulo, false)) {
+            : mCarimbo(campo), m404(campo.Texto(22, 70)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, 50.0f, kRotulo, Campo::Vez::SoAoAgir)) {
+            campo.EmVolta(kVazio);
             m404->SetText("404");
             m404->SetColor(ParaVector3(campo.Cor()));
         }
@@ -95,7 +97,8 @@ namespace {
                 Interrogacao(l, p.onde, ComAlfa(kBranco, 1.0f - u));
             }
             const bool fora = kRitmo.Agindo(Agora()) && mVezes > 0;
-            m404->SetIsVisible(fora);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            m404->SetIsVisible(fora && lugar);
             if (!fora) return;
             // O aluno so em contorno, no meio do lugar vazio, e o 404 em cima.
             const Vector2 c = campo.Centro();
@@ -108,7 +111,7 @@ namespace {
                 Grossa(l, c + Vector2(Math::Cos(a0), Math::Sin(a0)) * kVazio,
                        c + Vector2(Math::Cos(a1), Math::Sin(a1)) * kVazio, 2.5f, campo.Cor(210));
             }
-            m404->GetOwner()->SetPosition(c - Vector2(0.0f, campo.andares.Pe(mAndar) + 0.5f * kRotulo));
+            if (lugar) m404->GetOwner()->SetPosition(*lugar - Vector2(0.0f, 0.5f * kRotulo));
         }
 
         [[nodiscard]] Aprendizados::Recarga Recarga(const Campo& /*campo*/) const override {
@@ -120,7 +123,7 @@ namespace {
     private:
         Carimbo mCarimbo;
         DrawTextComponent* m404 = nullptr;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         int mVezes = 0;
         int mUtilNaVez = 0;
         struct Passou {

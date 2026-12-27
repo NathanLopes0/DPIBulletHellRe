@@ -167,10 +167,15 @@ public:
     [[nodiscard]] virtual std::string AnimacaoPropria() const { return {}; }
     [[nodiscard]] virtual float RitmoProprio() const { return 8.0f; }
 
+    /// Quantos px o relogio da fase (RelogioDaFase) fica mais para fora: o corpo que e maior que o desenho.
+    [[nodiscard]] virtual float FolgaDoRelogio() const { return 0.0f; }
+
     // ---- O escudo ----
 
     /// O padrao e sim.
     [[nodiscard]] virtual bool AceitaDano() const { return true; }
+    /// Se encostar no corpo dele machuca agora. O padrao e sim.
+    [[nodiscard]] virtual bool Esbarra() const { return true; }
     /// Quanto do ganho de sempre (Nota::kGanhoPorAcerto) cada acerto nele paga. As fases do Lucas
     /// Ferreira duram o dobro: o acerto vale pouco mais que a metade, e a nota anda no ritmo das outras.
     [[nodiscard]] virtual float FatorDoGanho() const { return 1.0f; }
@@ -186,6 +191,8 @@ public:
     /// A fase em cujo fim a nota decide (Nota::AposTerceiraFase): a terceira, para quase todos; o
     /// Lucas Ferreira tem sete, e as fases extras (FasesExtras.h) entram antes da decisao.
     [[nodiscard]] virtual const char* UltimaFaseRegular() const;
+    /// A nota sem a qual a luta acaba, reprovada, no fim da fase 'fase'. Zero, o padrao: a luta segue.
+    [[nodiscard]] virtual float NotaMinimaNoFimDe(const std::string& /*fase*/) const { return 0.0f; }
     /// Quanto do bonus de fase limpa (Nota::kBonusDeFaseLimpa) a fase 'fase' paga. Quem tem mais
     /// fases paga menos em cada uma, para o bonus da luta inteira ser o mesmo.
     [[nodiscard]] virtual float FatorDaFaseLimpa(const std::string& fase) const;

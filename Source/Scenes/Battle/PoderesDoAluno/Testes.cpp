@@ -44,7 +44,10 @@ namespace {
 
     class Testes final : public Poder {
     public:
-        explicit Testes(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(2.0f * kMeia + 5.0f, true)) {}
+        explicit Testes(Campo& campo)
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kEntre * static_cast<float>(T::kMaximo), 2.0f * kMeia + 5.0f,
+                                    Campo::Vez::Sempre)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -78,8 +81,9 @@ namespace {
         void Desenhar(Campo& campo) override {
             const int quebrado = mQuebrou >= 0.0f ? 1 : 0;
             const int mostra = std::min(T::kMaximo, mSuite.passando + quebrado);
-            const Vector2 c = campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar) + kMeia);
-            for (int k = 0; k < mostra; ++k) {
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            const Vector2 c = lugar.value_or(campo.Centro()) - Vector2(0.0f, kMeia);
+            for (int k = 0; lugar && k < mostra; ++k) {
                 const bool x = quebrado && k == mostra - 1;
                 const float dx = kEntre * (static_cast<float>(k) - static_cast<float>(mostra - 1) / 2.0f);
                 Marcar(campo.Linhas(), c + Vector2(dx, 0.0f), x, x ? kVermelho : campo.Cor());
@@ -96,7 +100,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         T::Suite mSuite;
         float mUltimo = 0.0f;
         float mQuebrou = -1.0f;

@@ -12,6 +12,7 @@
 #include <fstream>
 #include <map>
 #include <array>
+#include <numeric>
 #include <set>
 #include <sstream>
 #include <string>
@@ -77,6 +78,7 @@
 #include "../Source/Attacks/Simplex.h"
 #include "../Source/Attacks/Tipos.h"
 #include "../Source/Attacks/JogosDigitais.h"
+#include "../Source/Attacks/MotorDoJogo.h"
 #include <regex>
 #include "../Source/Attacks/PastaDoChefe.h"
 #include "../Source/Curso/MapaDaGrade.h"
@@ -149,6 +151,13 @@ namespace {
     /// As fases extras do semestre de um chefe (fases-semestre.json); vazia se ele nao tem o arquivo.
     FasesLidas FasesExtrasDoChefe(const std::string& chefe) {
         const std::string arquivo = PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFasesExtras);
+        if (!std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/" + arquivo)) return {};
+        return LerFases(LerArquivo(arquivo));
+    }
+
+    /// As fases da prova final do semestre de um chefe (fases-final.json); vazia se ele nao tem o arquivo.
+    FasesLidas FasesDaFinalDoChefe(const std::string& chefe) {
+        const std::string arquivo = PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFasesDaFinal);
         if (!std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/" + arquivo)) return {};
         return LerFases(LerArquivo(arquivo));
     }
@@ -276,11 +285,12 @@ TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     std::set<std::string> pedidas{Materias::kMusicaPadrao, Materias::kMusicaDaSelecao};
     for (const Materias::Materia& m : materias.materias) pedidas.insert(Materias::MusicaDaBatalha(&m, {}).arquivo);
-    for (const Semestre::Etapa& e : Semestre::LerRegras(LerArquivo("semestre.json"), materias).etapas) {
-        pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica).arquivo);
-    }
-    // A da selecao, a de sempre, a das provas dificeis, a da ultima do semestre, a do TCC e a da secreta.
-    CHECK(pedidas.size() == 6);
+    const Semestre::Regras semestre = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    for (const Semestre::Etapa& e : semestre.etapas) pedidas.insert(Materias::MusicaDaBatalha(nullptr, e.musica).arquivo);
+    pedidas.insert(semestre.aFinal.etapa.musica.arquivo);
+    // A da selecao, a de sempre, a das provas dificeis, a da ultima do semestre, a da prova final, a do TCC e a da
+    // secreta.
+    CHECK(pedidas.size() == 7);
     for (const std::string& musica : pedidas) {
         INFO(musica);
         CHECK(std::filesystem::exists(std::string(DPI_ASSETS_DIR) + "/Sounds/" + musica));
@@ -328,6 +338,79 @@ TEST_CASE("Dados: cada parte da musica de uma materia comeca com uma fase da lut
         ConferirAsPartes(m.musica, FasesDoChefe(m.chefe).fases);
     }
     CHECK(comMusica == 2);   // o TCC e a secreta
+}
+
+TEST_CASE("Dados: a prova final do semestre e a INF 216, com as fases dela, e cada parte da musica comeca com uma") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    const Semestre::Regras regras = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
+    REQUIRE(regras.aFinal.Existe());
+    CHECK(materias.CodigoDe(regras.aFinal.materia) == "INF216");
+    // E a mais apertada do semestre, e nenhuma prova rende tanto quanto ela.
+    for (const Semestre::Etapa& e : regras.etapas) CHECK(regras.aFinal.etapa.aperto >= e.aperto);
+    CHECK(regras.aFinal.etapa.nivel == Dificuldade::Nivel::Dificil);
+    CHECK(regras.horas.daFinal.aprovada > std::accumulate(regras.horas.porProva.begin(), regras.horas.porProva.end(), 0));
+
+    const std::string& chefe = materias.materias[static_cast<std::size_t>(regras.aFinal.materia)].chefe;
+    for (const std::string& c : Chefes()) {
+        CAPTURE(c);
+        CHECK(FasesDaFinalDoChefe(c).fases.empty() == (c != chefe));
+    }
+    REQUIRE(regras.aFinal.etapa.musica.porFase);
+    ConferirAsPartes(regras.aFinal.etapa.musica.arquivo, FasesDaFinalDoChefe(chefe).fases);
+}
+
+TEST_CASE("Dados: as fases da prova final do semestre - as sete provas de sempre, os creditos e o motor do jogo") {
+    using namespace MotorDoJogo;
+    const auto lidas = FasesDaFinalDoChefe("ferreira");
+    CHECK_MESSAGE(lidas.problemas.empty(), "problemas em ferreira/fases-final.json:" << Juntar(lidas.problemas));
+    const auto transicoes = ValidarTransicoes(lidas.fases, "ferreira");
+    CHECK_MESSAGE(transicoes.empty(), "transicoes da prova final:" << Juntar(transicoes));
+    std::map<std::string, DescricaoDeFase> fases, deSempre;
+    for (const auto& f : lidas.fases) fases[f.nome] = f;
+    for (const auto& f : FasesDoChefe("ferreira").fases) deSempre[f.nome] = f;
+
+    // Uma depois da outra, sem parar na setima como na de sempre, e com as duracoes da camada pura.
+    const std::vector<std::string> ordem = {"StateOne", "StateTwo", "StateThree", "StateFour", "StateFive", "StateSix",
+                                            "StateSeven", kFaseDosCreditos, kFaseDaQueda, kFaseDaEntrada, kFaseDaAtualizacao,
+                                            kFaseDoDesenho, kFaseDoLaco};
+    REQUIRE(fases.size() == ordem.size());
+    const auto gatilhos = [](const DescricaoDeFase& f) {
+        std::multiset<std::string> g;
+        for (const auto& a : f.ataques) g.insert(a.gatilho + "/" + a.projetil);
+        return g;
+    };
+    std::set<std::string> anuncios;
+    for (std::size_t k = 0; k < ordem.size(); ++k) {
+        CAPTURE(ordem[k]);
+        REQUIRE(fases.count(ordem[k]) == 1);
+        const DescricaoDeFase& f = fases[ordem[k]];
+        CHECK(f.proximo == ordem[(k + 1) % ordem.size()]);
+        CHECK(f.duracao == doctest::Approx(DuracaoDa(ordem[k])));
+        CHECK_FALSE(f.anuncio.empty());
+        CHECK(anuncios.insert(f.anuncio).second);
+        // As sete provas puxam os mesmos gatilhos, com os mesmos projeteis: so muda o que o Ferreira faz com eles.
+        if (k < 7) CHECK(gatilhos(f) == gatilhos(deSempre[ordem[k]]));
+        // Na dupla, o fio tem o que desfazer; nos creditos ele acende as letras, e na queda nao ha tiro.
+        const bool comFio = std::any_of(f.ataques.begin(), f.ataques.end(), [](const auto& a) { return a.fio > 0; });
+        CHECK(comFio == (ordem[k] != kFaseDosCreditos && ordem[k] != kFaseDaQueda));
+    }
+
+    // O motor: o que cada ato puxa esta na fase dele, e nada mais; e cada cara que ele poe existe.
+    const std::multiset<std::string> pixel{"pixel/Motor", "alca/Motor", "lixo/Motor"}, quadro{"quadro/Quadro"}, foton{"foton/Motor"},
+        laco{"alca/Motor", "lixo/Motor", "quadro/Quadro", "foton/Motor"};
+    CHECK(gatilhos(fases[kFaseDaEntrada]) == pixel);
+    CHECK(gatilhos(fases[kFaseDaAtualizacao]) == quadro);
+    CHECK(gatilhos(fases[kFaseDoDesenho]) == foton);
+    CHECK(gatilhos(fases[kFaseDoLaco]) == laco);
+    const auto& tipos = ProjeteisDoChefe("ferreira").projeteis;
+    for (const auto& [tipo, cara] : std::vector<std::pair<std::string, std::string>>{
+             {"Motor", "Pixel"}, {"Motor", "Alca"}, {"Motor", "Foton"}, {"Motor", "Lixo"}, {"Quadro", "Quadro"}}) {
+        CAPTURE(tipo);
+        CAPTURE(cara);
+        REQUIRE(tipos.count(tipo) == 1);
+        const auto& animacoes = tipos.at(tipo).animacoes;
+        CHECK(std::any_of(animacoes.begin(), animacoes.end(), [&](const auto& a) { return a.nome == cara; }));
+    }
 }
 
 TEST_CASE("Dados: a musica por fase do semestre serve a toda materia que pode cair na prova dela") {
@@ -1061,6 +1144,10 @@ TEST_CASE("Dados: todo projetil e todo conjunto de regras de um chefe e usado po
                 projeteis.insert(a.projetil);
                 if (!a.regrasNome.empty()) conjuntos.insert(a.regrasNome);
             }
+        }
+        // E as da prova final do semestre, que troca as de sempre pelas dela.
+        for (const auto& f : FasesDaFinalDoChefe(chefe).fases) {
+            for (const auto& a : f.ataques) projeteis.insert(a.projetil);
         }
         for (const auto& [nome, _] : ProjeteisDoChefe(chefe).projeteis) {
             CAPTURE(chefe);

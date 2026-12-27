@@ -13,6 +13,7 @@ namespace Materias {
     struct Materia;
     struct Musica;
 }
+struct FasesDaProva;
 
 /// Toca a musica da luta. A que a materia traz ("musica" no materias.json) e a da ultima prova do semestre
 /// ("musicaPorFase" no semestre.json) foram compostas para a luta, com uma parte para cada fase, e as duas andam
@@ -23,15 +24,16 @@ public:
     explicit MusicaDaBatalha(AudioSystem* audio) : mAudio(audio) {}
 
     /// Comeca a musica: a que a prova do semestre pede ('daProva'), a da materia ou a de sempre
-    /// (Materias::MusicaDaBatalha). 'fasesExtras': quantas o professor ganhou nela.
-    void Comecar(const Materias::Materia* materia, const Materias::Musica& daProva, int fasesExtras);
+    /// (Materias::MusicaDaBatalha). 'fases': as que o professor joga nela.
+    void Comecar(const Materias::Materia* materia, const Materias::Musica& daProva, const FasesDaProva& fases);
 
     void Pausar();
     void Retomar();
     /// Tira da pausa, do comeco: depois da marcha da formatura.
     void Recomecar();
     /// Vai para o ultimo acorde, que vem depois da ultima fase: a luta acabou, mesmo sem chegar a ela. E o da
-    /// formatura e o de quem passa na ultima prova do semestre.
+    /// formatura e o de quem passa na ultima prova do semestre. Se ela ja esta nele, segue: o motor do jogo o pede
+    /// antes, no break (FerreiraMotor.cpp).
     void TocarOUltimoAcorde();
 
     /// Comecou uma fase de 'duracao' s.
@@ -51,6 +53,7 @@ private:
     SoundHandle mMusica;
     bool mAcompanha = false;      ///< foi composta para esta luta
     double mUltimoAcorde = 0.0;   ///< em que segundo dela ele esta
+    bool mNoUltimoAcorde = false; ///< ja foi para ele
     PartesDaMusica mPartes;
     RitmoDaMusica mRitmo;
 };

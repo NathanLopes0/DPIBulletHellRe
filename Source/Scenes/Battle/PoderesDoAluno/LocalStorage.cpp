@@ -26,7 +26,9 @@ namespace {
     class LocalStorage final : public Poder {
     public:
         explicit LocalStorage(Campo& campo)
-            : mCarimbo(campo), mTexto(campo.Texto(16, 120)), mLidas(std::max(0, campo.aluno.PontosExtras())) {
+            : mCarimbo(campo), mTexto(campo.Texto(16, 120)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, 2.0f * kGaveta.x, 2.0f * kGaveta.y + kDesce, Campo::Vez::SoAoAgir)),
+              mLidas(std::max(0, campo.aluno.PontosExtras())) {
             // A fonte do placar tem as chaves; o par e o do que se guardou.
             mTexto->SetText("estrelas: " + std::to_string(mLidas));
             mTexto->SetColor(ParaVector3(campo.Cor()));
@@ -36,7 +38,7 @@ namespace {
             mCarimbo.Andar(deltaTime);
             if (mIdade < 0.0f) return;
             if (mIdade == 0.0f) {
-                mCarimbo.Bater("getItem()", Gaveta(campo) - Vector2(0.0f, kGaveta.y + 10.0f), kBranco);
+                mCarimbo.Bater("getItem()", campo.LugarDoCarimbo(), kBranco);
                 Agiu();
             }
             if ((mIdade += deltaTime) >= L::kMostra) mIdade = -1.0f;
@@ -49,10 +51,11 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            mTexto->SetIsVisible(mIdade >= 0.0f);
-            if (mIdade < 0.0f) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            mTexto->SetIsVisible(mIdade >= 0.0f && lugar);
+            if (mIdade < 0.0f || !lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 meio = Gaveta(campo);
+            const Vector2 meio = Gaveta(*lugar);
             const float alfa = std::min(1.0f, 3.0f * (1.0f - mIdade / L::kMostra));
             l.Preencher(meio - kGaveta, meio + kGaveta, ComAlfa(campo.Cor(60), alfa));
             Retangulo(l, meio - kGaveta, meio + kGaveta, ComAlfa(campo.Cor(220), alfa));
@@ -73,12 +76,14 @@ namespace {
         }
 
     private:
-        static Vector2 Gaveta(const Campo& campo) {
-            return campo.Centro() - Vector2(0.0f, campo.andares.Topo() + kDesce + kGaveta.y);
+        /// O meio da gaveta, no lugar dela.
+        static Vector2 Gaveta(const Vector2 lugar) {
+            return lugar - Vector2(0.0f, kDesce + kGaveta.y);
         }
 
         Carimbo mCarimbo;
         DrawTextComponent* mTexto = nullptr;
+        Campo::Reserva mLugar;
         int mLidas = 0;
         /// Ha quanto tempo a prova comecou (s); negativo depois da leitura.
         float mIdade = 0.0f;

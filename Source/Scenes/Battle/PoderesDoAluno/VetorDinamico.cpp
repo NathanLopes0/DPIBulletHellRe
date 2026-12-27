@@ -19,18 +19,14 @@ namespace {
 
     /// As casas do vetor, em cima do aluno: o lado de cada uma (px).
     constexpr float kCasa = 14.0f;
-    /// A copia do realloc(): quanto leva (s), e de quanto acima vem o vetor velho (px).
+    /// A copia do realloc(): por quanto tempo as casas novas ficam em branco (s).
     constexpr float kCopia = 0.7f;
-    constexpr float kSobe = 20.0f;
-    /// Ate onde vai a estrela do bolso que fica em cima do aluno (px do centro dele).
-    constexpr float kEstrelaEmCima = 62.0f;
 
     class VetorDinamico final : public Poder {
     public:
-        explicit VetorDinamico(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kCasa + 6.0f, true)) {
-            // A sexta estrela do bolso gira em cima do aluno (BattleHUD).
-            campo.andares.Livrar(kEstrelaEmCima);
-        }
+        explicit VetorDinamico(Campo& campo)
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kCasa * static_cast<float>(V::kMaximo), kCasa + 6.0f, Campo::Vez::Sempre)) {}
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -51,15 +47,13 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 c = campo.Centro();
-            const float y = c.y - campo.andares.Pe(mAndar) - kCasa;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (!lugar) return;
+            const Vector2 alto = *lugar - Vector2(0.0f, kCasa);
             const int estrelas = std::max(0, campo.aluno.PontosExtras());
             const float u = mCopiando < 0.0f ? 1.0f : mCopiando / kCopia;
-            Vetor(campo, Vector2(c.x, y), mCasas, estrelas, 1.0f, u < 1.0f ? mAntes : mCasas);
-            // O velho, em cima do novo, sumindo depois da copia.
-            if (u < 1.0f) Vetor(campo, Vector2(c.x, y - kSobe), mAntes, 0, 1.0f - u, mAntes);
-            if (u < 1.0f) l.Clarear(Vector2(c.x, y + 0.5f * kCasa), 50.0f, ComAlfa(campo.Cor(120), 1.0f - u));
+            Vetor(campo, alto, mCasas, estrelas, u < 1.0f ? mAntes : mCasas);
+            if (u < 1.0f) campo.Linhas().Clarear(alto + Vector2(0.0f, 0.5f * kCasa), 50.0f, ComAlfa(campo.Cor(120), 1.0f - u));
         }
 
         /// O bolso: quantas das casas possiveis estao cheias.
@@ -70,20 +64,19 @@ namespace {
 
     private:
         /// 'casas' em fila, centradas em 'meio.x', com 'estrelas' nas primeiras; as de 'novas' em diante, em branco.
-        static void Vetor(Campo& campo, const Vector2 meio, const int casas, const int estrelas, const float alfa,
-                          const int novas) {
+        static void Vetor(Campo& campo, const Vector2 meio, const int casas, const int estrelas, const int novas) {
             DrawLinhasComponent& l = campo.Linhas();
             const float x0 = meio.x - 0.5f * kCasa * static_cast<float>(casas);
             for (int k = 0; k < casas; ++k) {
                 const Vector2 de(x0 + kCasa * static_cast<float>(k), meio.y);
                 const Vector2 ate = de + Vector2(kCasa, kCasa);
-                Retangulo(l, de, ate, ComAlfa(k >= novas ? kBranco : campo.Cor(170), alfa));
-                if (k < estrelas) Estrela(l, (de + ate) * 0.5f, 5.5f, ComAlfa(kAmareloDaEstrela, alfa));
+                Retangulo(l, de, ate, k >= novas ? kBranco : campo.Cor(170));
+                if (k < estrelas) Estrela(l, (de + ate) * 0.5f, 5.5f, kAmareloDaEstrela);
             }
         }
 
         Carimbo mCarimbo;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         int mCasas = V::kCapacidade;
         int mAntes = V::kCapacidade;
         float mCopiando = -1.0f;

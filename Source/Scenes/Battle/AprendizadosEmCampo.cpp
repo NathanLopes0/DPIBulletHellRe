@@ -10,6 +10,7 @@
 #include "Battle.h"
 #include "MedidaDoSemestre.h"
 #include "PoderesDoAluno/Campo.h"
+#include "PoderesDoAluno/ConferenciaDosDesenhos.h"
 #include "PoderesDoAluno/FocoEmCampo.h"
 #include "PoderesDoAluno/RaspaoEmCampo.h"
 #include "PoderesDoAluno/SinaisEmCampo.h"
@@ -38,6 +39,9 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
         const std::string rotulo = "semestre, estrelas " + std::to_string(aluno.Quem());
         mCampo->estrelas.emplace(Variacao::Misturar(batalha.GetGame()->SementeDaProvaDoSemestre(), Variacao::Rotulo(rotulo)));
     }
+    if (batalha.GetGame()->ConfiguracaoDaSimulacao().conferirDesenhos) {
+        mConferencia = std::make_unique<PoderesDoAluno::ConferenciaDosDesenhos>();
+    }
     for (const Aprendizados::Id id : caderno.Itens()) {
         if (auto poder = PoderesDoAluno::Criar(id, *mCampo, caderno)) {
             const Aprendizados::Ritmo* ritmo = poder->SeuRitmo();
@@ -52,6 +56,7 @@ AprendizadosEmCampo::AprendizadosEmCampo(Battle& batalha, Player& aluno, const A
             mPoderes.push_back(std::move(poder));
             mIds.push_back(id);
             mChaves.push_back(Aprendizados::Da(id).chave);
+            if (mConferencia) mConferencia->Acrescentar(mChaves.back(), *mCampo);
         }
     }
     // Os combos (S12): cada um rege os poderes de materia da classe dele, para puxar as alavancas.
@@ -87,6 +92,7 @@ void AprendizadosEmCampo::Conectar(const Aprendizados::Conexoes::Descricao& d, P
     mSinais->Vigiar(*conexao, {Aprendizados::Da(d.a).tipo, Aprendizados::Da(d.b).tipo}, true, PoderesDoAluno::kDouradoDaConexao);
     mConexoes.push_back(std::move(conexao));
     mNomesDasConexoes.push_back(daDupla ? d.nome + " (dupla)" : d.nome);
+    if (mConferencia) mConferencia->Acrescentar(mNomesDasConexoes.back(), *mCampo);
 }
 
 void AprendizadosEmCampo::Ligar(AprendizadosEmCampo& um, AprendizadosEmCampo& outro) {
@@ -194,8 +200,14 @@ void AprendizadosEmCampo::AoFimDoQuadro(Battle& /*b*/) {
     mSinais->Desenhar(*mCampo);
     if (mFaixa) mFaixa->Desenhar(*mCampo);
     if (mVisor) mVisor->Desenhar(*mCampo);
-    for (const auto& poder : mPoderes) poder->Desenhar(*mCampo);
-    for (const auto& conexao : mConexoes) conexao->Desenhar(*mCampo);
+    size_t quantos = 0;
+    for (const auto* todos : {&mPoderes, &mConexoes}) {
+        for (const auto& poder : *todos) {
+            const DrawLinhasComponent::Marca marca = mCampo->Linhas().Marcar();
+            poder->Desenhar(*mCampo);
+            if (mConferencia) mConferencia->Desenhou(quantos++, *mCampo, marca);
+        }
+    }
 }
 
 void AprendizadosEmCampo::AoSerAcertado(Battle& /*b*/, const Player& aluno, const bool /*porUmTiro*/) {
