@@ -345,8 +345,9 @@ TEST_CASE("Dados: a prova final do semestre e a INF 216, com as fases dela, e ca
     const Semestre::Regras regras = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     REQUIRE(regras.aFinal.Existe());
     CHECK(materias.CodigoDe(regras.aFinal.materia) == "INF216");
-    // E a mais apertada do semestre, e nenhuma prova rende tanto quanto ela.
-    for (const Semestre::Etapa& e : regras.etapas) CHECK(regras.aFinal.etapa.aperto >= e.aperto);
+    // O aperto dela e so dela, abaixo do da oitava (7.17): o que a faz a mais dificil sao as fases. E nenhuma prova
+    // rende tanto quanto ela.
+    CHECK(regras.aFinal.etapa.aperto == 3);
     CHECK(regras.aFinal.etapa.nivel == Dificuldade::Nivel::Dificil);
     CHECK(regras.horas.daFinal.aprovada > std::accumulate(regras.horas.porProva.begin(), regras.horas.porProva.end(), 0));
 

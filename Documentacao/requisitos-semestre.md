@@ -3545,4 +3545,6 @@ com o caderno do piloto. Nenhuma melhoria comprada entra na conta. A nota média
   reprovava quem tem cartas (de 11 para 9).
 - **Sem melhoria, dá**: com as cartas do semestre, o piloto passa em 10 ou mais das 12 em toda prova.
 - **Sem carta nenhuma, a oitava já não passava antes** (0 de 12), e a sétima fica mais dura (de 7 para 4).
+- **A prova final fica no aperto 3**, abaixo do da oitava, por escolha do Nathan: o mesmo piloto, com todas as
+  melhorias, não passa nela em nenhuma das 12, com 3 ou com 4. O que a faz a mais difícil são as fases dela.
 - **O que a medida não diz**: 12 lutas por linha são poucas, e a oitava subir de 10 para 11 cabe no erro.
