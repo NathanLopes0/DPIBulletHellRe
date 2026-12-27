@@ -11,9 +11,9 @@ ombro ate onde a pose pede. Assim cada comando tem o gesto dele, o objeto na mao
     python3 Ferramentas/desenhar_ferreira.py --ver  # e uma prancha de conferencia, no scratchpad
 
 O desenho: o cabelo castanho-escuro e baguncado, com a franja para um lado; a barba cheia e escura,
-rente ao queixo; o headset gamer,
-preto com luz de neon; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
-um controle de videogame e o texto em cima; o jeans escuro.
+rente ao queixo; o fone auricular branco nas duas orelhas; a jaqueta acolchoada azul-marinho, aberta,
+com o forro azul na gola; a camiseta grafite com um controle de videogame e o texto em cima; o jeans
+escuro.
 
 A FOLHA (Assets/Teachers/DPIBHFerreiraAnimado.png/.json) tem quadros de 128x128, 8 por linha. Os 16
 primeiros sao os de todo professor, na ordem de PoseDoProfessor.h (Idle, Andando, Atacando,
@@ -67,9 +67,6 @@ JEANS, JEANS_SOMBRA = (46, 56, 80, 255), (32, 38, 58, 255)
 TENIS, TENIS_LUZ = (34, 34, 40, 255), (200, 200, 206, 255)
 BRANCO = (246, 246, 242, 255)
 VERMELHO = (226, 58, 66, 255)
-# O headset: o plastico preto, o metal e a luz (ciano, violeta e rosa).
-CONCHA, METAL = (22, 24, 34, 255), (92, 98, 122, 255)
-NEON = [(70, 235, 255, 255), (150, 100, 255, 255), (255, 80, 200, 255)]
 
 # As cores do confete dos creditos: vermelha a rosa.
 CONFETE = [(235, 70, 70, 255), (245, 140, 50, 255), (240, 210, 60, 255), (100, 210, 110, 255),
@@ -90,7 +87,7 @@ CABECA_ATE = 32     # as linhas da cabeca (com a barba e o pescoco): o que acena
 MECHAS = {
     #    0123456789012345678901234567890123
     3:  "............HH.....HH.............",
-    4:  "........HHHHHHHHHHHHHHHHHH........",
+    4:  "........HH.HHHHHH.HHHHH.HH........",
     5:  ".........HHHGGHHGGHHHGHHH.........",
     6:  ".......HHHGLGHHGGLGHHHGLGHHH......",
     7:  "......HHGGLGHHGGLGGHHHHGLGHHH.....",
@@ -149,45 +146,10 @@ def _rosto(g):
     dr.afina(g, (22, 31, 32, 43), range(0, 32))
 
 
-def _neon(y):
-    """A luz do headset na linha y: do ciano, no alto, ao violeta e ao rosa, embaixo."""
-    t = max(0.0, min(1.0, (y - 2) / 20.0)) * (len(NEON) - 1)
-    k = min(int(t), len(NEON) - 2)
-    return tuple(int(round(a + (b - a) * (t - k))) for a, b in zip(NEON[k], NEON[k + 1]))
-
-
-def _headset(g):
-    """O headset gamer: o arco preto com o fio de luz por fora, a almofada no alto e as conchas grandes,
-    com o anel de luz. Simetrico em volta de MEIO."""
-    def dois(x, y, cor):
-        g[y][x] = g[y][2 * MEIO - 1 - x] = cor
-
-    def alto(c):
-        return 2.0 + 11.0 * (1.0 - math.sqrt(max(0.0, 1.0 - ((31.5 - c) / 12.0) ** 2)))
-    for x in range(20, 32):
-        # de coluna em coluna o arco desce; a altura inteira do degrau e pintada, para nao abrir buraco
-        de, ate = int(round(alto(x))), int(round(alto(x - 1))) if x > 20 else 14
-        for y in range(de, max(de + 1, ate) + 1):
-            dois(x, y, _neon(y) if y < max(de + 1, ate) else CONCHA)
-            dois(x + 1 if x < 31 else x, y + 1, CONCHA)
-    for x in range(28, 32):
-        dois(x, 1, METAL)
-    concha = [
-        "..kkk",
-        ".kMMk",
-        "kMnnk",
-        "knkkn",
-        "knkkn",
-        "knkkn",
-        "knkkn",
-        "kMnnk",
-        ".kMMk",
-        "..kkk",
-    ]
-    for dy, linha in enumerate(concha):
-        for dx, ch in enumerate(linha):
-            if ch != ".":
-                dois(17 + dx, 13 + dy, _neon(13 + dy) if ch == "n" else {"k": CONCHA, "M": METAL}[ch])
+def _fones(g):
+    """O fone auricular branco, um em cada orelha."""
+    for x in (20, 2 * MEIO - 1 - 20):
+        g[18][x], g[19][x] = BRANCO, (170, 170, 176, 255)
 
 
 def _de_frente(g):
@@ -258,7 +220,7 @@ def corpo():
     # A cabeca do molde fica uma coluna a direita do meio do corpo.
     for y in range(0, 32):
         g[y] = g[y][1:] + [VAZIO]
-    _headset(g)
+    _fones(g)
     _roupa(g)
     return {(x, y): g[y][x] for y in range(64) for x in range(64) if g[y][x][3]}
 
