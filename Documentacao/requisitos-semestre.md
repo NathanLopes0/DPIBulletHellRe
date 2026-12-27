@@ -1087,8 +1087,11 @@ todo jogo tem, com a linha da vez acesa no fundo:
 
 - **A integridade**, a barra do alto: quem a zera passa para o ato seguinte antes do tempo, e ganha 3 pontos. Nenhum ato
   acaba antes de 60% dele. No laço ela só conta quanto falta para o `break`.
-- **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) tem uma parte para cada fase: trava nos picos de
-  `dt`, acelera e sobe um tom a cada volta do laço, e vai para o fim dela, em ré maior, quando o motor racha.
+- **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) é o remix da música da INF 216: as melodias dela, na
+  ordem das provas, com outra batida e outros sons (`Ferramentas/musicas/remix.py`). Tem uma parte para cada fase, e dentro
+  de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade, engasga com o
+  FPS, trava na queda e nos picos de `dt`, dá uma nota por passo do motor, sobe um tom a cada volta do laço e vai para o fim
+  dela, em ré maior, quando o motor racha. Quem muda um desses tempos muda o trecho dele e gera a música de novo.
 - **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
 
 **O que foi medido** (27/12/2026, piloto `segue`, `--imortal`, com todas as melhorias e o caderno do piloto que monta

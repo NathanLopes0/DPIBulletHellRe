@@ -51,14 +51,18 @@ class Musica:
     """
     A mesa de som: as faixas de uma musica, cada uma com o instrumento, o volume, o lado e o eco dela.
     'compassos': [(quantos, bpm)], na ordem - o andamento pode mudar, e o 'bpm' pode ser um par (de, ate)
-    para acelerar no caminho. 'suingue': quanto atrasa cada segunda semicolcheia, em partes dela.
+    para acelerar no caminho, ou a lista dos segundos de cada semicolcheia, para seguir um relogio que nao e o
+    da musica. 'suingue': quanto atrasa cada segunda semicolcheia, em partes dela.
     """
 
     def __init__(self, compassos, sobra=4.0, suingue=0.0):
         passos = []
         for quantos, bpm in compassos:
+            if isinstance(bpm, list):
+                passos.append(np.array(bpm))
+                continue
             de, ate = bpm if isinstance(bpm, tuple) else (bpm, bpm)
-            passos.append(15.0 / np.linspace(de, ate, quantos * PASSOS, endpoint=de == ate))
+            passos.append(15.0 / np.linspace(de, ate, round(quantos * PASSOS), endpoint=de == ate))
         passos = np.concatenate(passos)
         self.relogio = np.concatenate([[0.0], np.cumsum(passos)])
         self.relogio[1:-1:2] += suingue * passos[1::2]
@@ -73,9 +77,11 @@ class Musica:
         self._andamentos = []
         passo = 0
         for quantos, bpm in compassos:
+            if isinstance(bpm, list):
+                bpm = 15.0 * len(bpm) / sum(bpm)
             if not self._andamentos or self._andamentos[-1][1] != bpm:
                 self._andamentos.append((passo, bpm))
-            passo += quantos * PASSOS
+            passo += round(quantos * PASSOS)
 
     def segundos(self, passo):
         """Em que segundo cai um passo, tambem os quebrados e os de depois do fim."""
@@ -85,14 +91,14 @@ class Musica:
         i = int(passo)
         return self.relogio[i] + (passo - i) * (self.relogio[i + 1] - self.relogio[i])
 
-    def faixa(self, nome, instrumento, lufs, lado=0.0, eco=0.0, sala=0.0, cede=0.0, corte=(0.0, 0.0)):
+    def faixa(self, nome, instrumento, lufs, lado=0.0, eco=0.0, sala=0.0, cede=0.0, corte=(0.0, 0.0), folego=0.045):
         """
         Uma faixa nova. 'lufs': o volume dela enquanto toca; 'lado': de -1 (esquerda) a 1; 'eco' e 'sala':
-        quanto vai para cada um; 'cede': quanto ela abaixa a cada bumbo (0 a 1); 'corte': os Hz do
-        passa-faixa dela.
+        quanto vai para cada um; 'cede': quanto ela abaixa a cada bumbo (0 a 1), e 'folego', em quantos segundos
+        ela volta; 'corte': os Hz do passa-faixa dela.
         """
         self.faixas[nome] = dict(instrumento=instrumento, lufs=lufs, lado=lado, eco=eco, sala=sala, cede=cede,
-                                 corte=corte, som=np.zeros((self.total, 2), dtype=np.float32), ganhos=[])
+                                 corte=corte, folego=folego, som=np.zeros((self.total, 2), dtype=np.float32), ganhos=[])
         return nome
 
     def _somar(self, faixa, onde, som):
@@ -151,11 +157,11 @@ class Musica:
         a, b = (int(self.segundos(c * PASSOS) * TAXA) for c in (de, ate))
         self.faixas[nome]['ganhos'].append((a, b, do_db, ao_db))
 
-    def _abaixar(self, quanto):
-        """O ganho que cede a cada bumbo e volta em um decimo de segundo."""
+    def _abaixar(self, quanto, folego):
+        """O ganho que cede a cada bumbo e volta em um decimo de segundo, ou no 'folego' dela."""
         g = np.ones(self.total, dtype=np.float32)
-        t = np.arange(int(0.20 * TAXA)) / TAXA
-        vale = np.minimum(1.0, t / 0.004) * np.exp(-np.maximum(0, t - 0.03) / 0.045)
+        t = np.arange(int(0.20 * TAXA * max(1.0, folego / 0.045))) / TAXA
+        vale = np.minimum(1.0, t / 0.004) * np.exp(-np.maximum(0, t - 0.03) / folego)
         for onde, peso in self.bumbos:
             fim = min(self.total, onde + len(t))
             if fim > onde:
@@ -173,7 +179,7 @@ class Musica:
             som[a:b] *= (10 ** (np.linspace(de, ate, b - a) / 20)).astype(np.float32)[:, None]
         som *= np.array([min(1.0, 1.0 - faixa['lado']), min(1.0, 1.0 + faixa['lado'])], dtype=np.float32)
         if faixa['cede']:
-            som *= self._abaixar(faixa['cede'])
+            som *= self._abaixar(faixa['cede'], faixa['folego'])
         return som
 
     def mixar(self, eco=(3, 0.38, 3200.0), sala=1.1, relato=None):
