@@ -24,8 +24,8 @@ namespace QuadroDoSemestre {
 
     /// O titulo da faixa do modo, na tela de dificuldade: "MODO SEMESTRE" - ou, com um semestre guardado na prova
     /// 'prova' (1, 2, 3...) de 'quantas', "CONTINUAR O SEMESTRE: PROVA 4 DE 8". Zero, sem nenhum. Na prova final
-    /// ('aFinal'), "CONTINUAR O SEMESTRE: PROVA FINAL".
-    std::string DaFaixa(int prova, int quantas, bool aFinal = false);
+    /// ('aFinal'), "CONTINUAR O SEMESTRE: PROVA FINAL" - e, se o jogo fechou no meio dela ('perdida'), so falta o fim.
+    std::string DaFaixa(int prova, int quantas, bool aFinal = false, bool perdida = false);
 
     /// A linha de baixo do titulo: a materia da vez, "INF 250 - Organização de Computadores"; no fim, como acabou.
     std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& materias);

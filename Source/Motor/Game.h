@@ -148,7 +148,8 @@ public:
     bool ComecarSemestre(std::uint32_t semente);
     /// Guarda o semestre em curso no disco, para quem joga sair e continuar depois (SemestreGuardado.h). So a tela
     /// entre as provas o chama; comecar a prova ou trancar o apaga, para sair no meio de uma prova nao dar outra
-    /// chance. Falso, sem guardar, se alguem joga sem matricula.
+    /// chance. A prova final o deixa no disco, marcado: fechar o jogo nela e perde-la, e o semestre das outras oito ainda
+    /// tem de ir para a ficha. Falso, sem guardar, se alguem joga sem matricula.
     bool GuardarSemestre();
     /// O semestre em curso esta guardado como esta agora: da para sair sem o perder.
     [[nodiscard]] bool SemestreEstaGuardado() const { return mSemestreGuardado; }
@@ -157,9 +158,11 @@ public:
         int prova = 0;
         int quantas = 0;
         bool aFinal = false;   ///< e a prova final (Semestre::Andamento::NaFinal)
+        bool perdida = false;  ///< o jogo fechou no meio dela (SemestreGuardado::Dados::naLuta): so falta ver o fim
     };
     [[nodiscard]] std::optional<ProvaGuardada> SemestreParaContinuar() const;
-    /// Volta ao semestre guardado, do ponto em que ele parou. Falso se nao ha nenhum.
+    /// Volta ao semestre guardado, do ponto em que ele parou; o que parou no meio da prova final volta acabado, em
+    /// derrota. Falso se nao ha nenhum.
     bool ContinuarSemestre();
     /// As horas complementares do aluno 'quem' (HorasDoSemestre.h): as por gastar e as melhorias que elas
     /// compraram. As da ficha dele; as do visitante duram enquanto ele joga.
@@ -197,7 +200,7 @@ public:
     }
     /// Quantas horas complementares o semestre que acabou rendeu a cada aluno, sem as perdidas; zero antes do fim.
     [[nodiscard]] int HorasDoFimDoSemestre() const { return mHorasDoFimDoSemestre; }
-    /// Quantas a derrota na prova final levou de cada um (HorasDoSemestre::Perdidas).
+    /// Quantas a derrota na prova final levou (HorasDoSemestre::Perdidas), ou menos, se ninguem tinha tantas.
     [[nodiscard]] int HorasPerdidasNoSemestre() const { return mHorasPerdidas; }
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
     void IrParaAProvaDoSemestre();
@@ -584,6 +587,8 @@ private:
     std::optional<float> mNotaSubstituida;
     /// O guardado deixa de valer: a prova comecou, ou o semestre foi trancado.
     void EsquecerSemestreGuardado();
+    /// Escreve o semestre em curso no disco. 'naLuta': a prova final esta comecando (SemestreGuardado::Dados::naLuta).
+    bool GravarSemestre(bool naLuta) const;
     [[nodiscard]] std::vector<std::string> MatriculasEmJogo() const;
     /// Poe em jogo o semestre 'a', novo ou guardado, sem nada do que acabou antes.
     void PorEmJogo(Semestre::Andamento a, std::uint32_t semente, int sequencia);

@@ -73,7 +73,7 @@ void BotaoDasHoras::DesenharONeon(const bool noCursor) {
     QuadroGamer::Varredura(*mTubo, de, ate, mTempo);
     QuadroGamer::Fatias(*mTubo, de, ate, mTempo);
     if (noCursor) {
-        QuadroGamer::Mira(*mNeon, de - Vector2(16.0f, 16.0f), ate + Vector2(16.0f, 16.0f), 16.0f);
+        QuadroGamer::Mira(*mNeon, de - Vector2(11.0f, 11.0f), ate + Vector2(11.0f, 11.0f), 15.0f);
         QuadroGamer::Faiscas(*mNeon, de, ate, mTempo * 2.0f, 12);
     }
     // O nome treme no glitch, com as sombras de cada lado.

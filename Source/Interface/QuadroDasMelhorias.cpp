@@ -71,7 +71,7 @@ std::string Saldo(const int horas) { return EmHoras(horas) + " para gastar"; }
 std::string Botao(const std::vector<int>& saldos) { return "HORAS COMPLEMENTARES: " + DeCadaUm(saldos); }
 
 std::string DaProva(const int horas) {
-    if (horas < 0) return "-" + Complementares(-horas) + ": metade das que o semestre rendeu.";
+    if (horas < 0) return "-" + Complementares(-horas) + " pela derrota na prova final.";
     return horas == 0 ? "" : "+" + Complementares(horas) + ".";
 }
 

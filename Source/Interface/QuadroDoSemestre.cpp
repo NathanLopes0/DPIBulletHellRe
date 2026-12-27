@@ -181,8 +181,9 @@ std::string Titulo(const Semestre::Andamento& a) {
     return "FIM DO SEMESTRE";
 }
 
-std::string DaFaixa(const int prova, const int quantas, const bool aFinal) {
+std::string DaFaixa(const int prova, const int quantas, const bool aFinal, const bool perdida) {
     if (prova <= 0) return "MODO SEMESTRE";
+    if (perdida) return "VER O FIM DO SEMESTRE";
     if (aFinal) return "CONTINUAR O SEMESTRE: PROVA FINAL";
     return "CONTINUAR O SEMESTRE: PROVA " + std::to_string(prova) + " DE " + std::to_string(quantas);
 }

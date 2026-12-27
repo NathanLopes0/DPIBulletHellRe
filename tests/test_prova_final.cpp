@@ -312,6 +312,19 @@ TEST_CASE("Prova final: o semestre guardado volta com ela por fazer, e so a ulti
     CHECK(volta.Regulares() == 2);
     CHECK(volta.Atual()->aperto == 3);
 
+    // Na luta dela o semestre fica no disco, marcado: fechar o jogo ali e perde-la.
+    CHECK_FALSE(lido->naLuta);
+    SemestreGuardado::Dados naLuta{7u, 1, {"300"}, a.Tirar()};
+    naLuta.naLuta = true;
+    CHECK(SemestreGuardado::Desserializar(SemestreGuardado::Serializar(naLuta, curso), curso)->naLuta);
+    CHECK(SemestreGuardado::NaOrdemDe(naLuta, {"300"})->naLuta);
+    CHECK(QuadroDoSemestre::DaFaixa(3, 3, true, true) == "VER O FIM DO SEMESTRE");
+    // A marca so vale com a final por fazer: nenhuma outra prova fica no disco enquanto se joga.
+    Semestre::Andamento naPrimeira({{0, Dificuldade::Nivel::Normal}, {1, Dificuldade::Nivel::Normal}});
+    SemestreGuardado::Dados outra{7u, 1, {"300"}, naPrimeira.Tirar()};
+    outra.naLuta = true;
+    CHECK_FALSE(SemestreGuardado::Desserializar(SemestreGuardado::Serializar(outra, curso), curso)->naLuta);
+
     // Quem mexeu no arquivo e marcou outra: ele nao vale.
     CHECK_FALSE(SemestreGuardado::Desserializar(Trocando(texto, "\"materia\": \"A\"", "\"final\": true, \"materia\": \"A\""), curso));
     // E um semestre sem ela nao diz nada dela.

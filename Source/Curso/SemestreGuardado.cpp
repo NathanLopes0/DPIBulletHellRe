@@ -115,6 +115,7 @@ std::string Serializar(const Dados& dados, const Materias::Lista& materias) {
                     {"notas", dados.retrato.notas}, {"substituida", dados.retrato.substituida},
                     {"alunos", alunos}};
     if (!dados.registro.empty()) j["registro"] = dados.registro;
+    if (dados.naLuta) j["naLuta"] = true;
     return j.dump(2) + "\n";
 }
 
@@ -143,6 +144,9 @@ std::optional<Dados> Desserializar(const std::string& texto, const Materias::Lis
             d.retrato.notas.push_back(nota);
         }
         const int feitas = static_cast<int>(d.retrato.notas.size());
+        // So a prova final deixa o semestre no disco enquanto se joga.
+        d.naLuta = LeituraDeJson::Booleano(j, "naLuta", false) && d.retrato.provas.back().aFinal &&
+                   d.retrato.notas.size() + 1 == d.retrato.provas.size();
         d.retrato.substituida = Inteiro(j, "substituida", -1, feitas);
         for (const json& a : j["alunos"]) {
             d.matriculas.push_back(LeituraDeJson::Texto(a, "matricula"));

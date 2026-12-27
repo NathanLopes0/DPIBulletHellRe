@@ -1054,10 +1054,13 @@ Botão 2, duas vezes, encerra o semestre sem ela.
 - **Recusar não custa nada**: o semestre fica concluído, como tinha acabado (`Andamento::RecusarAFinal`).
 - **Perder custa o semestre.** Reprovar, ou desistir no meio, o encerra em derrota (`Andamento::PerdeuNaFinal`): a tela diz
   GAME OVER, ele não conta como concluído, e metade das horas que ele rendeu sai da carteira (`HorasDoSemestre::Perdidas`,
-  arredondada a favor de quem joga; a carteira não fica negativa). As oito aprovações e o CR ficam, e no recorde ele perde o
+  arredondada a favor de quem joga; quem já gastou o que tinha não fica devendo). As oito aprovações e o CR ficam, e no recorde ele perde o
   empate para quem concluiu.
 - **O recorde, as menções e o ranking** só são gravados quando ela se decide: recusada, aprovada ou perdida. Dá para guardar
-  o semestre com ela por fazer. Fechar a janela no meio dela é como fechar em qualquer prova: não registra nada.
+  o semestre com ela por fazer, e o aprendizado da escolha livre conta neles.
+- **Fechar o jogo no meio dela é perdê-la.** Nas outras provas o semestre some; neste, que já estava concluído, sumiria o
+  recorde. Então ele fica no disco durante a luta, marcado (`SemestreGuardado::Dados::naLuta`), a faixa do modo diz VER O FIM
+  DO SEMESTRE, e quem volta vê a derrota registrada (`Game::ContinuarSemestre`).
 - **Quanto rende**: 120 h para quem passa (`"final"` no `semestre.json`), e nada para quem reprova. Um semestre de 90 em tudo
   rende 31 h.
 - **A Prova Substitutiva** do nível 3, se ainda não foi gasta, vale nela também: o convite volta como CONTINUE?, com a

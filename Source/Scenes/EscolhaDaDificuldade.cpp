@@ -232,7 +232,7 @@ void EscolhaDaDificuldade::CriarFaixaDoSemestre(const float x, const float y) {
             ->GetComponent<DrawTextComponent>();
     };
     mTextosDaFaixa.push_back(texto(QuadroDoSemestre::DaFaixa(guardado ? guardado->prova : 0, guardado ? guardado->quantas : 0,
-                                                             guardado && guardado->aFinal),
+                                                             guardado && guardado->aFinal, guardado && guardado->perdida),
                                    Vector2(0.0f, kTituloDaFaixaEm), 34, 700));
     mTextosDaFaixa.back()->SetColor(Vector3(110.0f / 255.0f, 190.0f / 255.0f, 1.0f));
     for (int k = 0; k < quantas; ++k) {

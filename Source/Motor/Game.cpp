@@ -1428,6 +1428,8 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
     }
     if (etapa > regulares && mSemestre->AbrirAFinal(Semestre::DaFinal(regras))) {
         mAbrirAFinal = true;
+        // O piloto luta com o caderno pedido, que a linha ETAPA escreve; quem joga escolhe.
+        for (size_t quem = 0; quem < mSemestre->Alunos() && mSimulacao.piloto != Simulacao::Piloto::Nenhum; ++quem) mSemestre->PularEscolha(quem);
     }
 
     std::string plano;
@@ -1469,8 +1471,8 @@ void Game::PorEmJogo(Semestre::Andamento a, const std::uint32_t semente, const i
     mFrasesDoFimDoSemestre.clear();
     mHorasDoFimDoSemestre = 0;
     mHorasPerdidas = 0;
-    // O guardado com ela por fazer: quem volta a ve chegar de novo.
-    mAbrirAFinal = mSemestre->NaFinal();
+    // O guardado com ela por fazer: quem volta a ve chegar de novo. A substitutiva dela tem a sua chegada.
+    mAbrirAFinal = mSemestre->NaFinal() && !mSemestre->NaSubstitutiva();
 }
 
 std::vector<std::string> Game::MatriculasEmJogo() const {
@@ -1481,9 +1483,13 @@ std::vector<std::string> Game::MatriculasEmJogo() const {
 
 bool Game::GuardarSemestre() {
     if (!mSemestre || mSemestre->Acabou()) return false;
-    mSemestreGuardado = SemestreGuardadoArquivo::Gravar(
-        {mSementeDoSemestre, mSequenciaDoSemestre, MatriculasEmJogo(), mSemestre->Tirar(), mDiario.Codigo()});
+    mSemestreGuardado = GravarSemestre(false);
     return mSemestreGuardado;
+}
+
+bool Game::GravarSemestre(const bool naLuta) const {
+    return SemestreGuardadoArquivo::Gravar(
+        {mSementeDoSemestre, mSequenciaDoSemestre, MatriculasEmJogo(), mSemestre->Tirar(), mDiario.Codigo(), naLuta});
 }
 
 void Game::EsquecerSemestreGuardado() {
@@ -1495,7 +1501,7 @@ std::optional<Game::ProvaGuardada> Game::SemestreParaContinuar() const {
     const auto guardado = SemestreGuardadoArquivo::Carregar(MatriculasEmJogo());
     if (!guardado) return std::nullopt;
     return ProvaGuardada{static_cast<int>(guardado->retrato.notas.size()) + 1,
-                         static_cast<int>(guardado->retrato.provas.size()), guardado->retrato.provas.back().aFinal};
+                         static_cast<int>(guardado->retrato.provas.size()), guardado->retrato.provas.back().aFinal, guardado->naLuta};
 }
 
 bool Game::ContinuarSemestre() {
@@ -1506,6 +1512,8 @@ bool Game::ContinuarSemestre() {
     if (!guardado->registro.empty()) mDiario.Continuou(guardado->registro, *mSemestre, mSequenciaDoSemestre);
     else if (mDiario.Ligado()) mDiario.Comecou(NovoCodigoDoDiario(), *mSemestre, mSequenciaDoSemestre);
     SDL_Log("SEMESTRE: semente %u, de volta a prova %d", mSementeDoSemestre, mSemestre->Feitas() + 1);
+    // O jogo fechou no meio da prova final: foi uma desistencia, e a tela mostra o fim.
+    if (guardado->naLuta) TrancarSemestre();
     return true;
 }
 
@@ -1530,6 +1538,7 @@ void Game::IrParaAProvaDoSemestre() {
     }
     // Da prova em diante nao ha volta: quem sai no meio dela nao a refaz.
     EsquecerSemestreGuardado();
+    if (prova->aFinal) GravarSemestre(true);
     mSelectedStage = prova->materia;
     mOrientador = -1;
     mDificuldade = prova->nivel;
@@ -1543,10 +1552,13 @@ int Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estr
     const std::optional<Semestre::Prova> feita = mSemestre->Atual() ? std::optional(*mSemestre->Atual()) : std::nullopt;
     if (!mSemestre->Registrar(nota)) {
         mNotaSubstituida = nota;
+        // A final ficou no disco durante a luta, e agora a que se deve e a substitutiva dela.
+        if (feita && feita->aFinal) GravarSemestre(false);
         if (feita) mDiario.TirouNota(*feita, prova, nota, false, 0, Materias::Carregadas());
         SDL_Log("SEMESTRE: prova %d, nota %.2f; a Prova Substitutiva a refaz", prova, static_cast<double>(nota));
         return 0;
     }
+    if (feita && feita->aFinal) EsquecerSemestreGuardado();
     for (size_t quem = 0; quem < estrelas.size(); ++quem) mSemestre->GuardarEstrelas(estrelas[quem], quem);
     SDL_Log("SEMESTRE: prova %d, nota %.2f; %d aprovada(s), CR %.2f%s", prova, static_cast<double>(nota),
             mSemestre->Aprovadas(), static_cast<double>(mSemestre->CR()), mSemestre->Acabou() ? ", acabou" : "");
@@ -1710,9 +1722,12 @@ void Game::RegistrarFimDoSemestre() {
     // As horas ja entraram, uma prova de cada vez (RegistrarNotaDoSemestre): aqui, so a soma, para a tela do fim - e as
     // que a derrota na prova final leva.
     const HorasDoSemestre::Tabela& horas = Semestre::Carregadas().horas;
-    mHorasPerdidas = mSemestre->PerdeuNaFinal() ? HorasDoSemestre::Perdidas(horas, mSemestre->Notas()) : 0;
+    const int perdidas = mSemestre->PerdeuNaFinal() ? HorasDoSemestre::Perdidas(horas, mSemestre->Notas()) : 0;
+    // Quem ja gastou o que tinha nao fica devendo, e a tela diz o que saiu de verdade.
+    mHorasPerdidas = 0;
+    for (size_t quem = 0; quem < mSessoes.size(); ++quem) mHorasPerdidas = std::max(mHorasPerdidas, std::min(perdidas, HorasDe(quem).horas));
     mHorasDoFimDoSemestre = HorasDoSemestre::DoSemestre(horas, mSemestre->Notas()) - mHorasPerdidas;
-    CreditarHoras(-mHorasPerdidas);
+    CreditarHoras(-perdidas);
     // So vai para a ficha de quem tem uma, e nunca da simulacao: o placar e de gente jogando.
     if (mSimulacao.Ativa()) return;
 

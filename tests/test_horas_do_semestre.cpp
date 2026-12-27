@@ -514,7 +514,7 @@ TEST_CASE("Horas do semestre: o saldo no botao, na prova e no fim do semestre") 
     CHECK(QuadroDasMelhorias::DaProva(1) == "+1 h complementar.");
     CHECK(QuadroDasMelhorias::DaProva(3) == "+3 h complementares.");
     // Na prova final, perder tira.
-    CHECK(QuadroDasMelhorias::DaProva(-12) == "-12 h complementares: metade das que o semestre rendeu.");
+    CHECK(QuadroDasMelhorias::DaProva(-12) == "-12 h complementares pela derrota na prova final.");
     CHECK(QuadroDasMelhorias::Substitutiva(false) == "Prova Substitutiva: você faz esta prova de novo.");
     CHECK(QuadroDasMelhorias::Substitutiva(true) == "Prova Substitutiva: vocês fazem esta prova de novo.");
     CHECK(QuadroDasMelhorias::DoSemestre(0, {20}).empty());

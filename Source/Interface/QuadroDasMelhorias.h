@@ -53,7 +53,7 @@ namespace QuadroDasMelhorias {
     // ---- No semestre ----
 
     /// O resultado de uma prova: "+3 h complementares.". Vazio sem nenhuma. Negativo, as que perder na prova final
-    /// levou: "-15 h complementares: metade das que o semestre rendeu.".
+    /// levou: "-15 h complementares pela derrota na prova final.".
     std::string DaProva(int horas);
     /// O da prova reprovada que a Prova Substitutiva refaz: "Prova Substitutiva: você faz esta prova de
     /// novo.", ou "vocês fazem", na dupla.

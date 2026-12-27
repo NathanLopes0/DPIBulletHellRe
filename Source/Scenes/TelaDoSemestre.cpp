@@ -194,7 +194,11 @@ void TelaDoSemestre::CriarOpcoes() {
     if (QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) quais.emplace_back(Opcao::Poderes, "VER APRENDIZADOS");
     if (!Semestre::Carregadas().horas.Vazia()) quais.emplace_back(Opcao::Horas, "HORAS COMPLEMENTARES");
     // Sem guardar, quem tranca e o Botao 2.
-    if (mGame->SemestreEstaGuardado()) quais.emplace_back(Opcao::Trancar, aFinal ? "ENCERRAR O SEMESTRE" : "TRANCAR O SEMESTRE");
+    if (mGame->SemestreEstaGuardado()) {
+        quais.emplace_back(Opcao::Trancar, !aFinal                                       ? "TRANCAR O SEMESTRE"
+                                           : mGame->SemestreEmCurso()->NaSubstitutiva() ? "DESISTIR DA PROVA"
+                                                                                         : "ENCERRAR O SEMESTRE");
+    }
     if (quais.size() < 2) return;
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
     const bool quatro = quais.size() > 3;
@@ -397,8 +401,8 @@ void TelaDoSemestre::MostrarRodape() {
         }
         acoes.push_back({Painel::Jogador::Um, Painel::Botao::Dois,
                          mGame->SemestreEstaGuardado() ? "sair e continuar depois"
-                         : !PerguntaDaFinal()          ? "trancar o semestre"
-                         : a->NaSubstitutiva()         ? "desistir da prova" : "encerrar o semestre"});
+                         : !PerguntaDaFinal()    ? "trancar o semestre"
+                         : a->NaSubstitutiva()   ? "desistir da prova" : "encerrar o semestre"});
     } else {
         if (TemOQueGastar()) {
             bool compra = false;
