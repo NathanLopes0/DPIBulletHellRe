@@ -10,8 +10,8 @@
     "anuncio": "Coleta: o ecossistema dos dados",
     // "zonas": false - as zonas da arena do semestre descansam: a escolha pede um lugar do campo.
     "etapas": [
-      { "nome": "Escolha", "duracao": 6.0, "anuncio": "Escolha: fique em cima de um monstrinho", "zonas": false },
-      { "nome": "Coleta",  "duracao": 14.0, "anuncio": "Coleta: absorva, atravesse, desvie" }
+      { "nome": "Escolha", "duracao": 6.0, "anuncio": "Coleta: a escolha da amostra", "zonas": false },
+      { "nome": "Coleta",  "duracao": 14.0, "anuncio": "Coleta de dados" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },
     "ataques": [
@@ -32,8 +32,8 @@
     "proximo": "StateThree",
     "anuncio": "k-médias: os grupos",
     "etapas": [
-      { "nome": "Agrupando", "duracao": 12.0, "anuncio": "k-médias: cada grupo ataca com o seu tipo" },
-      { "nome": "Outliers",  "duracao": 8.0,  "anuncio": "Outliers: derrube quem puxa o grupo" }
+      { "nome": "Agrupando", "duracao": 12.0, "anuncio": "k-médias: os grupos" },
+      { "nome": "Outliers",  "duracao": 8.0,  "anuncio": "Outliers" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 220 },
     "ataques": [
@@ -67,10 +67,10 @@
   "StateThree": {
     "duracao": 20,
     "proximo": "",
-    "anuncio": "Overfitting: o modelo decorou você",
+    "anuncio": "Overfitting",
     "etapas": [
-      { "nome": "Treino",    "duracao": 4.0,  "anuncio": "Treino: o modelo grava os seus passos" },
-      { "nome": "Previsao",  "duracao": 16.0, "anuncio": "Previsão: mira travou? Mude!" }
+      { "nome": "Treino",    "duracao": 4.0,  "anuncio": "Treino do modelo" },
+      { "nome": "Previsao",  "duracao": 16.0, "anuncio": "Previsão" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },
     "ataques": [
@@ -97,8 +97,8 @@
     "proximo": "StateOne",
     "anuncio": "Matriz de confusão: onde o modelo erra",
     "etapas": [
-      { "nome": "Classificar", "duracao": 11.0, "anuncio": "Matriz de confusão: corrija os erros" },
-      { "nome": "Acuracia",    "duracao": 9.0,  "anuncio": "Acurácia: o modelo acelera" }
+      { "nome": "Classificar", "duracao": 11.0, "anuncio": "Matriz de confusão" },
+      { "nome": "Acuracia",    "duracao": 9.0,  "anuncio": "Acurácia" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },
     "ataques": [

@@ -33,7 +33,7 @@
     // As zonas da arena do semestre descansam: a memoria ja e a arena, e pede que se fique em poucas paginas.
     "zonas": false,
     "etapas": [
-      { "nome": "Localidade", "duracao": 8.0, "anuncio": "Você é a referência: fique em poucas páginas" },
+      { "nome": "Localidade", "duracao": 8.0, "anuncio": "Localidade de referência" },
       { "nome": "Mudanca",    "duracao": 5.0, "anuncio": "A memória encolheu: uma moldura a menos" },
       { "nome": "Thrashing",  "duracao": 7.0, "anuncio": "Thrashing: três molduras, oito páginas" }
     ],

@@ -39,13 +39,13 @@ namespace FerreiraComum {
         return Ruido(k, 0.0f);
     }
 
-    /// O que o placar diz num lado: para onde a gravidade puxa, e o que fazer nele.
+    /// O que o placar diz num lado: para onde a gravidade puxa.
     inline std::string AnuncioDoLado(const Lado l) {
         switch (Gravidade::DesafioDo(l)) {
-            case Gravidade::Desafio::Pulos:   return "gravidade = CHÃO: PULE as caixas (segure para ir alto)";
-            case Gravidade::Desafio::Lancas:  return "gravidade = ESQUERDA: lança de baixo, PULE; de cima, FIQUE";
-            case Gravidade::Desafio::Chuva:   return "gravidade = TETO: fuja dos blocos e PULE as fagulhas";
-            case Gravidade::Desafio::Esteira: return "gravidade = DIREITA: ande CONTRA a esteira e pule os espinhos";
+            case Gravidade::Desafio::Pulos:   return "fisica.gravidade = CHÃO";
+            case Gravidade::Desafio::Lancas:  return "fisica.gravidade = ESQUERDA";
+            case Gravidade::Desafio::Chuva:   return "fisica.gravidade = TETO";
+            case Gravidade::Desafio::Esteira: return "fisica.gravidade = DIREITA";
         }
         return "";
     }
