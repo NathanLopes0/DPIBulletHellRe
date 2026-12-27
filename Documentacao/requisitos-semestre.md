@@ -1395,8 +1395,8 @@ nada muda.
 - **As oito provas** (D17): três fáceis, duas médias, duas difíceis e uma optativa. A cada uma, a
   prova piora em alguma coisa: o grupo, o agravante, as fases extras ou o aperto.
 - **O aperto** (`"aperto"` no `semestre.json`, `Ajuste::Apertada`): o contrário do ajuste automático de
-  dificuldade, pelos mesmos dois fatores. Da quinta prova em diante, cada grau põe 5% na rapidez dos
-  tiros do professor e 15% no que um acerto tira da nota; são 1, 2, 2 e 3 graus. Sem ele,
+  dificuldade, pelos mesmos dois fatores. Da segunda prova em diante, cada grau põe 5% na rapidez dos
+  tiros do professor e 15% no que um acerto tira da nota; são 2, 1, 1, 1, 2, 2 e 3 graus (até 27/12/2026, só da quinta em diante: 7.16). Sem ele,
   duas cartas a mais deixavam a nota de quem tem uma *build* parada em 92 da quarta à sétima prova
   (7.9).
 - **O piloto** gasta o Ponto Extra desde esta leva (S10), só no semestre. Ele não vai buscar as
@@ -3503,3 +3503,27 @@ desviar é o `segue` com `--imortal`; desviando, o `esquiva`.
 - **O que a medida não diz**: o piloto não busca estrela, não raspa de propósito e segura o foco pelo relógio.
   Diferenças de menos de uns 8 pontos cabem no erro. Se o Ponto Extra ainda sobrar na mão, o primeiro botão é o
   `Overflow::kNoGasto`; se faltar, também.
+
+### 7.16 O aperto da segunda à quarta prova
+
+O Nathan passou em Análise de Algoritmos (INF 332) sem prestar atenção no jogo, com cartas de Foco, e achou que
+não devia (27/12/2026). O Foco não era a causa principal: na segunda prova, o `segue`, que não desvia de nada, já
+passava nela sem poder nenhum. Medido em cada prova sozinha, sem poderes e com o caderno de quem sempre fica com a
+carta de Foco: o `segue` nas sementes 1 a 12 e o `esquiva` nas 1 a 8. A nota média e quantas passam:
+
+| Prova e aperto | `segue`, sem poderes | `segue`, Foco | `esquiva`, sem poderes | `esquiva`, Foco |
+|---|---|---|---|---|
+| 2, sem aperto | 50,8 ± 8,9 · 7 | 55,5 ± 9,6 · 8 | 97,3 ± 0,9 · 8 | 97,5 ± 1,2 · 8 |
+| 2, aperto 1 | 43,8 ± 9,1 · 5 | 52,6 ± 9,3 · 9 | 94,3 ± 1,2 · 8 | 96,3 ± 1,3 · 8 |
+| **2, aperto 2** | 33,0 ± 7,5 · 3 | 38,0 ± 8,9 · 5 | 95,0 ± 1,8 · 8 | 96,4 ± 1,6 · 8 |
+| 2, aperto 3 | 24,8 ± 7,4 · 2 | 31,9 ± 8,9 · 4 | 96,2 ± 1,0 · 8 | 97,0 ± 1,4 · 8 |
+| 3, sem aperto | 5,2 ± 5,2 · 1 | 31,6 ± 9,3 · 5 | 83,3 ± 1,7 · 8 | 87,4 ± 3,6 · 8 |
+| **3, aperto 1** | 5,3 ± 3,7 · 0 | 15,2 ± 7,4 · 2 | 66,1 ± 11,9 · 6 | 86,3 ± 4,5 · 8 |
+| 4, sem aperto | 6,7 ± 5,5 · 1 | 48,5 ± 9,1 · 8 | 89,0 ± 2,0 · 8 | 85,8 ± 2,7 · 8 |
+| **4, aperto 1** | 1,7 ± 1,7 · 0 | 42,3 ± 9,5 · 6 | 80,4 ± 3,3 · 8 | 84,5 ± 3,0 · 8 |
+
+- **A segunda pede dois graus**: com um só, quem não desvia e tem Foco passava do mesmo jeito. Quem desvia quase não
+  sente. Só na INF 332, das oito lutas do `segue`, passam 2 sem poderes (eram 6) e 4 com Foco (eram 7).
+- **Ela continua mais fácil que a terceira**, que tem o agravante e a fase extra.
+- **Na quarta, o Foco ainda leva quem não desvia**: 6 de 12, contra nenhuma sem poderes.
+- **O que a medida não diz**: o piloto está sempre embaixo do professor, e não conta as melhorias compradas.
