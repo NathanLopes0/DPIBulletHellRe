@@ -484,10 +484,7 @@ std::vector<QuadroDoSemestre::Recado> MesaDeCartas::RecadosDaCarta(const CartaNa
     if (const std::optional<Aprendizados::Id> combo = Aprendizados::Combos::Fecha(*caderno, carta.id)) {
         recados.push_back({"FECHA O COMBO " + Aprendizados::Da(*combo).nome + ": " + Aprendizados::Da(*combo).linha, ""});
     }
-    if (Aprendizados::Estrelas::Libera(*caderno, carta.id)) {
-        recados.push_back({"LIBERA O PONTO EXTRA: acerte o professor para ganhar estrelas, e gaste no " + BotaoDois() + "." +
-                               (mLugar.metade ? " Gastar também protege a outra pessoa." : ""), ""});
-    }
+    // O Ponto Extra nao se explica: so chega ao semestre quem ja fez o TCC, e o conhece. A etiqueta da carta basta.
     if (Aprendizados::Foco::Libera(*caderno, carta.id)) {
         recados.push_back({"LIBERA O MODO FOCO: segure " + BotaoDoFoco() +
                                " na prova para andar devagar, ver onde pode ser acertado e usar este poder.", ""});
@@ -717,8 +714,7 @@ void MesaDeCartas::AtualizarEstado() {
                   (a ? QuadroDoSemestre::Trocas(a->Trocas(mQuem), a->TrocasDaMonitoria(mQuem)) : ""), ParaVector3(kDourado));
         return;
     }
-    // A carta no cursor que fecha conexao ou combo, ou libera o Ponto Extra ou o Modo Foco, explica o que vem,
-    // antes da confirmacao.
+    // A carta no cursor que fecha conexao ou combo, ou libera o Modo Foco, explica o que vem, antes da confirmacao.
     const CartaNaTela& carta = mCartas[static_cast<std::size_t>(mCursor)];
     if (mRecadosDe != carta.id) {
         mRecadosDe = carta.id;

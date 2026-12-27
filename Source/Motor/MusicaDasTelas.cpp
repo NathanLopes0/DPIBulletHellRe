@@ -26,7 +26,6 @@ namespace {
             case Scene::SceneType::Cosmeticos:
             case Scene::SceneType::TrocaDeAlunos:
             case Scene::SceneType::EscolhaDoOrientador:
-            case Scene::SceneType::Opcoes:
             case Scene::SceneType::Poderes:
                 return true;
             default:

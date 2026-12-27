@@ -320,6 +320,8 @@ public:
 
     /// O menu da pausa esta aberto: no gabinete, a ociosidade vale (Game::AtualizarGabinete).
     [[nodiscard]] bool Pausada() const override;
+    /// So com a luta valendo; carregando e na tela de fim, as opcoes abrem por cima, como nas outras telas.
+    [[nodiscard]] bool CuidaDoSelect() const override { return EmCombate(); }
     /// A pausa ficou aberta sem ninguem: a tentativa conta como abandonada.
     void AoSairPorOciosidade() override;
 
