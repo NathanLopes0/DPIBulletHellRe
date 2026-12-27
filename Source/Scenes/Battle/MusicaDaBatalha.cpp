@@ -45,7 +45,8 @@ void MusicaDaBatalha::TocarOUltimoAcorde() {
 }
 
 void MusicaDaBatalha::AoMudarDeFase(const float duracao) {
-    if (!mAcompanha) return;
+    // Quem ja esta no ultimo acorde fica nele: a luta que acaba nao o recomeca.
+    if (!mAcompanha || mNoUltimoAcorde) return;
     const auto onde = mAudio->Onde(mMusica);
     if (!onde) return;
     if (const auto certo = mPartes.Entrar(duracao, *onde)) mAudio->LevarA(mMusica, *certo);
