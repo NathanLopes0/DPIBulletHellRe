@@ -38,7 +38,7 @@ namespace {
 
     class Correlacao final : public ACadaRaspoes {
     public:
-        explicit Correlacao(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit Correlacao(Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
         void Desenhar(Campo& campo) override {
             if (mDesde >= kVidaDaReta) return;

@@ -461,6 +461,11 @@ def escolher(arquivos, repo, cmake=None):
             e.inteiro = True
             e.motivos.append(f'semestre   {nome} (o semestre inteiro)')
             return
+        if a == 'Ferramentas/desenhos-no-lugar.sh':
+            # O workflow o roda junto com qualquer luta do semestre: a de fumaca basta.
+            e.somar_semestre({FUMACA_SEMESTRE} & set(lutas))
+            e.motivos.append(f'semestre   {nome} (os desenhos dos poderes no lugar, com a fumaca {FUMACA_SEMESTRE})')
+            return
         porque = _casa(SEMESTRE, a)
         tela = _casa(SEMESTRE_TELAS, a)
         if porque or tela:

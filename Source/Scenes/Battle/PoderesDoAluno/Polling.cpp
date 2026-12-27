@@ -24,13 +24,16 @@ namespace {
 
     class Polling final : public PoderDoFoco {
     public:
-        explicit Polling(Campo& campo) : PoderDoFoco(campo), mAndar(campo.andares.Reservar(2.0f * kPonto + 5.0f, true)) {}
+        explicit Polling(Campo& campo)
+            : PoderDoFoco(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kEntrePontos * static_cast<float>(kPontos), 2.0f * kPonto + 5.0f, Campo::Vez::Sempre)) {}
 
         void Desenhar(Campo& campo) override {
-            if (!Segurando()) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (!Segurando() || !lugar) return;
             // Quantas ja acenderam: o tempo que passou desde a ultima pergunta.
             const float acesas = mConta.Fracao() * static_cast<float>(kPontos + 1);
-            const Vector2 c = campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar) + kPonto);
+            const Vector2 c = *lugar - Vector2(0.0f, kPonto);
             for (int k = 0; k < kPontos; ++k) {
                 const bool acesa = acesas >= static_cast<float>(k + 1);
                 Disco(campo.Linhas(), c + Vector2(kEntrePontos * static_cast<float>(k - 1), 0.0f), kPonto, campo.Cor(acesa ? 230 : 70));
@@ -51,7 +54,7 @@ namespace {
             perto > 0 ? Agiu() : AgiuEmVao();
         }
 
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         Aprendizados::Foco::Conta mConta{kEntre};
     };
 }

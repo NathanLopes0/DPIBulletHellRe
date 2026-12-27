@@ -31,7 +31,7 @@ namespace {
 
     class Bolha final : public ACadaRaspoes {
     public:
-        explicit Bolha(const Campo& campo) : ACadaRaspoes(campo, kRaspoes), mTag(campo.Texto(18, 90)) {
+        explicit Bolha(Campo& campo) : ACadaRaspoes(campo, kRaspoes), mTag(campo.Texto(18, 90)) {
             mTag->SetColor(ParaVector3(campo.Cor()));
         }
 

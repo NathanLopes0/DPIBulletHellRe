@@ -29,6 +29,7 @@ namespace {
     /// um, o vao entre eles e a largura do nome do estagio, por fora deles (px).
     constexpr float kCasa = 11.0f;
     constexpr float kVao = 3.0f;
+    constexpr float kAltura = static_cast<float>(kEstagios) * kCasa + static_cast<float>(kEstagios - 1) * kVao;
     constexpr float kNome = 40.0f;
     /// A luz de quem esta cheio e a do flush (px).
     constexpr float kLuz = 46.0f;
@@ -40,7 +41,8 @@ namespace {
     class Pipeline final : public Poder {
     public:
         explicit Pipeline(Campo& campo)
-            : mCarimbo(campo), mRotulo(campo.Texto(17, 60)), mColuna(campo.aDireita.Reservar(kCasa + kNome, true)) {
+            : mCarimbo(campo), mRotulo(campo.Texto(17, 60)),
+              mLugar(campo.Reservar(Campo::Lado::ADireita, kCasa + kNome, kAltura, Campo::Vez::Sempre)) {
             mRotulo->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -85,22 +87,24 @@ namespace {
             mPendentes.clear();
             if (!Hazard(mEstado)) return;
             mFlush = 0.0f;
-            mCarimbo.Bater("flush", campo.Centro() + Vector2(campo.aDireita.Pe(mColuna) + 26.0f, -44.0f), kBranco);
+            mCarimbo.Bater("flush", campo.LugarDoCarimbo(), kBranco);
         }
 
         void Desenhar(Campo& campo) override {
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            mRotulo->SetIsVisible(lugar && mEstado.estagios > 0);
+            if (!lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
             // Os cinco, de baixo (IF) para cima (WB); cheio, todos em branco; no flush, os que havia
             // apagando.
-            const float altura = static_cast<float>(kEstagios) * kCasa + static_cast<float>(kEstagios - 1) * kVao;
-            const float x = c.x + campo.aDireita.Pe(mColuna);
+            const float x = lugar->x;
             const bool cheio = mEstado.estagios >= kEstagios;
             const Vector2 meio(x + kCasa / 2.0f, c.y);
             if (cheio) l.Clarear(meio, kLuz, campo.Cor(120));
             if (mFlush >= 0.0f) Clarao(l, meio, kLuz, mFlush / kVidaDoFlush, kBranco);
             for (int k = 0; k < kEstagios; ++k) {
-                const float y = c.y + altura / 2.0f - kCasa - static_cast<float>(k) * (kCasa + kVao);
+                const float y = c.y + kAltura / 2.0f - kCasa - static_cast<float>(k) * (kCasa + kVao);
                 const bool aceso = k < mEstado.estagios;
                 SDL_Color cor = aceso ? (cheio ? kBranco : campo.Cor(230)) : campo.Cor(90);
                 if (mFlush >= 0.0f) cor = ComAlfa(kBranco, 1.0f - mFlush / kVidaDoFlush);
@@ -108,9 +112,8 @@ namespace {
                 if (aceso) l.Preencher(Vector2(x, y), Vector2(x + kCasa, y + kCasa), ComAlfa(cor, 0.7f));
             }
             // O nome do ultimo estagio cheio, ao lado dele.
-            mRotulo->SetIsVisible(mEstado.estagios > 0);
             if (mEstado.estagios == 0) return;
-            const float y = c.y + altura / 2.0f - kCasa / 2.0f - static_cast<float>(mEstado.estagios - 1) * (kCasa + kVao);
+            const float y = c.y + kAltura / 2.0f - kCasa / 2.0f - static_cast<float>(mEstado.estagios - 1) * (kCasa + kVao);
             mRotulo->SetText(Estagio(mEstado.estagios - 1));
             mRotulo->SetColor(ParaVector3(cheio ? kBranco : campo.Cor()));
             mRotulo->GetOwner()->SetPosition(Vector2(x + kCasa + 19.0f, y));
@@ -130,7 +133,7 @@ namespace {
     private:
         Carimbo mCarimbo;
         DrawTextComponent* mRotulo = nullptr;
-        int mColuna = 0;
+        Campo::Reserva mLugar;
         /// As Duvidas do aluno ja vistas (e as que este pipeline soltou).
         std::unordered_set<std::uint64_t> mVistas;
         /// Os estagios, a conta das que puxam e a bolha (Aprendizados::Pipeline::Estado).

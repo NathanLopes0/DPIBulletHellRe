@@ -278,6 +278,12 @@ class OQueNaoEntraNoJogo(RepositorioDeMentira):
         s, _ = self.escolha()
         self.assertEqual((s['quantas'], s['so_semestre'], s['quantas_semestre']), ('0', '^(s1_e2_com)$', '1'))
 
+    def test_a_conferencia_dos_desenhos_roda_a_fumaca_do_semestre(self):
+        # O passo dela no workflow roda com qualquer luta do semestre: uma basta para ela rodar.
+        self.escrever('Ferramentas/desenhos-no-lugar.sh', 'echo mudou\n')
+        s, _ = self.escolha()
+        self.assertEqual((s['quantas'], s['so_semestre'], s['quantas_semestre']), ('0', '^(s1_e2_com)$', '1'))
+
 
 class OConservador(RepositorioDeMentira):
 

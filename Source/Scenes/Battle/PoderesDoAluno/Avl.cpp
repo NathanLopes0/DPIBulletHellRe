@@ -33,7 +33,8 @@ namespace {
     class Avl final : public Poder {
     public:
         explicit Avl(Campo& campo)
-            : mCarimbo(campo), mEsquerda(campo.aEsquerda.Reservar(kLargura, true)), mDireita(campo.aDireita.Reservar(kLargura, true)) {}
+            : mCarimbo(campo), mEsquerda(campo.Reservar(Campo::Lado::AEsquerda, kLargura, 2.0f * kPeso, Campo::Vez::Sempre)),
+              mDireita(campo.Reservar(Campo::Lado::ADireita, kLargura, 2.0f * kPeso, Campo::Vez::Sempre)) {}
 
         void AoRaspar(Campo& /*campo*/, const BossProjectile& /*tiro*/, const Aprendizados::Raspoes::TiroRente& rente) override {
             // Desequilibrada, ela espera a rotacao: outro raspao so pesa na arvore ja balanceada.
@@ -76,9 +77,9 @@ namespace {
             // Os pesos do lado em que ela pende.
             const int fator = mFator.Quanto();
             const float lado = fator < 0 ? -1.0f : 1.0f;
-            const float pe = fator < 0 ? campo.aEsquerda.Pe(mEsquerda) : campo.aDireita.Pe(mDireita);
-            for (int k = 0; k < std::abs(fator); ++k) {
-                Disco(l, aluno + Vector2(lado * (pe + kPeso + kEntrePesos * static_cast<float>(k)), 0.0f), kPeso, campo.Cor(230));
+            const std::optional<Vector2> lugar = campo.Onde(fator < 0 ? mEsquerda : mDireita);
+            for (int k = 0; lugar && k < std::abs(fator); ++k) {
+                Disco(l, *lugar + Vector2(lado * (kPeso + kEntrePesos * static_cast<float>(k)), 0.0f), kPeso, campo.Cor(230));
             }
             // Girando: o aluno e a raiz, e cada tiro, um no preso nela por um galho.
             for (const No& no : mNos) {
@@ -142,8 +143,8 @@ namespace {
         }
 
         Carimbo mCarimbo;
-        int mEsquerda = 0;
-        int mDireita = 0;
+        Campo::Reserva mEsquerda;
+        Campo::Reserva mDireita;
         Fator mFator;
         /// Para que lado ela vai girar (Fator::Pesar); zero, balanceada.
         int mGiro = 0;

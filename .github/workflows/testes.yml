@@ -235,6 +235,16 @@ jobs:
             [ "$SEMESTRE_ESTRITO" != sim ] || exit 1
           fi
 
+      # Os desenhos dos poderes do aluno: nenhum por cima de outro, nem longe dele. Uns dois minutos.
+      - name: Desenhos dos poderes no lugar
+        id: desenhos
+        if: ${{ !cancelled() && steps.compilar.outcome == 'success' && steps.escolha.outputs.quantas_semestre != '0' }}
+        shell: bash
+        env:
+          SAIDA: ${{ github.workspace }}/saidas/desenhos-no-lugar
+        run: |
+          bash Ferramentas/desenhos-no-lugar.sh 2>&1 | tee saidas/desenhos-no-lugar.txt
+
       - name: Semestre inteiro
         id: inteiro
         if: ${{ !cancelled() && steps.compilar.outcome == 'success' && steps.escolha.outputs.semestre_inteiro == 'true' }}
@@ -284,6 +294,11 @@ jobs:
             esac
             echo '```'
             grep -E "^(---|    antes|    agora|!!!|identicas)" saidas/linha-de-base-semestre.txt 2>/dev/null || echo "(sem saida)"
+            echo '```'
+            echo
+            echo "## Desenhos dos poderes no lugar"
+            echo '```'
+            cat saidas/desenhos-no-lugar.txt 2>/dev/null || echo "(nao precisou: a mudanca nao mexe no semestre)"
             echo '```'
             echo
             echo "## Semestre inteiro"

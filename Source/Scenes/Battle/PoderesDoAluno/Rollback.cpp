@@ -26,7 +26,7 @@ namespace {
 
     class Rollback final : public Poder {
     public:
-        explicit Rollback(Campo& campo) : mCarimbo(campo) {}
+        explicit Rollback(Campo& campo) : mCarimbo(campo) { campo.EmVolta(kMeiaMoldura); }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);

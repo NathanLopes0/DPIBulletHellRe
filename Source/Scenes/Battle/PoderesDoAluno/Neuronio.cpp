@@ -16,7 +16,9 @@
 #include "../../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Curso/Aprendizados/Poderes/CombosEmCampo.h"
 #include "../../../Curso/Aprendizados/Poderes/INF420.h"
+#include "../../../Regras/Raspao.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -26,14 +28,17 @@ namespace {
     /// O potencial em volta do aluno: por fora da faixa do raspao (px).
     constexpr float kPorFora = 9.0f;
     /// A sinapse: de onde ela vem (px, da faixa para fora) e quanto fica na tela (s).
-    constexpr float kDendrito = 26.0f;
+    constexpr float kDendrito = 10.0f;
     constexpr float kVidaDaSinapse = 0.45f;
     /// O axonio fica aceso depois que o pulso chega (s).
     constexpr float kApaga = 0.35f;
 
     class Neuronio final : public Poder {
     public:
-        explicit Neuronio(Campo& campo) : mCarimbo(campo) {}
+        explicit Neuronio(Campo& campo) : mCarimbo(campo) {
+            // O off-by-one alarga a faixa depois dos poderes criados: conta ja com ela larga.
+            campo.EmVolta(Raspao::kAlcance * Aprendizados::OffByOne::kMaisLarga + kPorFora + kDendrito);
+        }
 
         void ComecarDeUm() override { mCorpo.ComecarDeUm(); }
 

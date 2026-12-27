@@ -58,7 +58,8 @@ namespace Simulacao {
 
     bool Configuracao::Ativa() const {
         return !batalha.empty() || semente || variacao || passo > 0.0f || piloto != Piloto::Nenhum ||
-               atira || emFoco || poder || relatorio || sairNoFim || imortal || !teclas.empty() || !fotos.empty() ||
+               atira || emFoco || poder || relatorio || sairNoFim || imortal || conferirDesenhos ||
+               !teclas.empty() || !fotos.empty() ||
                larguraDaJanela > 0 || fimNoQuadro >= 0 || pausaNoQuadro >= 0 || focoNoQuadro >= 0 ||
                !estado.empty() || ajuste >= 0 || !tutorial.empty() || semestre || !aprendizados.empty() ||
                focoSegurado > 0.0f || etapa > 0;
@@ -347,7 +348,7 @@ namespace Simulacao {
             {"--atira", &Configuracao::atira},           {"--em-foco", &Configuracao::emFoco},
             {"--poder", &Configuracao::poder},           {"--relatorio", &Configuracao::relatorio},
             {"--sair-no-fim", &Configuracao::sairNoFim}, {"--imortal", &Configuracao::imortal},
-            {"--fim-aprovado", &Configuracao::fimAprovado},
+            {"--fim-aprovado", &Configuracao::fimAprovado}, {"--conferir-desenhos", &Configuracao::conferirDesenhos},
         };
 
         /// O campo do parametro 'nome' em 'tabela', ou nulo.

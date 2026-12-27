@@ -23,6 +23,7 @@ namespace PoderesDoAluno {
     class VisorDoFoco;
     class Poder;
     class SinaisEmCampo;
+    class ConferenciaDosDesenhos;
 }
 
 /// O que o aluno aprendeu no semestre, valendo na luta (requisitos-semestre.md, S3). E um ouvinte da
@@ -106,4 +107,7 @@ private:
     std::unique_ptr<PoderesDoAluno::FaixaDoRaspao> mFaixa;
     /// O visor em volta de quem segura o foco; nulo sem nenhum poder da classe Foco.
     std::unique_ptr<PoderesDoAluno::VisorDoFoco> mVisor;
+    /// Na simulacao com --conferir-desenhos, acusa o que se desenha fora do lugar; nula, nada. Ve os poderes, na ordem de
+    /// mPoderes, e depois as conexoes, na de mConexoes.
+    std::unique_ptr<PoderesDoAluno::ConferenciaDosDesenhos> mConferencia;
 };

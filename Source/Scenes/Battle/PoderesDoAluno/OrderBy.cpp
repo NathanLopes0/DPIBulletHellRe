@@ -26,7 +26,7 @@ namespace {
 
     class OrderBy final : public ACadaRaspoes {
     public:
-        explicit OrderBy(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit OrderBy(Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
         void Desenhar(Campo& campo) override {
             if (mDesde >= kVez) return;

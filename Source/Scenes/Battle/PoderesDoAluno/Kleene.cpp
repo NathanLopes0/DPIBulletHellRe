@@ -20,13 +20,15 @@ namespace {
     using namespace Aprendizados::Kleene;
 
     /// O andar da palavra em cima do aluno, e a linha embaixo dela, que encurta ate ela acabar (px).
+    constexpr float kLargura = 130.0f;
     constexpr float kAltura = 30.0f;
     constexpr float kMeiaLinha = 30.0f;
 
     class Kleene final : public Poder {
     public:
         explicit Kleene(Campo& campo)
-            : mCarimbo(campo), mTexto(campo.Texto(22, 170)), mAndar(campo.andares.Reservar(kAltura, true)) {}
+            : mCarimbo(campo), mTexto(campo.Texto(22, static_cast<int>(kLargura))),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kLargura, kAltura, Campo::Vez::Sempre)) {}
 
         void ComecarDeUm() override { mPalavra.ComecarDeUm(); }
 
@@ -56,10 +58,11 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             const std::string& letras = mPalavra.Letras();
-            mTexto->SetIsVisible(!letras.empty());
-            if (letras.empty()) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            mTexto->SetIsVisible(!letras.empty() && lugar);
+            if (letras.empty() || !lugar) return;
             const bool dobra = static_cast<int>(letras.size()) >= kDobra;
-            const Vector2 pe = campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar));
+            const Vector2 pe = *lugar;
             if (letras != mEscrita) {
                 mEscrita = letras;
                 mTexto->SetText(letras);
@@ -76,7 +79,7 @@ namespace {
     private:
         Carimbo mCarimbo;
         DrawTextComponent* mTexto = nullptr;
-        int mAndar;
+        Campo::Reserva mLugar;
         Palavra mPalavra;
         /// A palavra que o texto mostra.
         std::string mEscrita;

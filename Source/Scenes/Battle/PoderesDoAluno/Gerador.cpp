@@ -25,12 +25,15 @@ namespace {
 
     class Gerador final : public PoderDoFoco {
     public:
-        explicit Gerador(Campo& campo) : PoderDoFoco(campo), mAndar(campo.andares.Reservar(kAltura + 5.0f, true)) {}
+        explicit Gerador(Campo& campo)
+            : PoderDoFoco(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kEntreColunas * static_cast<float>(kTermos), kAltura + 5.0f, Campo::Vez::Sempre)) {}
 
         void Desenhar(Campo& campo) override {
-            if (!Segurando()) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (!Segurando() || !lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 c = campo.Centro() - Vector2(0.5f * kEntreColunas * static_cast<float>(kTermos - 1), campo.andares.Pe(mAndar));
+            const Vector2 c = *lugar - Vector2(0.5f * kEntreColunas * static_cast<float>(kTermos - 1), 0.0f);
             const int daVez = mTermo % kTermos;
             for (int k = 0; k < kTermos; ++k) {
                 const float altura = kPorDuvida * static_cast<float>(Termo(k));
@@ -87,7 +90,7 @@ namespace {
             campo.Tocar("toque.wav", 30);
         }
 
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         Aprendizados::Foco::Conta mConta{kEntre};
         /// O proximo termo.
         int mTermo = 0;

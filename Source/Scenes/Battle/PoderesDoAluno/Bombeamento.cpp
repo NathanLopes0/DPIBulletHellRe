@@ -20,7 +20,7 @@ namespace {
 
     class Bombeamento final : public Poder {
     public:
-        explicit Bombeamento(Campo& campo) : mCarimbo(campo) {}
+        explicit Bombeamento(Campo& campo) : mCarimbo(campo) { campo.EmVolta(B::kAlcance); }
 
         void AoGastarPontoExtra(Campo& campo) override {
             mBombas.push_back(Bomba{});

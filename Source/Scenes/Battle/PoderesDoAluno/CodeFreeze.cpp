@@ -44,7 +44,7 @@ namespace {
 
     class CodeFreeze final : public PoderDoFoco {
     public:
-        explicit CodeFreeze(const Campo& campo) : PoderDoFoco(campo) {}
+        explicit CodeFreeze(Campo& campo) : PoderDoFoco(campo) { campo.EmVolta(kRaio + kCristal); }
 
         /// Parado, o tiro nao acerta: o que o aluno encosta quebra.
         void AntesDasColisoes(Campo& campo) override {

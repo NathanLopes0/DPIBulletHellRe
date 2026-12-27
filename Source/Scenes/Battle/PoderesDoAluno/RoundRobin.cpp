@@ -47,7 +47,9 @@ namespace {
 
     class RoundRobin final : public Poder {
     public:
-        explicit RoundRobin(Campo& campo) : mCarimbo(campo), mColuna(campo.aDireita.Reservar(2.0f * kRelogio + 5.0f, false)) {}
+        explicit RoundRobin(Campo& campo)
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::ADireita, 2.0f * kRelogio + 5.0f, 2.0f * kRelogio, Campo::Vez::SoAoAgir)) {}
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -100,7 +102,9 @@ namespace {
                 else Arco(l, e.posicao, kAnel, e.grupo, campo.Cor(150));
             }
             // O relogio de quatro fatias, perto do aluno, girando com o quantum.
-            const Vector2 c = campo.Centro() + Vector2(campo.aDireita.Pe(mColuna) + kRelogio, kDoAlunoY);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (!lugar) return;
+            const Vector2 c = *lugar + Vector2(kRelogio, kDoAlunoY);
             Circulo(l, c, kRelogio, campo.Cor(200), 20);
             // A fatia da vez, cheia.
             const float fatia = Math::TwoPi / static_cast<float>(R::kGrupos);
@@ -135,7 +139,7 @@ namespace {
         };
 
         Carimbo mCarimbo;
-        int mColuna = 0;
+        Campo::Reserva mLugar;
         std::unordered_map<const BossProjectile*, Estado> mTiros;
         int mProximo = 0;
         int mVezes = 0;

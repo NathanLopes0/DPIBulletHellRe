@@ -19,6 +19,7 @@
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF332.h"
 #include "../../../Curso/Aprendizados/Poderes/INF451.h"
+#include "../../../Interface/EstrelasDoBolso.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -32,6 +33,8 @@ namespace {
     class Overcommit final : public Poder {
     public:
         explicit Overcommit(Campo& campo) : mCarimbo(campo), mDivida(campo.Texto(16, 40)) {
+            // A estrela que se deve fica no lugar da primeira do bolso.
+            campo.Livrar(Campo::Lado::ADireita, EstrelasDoBolso::kAte);
             mDivida->SetColor(ParaVector3(kVermelho));
         }
 

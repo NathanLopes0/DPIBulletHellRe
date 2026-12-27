@@ -42,6 +42,7 @@ namespace {
     public:
         explicit NaoDeterminismo(Campo& campo)
             : mCarimbo(campo), mEpsilon(campo.Texto(16, 30)), mQ1(campo.Texto(12, 30)), mQ2(campo.Texto(12, 30)) {
+            campo.DesenhaLonge();
             mEpsilon->SetText("ε");
             mQ1->SetText("q1");
             mQ2->SetText("q2");

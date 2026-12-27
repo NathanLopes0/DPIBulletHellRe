@@ -5,7 +5,6 @@
 #include "BattleHUD.h"
 
 #include <algorithm>
-#include <array>
 
 #include "Battle.h"
 #include "../../Attacks/Fase.h"
@@ -14,6 +13,7 @@
 #include "../../Actors/Player/Player.h"
 #include "../../Components/DrawComponents/DrawRelogioDaFaseComponent.h"
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../../Interface/EstrelasDoBolso.h"
 
 #include "../../Motor/CaminhosArquivo.h"
 
@@ -31,7 +31,7 @@ BattleHUD::BattleHUD(Scene *scene)
         std::vector<Actor*> doJogador;
         const Player* player = battle ? battle->JogadorEm(quem) : nullptr;
         const size_t cabem = player ? static_cast<size_t>(std::max(0, player->CabemNoBolso())) : 0;
-        const size_t orbes = std::clamp(cabem, kOrbesPorJogador, kMaximoDeOrbes);
+        const size_t orbes = std::clamp(cabem, EstrelasDoBolso::kDeSempre, EstrelasDoBolso::kMaximo);
 
         for (size_t i = 0; i < orbes; ++i) {
 
@@ -39,7 +39,7 @@ BattleHUD::BattleHUD(Scene *scene)
             auto orbActor = std::make_unique<Actor>(scene);
 
             // Configura o visual.
-            orbActor->SetScale(1.5f);
+            orbActor->SetScale(EstrelasDoBolso::kEscala);
             const auto dc = orbActor->AddComponent<DrawAnimatedComponent>(
                 Caminhos::Asset("Icons/DPIBHPowerIcon.png"),
                 Caminhos::Asset("Icons/DPIBHPowerIcon.json")
@@ -80,19 +80,8 @@ void BattleHUD::UpdateVisualOrbs(float deltaTime) {
 
     // A respiracao e uma so, e por isso o relogio avanca fora do laco dos jogadores.
     mPulseTimer += deltaTime;
-    const float breathing = std::sin(mPulseTimer * 3.0f) * 5.0f;
-    const float currentDist = ORB_DISTANCE + breathing;
-
-    // Offsets (Direita, Baixo, Esquerda), e os do bolso maior: as duas diagonais de baixo e em cima.
-    const float diagonal = currentDist * 0.70710678f;
-    const std::array<Vector2, kMaximoDeOrbes> offsets = {
-        Vector2(currentDist, 0.0f),
-        Vector2(0.0f, currentDist),
-        Vector2(-currentDist, 0.0f),
-        Vector2(diagonal, diagonal),
-        Vector2(-diagonal, diagonal),
-        Vector2(0.0f, -currentDist)
-    };
+    const float breathing = std::sin(mPulseTimer * 3.0f) * EstrelasDoBolso::kRespira;
+    const float currentDist = EstrelasDoBolso::kDistancia + breathing;
 
     for (size_t quem = 0; quem < jogadores.size() && quem < mOrbesPorJogador.size(); ++quem) {
 
@@ -105,17 +94,18 @@ void BattleHUD::UpdateVisualOrbs(float deltaTime) {
 
         for (size_t i = 0; i < orbes.size(); i++) {
             const auto dc = orbes[i]->GetComponent<DrawAnimatedComponent>();
+            const Vector2 offset = EstrelasDoBolso::Lugar(i, orbes.size(), currentDist);
 
             // Lógica de Visibilidade.
             if (static_cast<int>(i) < numPoints) {
                 if (!dc->GetIsVisible()) {
                     dc->SetIsVisible(true);
                     // Teleporta para a posição inicial para não vir voando do além.
-                    orbes[i]->SetPosition(playerPos + offsets[i]);
+                    orbes[i]->SetPosition(playerPos + offset);
                 }
 
                 // ---- Lógica de movimento suave (lerp - Linear Interpolation) ----
-                Vector2 targetPos = playerPos + offsets[i];
+                Vector2 targetPos = playerPos + offset;
                 Vector2 currentPos = orbes[i]->GetPosition();
 
                 // O HUD puxa o orbe para perto do Player.

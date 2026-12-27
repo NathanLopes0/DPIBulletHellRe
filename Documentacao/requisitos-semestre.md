@@ -1317,14 +1317,21 @@ nada muda.
   gasto. A primeira versão não tinha nenhum dos dois freios, e se pagava sozinha (7.9).
 - **O *overflow*** (S12), o quinto combo: o professor solta o dobro (o triplo, até 25/12/2026), e a estrela que não cabe
   estoura. Quanto ele solta é uma constante (`Overflow::kVezes`).
-- **Os andares** (`Andares`): os poderes da classe agem todos no mesmo gasto. Cada desenho em
-  cima do aluno reserva o andar dele, e os carimbos sobem por cima de todos, um por linha.
-  Desde 26/12/2026 vale para os poderes de todas as classes, e também dos lados
-  (`Campo::aEsquerda` e `Campo::aDireita`), por fora das estrelas do bolso. Quem solta Dúvidas
-  do próprio desenho (a fita da máquina de Turing, o disco do *swap*) fica colado no aluno
-  (`Colar`), e o que não sai do lugar (os nós da lista) empurra os outros (`Livrar`). Só o
-  desenho muda de lugar: a Dúvida sai de onde sempre saiu. Poder novo que desenha perto do
-  aluno reserva o lugar dele e bate o carimbo em `Campo::LugarDoCarimbo`.
+- **Os andares** (`Andares`): os poderes agem ao mesmo tempo, e cada um desenha perto do aluno.
+  Cada desenho reserva o lugar dele quando o poder nasce (`Campo::Reservar`): em cima do aluno,
+  em fileiras em que os pequenos ficam lado a lado, ou de um dos lados, um por fileira, por fora
+  das estrelas do bolso. A preferência é de quem solta Dúvidas (`Colado`), depois do que está
+  sempre lá (`Sempre`) e do que só aparece agindo (`SoAoAgir`).
+  **Ninguém vai para longe**: em cima, até 130 px do centro do aluno, e dos lados, até 120. O que
+  passaria daí não aparece, e a barra dele na grade do canto (S8) continua. Os carimbos vão por
+  cima de tudo, em até três linhas, e andam com o aluno (`Campo::LugarDoCarimbo`).
+  O que não sai do lugar se declara, e os outros desviam: um anel em volta do aluno
+  (`Campo::EmVolta`) ou um desenho de um lado só (`Campo::Livrar`). Um ajudante, ou uma linha que
+  cruza o campo, também se declara (`Campo::DesenhaLonge`).
+  Só o desenho muda de lugar: a Dúvida que sai dele sai de um ponto fixo. Quem confere é o
+  `Ferramentas/desenhos-no-lugar.sh`, em cada push: joga com todos os poderes do catálogo e
+  reprova o que desenha preso ao aluno sem reservar nem declarar. Na dupla, os desenhos de um
+  ainda passam pelos do outro quando os dois ficam colados; a cor diz de quem é cada um.
 - **As oito provas** (D17): três fáceis, duas médias, duas difíceis e uma optativa. A cada uma, a
   prova piora em alguma coisa: o grupo, o agravante, as fases extras ou o aperto.
 - **O aperto** (`"aperto"` no `semestre.json`, `Ajuste::Apertada`): o contrário do ajuste automático de
@@ -1731,7 +1738,7 @@ regra. Os treze de raspão também vieram juntos, no lugar dos de movimento: o
   freiam por igual (`ProjectileManager::Frear`), e o professor, aos pulsos: de cada 0,07 s, ele
   só anda e atira na parte dele (`Overclock::ProfessorAnda`) — se ele seguisse na rapidez de
   sempre, os tiros sairiam uns em cima dos outros, e chegariam num bloco só. Levar tiro
-  esquenta: na subida, corta pela metade o que o clock subiu. *Se vê*: a onda quadrada embaixo
+  esquenta: na subida, corta pela metade o que o clock subiu. *Se vê*: a onda quadrada em cima
   do aluno, que aperta e acelera com o clock; de 5 GHz em diante, o mostrador; na câmera lenta,
   o véu no campo e o anel do que falta.
 - **ECC** (defesa). *Joga*: armado — a primeira vez aos 6 s de luta, e de novo
@@ -2103,7 +2110,7 @@ uma a cada duas.
   próxima já mira.
 - ***outlier*** (defesa). *Joga*: a cada 15 s, por 2,5 s, o aluno fica fora da
   curva: os tiros que chegam a 90 px dele desviam. *Se vê*: o sino da gaussiana
-  embaixo do aluno, com ele lá na cauda (`3σ`); o tiro que desvia deixa um traço
+  em cima do aluno, com a cauda acesa (`3σ`); o tiro que desvia deixa um traço
   curvo. O desvio vira o tiro para longe do aluno, até 540 graus por segundo,
   sem mudar a rapidez. A redundância (S12) adianta a próxima vez.
 - **k-médias** (campo). *Joga*: a cada 12 s, os tiros do professor a 220 px do
@@ -2163,7 +2170,7 @@ uma a cada duas.
 - **caso de borda** (raspão). *Joga*: raspar é testar a borda, e uma borda pede três testes — um a
   menos, ela, e um a mais. No terceiro raspão o teste falha: achado o defeito, as oito próximas
   Dúvidas do gatilho valem dois acertos cada uma na nota. *Se vê*: `n - 1`, `n` e `n + 1`, um por
-  raspão; depois, um risco embaixo do aluno por Dúvida que ainda sai carregada, e o anel branco
+  raspão; depois, um risco em cima do aluno por Dúvida que ainda sai carregada, e o anel branco
   nas que voam.
 - **bala de prata** (tiro; o quinto) — *da reserva* —, carregada pelo aluno desde a
   revisão do equilíbrio (7.8). *Joga*: dezesseis acertos no professor a carregam, e

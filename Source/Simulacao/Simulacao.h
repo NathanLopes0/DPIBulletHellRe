@@ -89,6 +89,9 @@ namespace Simulacao {
 
         // ---- O relatorio ----
         bool relatorio = false;       ///< --relatorio: "q..." a cada 60 quadros de luta, e "FIM ..."
+        /// --conferir-desenhos: no semestre, acusa o poder que desenha preso ao aluno fora do lugar que reservou
+        /// (ConferenciaDosDesenhos.h)
+        bool conferirDesenhos = false;
         bool sairNoFim = false;       ///< --sair-no-fim: sai assim que a luta se decide, sem gravar nada
         bool imortal = false;         ///< --imortal: a nota a zero nao encerra a luta
         int ajuste = -1;              ///< --ajuste N: o degrau do ajuste de dificuldade (Ajuste.h), no lugar do da ficha
