@@ -10,7 +10,7 @@ ombro ate onde a pose pede. Assim cada comando tem o gesto dele, o objeto na mao
     python3 Ferramentas/desenhar_ferreira.py        # grava o retrato e a folha
     python3 Ferramentas/desenhar_ferreira.py --ver  # e uma prancha de conferencia, no scratchpad
 
-O desenho: o cabelo castanho-escuro, volumoso e baguncado, com a franja para um lado; a barba cheia e escura,
+O desenho: o cabelo castanho-escuro e baguncado, com a franja para um lado; a barba cheia e escura,
 rente ao queixo; o fone branco na
 orelha; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
 um controle de videogame e o texto em cima; o jeans escuro.
@@ -81,28 +81,25 @@ CABECA_ATE = 32     # as linhas da cabeca (com a barba e o pescoco): o que acena
 
 # ---- O retrato parado, sem os bracos --------------------------------------------------------------
 
-# O cabelo volumoso e baguncado: as mechas sobem e se soltam em tufos no alto; a franja, comprida, cai
+# O cabelo baguncado, de volume medio: as mechas se soltam em tufos curtos no alto; a franja, comprida, cai
 # para o lado esquerdo da imagem ate a sobrancelha, e do outro lado a testa aparece. '.' deixa o rosto
 # que ja esta ali.
 MECHAS = {
     #    0123456789012345678901234567890123
-    0:  "...........HH.......HH............",
-    1:  ".......HH..HHH..HH.HHH..HH........",
-    2:  "........HHHHGHHHHGHHGHHHHH.HH.....",
-    3:  "......HHGHHHGGHGGGHGGHHGGHHH......",
-    4:  "...HHHHGGHHGLGHHGLGHHGLGHHGHH.....",
-    5:  "....HHGGLGHHGLGHGGLGHHGLGHHGHH....",
-    6:  "....HHGLGHHGGLGHHGLGGHHGLGHGHHHH..",
-    7:  "....HGGLGHHGLGHHHHGLGHHHGLGHGHH...",
-    8:  "..HHHGLGHHGGLGHHoHHGLGHHHGLGHH....",
-    9:  "...HHGLGHHGLGHHosooHHGGHHHGGHH....",
-    10: "....HGGHHGGGHHosssssooHHGHHGGH....",
-    11: "....HGGHHGHHHosssssssssoHHGGHHH...",
-    12: "....HHGHHHHo............oHHGHHHH..",
-    13: ".....HGHHo...............HHGHH....",
-    14: ".....HHHo.................HHH.....",
+    3:  "............HH.....HH.............",
+    4:  "........HH.HHHHHH.HHHHH.HH........",
+    5:  ".........HHHGGHHGHHGGHHHH.........",
+    6:  ".......HHHGLGHHGLGHHGLGHHHH.......",
+    7:  "......HHGGLGHHGLGGHHHGLGHHGHH.....",
+    8:  ".....HHGGLGHHGLGHoHHGGLGHHGGH.....",
+    9:  "......HGLGHHGGGHosoHHGGHHHGGH.....",
+    10: ".....HGGLGHGGHHosssooHHGHHHGH.....",
+    11: "......HGGHHGHHossssssooHHGGHH.....",
+    12: "......HHGHHHo...........oHHGHH....",
+    13: "......HGHHo..............HHHH.....",
+    14: "......HHo.................HHH.....",
     15: "......HH...................HH.....",
-    16: "......H.....................H.....",
+    16: "......H....................H......",
 }
 
 
