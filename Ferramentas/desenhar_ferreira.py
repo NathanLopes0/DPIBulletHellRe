@@ -10,7 +10,7 @@ ombro ate onde a pose pede. Assim cada comando tem o gesto dele, o objeto na mao
     python3 Ferramentas/desenhar_ferreira.py        # grava o retrato e a folha
     python3 Ferramentas/desenhar_ferreira.py --ver  # e uma prancha de conferencia, no scratchpad
 
-O desenho: o cabelo castanho-escuro, baguncado e espetado; a barba cheia e escura; o fone branco na
+O desenho: o cabelo castanho-escuro, cheio e ondulado; a barba cheia e escura; o fone branco na
 orelha; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
 um controle de videogame e o texto em cima; o jeans escuro.
 
@@ -55,7 +55,7 @@ VAZIO = (0, 0, 0, 0)
 # ---- As cores ------------------------------------------------------------------------------------
 
 PELE, PELE_SOMBRA, PELE_DOBRA = (240, 206, 180, 255), (222, 180, 152, 255), (204, 158, 130, 255)
-CABELO = {"H": (34, 24, 20, 255), "G": (52, 37, 29, 255), "L": (80, 58, 44, 255)}
+CABELO = {"H": (34, 24, 20, 255), "G": (52, 37, 29, 255), "L": (86, 62, 46, 255)}
 BARBA, BARBA_ESCURA = (50, 35, 27, 255), (36, 25, 20, 255)
 JAQUETA, JAQUETA_LUZ, JAQUETA_SOMBRA = (34, 40, 60, 255), (52, 62, 90, 255), (20, 23, 36, 255)
 FORRO = (60, 128, 160, 255)
@@ -80,28 +80,33 @@ CABECA_ATE = 32     # as linhas da cabeca (com a barba e o pescoco): o que acena
 
 # ---- O retrato parado, sem os bracos --------------------------------------------------------------
 
+# O cabelo cheio e ondulado: mechas largas, todas penteadas para o mesmo lado, com a luz em cima de cada
+# uma; a franja cai em mechas curtas e deixa a testa aparecer. '.' deixa o rosto que ja esta ali.
+MECHAS = {
+    #    0123456789012345678901234567890123
+    0:  "...............HHH................",
+    1:  "...........HH.HHGGHHH..HH.........",
+    2:  ".........HHHHHHGGGGHHHHHHH........",
+    3:  "........HHGGGGLLGHHGGGGHHHH.......",
+    4:  "......HHHGGLLLGGHHGGLLLGGHH.......",
+    5:  ".....HHHGGLLGGHHHGGLLGGGHHGHH.....",
+    6:  "......HGGLLGHHHGGGLLGGHHHGGHHH....",
+    7:  ".....HHGGLGHHHGGLLGGHHHGGLGGH.....",
+    8:  "....HHGGGGHHHGGGLGGHHHHGLLGHH.....",
+    9:  ".....HGGGHHHGGGGHHHosHHHGGGHH.....",
+    10: ".....HHGHHosHHHHosssssoHHGHHHH....",
+    11: "......HHHossssHossssssssoHHHH.....",
+    12: "......HHs....ss....ss....sHH......",
+    13: "......HH..................HH......",
+}
+
+
 def _cabelo(g):
-    """O cabelo baguncado: o topo em pontas, as mechas para cima e para os lados, a franja caindo."""
-    pontas = {8: 3, 11: 4, 14: 2, 17: 5, 20: 3, 23: 4, 26: 2}
-    def topo(x):
-        base = 5 + ((x - 16.5) / 12.0) ** 2 * 4
-        alto = max((h - abs(x - c) * 1.6 for c, h in pontas.items()), default=0)
-        return int(round(base - max(0.0, alto)))
-    franja = {9: 10, 10: 11, 12: 10, 15: 11, 16: 12, 19: 10, 21: 11, 24: 10}
-    def baixo(x):
-        if x <= 6 or x >= 27:
-            return 13
-        return franja.get(x, 9)
-    for x in range(3, 31):
-        t = max(0, topo(x))
-        for y in range(t, baixo(x) + 1):
-            borda = y == t or x in (3, 30) or y == baixo(x)
-            mecha = (x * 5 + y * 3 + (x * y) % 4) % 7
-            cor = "H" if borda else ("L" if mecha == 0 and y % 2 else ("G" if mecha in (2, 5) else "H"))
-            g[y][dr.COLUNA + x] = CABELO[cor]
-    # as mechas soltas para os lados
-    for x, y in ((2, 9), (2, 10), (1, 9), (31, 10), (31, 11), (32, 10)):
-        g[y][dr.COLUNA + x] = CABELO["H"]
+    pal = dict(CABELO, o=PELE_SOMBRA, s=PELE)
+    for y, linha in MECHAS.items():
+        for x, ch in enumerate(linha):
+            if ch != ".":
+                g[y][dr.COLUNA + x] = pal[ch]
 
 
 def _rosto(g):
@@ -141,8 +146,10 @@ def _rosto(g):
     dr.salpica(desenho, "D", "B", 5, range(14, 34))
     dr.pinta(g, desenho, pal)
     _de_frente(g)
+    # o rosto mais fino que o do molde
+    dr.afina(g, (22, 31, 32, 43), range(0, 32))
     # o fone, depois do espelho
-    g[18][dr.COLUNA + 30], g[19][dr.COLUNA + 30] = BRANCO, (170, 170, 176, 255)
+    g[18][dr.COLUNA + 28], g[19][dr.COLUNA + 28] = BRANCO, (170, 170, 176, 255)
 
 
 def _de_frente(g):
@@ -207,8 +214,8 @@ def corpo():
     g = dr.grade()
     dr.troca(g, {dr.PELE: PELE, dr.PELE_SOMBRA: PELE_SOMBRA}, range(0, 32))
     dr.sem_cabelo(g)
-    _cabelo(g)
     _rosto(g)
+    _cabelo(g)
     _roupa(g)
     return {(x, y): g[y][x] for y in range(64) for x in range(64) if g[y][x][3]}
 
