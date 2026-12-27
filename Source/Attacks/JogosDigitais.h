@@ -850,12 +850,8 @@ namespace RegrasTrocadas {
 
     // ---- As mesmas regras, na prova final do semestre ----
 
-    /// O da prova final do semestre: tres cobras.
+    /// O da prova final do semestre: tres cobras, e o que elas e quem joga comem (CobrasDaFinal.h).
     Degrau DegrauDaFinal();
-    /// O fogo amigo volta mirando: o rumo de um tiro do aluno que volta de 'de', ate kMiraDoRetorno graus
-    /// virado para 'aluno'.
-    constexpr float kMiraDoRetorno = 24.0f;
-    Vector2 RumoDoRetorno(Vector2 de, Vector2 aluno);
     /// O FPS engasga: a cada kEntreEngasgos, o vermelho para por kDuracaoDoEngasgo e depois anda, em kDuracaoDoSalto,
     /// tudo o que ficou devendo - o quadro longo de quem nao usa deltaTime. O fator do relogio dele em 'te': zero
     /// parado, 1 fora do engasgo, e o que falta para cobrir a parada no salto. O primeiro vem em kPrimeiroEngasgo.

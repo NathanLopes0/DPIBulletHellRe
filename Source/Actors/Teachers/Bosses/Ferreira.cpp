@@ -172,6 +172,17 @@ void Ferreira::Sanear() {
                          mLetrasQueCaem.end());
     mMotor.andantes.erase(std::remove_if(mMotor.andantes.begin(), mMotor.andantes.end(),
                                          [](const AndanteVivo& a) { return !Vivo(a.p); }), mMotor.andantes.end());
+    for (CopiaViva& c : mTruques.copias) {
+        if (!Vivo(c.p)) c.p = nullptr;
+    }
+    for (BossProjectile*& p : mTruques.naFila) {
+        if (!Vivo(p)) p = nullptr;
+    }
+    for (ProfessorVivo& p : mTruques.professores) {
+        if (!Vivo(p.p)) p.p = nullptr;
+    }
+    Sanear(mTruques.cubos, true);
+    Sanear(mTruques.gotas, true);
     for (PilhaViva& p : mPilhas) Sanear(p.caixas, false);
     for (LancaViva& l : mLancas) {
         if (!Vivo(l.p)) l.p = nullptr;
@@ -288,6 +299,7 @@ void Ferreira::Desmontar() {
     mQueDaoAVolta.clear();
     for (CobraViva& c : mCobras) MatarTodos(c.blocos);
     mCobras.clear();
+    mFinalDasCobras = CobrasDaProvaFinal{};
     for (Vermelho& v : mVermelhos) {
         // Fora do FPS, o vermelho volta a andar o que foi escrito nele.
         if (Vivo(v.p)) Andar(v.p, v.v);

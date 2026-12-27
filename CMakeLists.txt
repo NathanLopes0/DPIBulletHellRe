@@ -906,6 +906,12 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/JogosDigitais.h
         Source/Attacks/MotorDoJogo.cpp
         Source/Attacks/MotorDoJogo.h
+        Source/Attacks/CobrasDaFinal.cpp
+        Source/Attacks/CobrasDaFinal.h
+        Source/Attacks/Trilha.cpp
+        Source/Attacks/Trilha.h
+        Source/Attacks/TruquesDoMotor.cpp
+        Source/Attacks/TruquesDoMotor.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp
@@ -950,6 +956,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawMotorDoJogoComponent.cpp
         Source/Components/DrawComponents/DrawMotorDoJogoComponent.h
+        Source/Components/DrawComponents/DrawTelaInclinadaComponent.cpp
+        Source/Components/DrawComponents/DrawTelaInclinadaComponent.h
+        Source/Interface/TelaInclinada.h
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.h
         Source/Components/DrawComponents/CenasDoFundo.cpp
         Source/Components/DrawComponents/CenasDoFundo.h
@@ -987,6 +996,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/FerreiraInterface.cpp
         Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp
         Source/Actors/Teachers/Bosses/FerreiraMotor.cpp
+        Source/Actors/Teachers/Bosses/FerreiraTruques.cpp
+        Source/Actors/Teachers/Bosses/FerreiraCobras.cpp
         Source/Actors/Teachers/Bosses/FerreiraFisica.cpp
         Source/Actors/Teachers/Bosses/FerreiraRegras.cpp
         Source/Actors/Teachers/Bosses/FerreiraLancamento.cpp
@@ -1095,6 +1106,7 @@ add_executable(dpi_tests
         tests/test_sabrina.cpp
         tests/test_ferreira.cpp
         tests/test_motor_do_jogo.cpp
+        tests/test_truques_do_motor.cpp
         tests/test_festa_da_matricula.cpp
         tests/test_cadencia.cpp
         tests/test_limite_de_som.cpp
@@ -1647,6 +1659,12 @@ add_executable(dpi_tests
         Source/Attacks/JogosDigitais.h
         Source/Attacks/MotorDoJogo.cpp
         Source/Attacks/MotorDoJogo.h
+        Source/Attacks/CobrasDaFinal.cpp
+        Source/Attacks/CobrasDaFinal.h
+        Source/Attacks/Trilha.cpp
+        Source/Attacks/Trilha.h
+        Source/Attacks/TruquesDoMotor.cpp
+        Source/Attacks/TruquesDoMotor.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp
