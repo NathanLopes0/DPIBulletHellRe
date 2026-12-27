@@ -47,12 +47,4 @@ namespace TelaInclinada {
         const float g = Math::ToRadians(gira);
         return Vector2(Math::Sin(g), Math::Cos(g));
     }
-
-    /// A pose entre 'a' e 'b', em 'u' (0 a 1), que comeca e acaba devagar.
-    inline Pose Entre(const Pose& a, const Pose& b, const float u) {
-        const float s = std::clamp(u, 0.0f, 1.0f), k = s * s * (3.0f - 2.0f * s);
-        const auto m = [k](const float x, const float y) { return x + (y - x) * k; };
-        return Pose{m(a.tomba, b.tomba), m(a.gira, b.gira), m(a.escala, b.escala),
-                    Vector2(m(a.pivo.x, b.pivo.x), m(a.pivo.y, b.pivo.y)), Vector2(m(a.leva.x, b.leva.x), m(a.leva.y, b.leva.y))};
-    }
 }

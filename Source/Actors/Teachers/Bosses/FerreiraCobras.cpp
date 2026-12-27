@@ -117,7 +117,8 @@ void Ferreira::AndarACobra(const size_t k, const float te, const RegrasTrocadas:
     }
     if (te >= c.proximoCrescer) {
         c.proximoCrescer += g.crescer;
-        c.cobra.comprimento = std::min(g.maximoDaCobra, c.cobra.comprimento + 1);
+        // A que ja passou do maximo comendo macas, ou por voltar maior, fica como esta.
+        if (c.cobra.comprimento < g.maximoDaCobra) ++c.cobra.comprimento;
     }
 }
 

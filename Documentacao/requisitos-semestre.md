@@ -1118,7 +1118,7 @@ todo jogo tem, com a linha da vez acesa no fundo:
 | Ato | O que faz | O truque: ele mexe no próprio jogo |
 |---|---|---|
 | `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor | ele seleciona quem joga, **Ctrl+C**, e **Ctrl+V** três vezes: as cópias refazem o caminho de quem joga, 0,85, 1,45 e 2,05 s atrás, e encostar nelas machuca. No fim, doze **Ctrl+V** seguidos: as cópias em fila marcham, descem na borda e atiram |
-| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | em cada pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`): os das provas de menor nota, o mais difícil por último. Eles andam e atacam na grade como peças de xadrez (torre, bispo, cavalo), e levam perguntas até cair. No segundo pico o `dt` é negativo: **tudo volta** |
+| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | em cada pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`): os das provas de menor nota, o mais difícil por último. Eles andam e atacam na grade como peças de xadrez (torre, bispo, cavalo), com o contorno do ataque um passo antes, e levam perguntas até cair. No segundo pico o `dt` é negativo: **tudo volta** |
 | `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender | `camera.projecao = PERSPECTIVA`: **a tela tomba**, o motor aparece enorme no horizonte, e vêm de lá paredes de cubos. Depois `this->segurar(tela)`: **ele pega o jogo inteiro nas mãos**, HUD e tudo, e o inclina; o que está dentro cai para o lado de baixo, e quem joga escorrega. No fim, a volta inteira |
 | `while (jogando)` | os três, três voltas, cada uma mais curta | os truques em cada volta. Depois, com 60, `bool jogando = true;` fica no meio da tela, e cada pergunta estraga uma letra: quando se lê `false`, o `break` — o motor racha, estoura, e o professor volta |
 
@@ -1142,11 +1142,11 @@ cobra refeita:
 
 | Fase | Antes | Agora |
 |---|---|---|
-| A prova da cobra (`StateFour`) | 30, 34 e 33 | 9, 16 e 7 |
+| A prova da cobra (`StateFour`) | 30, 34 e 33 | 10, 12 e 14 |
 | Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 |
-| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 9, 8 e 16 |
+| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 7, 8 e 11 |
 | Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 |
-| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 2, 6 e 4 |
+| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 3, 5 e 7 |
 
 O piloto não é medida do que uma pessoa consegue: ele enxerga no escuro, e a tela inclinada não o confunde (para ele o campo
 segue reto). Os primeiros botões são o `aperto` no `semestre.json`, os degraus de `DegrauDaFinal` e as constantes do

@@ -49,7 +49,8 @@ namespace TruquesDoMotor {
     constexpr float kMaterializa = 0.7f;
     constexpr float kApagaAsCopias = 18.2f;
 
-    /// "Ctrl+V" sem parar: as copias em fila, que andam de lado, um passo por vez, descem na borda e viram.
+    /// "Ctrl+V" sem parar: uma copia a cada kEntreColas, que tambem so machuca depois de kMaterializa. Prontas, elas
+    /// andam em fila: de lado, um passo por vez, descem na borda e viram.
     constexpr float kMontaAFila = 18.6f;
     constexpr float kEntreColas = 0.07f;
     constexpr int kColunasDaFila = 6;
@@ -62,14 +63,14 @@ namespace TruquesDoMotor {
     constexpr float kAltoDaFila = 300.0f;
     constexpr int kVidaNaFila = 6;
     constexpr float kPremioDaCopia = 0.15f;      ///< o que se ganha por apagar uma (Battle::Conquistar)
-    constexpr float kEntreTirosDaFila = 0.34f;
+    constexpr float kEntreTirosDaFila = 0.28f;
     constexpr float kTiroDaFila = 290.0f;
     struct Fila {
         Vector2 canto;                          ///< onde esta (ou estaria) a copia do alto a esquerda
         float sentido = 1.0f;
         std::array<int, kNaFila> vidas{};       ///< a de cada uma, linha a linha; zero, nao esta mais la
     };
-    Fila FilaNova(const Campo& c, float sentido);
+    Fila FilaNova(const Campo& c, float sentido, int vida = kVidaNaFila);
     Vector2 OndeNaFila(const Fila& f, int k);
     int Restam(const Fila& f);
     /// Um passo: para o lado; ou, se a copia da ponta ja encosta na borda, para baixo e virando. Nunca passa de
@@ -94,16 +95,17 @@ namespace TruquesDoMotor {
     constexpr float kEscalaDoCorpoDele = 2.4f;  ///< o corpo que machuca, em vezes o colisor sem cara
     constexpr float kEntraOProfessor = 0.9f;    ///< arrastado pelo mouse; ate la, nem ataca nem apanha
     constexpr float kPremioDoConvidado = 1.5f;
-    /// A casa para onde a peca vai neste lance, atras de quem joga em 'aluno', dentro da area dela: o meio do campo,
-    /// abaixo do motor e longe do rodape. Nunca mais perto de quem joga que kDistanciaDoConvidado casas.
+    /// A casa para onde a peca vai neste lance, atras do primeiro de 'alunos', dentro da area dela: o meio do campo,
+    /// abaixo do motor e longe do rodape. Nunca mais perto de nenhum deles que kDistanciaDoConvidado casas.
     constexpr int kDistanciaDoConvidado = 4;
-    MotorDoJogo::Casa LanceDa(Peca p, MotorDoJogo::Casa onde, MotorDoJogo::Casa aluno, Variacao::Sorteio& s, const Campo& c);
+    using Casas = std::vector<MotorDoJogo::Casa>;
+    MotorDoJogo::Casa LanceDa(Peca p, MotorDoJogo::Casa onde, const Casas& alunos, Variacao::Sorteio& s, const Campo& c);
     /// As casas em que ela pode ficar.
     bool NaAreaDela(MotorDoJogo::Casa k, const Campo& c);
-    /// Onde ela entra: do lado do campo em que quem joga nao esta, longe de 'outras' que ja estejam la.
-    MotorDoJogo::Casa EntradaDa(MotorDoJogo::Casa aluno, const std::vector<MotorDoJogo::Casa>& outras, const Campo& c);
+    /// Onde ela entra: do lado do campo em que o primeiro de 'alunos' nao esta, longe de 'outras' que ja estejam la.
+    MotorDoJogo::Casa EntradaDa(const Casas& alunos, const Casas& outras, const Campo& c);
     /// Se cabe uma peca em 'k' sem encostar em nenhuma de 'outras'.
-    bool CabeEm(MotorDoJogo::Casa k, const std::vector<MotorDoJogo::Casa>& outras);
+    bool CabeEm(MotorDoJogo::Casa k, const Casas& outras);
     /// O que sai dela quando ataca: os rumos em que a peca anda.
     std::vector<MotorDoJogo::Andante> AtaqueDa(Peca p, MotorDoJogo::Casa onde);
     constexpr int kPassosEntreLances = 2;

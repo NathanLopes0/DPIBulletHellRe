@@ -20,6 +20,7 @@
 #include "../../../Motor/Game.h"
 #include "../../../Personagem/ComporPersonagem.h"
 #include "../../../Personagem/PersonagensArquivo.h"
+#include "../../../Regras/Nota.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
 #include "../../Player/Player.h"
@@ -113,7 +114,7 @@ void Ferreira::EscreverOTruque(const std::string& texto, const Vector2 onde, con
 }
 
 int Ferreira::PerguntasEm(const Vector2 centro, const float raio) {
-    const Battle* b = Batalha();
+    Battle* b = Batalha();
     ProjectileManager* gerente = b ? b->GerenteDeProjeteis() : nullptr;
     if (!gerente) return 0;
     int quantas = 0;
@@ -122,6 +123,8 @@ int Ferreira::PerguntasEm(const Vector2 centro, const float raio) {
         p->Gastar();
         ++quantas;
     }
+    // Acertar o que e dele vale o mesmo que acerta-lo: ninguem perde nota por limpar o campo.
+    if (quantas > 0) b->Conquistar(Nota::kGanhoPorAcerto * static_cast<float>(quantas));
     return quantas;
 }
 
@@ -222,9 +225,10 @@ void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
     Battle* b = Batalha();
     const JogosDigitais::Campo campo = CampoPuro();
     if (!mTruques.fila) {
-        mTruques.fila = FilaNova(campo, mSorteio.Chance(0.5f) ? 1.0f : -1.0f);
+        const float vida = static_cast<float>(kVidaNaFila) * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
+        mTruques.fila = FilaNova(campo, mSorteio.Chance(0.5f) ? 1.0f : -1.0f, static_cast<int>(std::lround(vida)));
         mTruques.filaDesde = te;
-        mTruques.proximoPassoDaFila = te + kEntreColas * static_cast<float>(kNaFila) + 0.7f;
+        mTruques.proximoPassoDaFila = te + kEntreColas * static_cast<float>(kNaFila) + kMaterializa;
         mTruques.proximoTiroDaFila = mTruques.proximoPassoDaFila;
     }
     Fila& f = *mTruques.fila;
@@ -238,7 +242,6 @@ void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
         Esconder(mEtiquetasDosTruques);
     }
     if (montando && static_cast<int>((ha - deltaTime) / kEntreColas) + 1 != prontas) TocarSom("gamer_tecla.wav");
-    const float vida = static_cast<float>(kVidaNaFila) * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
     for (int k = 0; k < kNaFila; ++k) {
         const auto i = static_cast<size_t>(k);
         Actor* corpo = CorpoDaCopia(i);
@@ -251,10 +254,13 @@ void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
         const Vector2 onde = OndeNaFila(f, k);
         corpo->SetPosition(onde);
         mTruques.apanhou[i] = std::max(0.0f, mTruques.apanhou[i] - deltaTime);
+        // Como as outras copias, ela primeiro e so um contorno: da para sair de baixo.
+        const float u = std::clamp((ha - kEntreColas * static_cast<float>(k)) / kMaterializa, 0.0f, 1.0f);
         if (d) {
             d->SetIsVisible(true);
-            d->DefinirFantasma(0.9f, mTruques.apanhou[i] > 0.0f ? SDL_Color{255, 255, 255, 255} : kMagenta);
+            d->DefinirFantasma(0.25f + 0.65f * u, mTruques.apanhou[i] > 0.0f ? SDL_Color{255, 255, 255, 255} : u < 1.0f ? kCiano : kMagenta);
         }
+        if (u < 1.0f) continue;
         if (!mTruques.naFila[i]) {
             mTruques.naFila[i] = Peca(kGatilhoDaCopia, onde, "Vazia");
             if (mTruques.naFila[i]) mTruques.naFila[i]->DefinirCenario(true);
@@ -268,7 +274,7 @@ void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
         if (levou <= 0) continue;
         mMotor.levados += static_cast<float>(levou);
         mTruques.apanhou[i] = 0.08f;
-        f.vidas[i] -= std::max(1, static_cast<int>(std::lround(static_cast<float>(levou * kVidaNaFila) / vida)));
+        f.vidas[i] -= levou;
         if (f.vidas[i] > 0) continue;
         if (b) {
             b->Faiscar(onde, Hud::Faisca::Derrubada);
@@ -324,7 +330,7 @@ void Ferreira::ChamarOProfessor(const size_t k, const float te) {
     p.corpo = corpo;
     p.nome = materia->professor;
     p.peca = kPecas[k % kPecas.size()];
-    p.casa = EntradaDa(MotorDoJogo::CasaDe(PosicaoDoAluno(), campo), CasasDosProfessores(nullptr), campo);
+    p.casa = EntradaDa(CasasDosAlunos(), CasasDosProfessores(nullptr), campo);
     const Vector2 para = MotorDoJogo::CentroDa(p.casa, campo);
     p.onde = Vector2(para.x < campo.x + campo.w / 2.0f ? campo.x - 70.0f : campo.x + campo.w + 70.0f, para.y - 40.0f);
     p.entrou = te;
@@ -406,11 +412,18 @@ void Ferreira::AtualizarOsProfessores(const float te, const float deltaTime) {
     }), mTruques.professores.end());
 }
 
-std::vector<MotorDoJogo::Casa> Ferreira::CasasDosProfessores(const ProfessorVivo* menos) const {
-    std::vector<MotorDoJogo::Casa> casas;
+TruquesDoMotor::Casas Ferreira::CasasDosProfessores(const ProfessorVivo* menos) const {
+    TruquesDoMotor::Casas casas;
     for (const ProfessorVivo& p : mTruques.professores) {
         if (&p != menos) casas.push_back(p.casa);
     }
+    return casas;
+}
+
+TruquesDoMotor::Casas Ferreira::CasasDosAlunos() const {
+    const JogosDigitais::Campo campo = CampoPuro();
+    TruquesDoMotor::Casas casas{MotorDoJogo::CasaDe(PosicaoDoAluno(), campo)};
+    for (const Player* a : Jogadores()) casas.push_back(MotorDoJogo::CasaDe(a->GetPosition(), campo));
     return casas;
 }
 
@@ -418,16 +431,21 @@ std::vector<MotorDoJogo::Andante> Ferreira::PassoDosProfessores() {
     using namespace TruquesDoMotor;
     std::vector<MotorDoJogo::Andante> novos;
     const JogosDigitais::Campo campo = CampoPuro();
-    const MotorDoJogo::Casa aluno = MotorDoJogo::CasaDe(PosicaoDoAluno(), campo);
+    const Casas alunos = CasasDosAlunos();
     for (ProfessorVivo& p : mTruques.professores) {
         if (!p.p) continue;
         ++p.lances;
+        // O ataque sai um passo depois de o contorno dele aparecer, e nesse passo a peca nao anda.
+        if (!p.prepara.empty()) {
+            novos.insert(novos.end(), p.prepara.begin(), p.prepara.end());
+            p.prepara.clear();
+            continue;
+        }
         if (p.lances % kPassosEntreLances == 0) {
-            const MotorDoJogo::Casa para = LanceDa(p.peca, p.casa, aluno, mSorteio, campo);
+            const MotorDoJogo::Casa para = LanceDa(p.peca, p.casa, alunos, mSorteio, campo);
             if (CabeEm(para, CasasDosProfessores(&p))) p.casa = para;
         }
-        if (p.lances % kPassosEntreAtaques != kPassosEntreAtaques - 2) continue;
-        for (const MotorDoJogo::Andante& a : AtaqueDa(p.peca, p.casa)) novos.push_back(a);
+        if (p.lances % kPassosEntreAtaques == kPassosEntreAtaques - 3) p.prepara = AtaqueDa(p.peca, p.casa);
     }
     return novos;
 }

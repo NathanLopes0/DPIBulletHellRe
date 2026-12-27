@@ -20,8 +20,6 @@ public:
     /// 'quantos' pontos do caminho, o primeiro a 'passo' px atras dele, e cada um a 'passo' px do anterior, contados pelo
     /// proprio caminho. Menos, se ele ainda nao andou tanto.
     [[nodiscard]] std::vector<Vector2> Atras(int quantos, float passo) const;
-    [[nodiscard]] bool Vazia() const { return mPassos.empty(); }
-    void Limpar() { mPassos.clear(); }
 
     /// O que se guarda: os ultimos kSegundos, e nunca menos de kCaminho px.
     static constexpr float kSegundos = 4.0f;

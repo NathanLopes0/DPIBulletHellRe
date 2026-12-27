@@ -25,16 +25,20 @@ namespace TruquesDoMotor {
         int Sinal(const int x) { return x > 0 ? 1 : x < 0 ? -1 : 0; }
 
         int Longe(const Casa a, const Casa b) { return std::max(std::abs(a.coluna - b.coluna), std::abs(a.linha - b.linha)); }
+
+        bool LongeDeTodos(const Casa k, const Casas& alunos) {
+            return std::all_of(alunos.begin(), alunos.end(), [&](const Casa a) { return Longe(k, a) >= kDistanciaDoConvidado; });
+        }
     }
 
     // ---- As copias em fila ----
 
-    Fila FilaNova(const Campo& c, const float sentido) {
+    Fila FilaNova(const Campo& c, const float sentido, const int vida) {
         Fila f;
         const float largura = kEntreColunas * static_cast<float>(kColunasDaFila - 1);
         f.canto = Vector2(c.x + (c.w - largura) / 2.0f, c.y + kAltoDaFila);
         f.sentido = sentido < 0.0f ? -1.0f : 1.0f;
-        f.vidas.fill(kVidaNaFila);
+        f.vidas.fill(vida);
         return f;
     }
 
@@ -111,26 +115,28 @@ namespace TruquesDoMotor {
         return k.coluna >= 1 && k.coluna < MotorDoJogo::Colunas(c) - 1 && k.linha >= 7 && k.linha <= linhas - 6;
     }
 
-    bool CabeEm(const Casa k, const std::vector<Casa>& outras) {
+    bool CabeEm(const Casa k, const Casas& outras) {
         return std::none_of(outras.begin(), outras.end(), [&](const Casa o) { return Longe(k, o) < 4; });
     }
 
-    Casa EntradaDa(const Casa aluno, const std::vector<Casa>& outras, const Campo& c) {
+    Casa EntradaDa(const Casas& alunos, const Casas& outras, const Campo& c) {
         const int colunas = MotorDoJogo::Colunas(c);
-        const bool naDireita = aluno.coluna * 2 >= colunas;
+        const bool naDireita = !alunos.empty() && alunos.front().coluna * 2 >= colunas;
         const Casa longe{naDireita ? 4 : colunas - 5, 8}, perto{colunas - 1 - longe.coluna, 8};
         // Do outro lado; se ele esta tomado, mais para o meio; e, sem lugar, do lado de quem joga.
         for (const Casa k : {longe, Casa{naDireita ? 9 : colunas - 10, 8}, perto}) {
-            if (CabeEm(k, outras) && Longe(k, aluno) >= kDistanciaDoConvidado) return k;
+            if (CabeEm(k, outras) && LongeDeTodos(k, alunos)) return k;
         }
         return longe;
     }
 
-    Casa LanceDa(const Peca p, const Casa onde, const Casa aluno, Variacao::Sorteio& s, const Campo& c) {
+    Casa LanceDa(const Peca p, const Casa onde, const Casas& alunos, Variacao::Sorteio& s, const Campo& c) {
+        if (alunos.empty()) return onde;
+        const Casa aluno = alunos.front();
         std::vector<Casa> lances;
         const auto tentar = [&](const int dc, const int dl) {
             const Casa k{onde.coluna + dc, onde.linha + dl};
-            if (NaAreaDela(k, c) && Longe(k, aluno) >= kDistanciaDoConvidado) lances.push_back(k);
+            if (NaAreaDela(k, c) && LongeDeTodos(k, alunos)) lances.push_back(k);
         };
         switch (p) {
             case Peca::Torre: {

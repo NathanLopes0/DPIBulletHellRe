@@ -732,7 +732,9 @@ private:
     void DispensarOsProfessores();
     void AtualizarOsProfessores(float te, float deltaTime);
     /// Onde eles estao, menos 'menos'.
-    [[nodiscard]] std::vector<MotorDoJogo::Casa> CasasDosProfessores(const ProfessorVivo* menos) const;
+    [[nodiscard]] TruquesDoMotor::Casas CasasDosProfessores(const ProfessorVivo* menos) const;
+    /// Onde esta quem joga: primeiro o que a peca persegue, e depois todos.
+    [[nodiscard]] TruquesDoMotor::Casas CasasDosAlunos() const;
     /// No passo do laco: cada um anda e ataca como a peca dele.
     std::vector<MotorDoJogo::Andante> PassoDosProfessores();
 
@@ -766,6 +768,7 @@ private:
         float total = 0.0f;
         float apanhou = 0.0f;
         int lances = 0;
+        std::vector<MotorDoJogo::Andante> prepara;   ///< o ataque do proximo passo, ja com o contorno na tela
         BossProjectile* p = nullptr;
     };
     /// Os atores duram a luta inteira; o resto e do ato em curso (DesmontarOsTruques).

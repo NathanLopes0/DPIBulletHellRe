@@ -122,6 +122,8 @@ TEST_CASE("Truques do motor: a fila anda de lado, desce na borda, vira, e nunca 
 
 TEST_CASE("Truques do motor: a fila corre quando restam poucas, e so atira quem nao tem ninguem embaixo") {
     using namespace TruquesDoMotor;
+    // Na dupla cada uma aguenta mais.
+    CHECK(FilaNova(kCampo, 1.0f, 10).vidas.front() == 10);
     Fila f = FilaNova(kCampo, 1.0f);
     const float cheia = EntrePassosDaFila(f);
     // Apagada a coluna 0 inteira, e a de baixo da coluna 1.
@@ -156,15 +158,19 @@ TEST_CASE("Truques do motor: cada professor anda como a peca dele, na area dele 
         CAPTURE(NomeDa(p));
         for (int vez = 0; vez < 60; ++vez) {
             const Casa aluno{s.Inteiro(1, MotorDoJogo::Colunas(kCampo) - 2), s.Inteiro(9, MotorDoJogo::Linhas(kCampo) - 2)};
-            Casa onde = EntradaDa(aluno, {}, kCampo);
+            // Na dupla, a peca persegue um, e nao cai em cima do outro.
+            const Casa outro{s.Inteiro(1, MotorDoJogo::Colunas(kCampo) - 2), s.Inteiro(9, MotorDoJogo::Linhas(kCampo) - 2)};
+            Casa onde = EntradaDa({aluno}, {}, kCampo);
             REQUIRE(NaAreaDela(onde, kCampo));
             CHECK(std::abs(onde.coluna - aluno.coluna) >= kDistanciaDoConvidado);
             for (int lance = 0; lance < 12; ++lance) {
-                const Casa para = LanceDa(p, onde, aluno, s, kCampo);
+                const Casa para = LanceDa(p, onde, {aluno, outro}, s, kCampo);
                 const int dc = std::abs(para.coluna - onde.coluna), dl = std::abs(para.linha - onde.linha);
                 CHECK(NaAreaDela(para, kCampo));
                 if (dc + dl > 0) {
-                    CHECK(std::max(std::abs(para.coluna - aluno.coluna), std::abs(para.linha - aluno.linha)) >= kDistanciaDoConvidado);
+                    for (const Casa a : {aluno, outro}) {
+                        CHECK(std::max(std::abs(para.coluna - a.coluna), std::abs(para.linha - a.linha)) >= kDistanciaDoConvidado);
+                    }
                     if (p == Peca::Torre) CHECK((dc == 0 || dl == 0));
                     if (p == Peca::Bispo) CHECK(dc == dl);
                     if (p == Peca::Cavalo) CHECK(dc * dl == 2);
@@ -184,7 +190,7 @@ TEST_CASE("Truques do motor: o professor que entra nao cai em cima de outro nem 
         const Casa aluno{coluna, 16};
         std::vector<Casa> la;
         for (int k = 0; k < 3; ++k) {
-            const Casa nova = EntradaDa(aluno, la, kCampo);
+            const Casa nova = EntradaDa({aluno}, la, kCampo);
             CHECK(NaAreaDela(nova, kCampo));
             CHECK(CabeEm(nova, la));
             la.push_back(nova);
@@ -192,6 +198,10 @@ TEST_CASE("Truques do motor: o professor que entra nao cai em cima de outro nem 
         // O primeiro vem do lado em que quem joga nao esta.
         CHECK(std::abs(la.front().coluna - coluna) >= MotorDoJogo::Colunas(kCampo) / 3);
     }
+    // Quem ja esta na entrada de sempre faz a peca entrar por outra.
+    const Casa sempre = EntradaDa({Casa{3, 16}}, {}, kCampo);
+    const Casa nova = EntradaDa({Casa{3, 16}, Casa{sempre.coluna + 1, sempre.linha + 1}}, {}, kCampo);
+    CHECK(std::abs(nova.coluna - sempre.coluna - 1) >= kDistanciaDoConvidado);
     // Entre um e outro cabem o desenho e o nome de cada um: tres casas livres.
     CHECK(CabeEm(Casa{12, 9}, {Casa{16, 9}, Casa{12, 13}}));
     CHECK_FALSE(CabeEm(Casa{12, 9}, {Casa{15, 9}}));

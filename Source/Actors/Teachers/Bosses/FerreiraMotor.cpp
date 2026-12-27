@@ -396,6 +396,8 @@ void Ferreira::AtualizarOMotor(const float te, const float deltaTime) {
     if (ato == Ato::Laco || m.pisouNoFim) return;
     const float cheia = 1.0f - m.levados / std::max(1.0f, IntegridadeDo(ato, Jogadores().size()));
     if (std::max(cheia, PisoEm(te, DuracaoDa(mFase))) > 0.0f) return;
+    // Com a tela nas maos dele, ou tombada, o ato espera ela voltar para o lugar.
+    if (mTruques.pega > 0.0f || mTruques.tombada > 0.0f) return;
     m.pisouNoFim = true;
     if (Battle* b = Batalha()) {
         b->Conquistar(kPremioDoAto);
@@ -621,6 +623,15 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
         Retangulo(centro - Vector2(meio, meio), centro + Vector2(meio, meio), contorno);
         if (m.travado) Tracejada(a.p->GetPosition(), centro, ComAlfa(kPerigo, 0.45f), 6.0f);
     }
+    // E onde vai nascer o que um professor prepara.
+    for (const ProfessorVivo& p : mTruques.professores) {
+        for (const Andante& a : p.prepara) {
+            if (!NoCampo(a.onde, campo, 0)) continue;
+            const Vector2 centro = CentroDa(a.onde, campo);
+            const float meio = (kCasa / 2.0f - 3.0f) * (1.0f - 0.5f * falta);
+            Retangulo(centro - Vector2(meio, meio), centro + Vector2(meio, meio), kPerigo);
+        }
+    }
     if (te < m.proximoPasso) return;
 
     // O passo: tudo pula de uma vez.
@@ -665,7 +676,7 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
         const int linha = std::clamp(CasaDe(PosicaoDoAluno(), campo).linha + mSorteio.Inteiro(-1, 1), 7, Linhas(campo) - 1);
         por(Trem(linha, mSorteio.Chance(0.5f), campo));
     }
-    // O que eles atacam ja sai com o contorno, como tudo aqui.
+    // O que eles atacam teve o contorno por um passo, como tudo aqui.
     if (const std::vector<Andante> deles = PassoDosProfessores(); !deles.empty()) por(deles);
     if (sozinho && passo % kPassosEntreAneis == kPassosEntreAneis - 2) por(AnelNaGrade(CasaDe(GetPosition() + Vector2(0.0f, 90.0f), campo)));
 }
