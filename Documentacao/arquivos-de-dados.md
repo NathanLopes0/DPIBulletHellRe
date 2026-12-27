@@ -974,7 +974,7 @@ O agravante são os projéteis a mais da matéria da etapa
 As fases extras vêm do `fases-semestre.json` do professor. Quem não tem o
 arquivo, ou tem menos fases do que a etapa pede, joga com as que há.
 
-O `aperto` é para as últimas etapas, em que o aluno já tem o caderno cheio: cada grau
+O `aperto` cobra de quem não desvia (nas primeiras) e de quem já tem o caderno cheio (nas últimas): cada grau
 põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota
 (`Ajuste::Apertada`). Os projéteis do agravante têm a rapidez deles, e não mudam.
 

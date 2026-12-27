@@ -21,19 +21,21 @@
   // primeiras provas no Normal e nenhuma fase extra; a 2, a de 22/12/2026, ainda nao tinha as zonas da
   // arena nem os poderes da revisao do equilibrio (requisitos-semestre.md, 7.8); a 3, a de 23/12/2026,
   // tinha seis provas, e o Ponto Extra desde o comeco (7.9); a 4, a de 24/12/2026, ainda nao tinha a INF 281
-  // entre as optativas; na 5, a mesma INF 281 dava nota por acerto, e era mais facil.
-  "sequencia": 6,
+  // entre as optativas; na 5, a mesma INF 281 dava nota por acerto, e era mais facil; e a 6 nao tinha
+  // aperto da segunda a quarta prova (7.16).
+  "sequencia": 7,
   // A de quem joga em dupla, que sobe tambem quando so a dupla muda. A 5, a de 24/12/2026, tem o
-  // "apertoDaDupla" (7.12), e a 6, a INF 281; a 7, ela mais dificil.
-  "sequenciaDaDupla": 7,
+  // "apertoDaDupla" (7.12), e a 6, a INF 281; a 7, ela mais dificil;
+  // a 8, o aperto da segunda a quarta prova.
+  "sequenciaDaDupla": 8,
 
   // As oito etapas, na ordem do semestre (D17). "nivel": "normal" (o padrao) ou "dificil". "agravante":
   // de 0 (a prova de sempre, o padrao) a 3 - os projeteis a mais da terceira etapa em diante (S7); a
   // materia que nao tem o dela vale so pelo nivel. "fasesExtras": quantas fases o professor ganha
   // depois da terceira, de 0 (o padrao) a 2, de Assets/Attacks/<professor>/fases-semestre.json; quem
   // nao tem o arquivo joga as de sempre. "aperto": de 0 (o padrao) a 3 - cada grau poe 5% na rapidez dos
-  // tiros do professor e 15% no que um acerto tira da nota (Ajuste::Apertada): quem chega ali tem o caderno
-  // cheio, e a prova acompanha. As etapas seguidas do mesmo grupo sorteiam materias diferentes e as jogam na
+  // tiros do professor e 15% no que um acerto tira da nota (Ajuste::Apertada): quem chega nas ultimas tem o caderno
+  // cheio, e a prova acompanha; na segunda, sem ele, passava ate quem nao desvia (7.16). As etapas seguidas do mesmo grupo sorteiam materias diferentes e as jogam na
   // ordem do grupo: na terceira caem so as quatro ultimas das faceis, que sao as que tem agravante e fase
   // extra. So a primeira e no Normal; da segunda em diante, tudo no Dificil (D3, D4), e a cada etapa a prova
   // piora em alguma coisa: o grupo, o agravante, as fases ou o aperto.
@@ -44,9 +46,9 @@
   // Ferramentas/musicas/prova_final.py); ela anda junto com a luta.
   "etapas": [
     { "grupo": "faceis" },
-    { "grupo": "faceis",    "nivel": "dificil" },
-    { "grupo": "faceis",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1 },
-    { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "apertoDaDupla": 1 },
+    { "grupo": "faceis",    "nivel": "dificil", "aperto": 2 },
+    { "grupo": "faceis",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "aperto": 1 },
+    { "grupo": "medias",    "nivel": "dificil", "agravante": 1, "fasesExtras": 1, "aperto": 1, "apertoDaDupla": 1 },
     { "grupo": "medias",    "nivel": "dificil", "agravante": 2, "fasesExtras": 1, "aperto": 1, "apertoDaDupla": 1 },
     { "grupo": "dificeis",  "nivel": "dificil", "agravante": 2, "fasesExtras": 2, "aperto": 2, "apertoDaDupla": 1,
       "musica": "prova_dificil.ogg" },
