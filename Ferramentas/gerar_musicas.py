@@ -9,7 +9,7 @@ uma repete sem emenda, e as sete primeiras tem o mesmo tema, cada uma do seu jei
 - prova_final.ogg: a ultima prova do semestre, tambem no semestre.json.
 - secreta.ogg: a fase secreta, a INF 216 ("musica" em Assets/materias.json).
 - tcc.ogg: o TCC, tambem no materias.json.
-- fase_final.ogg: a prova final do semestre, a INF 216 depois da oitava ("final" em Assets/semestre.json).
+- fase_final.ogg: o remix da secreta, na prova final do semestre, a INF 216 depois da oitava ("final" no semestre.json).
 - convite_gamer.ogg: a tela que convida para ela, e a escolha do ultimo aprendizado (Source/Motor/MusicaDasTelas.h).
 - abertura_gamer.ogg: o quadro dela chegando na tela (Source/Interface/ProvaGamerAbre.h). So esta nao repete.
 
