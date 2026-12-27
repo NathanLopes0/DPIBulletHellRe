@@ -110,7 +110,14 @@ namespace MotorDoJogo {
         const Vector2 meia(kMeiaLargura, kMeiaAltura);
         const Vector2 querido = aluno + Vector2(s.Real(-0.4f, 0.4f) * meia.x, s.Real(-0.4f, 0.4f) * meia.y);
         const Vector2 centro = JogosDigitais::Prender(querido, c, meia.x + 4.0f, meia.y + 4.0f);
-        return Caixa{centro - meia, centro + meia};
+        Caixa caixa{centro - meia, centro + meia};
+        const float longe = (Saida(caixa, aluno, c, kFolgaDaSaida) - aluno).Length();
+        if (longe > kSaidaMaxima) {
+            // O lado de cima desce ate a saida por ele ficar perto; com quem esta no alto do campo, o de baixo sobe.
+            if (aluno.y > c.y + c.h / 2.0f) caixa.de.y = aluno.y + kFolgaDaSaida - kSaidaMaxima;
+            else caixa.ate.y = aluno.y - kFolgaDaSaida + kSaidaMaxima;
+        }
+        return caixa;
     }
 
     Caixa Arrastada(const Caixa& c, const float s) {

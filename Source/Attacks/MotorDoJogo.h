@@ -148,7 +148,10 @@ namespace MotorDoJogo {
     constexpr float kMeiaLargura = 185.0f;
     constexpr float kMeiaAltura = 120.0f;
     constexpr float kAlcasAndam = 190.0f;
-    /// A selecao em cima de quem esta em 'aluno', um pouco fora do meio (o sorteio), dentro do campo.
+    /// A selecao em cima de quem esta em 'aluno', um pouco fora do meio (o sorteio), dentro do campo. A saida mais perto
+    /// nunca fica a mais de kSaidaMaxima: no canto, com a parede de dois lados, a selecao encolhe.
+    constexpr float kSaidaMaxima = 170.0f;
+    constexpr float kFolgaDaSaida = 26.0f;   ///< o corpo de quem sai
     Caixa SelecaoEm(Variacao::Sorteio& s, Vector2 aluno, const Campo& c);
     /// O pedaco que o mouse ja cobriu, 's' segundos depois de apertar: do canto de cima a esquerda para baixo.
     Caixa Arrastada(const Caixa& c, float s);

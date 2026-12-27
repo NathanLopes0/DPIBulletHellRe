@@ -219,8 +219,8 @@
   },
 
   // Fase Final, ato 4 - while (jogando) | gesto: o motor balanca depressa. As tres funcoes em sequencia, tres
-  // voltas, cada uma mais curta; o que uma deixa no campo segue andando na seguinte. Com a nota de passar, o
-  // break: o motor racha, estoura, e o professor volta.
+  // voltas, cada uma mais curta; as fileiras de uma funcao seguem andando na seguinte, e cada volta comeca com
+  // a tela limpa. Com a nota de passar, o break: o motor racha, estoura, e o professor volta.
   "StateFinal": {
     "duracao": 28,
     "proximo": "StateOne",
