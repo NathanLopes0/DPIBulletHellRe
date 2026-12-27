@@ -104,7 +104,7 @@ namespace {
                                                 "tiro", "espinho", "lanca", "bloco", "fagulha", "retorno",
                                                 "disquete", "vermelho", "azul", "cobra", "drone",
                                                 // E o motor do jogo, na prova final do semestre.
-                                                "alca", "quadro", "foton", "lixo",
+                                                "alca", "quadro", "foton", "lixo", "professor", "cubo",
                                                 // O professor generico do tutorial: o tiro mirado e a
                                                 // chuva cheia (a chuva e o anel ja existiam); e, no da
                                                 // dupla, a garoa e a chuva vermelha do fio.

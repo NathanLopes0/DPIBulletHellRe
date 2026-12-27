@@ -195,6 +195,7 @@ std::optional<TresPoderes::Poder> Ferreira::PoderDoAluno(const size_t aluno) con
 
 std::optional<Vector2> Ferreira::LugarDoPiloto(const Vector2 aluno) const {
     if (mVestido) return LugarNoMotor(aluno);
+    if (mSuprema && mFase == RegrasTrocadas::kFaseDoFogoAmigo) return MacaDoPiloto(aluno);
     // Na escolha, a capsula mais perto que ainda espera um dono.
     if (mFase != TresPoderes::kFase || !mCapsulasMontadas || mEscolhaAcabou >= 0.0f) return std::nullopt;
     std::optional<Vector2> melhor;

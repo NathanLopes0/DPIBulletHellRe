@@ -43,9 +43,7 @@ void Ferreira::AtualizarFogoAmigo(const float te, const float /*deltaTime*/) {
             const Vector2 onde = p->GetPosition();
             if (!SaiuPorCima(onde.y, c.y) || !mVoltaram.insert(p->Id()).second) continue;
             const Vector2 volta = OndeVolta(onde.x, c.y + c.h);
-            // Na prova final do semestre ele volta mirando em quem joga.
-            const Vector2 rumo = mSuprema ? RumoDoRetorno(volta, PosicaoDoAluno()) : Vector2(0.0f, -1.0f);
-            Um(kGatilhoDoRetorno, volta, "Seu", rumo * kVelocidadeDoRetorno);
+            Um(kGatilhoDoRetorno, volta, "Seu", Vector2(0.0f, -kVelocidadeDoRetorno));
         }
     }
 
@@ -83,7 +81,38 @@ void Ferreira::AtualizarFogoAmigo(const float te, const float /*deltaTime*/) {
         Tracejada(Vector2(c.x + 4.0f, c.y), Vector2(c.x + 4.0f, c.y + c.h), kCobraEscura, 10.0f);
         Tracejada(Vector2(c.x + c.w - 4.0f, c.y), Vector2(c.x + c.w - 4.0f, c.y + c.h), kCobraEscura, 10.0f);
     }
-    AtualizarCobras(te);
+    if (mSuprema) AtualizarAsCobrasDaFinal(te);
+    else AtualizarCobras(te);
+}
+
+int Ferreira::LinhaDaEntrada(const RegrasTrocadas::Grade grade) {
+    const int de = std::max(0, grade.linhas / 4), ate = std::max(de, grade.linhas * 2 / 3);
+    return mSorteio.Inteiro(de, ate);
+}
+
+void Ferreira::AvisarACobra(const CobraViva& c, const float te) {
+    using namespace RegrasTrocadas;
+    if (c.cobra.corpo.empty() || te >= c.entraEm || te < c.entraEm - kAvisoDaCobra || !Aceso(te, 0.12f)) return;
+    const Vector2 o = CentroDa(c.cobra.corpo.front(), CampoPuro());
+    const float meio = kCelula / 2.0f;
+    Retangulo(o - Vector2(meio - 1.0f, meio - 1.0f), o + Vector2(meio - 1.0f, meio - 1.0f), kCobra);
+    const float para = c.cobra.rumo == 0 ? 1.0f : -1.0f;
+    Seta(o + Vector2(para * (meio + 4.0f), 0.0f), o + Vector2(para * (meio + 30.0f), 0.0f), kCobra);
+}
+
+void Ferreira::PorOsBlocosDaCobra(CobraViva& c) {
+    // Os blocos seguem o corpo; o que o escudo de um aluno imune desfez volta neste passo.
+    const JogosDigitais::Campo campo = CampoPuro();
+    c.blocos.resize(c.cobra.corpo.size(), nullptr);
+    for (size_t i = 0; i < c.cobra.corpo.size(); ++i) {
+        const Vector2 onde = RegrasTrocadas::CentroDa(c.cobra.corpo[i], campo);
+        if (Vivo(c.blocos[i])) {
+            c.blocos[i]->SetPosition(onde);
+        } else {
+            c.blocos[i] = Peca(RegrasTrocadas::kGatilhoDaCobra, onde, "Vazia");
+            if (c.blocos[i]) c.blocos[i]->DefinirCenario(true);
+        }
+    }
 }
 
 void Ferreira::AtualizarCobras(const float te) {
@@ -92,15 +121,10 @@ void Ferreira::AtualizarCobras(const float te) {
     const JogosDigitais::Campo campo = CampoPuro();
     const Grade grade = GradeDo(campo);
     Battle* b = Batalha();
-    // A linha por onde cada uma entra: no meio do campo, longe do alto (o professor) e do rodape.
-    const auto linhaDaEntrada = [&]() {
-        const int de = std::max(0, grade.linhas / 4), ate = std::max(de, grade.linhas * 2 / 3);
-        return mSorteio.Inteiro(de, ate);
-    };
     if (mCobras.empty()) {
         for (int k = 0; k < std::max(1, g.cobras); ++k) {
             CobraViva c;
-            c.cobra = CobraNova(k, linhaDaEntrada(), g.comprimentoDaCobra, grade);
+            c.cobra = CobraNova(k, LinhaDaEntrada(grade), g.comprimentoDaCobra, grade);
             c.entraEm = kEntraACobra + kEntreCobras * static_cast<float>(k);
             mCobras.push_back(std::move(c));
         }
@@ -129,22 +153,12 @@ void Ferreira::AtualizarCobras(const float te) {
             }
             MatarTodos(c.blocos);
             c = CobraViva{};
-            c.cobra = CobraNova(static_cast<int>(k), linhaDaEntrada(), g.comprimentoDaCobra, grade);
+            c.cobra = CobraNova(static_cast<int>(k), LinhaDaEntrada(grade), g.comprimentoDaCobra, grade);
             c.entraEm = te + kVoltaDaCobra;
         }
         if (!c.viva) {
-            // O aviso: a celula da entrada pisca, com a seta para dentro.
-            if (c.cobra.corpo.empty()) continue;
-            const Vector2 o = CentroDa(c.cobra.corpo.front(), campo);
-            const float meio = kCelula / 2.0f;
-            if (te < c.entraEm) {
-                if (te >= c.entraEm - kAvisoDaCobra && Aceso(te, 0.12f)) {
-                    Retangulo(o - Vector2(meio - 1.0f, meio - 1.0f), o + Vector2(meio - 1.0f, meio - 1.0f), kCobra);
-                    const float para = c.cobra.rumo == 0 ? 1.0f : -1.0f;
-                    Seta(o + Vector2(para * (meio + 4.0f), 0.0f), o + Vector2(para * (meio + 30.0f), 0.0f), kCobra);
-                }
-                continue;
-            }
+            AvisarACobra(c, te);
+            if (c.cobra.corpo.empty() || te < c.entraEm) continue;
             c.viva = true;
             c.proximoPasso = te + g.passoDaCobra;
             c.proximoCrescer = te + g.crescer;
@@ -153,17 +167,7 @@ void Ferreira::AtualizarCobras(const float te) {
         if (te >= c.proximoPasso) {
             c.proximoPasso = std::max(c.proximoPasso + g.passoDaCobra, te);
             RegrasTrocadas::Andar(c.cobra, alvoDe(CentroDa(c.cobra.corpo.front(), campo)), grade, mSorteio);
-            // Os blocos seguem o corpo; o que o escudo de um aluno imune desfez volta neste passo.
-            c.blocos.resize(c.cobra.corpo.size(), nullptr);
-            for (size_t i = 0; i < c.cobra.corpo.size(); ++i) {
-                const Vector2 onde = CentroDa(c.cobra.corpo[i], campo);
-                if (Vivo(c.blocos[i])) {
-                    c.blocos[i]->SetPosition(onde);
-                } else {
-                    c.blocos[i] = Peca(kGatilhoDaCobra, onde, "Vazia");
-                    if (c.blocos[i]) c.blocos[i]->DefinirCenario(true);
-                }
-            }
+            PorOsBlocosDaCobra(c);
         }
         if (te >= c.proximoCrescer) {
             c.proximoCrescer += g.crescer;

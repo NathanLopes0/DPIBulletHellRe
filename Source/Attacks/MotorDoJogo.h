@@ -103,8 +103,8 @@ namespace MotorDoJogo {
     float IntegridadeDo(Ato a, std::size_t alunos);
     constexpr float kNaDupla = 1.7f;
     /// Nenhum ato acaba antes de kMinimoDoAto da duracao dele: ate la a integridade nao cai abaixo de PisoEm (uma
-    /// fracao dela), por mais que se acerte - todo mundo ve o que cada funcao faz.
-    constexpr float kMinimoDoAto = 0.6f;
+    /// fracao dela), por mais que se acerte - todo mundo ve o que cada funcao faz, e o truque dela (TruquesDoMotor.h).
+    constexpr float kMinimoDoAto = 0.9f;
     float PisoEm(float te, float duracao);
     /// O que se ganha por zera-la antes do fim do ato (Battle::Conquistar).
     constexpr float kPremioDoAto = 3.0f;
@@ -129,15 +129,13 @@ namespace MotorDoJogo {
         Comando comando;
         int quantas;
     };
-    constexpr std::array<Evento, 9> kEventos = {{{1.2f, Comando::Selecao, 1},
-                                                 {3.0f, Comando::Selecao, 1},
-                                                 {5.0f, Comando::Sequencia, 3},
-                                                 {10.4f, Comando::Selecao, 2},
-                                                 {12.4f, Comando::Selecao, 2},
-                                                 {14.4f, Comando::Sequencia, 4},
-                                                 {20.6f, Comando::Selecao, 3},
-                                                 {22.8f, Comando::Selecao, 3},
-                                                 {25.0f, Comando::Selecao, 2}}};
+    /// Dos 9,6 em diante as selecoes dividem o campo com as copias, e aos 18,6 elas dao lugar a fila (TruquesDoMotor.h).
+    constexpr std::array<Evento, 6> kEventos = {{{1.2f, Comando::Selecao, 1},
+                                                 {2.8f, Comando::Selecao, 1},
+                                                 {4.4f, Comando::Sequencia, 3},
+                                                 {12.8f, Comando::Selecao, 1},
+                                                 {14.5f, Comando::Selecao, 2},
+                                                 {16.4f, Comando::Selecao, 2}}};
 
     /// O mouse aperta num canto, arrasta ate o outro por kArrasta e solta: tudo o que esta dentro e selecionado - o
     /// acerto -, por kSolta. Quem esta dentro quando ele aperta tem tempo de sair por algum lado (Saida). E as alcas

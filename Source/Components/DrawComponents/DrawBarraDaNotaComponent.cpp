@@ -99,11 +99,15 @@ void DrawBarraDaNotaComponent::Draw(SDL_Renderer* renderer) {
         SDL_SetTextureBlendMode(mTextura, SDL_BLENDMODE_BLEND);
     }
     SDL_Texture* antes = SDL_GetRenderTarget(renderer);
+    float escalaX = 1.0f, escalaY = 1.0f;
+    SDL_RenderGetScale(renderer, &escalaX, &escalaY);
     SDL_SetRenderTarget(renderer, mTextura);
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
     SDL_RenderClear(renderer);
     Desenhar(renderer, kFolga, kFolga + tremor);
     SDL_SetRenderTarget(renderer, antes);
+    // Numa textura (DrawTelaInclinadaComponent), a escala dela se perdeu na troca; na janela, o SDL a devolve sozinho.
+    if (antes) SDL_RenderSetScale(renderer, escalaX, escalaY);
     const SDL_FRect destino{dono.x - static_cast<float>(kFolga), dono.y - static_cast<float>(kFolga),
                             static_cast<float>(tw), static_cast<float>(th)};
     SDL_RenderCopyExF(renderer, mTextura, nullptr, &destino, mAngulo, nullptr,

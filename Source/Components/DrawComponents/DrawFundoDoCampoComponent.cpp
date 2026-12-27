@@ -92,6 +92,8 @@ bool DrawFundoDoCampoComponent::PrepararSemFoco(SDL_Renderer* renderer) {
 
 void DrawFundoDoCampoComponent::PintarACena(SDL_Renderer* renderer) {
     SDL_Texture* antes = SDL_GetRenderTarget(renderer);
+    float escalaX = 1.0f, escalaY = 1.0f;
+    SDL_RenderGetScale(renderer, &escalaX, &escalaY);
     SDL_BlendMode mistura = SDL_BLENDMODE_NONE;
     SDL_GetRenderDrawBlendMode(renderer, &mistura);
 
@@ -118,6 +120,7 @@ void DrawFundoDoCampoComponent::PintarACena(SDL_Renderer* renderer) {
     }
 
     SDL_SetRenderTarget(renderer, antes);
+    if (antes) SDL_RenderSetScale(renderer, escalaX, escalaY);
     SDL_SetRenderDrawBlendMode(renderer, mistura);
     mPintadaEm = mTempo;
 }
