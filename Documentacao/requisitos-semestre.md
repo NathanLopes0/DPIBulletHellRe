@@ -1396,7 +1396,7 @@ nada muda.
   prova piora em alguma coisa: o grupo, o agravante, as fases extras ou o aperto.
 - **O aperto** (`"aperto"` no `semestre.json`, `Ajuste::Apertada`): o contrário do ajuste automático de
   dificuldade, pelos mesmos dois fatores. Da segunda prova em diante, cada grau põe 5% na rapidez dos
-  tiros do professor e 15% no que um acerto tira da nota; são 2, 1, 1, 1, 2, 2 e 3 graus (até 27/12/2026, só da quinta em diante: 7.16). Sem ele,
+  tiros do professor e 15% no que um acerto tira da nota; são 2, 1, 1, 2, 2, 3 e 4 graus (até 27/12/2026, 1, 2, 2 e 3, só da quinta em diante: 7.16 e 7.17). Sem ele,
   duas cartas a mais deixavam a nota de quem tem uma *build* parada em 92 da quarta à sétima prova
   (7.9).
 - **O piloto** gasta o Ponto Extra desde esta leva (S10), só no semestre. Ele não vai buscar as
@@ -3527,3 +3527,24 @@ carta de Foco: o `segue` nas sementes 1 a 12 e o `esquiva` nas 1 a 8. A nota mé
 - **Ela continua mais fácil que a terceira**, que tem o agravante e a fase extra.
 - **Na quarta, o Foco ainda leva quem não desvia**: 6 de 12, contra nenhuma sem poderes.
 - **O que a medida não diz**: o piloto está sempre embaixo do professor, e não conta as melhorias compradas.
+
+### 7.17 O aperto da quinta à oitava prova
+
+O Nathan pediu as provas 5 a 8 um pouco mais apertadas, sem ficarem impossíveis para quem não tem melhoria nenhuma
+(27/12/2026). Medido com um grau a mais em cada uma, com o `esquiva`, que desvia bem, nas sementes 1 a 12, sem poderes e
+com o caderno do piloto. Nenhuma melhoria comprada entra na conta. A nota média e quantas passam, de 12:
+
+| Prova | Com as cartas, antes | Um grau a mais | Sem carta nenhuma, antes | Um grau a mais |
+|---|---|---|---|---|
+| 5 (1 → 2) | 90,0 ± 2,8 · 12 | 88,6 ± 1,6 · 12 | 86,7 ± 2,2 · 12 | 81,6 ± 2,9 · 12 |
+| 6 (2 → 3) | 76,7 ± 7,8 · 11 | 62,0 ± 11,0 · 9 | 31,5 ± 11,4 · 5 | 31,2 ± 11,4 · 5 |
+| 7 (2 → 3) | 85,9 ± 2,4 · 12 | 82,6 ± 3,1 · 12 | 53,9 ± 8,5 · 7 | 26,4 ± 10,0 · 4 |
+| 8 (3 → 4) | 71,7 ± 8,2 · 10 | 77,9 ± 5,9 · 11 | 3,5 ± 2,4 · 0 | 0,0 ± 0,0 · 0 |
+
+- **A quinta, a sétima e a oitava ganham um grau; a sexta fica como estava**, porque com o grau a mais era a que mais
+  reprovava quem tem cartas (de 11 para 9).
+- **Sem melhoria, dá**: com as cartas do semestre, o piloto passa em 10 ou mais das 12 em toda prova.
+- **Sem carta nenhuma, a oitava já não passava antes** (0 de 12), e a sétima fica mais dura (de 7 para 4).
+- **A prova final fica no aperto 3**, abaixo do da oitava, por escolha do Nathan: o mesmo piloto, com todas as
+  melhorias, não passa nela em nenhuma das 12, com 3 ou com 4. O que a faz a mais difícil são as fases dela.
+- **O que a medida não diz**: 12 lutas por linha são poucas, e a oitava subir de 10 para 11 cabe no erro.

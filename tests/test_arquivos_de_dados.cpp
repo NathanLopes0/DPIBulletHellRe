@@ -254,10 +254,10 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CAPTURE(k);
             CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
         }
-        // ...os projeteis e as fases a mais, da terceira em diante (D4), e o aperto, da segunda (D17 e 7.16).
+        // ...os projeteis e as fases a mais, da terceira em diante (D4), e o aperto, da segunda (D17, 7.16 e 7.17).
         constexpr std::array<int, 8> kAgravantes{0, 0, 1, 1, 2, 2, 3, 3};
         constexpr std::array<int, 8> kFasesExtras{0, 0, 1, 1, 1, 2, 2, 2};
-        constexpr std::array<int, 8> kApertos{0, 2, 1, 1, 1, 2, 2, 3};
+        constexpr std::array<int, 8> kApertos{0, 2, 1, 1, 2, 2, 3, 4};
         for (std::size_t k = 0; k < plano.size(); ++k) {
             CAPTURE(k);
             CHECK(plano[k].agravante == kAgravantes[k]);
@@ -345,8 +345,9 @@ TEST_CASE("Dados: a prova final do semestre e a INF 216, com as fases dela, e ca
     const Semestre::Regras regras = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     REQUIRE(regras.aFinal.Existe());
     CHECK(materias.CodigoDe(regras.aFinal.materia) == "INF216");
-    // E a mais apertada do semestre, e nenhuma prova rende tanto quanto ela.
-    for (const Semestre::Etapa& e : regras.etapas) CHECK(regras.aFinal.etapa.aperto >= e.aperto);
+    // O aperto dela e so dela, abaixo do da oitava (7.17): o que a faz a mais dificil sao as fases. E nenhuma prova
+    // rende tanto quanto ela.
+    CHECK(regras.aFinal.etapa.aperto == 3);
     CHECK(regras.aFinal.etapa.nivel == Dificuldade::Nivel::Dificil);
     CHECK(regras.horas.daFinal.aprovada > std::accumulate(regras.horas.porProva.begin(), regras.horas.porProva.end(), 0));
 
