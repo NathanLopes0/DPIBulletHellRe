@@ -86,9 +86,9 @@ namespace MotorDoJogo {
     float IntegridadeDo(const Ato a, const std::size_t alunos) {
         float sozinho = 0.0f;
         switch (a) {
-            case Ato::Entrada:     sozinho = 300.0f; break;
-            case Ato::Atualizacao: sozinho = 300.0f; break;
-            case Ato::Desenho:     sozinho = 300.0f; break;
+            case Ato::Entrada:     sozinho = 450.0f; break;
+            case Ato::Atualizacao: sozinho = 450.0f; break;
+            case Ato::Desenho:     sozinho = 450.0f; break;
             case Ato::Laco:
             case Ato::Nenhum:      break;
         }
