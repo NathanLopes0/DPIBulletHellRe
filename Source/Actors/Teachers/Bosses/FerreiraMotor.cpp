@@ -324,7 +324,7 @@ void Ferreira::AtualizarAQueda(const float te, const float deltaTime) {
         }
         if (te >= kAcende + kMontagem && mTituloAte < 0.0f) {
             Anunciar("FASE FINAL", kDuracaoDaQueda - kAcende - kMontagem);
-            TocarSom("prova_dificil.wav");
+            TocarSom("gamer_start.wav");
             mClarao = 0.2f;
             mCorDoClarao = kMagenta;
         }
