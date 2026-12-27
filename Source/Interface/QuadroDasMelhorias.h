@@ -52,12 +52,13 @@ namespace QuadroDasMelhorias {
 
     // ---- No semestre ----
 
-    /// O resultado de uma prova: "+3 h complementares.". Vazio sem nenhuma.
+    /// O resultado de uma prova: "+3 h complementares.". Vazio sem nenhuma. Negativo, as que perder na prova final
+    /// levou: "-15 h complementares pela derrota na prova final.".
     std::string DaProva(int horas);
     /// O da prova reprovada que a Prova Substitutiva refaz: "Prova Substitutiva: você faz esta prova de
     /// novo.", ou "vocês fazem", na dupla.
     std::string Substitutiva(bool dupla);
     /// O fim do semestre: "O semestre rendeu 12 h complementares: agora você tem 20 h.", e na dupla o saldo
-    /// de cada um. Vazio se nao rendeu.
-    std::string DoSemestre(int horas, const std::vector<int>& saldos);
+    /// de cada um. Vazio se nao rendeu. 'perdidas': as que a derrota na prova final levou, ja fora das 'horas'.
+    std::string DoSemestre(int horas, const std::vector<int>& saldos, int perdidas = 0);
 }

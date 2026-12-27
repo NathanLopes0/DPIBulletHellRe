@@ -934,7 +934,7 @@ seguidas, para quem já passou no TCC. São tantas provas quantas forem as
   "final": {
     "materia": "INF216", "nivel": "dificil", "aperto": 3, "apertoDaDupla": 1,
     "musica": "fase_final.ogg", "musicaPorFase": true,
-    "horas": { "aprovada": 120, "reprovada": 10 }
+    "horas": { "aprovada": 120 }
   },
   "horas": {
     "porProva": [2, 3, 3],
@@ -955,7 +955,7 @@ seguidas, para quem já passou no TCC. São tantas provas quantas forem as
 |---|---|
 | `grupos` | cada grupo, uma lista de códigos de `materias.json`, **da matéria mais fácil para a mais difícil**. Só entra matéria que se joga sem mais nada: com `chefe`, sem `orientacao` (o TCC) e fora do `tutorial` |
 | `etapas` | as provas do semestre, na ordem: o `grupo` de onde sai a matéria, o `nivel` (`"normal"`, o padrão, ou `"dificil"`), o `agravante` (de 0, a prova de sempre e o padrão, a 3), as `fasesExtras` (quantas fases o professor ganha depois da terceira: de 0, o padrão, a 2), o `aperto` (de 0, o padrão, a 4), o `apertoDaDupla` (0, o padrão, ou 1), a `musica` (o arquivo de `Assets/Sounds` que toca na prova; sem ela, a da matéria — hoje, a sexta e a sétima têm a `prova_dificil.ogg`, e a última, a `prova_final.ogg`) e a `musicaPorFase` (`true` na que foi composta para as fases da prova, e por isso acompanha a luta como a `musica` de uma matéria, e vai para o último acorde quando quem joga passa; toda matéria do grupo tem de ter fases da mesma duração, e um teste confere) |
-| `final` | opcional: a prova final, depois da última etapa, para quem já passou na `materia` dela no curso e concluiu o semestre com todas as `melhorias` no último nível. Tem os campos de uma etapa, com a `materia` no lugar do `grupo`, e as `horas`: o que rende a `aprovada` e, menos que ela, a `reprovada` (a zerada, nada). Pede os blocos `horas` e `melhorias`. As fases são as do `fases-final.json` do professor |
+| `final` | opcional: a prova final, depois da última etapa, para quem já passou na `materia` dela no curso e concluiu o semestre com todas as `melhorias` no último nível. Tem os campos de uma etapa, com a `materia` no lugar do `grupo`, e as `horas` que a `aprovada` rende (a reprovada não rende nada, e tira metade das que o semestre rendeu). Pede os blocos `horas` e `melhorias`. As fases são as do `fases-final.json` do professor |
 | `sequencia` | qual sequência de provas é esta, de 1 (o padrão) para cima. **Suba quando a dificuldade das provas mudar**: o recorde de semestre guarda a dele, e só se compara com o da mesma |
 | `sequenciaDaDupla` | a de quem joga em dupla: suba também quando só a dupla mudar. Sem ela, vale a `sequencia` |
 
