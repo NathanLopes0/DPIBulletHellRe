@@ -272,6 +272,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Curso/Aprendizados/Foco.h
         Source/Curso/Aprendizados/Andares.cpp
         Source/Curso/Aprendizados/Andares.h
+        Source/Curso/Aprendizados/DesenhosPresos.cpp
+        Source/Curso/Aprendizados/DesenhosPresos.h
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Conexoes.h
         Source/Curso/Aprendizados/Ritmo.cpp
@@ -371,6 +373,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/BolhaDaEstrela.h
+        Source/Interface/EstrelasDoBolso.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h
@@ -578,6 +581,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.cpp
         Source/Scenes/Battle/PoderesDoAluno/FocoEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ConferenciaDosDesenhos.cpp
+        Source/Scenes/Battle/PoderesDoAluno/ConferenciaDosDesenhos.h
         Source/Scenes/Battle/PoderesDoAluno/SinaisEmCampo.h
         Source/Scenes/Battle/PoderesDoAluno/ArvoreDeBusca.cpp
         Source/Scenes/Battle/PoderesDoAluno/Overclock.cpp
@@ -1147,6 +1152,7 @@ add_executable(dpi_tests
         tests/test_transicao.cpp
         tests/test_ponto_extra.cpp
         tests/test_estrelas.cpp
+        tests/test_desenhos_dos_poderes.cpp
         tests/test_foco.cpp
         tests/test_ajuda.cpp
         tests/test_ajudas_puras.cpp
@@ -1344,6 +1350,7 @@ add_executable(dpi_tests
         Source/Curso/Aprendizados/Estrelas.cpp
         Source/Curso/Aprendizados/Foco.cpp
         Source/Curso/Aprendizados/Andares.cpp
+        Source/Curso/Aprendizados/DesenhosPresos.cpp
         Source/Curso/Aprendizados/Conexoes.cpp
         Source/Curso/Aprendizados/Alvos.cpp
         Source/Curso/Aprendizados/Ritmo.cpp
@@ -1412,6 +1419,7 @@ add_executable(dpi_tests
         Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/BolhaDaEstrela.h
+        Source/Interface/EstrelasDoBolso.h
         Source/Interface/Hud.h
         Source/Interface/Comunicacao.cpp
         Source/Interface/Comunicacao.h

@@ -35,7 +35,7 @@ namespace {
 
     class Css final : public Poder {
     public:
-        explicit Css(Campo& campo) : mCarimbo(campo) {}
+        explicit Css(Campo& campo) : mCarimbo(campo) { campo.EmVolta(kGiro); }
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);

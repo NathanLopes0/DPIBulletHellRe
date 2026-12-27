@@ -22,13 +22,14 @@ namespace {
     /// As chamadas em volta do aluno, uma moldura dentro da outra: a meia largura da primeira, e quanto cada uma
     /// e maior que a de dentro (px).
     constexpr float kPrimeira = 38.0f;
-    constexpr float kPorChamada = 6.0f;
+    constexpr float kPorChamada = 4.0f;
     /// A que acabou de entrar acende por tanto (s).
     constexpr float kAcesa = 0.25f;
 
     class Recursao final : public PoderDoFoco {
     public:
         explicit Recursao(Campo& campo) : PoderDoFoco(campo), mTexto(campo.Texto(16, 60)) {
+            campo.EmVolta(kPrimeira + kPorChamada * static_cast<float>(kMaximo - 1));
             mTexto->SetColor(ParaVector3(campo.Cor()));
         }
 
@@ -46,8 +47,7 @@ namespace {
             if (mPilha <= 0) return;
             const std::string chamada = "f(" + std::to_string(kMaximo - mPilha) + ")";
             if (chamada != mEscrito) mTexto->SetText(mEscrito = chamada);
-            const float meia = kPrimeira + kPorChamada * static_cast<float>(mPilha);
-            mTexto->GetOwner()->SetPosition(c + Vector2(meia + 14.0f, -meia + 6.0f));
+            mTexto->GetOwner()->SetPosition(c + Vector2(0.55f * kPrimeira, -0.75f * kPrimeira));
         }
 
         /// As chamadas que esperam; retornando, acesa.

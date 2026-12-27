@@ -31,7 +31,7 @@ namespace {
 
     class While final : public PoderDoFoco {
     public:
-        explicit While(const Campo& campo) : PoderDoFoco(campo) {}
+        explicit While(Campo& campo) : PoderDoFoco(campo) {}
 
         /// As do laco barram os tiros que encostam nelas.
         void AntesDasColisoes(Campo& campo) override {

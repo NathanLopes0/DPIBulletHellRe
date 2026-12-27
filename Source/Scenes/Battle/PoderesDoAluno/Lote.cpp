@@ -24,27 +24,32 @@ namespace {
     constexpr float kLado = 5.0f;
     /// O lote sai uma linha por vez, a cada tanto (s): juntas demais, elas pareceriam uma so.
     constexpr float kEntreLinhas = 0.035f;
+    /// Meia matriz, com a folga dos colchetes (px).
+    const Vector2 kMetade(0.5f * kCelula * static_cast<float>(kColunas) + 3.0f, 0.5f * kCelula * static_cast<float>(kLinhas) + 3.0f);
+    /// De quanto acima do centro do aluno as Duvidas saem (px): sempre dali, onde quer que a matriz se desenhe.
+    constexpr float kAcima = 59.0f;
 
     class Lote final : public PoderDoFoco {
     public:
         explicit Lote(Campo& campo)
-            : PoderDoFoco(campo), mAndar(campo.andares.Reservar(kCelula * static_cast<float>(kLinhas) + 6.0f, true)) {
+            : PoderDoFoco(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, 2.0f * kMetade.x + 3.0f, 2.0f * kMetade.y, Campo::Vez::Colado)) {
             campo.aluno.SegurarOTiroNoFoco(true);
         }
 
         void Desenhar(Campo& campo) override {
             const int tem = Quantas(mConta.Fracao());
-            if (tem <= 0 && !Segurando() && mSaem <= 0) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if ((tem <= 0 && !Segurando() && mSaem <= 0) || !lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 meio = Meio(campo);
-            const Vector2 metade(0.5f * kCelula * static_cast<float>(kColunas) + 3.0f, 0.5f * kCelula * static_cast<float>(kLinhas) + 3.0f);
+            const Vector2 meio = *lugar - Vector2(0.0f, kMetade.y);
             const bool cheio = tem >= kMaximo;
             // Os colchetes da matriz, um de cada lado.
             const SDL_Color cor = cheio ? kBranco : campo.Cor(200);
             for (const float lado : {-1.0f, 1.0f}) {
-                const float x = meio.x + lado * metade.x;
-                Grossa(l, Vector2(x, meio.y - metade.y), Vector2(x, meio.y + metade.y), 2.5f, cor);
-                for (const float y : {meio.y - metade.y, meio.y + metade.y}) Grossa(l, Vector2(x, y), Vector2(x - lado * 6.0f, y), 2.5f, cor);
+                const float x = meio.x + lado * kMetade.x;
+                Grossa(l, Vector2(x, meio.y - kMetade.y), Vector2(x, meio.y + kMetade.y), 2.5f, cor);
+                for (const float y : {meio.y - kMetade.y, meio.y + kMetade.y}) Grossa(l, Vector2(x, y), Vector2(x - lado * 6.0f, y), 2.5f, cor);
             }
             for (int k = 0; k < kMaximo; ++k) {
                 const Vector2 onde = meio + Lugar(k), m(0.5f * kLado, 0.5f * kLado);
@@ -89,7 +94,7 @@ namespace {
             mProxima -= deltaTime;
             while (mSaem > 0 && mProxima <= 0.0f) {
                 mProxima += kEntreLinhas;
-                const Vector2 meio = Meio(campo);
+                const Vector2 meio = campo.Centro() - Vector2(0.0f, kAcima);
                 // A linha da frente sai primeiro, e a de tras com o que sobrou.
                 const int linha = std::min(kColunas, mSaem);
                 for (int k = 0; k < linha; ++k) {
@@ -100,11 +105,7 @@ namespace {
             }
         }
 
-        [[nodiscard]] Vector2 Meio(const Campo& campo) const {
-            return campo.Centro() - Vector2(0.0f, campo.andares.Pe(mAndar) + 0.5f * kCelula * static_cast<float>(kLinhas) + 3.0f);
-        }
-
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         Aprendizados::Foco::Conta mConta{kSegundos};
         /// As que ainda vao sair, e em quanto tempo sai a proxima linha (s).
         int mSaem = 0;

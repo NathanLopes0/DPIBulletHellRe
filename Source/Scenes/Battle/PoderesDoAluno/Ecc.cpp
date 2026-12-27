@@ -21,6 +21,9 @@ namespace {
     /// A palavra em cima do aluno: o lado de cada bit e o vao entre eles (px).
     constexpr float kBit = 7.0f;
     constexpr float kVaoDoBit = 2.5f;
+    /// Os bits e, separado, o de paridade (px).
+    constexpr float kSepara = 3.0f;
+    constexpr float kLargura = static_cast<float>(kBits + 1) * kBit + static_cast<float>(kBits) * kVaoDoBit + kSepara;
     /// O clarao da correcao em volta do aluno (px).
     constexpr float kClarao = 66.0f;
     /// O bit virado, antes de o ECC o desvirar.
@@ -28,7 +31,8 @@ namespace {
 
     class Ecc final : public Poder {
     public:
-        explicit Ecc(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kBit + 5.0f, true)) {}
+        explicit Ecc(Campo& campo)
+            : mCarimbo(campo), mLugar(campo.Reservar(Campo::Lado::EmCima, kLargura, kBit + 5.0f, Campo::Vez::Sempre)) {}
 
         void Atualizar(Campo& campo, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -65,12 +69,12 @@ namespace {
             const bool corrigindo = r.agindo;
             // Os bits e, separado, o de paridade; armado, todos acesos; recarregando, acendendo um a um.
             const int acesos = armado ? kBits : static_cast<int>(std::floor(r.cheia * static_cast<float>(kBits)));
-            const float largura = static_cast<float>(kBits + 1) * kBit + static_cast<float>(kBits) * kVaoDoBit + 3.0f;
-            const float x0 = c.x - largura / 2.0f;
-            const float y = c.y - campo.andares.Pe(mAndar) - kBit;
-            for (int k = 0; k <= kBits; ++k) {
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            const Vector2 canto = lugar.value_or(c) - Vector2(0.5f * kLargura, kBit);
+            for (int k = 0; lugar && k <= kBits; ++k) {
                 const bool paridade = k == kBits;
-                const float x = x0 + static_cast<float>(k) * (kBit + kVaoDoBit) + (paridade ? 3.0f : 0.0f);
+                const float x = canto.x + static_cast<float>(k) * (kBit + kVaoDoBit) + (paridade ? kSepara : 0.0f);
+                const float y = canto.y;
                 SDL_Color cor = (paridade ? armado : k < acesos) ? campo.Cor(230) : campo.Cor(70);
                 if (corrigindo && k == mBit) {
                     // Virado no comeco, desvirado no fim.
@@ -103,7 +107,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         /// Quando corrigiu pela ultima vez (s de luta); negativo nunca.
         float mUltima = -1.0f;
         bool mAvisouCorrigido = true;

@@ -28,7 +28,11 @@ namespace {
 
     class Mutex final : public PoderDoFoco {
     public:
-        explicit Mutex(Campo& campo) : PoderDoFoco(campo), mAndar(campo.andares.Reservar(kAltura + kAlca + 5.0f, true)) {}
+        explicit Mutex(Campo& campo)
+            : PoderDoFoco(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kLargura + 4.0f, kAltura + kAlca + 5.0f, Campo::Vez::Sempre)) {
+            campo.EmVolta(kRaio + 3.0f);
+        }
 
         /// Trancado, o acerto espera do lado de fora: nao conta, e o cadeado se abre.
         bool DesfazerOAcerto(Campo& campo) override {
@@ -53,17 +57,18 @@ namespace {
             const SDL_Color cor = mTrancado ? kBranco : campo.Cor(mFalta > 0.0f ? 90 : 190);
             // Aberto, a alca fica levantada; trancando, ela desce.
             const float desce = mTrancado ? 1.0f : mConta.Fracao();
-            const float base = c.y - campo.andares.Pe(mAndar);
-            const Vector2 de(c.x - 0.5f * kLargura, base - kAltura), ate(c.x + 0.5f * kLargura, base);
-            // O corpo enche com a recarga.
-            const float cheio = 1.0f - mFalta / kRecarga;
-            l.Preencher(Vector2(de.x, ate.y - kAltura * cheio), ate, ComAlfa(campo.Cor(), mTrancado ? 0.85f : 0.45f));
-            Retangulo(l, de, ate, cor);
-            const float alto = de.y - kAlca - 4.0f * (1.0f - desce);
-            const float x0 = c.x - 5.5f, x1 = c.x + 5.5f;
-            Grossa(l, Vector2(x0, de.y), Vector2(x0, alto), 2.5f, cor);
-            Grossa(l, Vector2(x0, alto), Vector2(x1, alto), 2.5f, cor);
-            Grossa(l, Vector2(x1, alto), Vector2(x1, alto + kAlca * (0.5f + 0.5f * desce)), 2.5f, cor);
+            if (const std::optional<Vector2> lugar = campo.Onde(mLugar)) {
+                const Vector2 de = *lugar - Vector2(0.5f * kLargura, kAltura), ate = *lugar + Vector2(0.5f * kLargura, 0.0f);
+                // O corpo enche com a recarga.
+                const float cheio = 1.0f - mFalta / kRecarga;
+                l.Preencher(Vector2(de.x, ate.y - kAltura * cheio), ate, ComAlfa(campo.Cor(), mTrancado ? 0.85f : 0.45f));
+                Retangulo(l, de, ate, cor);
+                const float alto = de.y - kAlca - 4.0f * (1.0f - desce);
+                const float x0 = lugar->x - 5.5f, x1 = lugar->x + 5.5f;
+                Grossa(l, Vector2(x0, de.y), Vector2(x0, alto), 2.5f, cor);
+                Grossa(l, Vector2(x0, alto), Vector2(x1, alto), 2.5f, cor);
+                Grossa(l, Vector2(x1, alto), Vector2(x1, alto + kAlca * (0.5f + 0.5f * desce)), 2.5f, cor);
+            }
             if (mTrancado) {
                 Circulo(l, c, kRaio, campo.Cor(220), 28);
                 Circulo(l, c, kRaio + 3.0f, campo.Cor(110), 28);
@@ -107,7 +112,7 @@ namespace {
             mClarao += deltaTime;
         }
 
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         Aprendizados::Foco::Conta mConta{kTranca};
         bool mTrancado = false;
         /// Quanto falta para poder trancar de novo (s).

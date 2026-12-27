@@ -28,13 +28,16 @@ namespace {
     constexpr float kCabeca = 6.0f;
     /// Entre o comeco do andar e a fita (px).
     constexpr float kFolga = 5.0f;
+    /// O estado, no fim da fita (px).
+    constexpr float kEstado = 28.0f;
     /// O 1 lido pisca por este tempo (s).
     constexpr float kPisca = 0.18f;
 
     class Turing final : public Poder {
     public:
         explicit Turing(Campo& campo)
-            : mRotulo(campo.Texto(12, 40)), mAndar(campo.andares.Colar(kFolga + kCasa + kCabeca + 5.0f)) {
+            : mRotulo(campo.Texto(12, 40)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kLargura + 2.0f * kEstado, kFolga + kCasa + kCabeca + 5.0f, Campo::Vez::Colado)) {
             mRotulo->SetColor(ParaVector3(campo.Cor()));
             mPiscas.fill(-1.0f);
         }
@@ -56,7 +59,10 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 meio = Meio(campo, campo.andares.Pe(mAndar) + kFolga + kCasa / 2.0f);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            mRotulo->SetIsVisible(lugar.has_value());
+            if (!lugar) return;
+            const Vector2 meio = Meio(campo, campo.Centro().y - lugar->y + kFolga + kCasa / 2.0f);
             const int uns = Uns(mPasso / kPassosPorVolta);
             const int cabeca = Cabeca(mPasso);
             const float x0 = meio.x - kLargura / 2.0f;
@@ -87,8 +93,7 @@ namespace {
                 mEstadoEscrito = estado;
                 mRotulo->SetText("q" + std::to_string(estado));
             }
-            mRotulo->SetIsVisible(true);
-            mRotulo->GetOwner()->SetPosition(Vector2(x0 + kLargura + 14.0f, meio.y));
+            mRotulo->GetOwner()->SetPosition(Vector2(x0 + kLargura + 0.5f * kEstado, meio.y));
         }
 
         /// A fita enchendo; cheia, acesa.
@@ -124,7 +129,7 @@ namespace {
         }
 
         DrawTextComponent* mRotulo = nullptr;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         int mEstadoEscrito = -1;
         /// O ultimo passo da cabeca ja feito.
         int mPasso = 0;

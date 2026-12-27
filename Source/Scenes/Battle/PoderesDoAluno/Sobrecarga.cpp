@@ -32,7 +32,8 @@ namespace {
     class Sobrecarga final : public Poder {
     public:
         explicit Sobrecarga(Campo& campo)
-            : mCarimbo(campo), mAndar(campo.andares.Reservar(kPonta + kEntre + 5.0f, false)) {
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, 2.0f * kMeia + 4.0f, kPonta + kEntre + 5.0f, Campo::Vez::SoAoAgir)) {
             campo.aluno.AtirarNaSobrecarga(true);
         }
 
@@ -54,8 +55,9 @@ namespace {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
             const float alfa = std::min(1.0f, 4.0f * mResta / S::kDuracao);
-            for (int k = 0; k < 2; ++k) {
-                const Vector2 ponta = c - Vector2(0.0f, campo.andares.Pe(mAndar) + kPonta + kEntre * static_cast<float>(k));
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            for (int k = 0; lugar && k < 2; ++k) {
+                const Vector2 ponta = *lugar - Vector2(0.0f, kPonta + kEntre * static_cast<float>(k));
                 Grossa(l, ponta + Vector2(-kMeia, kPonta), ponta, 3.0f, ComAlfa(campo.Cor(230), alfa));
                 Grossa(l, ponta, ponta + Vector2(kMeia, kPonta), 3.0f, ComAlfa(campo.Cor(230), alfa));
             }
@@ -96,7 +98,7 @@ namespace {
         }
 
         Carimbo mCarimbo;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         float mResta = 0.0f;
         std::unordered_set<std::uint64_t> mVistas;
     };

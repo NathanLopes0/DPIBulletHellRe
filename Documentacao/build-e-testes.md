@@ -403,6 +403,7 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--em-foco` | o piloto segura o foco (Botão 4). Na dupla, os dois ficam mais longe um do outro (`Simulacao::kLadoNoFio`, ao alcance do fio da explicação) — um de cada lado do professor, ou do lugar exato a que o piloto iria (o objetivo do TCC), sem empilhar —, e a linha `FIO cortes=N` do relatório diz quanto o fio desfez na luta — ela só aparece quando o fio desfez alguma coisa, e por isso a saída de sempre não muda |
 | `--poder` | no TCC, o orientador solta o poder sozinho quando ele serve |
 | `--relatorio` | escreve a nota a cada 60 quadros de luta e a linha `FIM` |
+| `--conferir-desenhos` | com `--semestre`, acusa o poder que desenha preso ao aluno fora do lugar que reservou (`Campo::Reservar`): uma linha `DESENHO fora <poder>`, e `DESENHO visto <poder>` para cada um conferido. Quem o usa é o `Ferramentas/desenhos-no-lugar.sh` |
 | `--sair-no-fim` | fecha o jogo assim que a luta se decide, antes de gravar ficha ou tentativa. No semestre, quando o semestre acaba |
 | `--semestre` | entra direto no Modo Semestre (`requisitos-semestre.md`), sozinho ou, com `--jogadores 2`, em dupla, na tela de antes da primeira prova; as oito provas saem da `--semente` (sem ela, de uma nova). Com um piloto, as telas entre as provas seguem sozinhas, e a escolha do aprendizado fica com a carta do rodízio entre as três sorteadas (`Semestre::CartaDoPiloto`: a primeira na 1ª prova, a segunda na 2ª, a terceira na 3ª, de novo a primeira na 4ª; com menos cartas, a última que houver); com `--aprendizados montador`, a do piloto que monta *build* (`Semestre::CartaDoMontador`: a da classe de que o caderno mais tem, para fechar um combo, e no empate a primeira). O sorteio das cartas sai da `--semente` (`Semestre::SementeDaEscolha`): a mesma semente, as mesmas cartas. Com `--relatorio`, cada prova escreve a sua linha `FIM`; com `--sair-no-fim`, o jogo fecha quando o semestre acaba, numa nota ou trancado, com a linha `SEMESTRE provas=4 aprovadas=3 cr=71.5900 concluido=0 trancado=0` |
 | `--aprendizados overclock,agentes` | com `--semestre`, o caderno já começa com esses aprendizados (`Aprendizados::DaChave`, na ordem do catálogo: `select`, `orderby`, `rollback`, `distinct`, `limit`, `trigger`, `join`, `arvore`, `avl`, `lista`, `heap`, `pilha`, `realloc`, `recursao`, `pipeline`, `predicao`, `overclock`, `ecc`, `hlt`, `dma`, `simd`, `turing`, `kleene`, `naodeterminismo`, `rejeita`, `estadomorto`, `bombeamento`, `vazia`, `divisao`, `guloso`, `fecho`, `nrainhas`, `particao`, `mochila`, `binaria`, `css`, `promise`, `bolha`, `404`, `301`, `localstorage`, `polling`, `preguicosa`, `pato`, `trycatch`, `coletor`, `escopo`, `sobrecarga`, `gerador`, `return`, `ponteiro`, `malloc`, `breakpoint`, `erro`, `acumulador`, `while`, `fork`, `rpc`, `deadlock`, `corrida`, `semaforo`, `produtor`, `mutex`, `agentes`, `retropropagacao`, `neuronio`, `guardrails`, `alucinacao`, `reforco`, `lote`, `regressao`, `correlacao`, `outlier`, `kmedias`, `histograma`, `bootstrap`, `amostragem`, `observer`, `prata`, `borda`, `testes`, `kanban`, `entrega`, `freeze`, `swap`, `chmod`, `snapshot`, `kill9`, `roundrobin`, `overcommit`, `sleep`, e os combos `compilacao`, `offbyone`, `redundancia`, `interrupcao`, `overflow` e `kernel`); uma chave repetida vale uma vez (não há níveis). Aqui o combo só entra pela chave dele: três da mesma classe não o trazem junto, como a escolha traz (`Aprendizados::Combos::Aprender`), e assim dá para medir a mesma *build* com e sem ele (`select,arvore,pipeline` e `select,arvore,pipeline,compilacao`). Para fotografar e medir um poder sem jogar as provas antes dele. `--aprendizados piloto`: o caderno que o piloto teria juntado até a `--etapa`, com as mesmas cartas sorteadas da tela e escolhendo pelo rodízio (`Semestre::CadernoDoPiloto`); `--aprendizados montador`: o mesmo, com o piloto que monta *build* (S12), que também escolhe assim nas telas do semestre. Sem `--aprendizados`, o caderno começa vazio, mesmo com `--etapa`. Em dupla, ponto e vírgula separa o de cada aluno (`"overclock;hlt,ecc"`, entre aspas, por causa do terminal); um só vale para os dois, e o `piloto` de cada um usa o sorteio dele |
@@ -503,6 +504,8 @@ SO='^c' bash Ferramentas/linha-de-base-semestre.sh       # só os combos e as co
 SO='^d' bash Ferramentas/linha-de-base-semestre.sh       # só as duplas
 bash Ferramentas/linha-de-base-semestre.sh --lista       # só os nomes das lutas
 bash Ferramentas/semestre-inteiro.sh                     # as oito provas seguidas, com as telas
+bash Ferramentas/desenhos-no-lugar.sh                    # nenhum poder desenha por cima de outro, nem longe do aluno
+SO=realloc,turing bash Ferramentas/desenhos-no-lugar.sh  # só estes poderes
 ```
 
 A linha de base vai direto a cada prova, e por isso pula as telas entre elas e
@@ -511,6 +514,15 @@ semestre da semente 1 inteiro com o piloto (13 minutos no GitHub, medido em
 23/12/2026), sozinho e em dupla ao mesmo tempo, e só confere que os dois chegam
 à linha `SEMESTRE`, sem comparar nota com gravada nenhuma (`ALUNOS=2`: só em
 dupla).
+
+O `desenhos-no-lugar.sh` (uns 2 min) joga lutas com todos os poderes do catálogo, seis por
+vez, e de novo com os pares que fecham uma conexão. Reprova o que anda com o aluno fora do
+lugar que o poder reservou. Como os lugares nunca se cruzam nem passam do limite de distância
+(`tests/test_desenhos_dos_poderes.cpp`), cada poder no lugar dele vale para qualquer mistura,
+menos quando um muda o tamanho do desenho do outro (o *off-by-one* alarga a faixa do raspão: o
+lugar já conta com ela larga). Ele não vê os atores (a capivara, os agentes), o que só pisca,
+nem os desenhos de um aluno da dupla contra os do outro. No GitHub, roda sempre que alguma luta
+do semestre roda.
 
 A pasta é outra porque o `linha-de-base.sh` compara tudo o que está na dele, e
 as duas mudam por razões diferentes: um aprendizado, um agravante ou uma regra

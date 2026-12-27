@@ -26,31 +26,39 @@ namespace {
     /// A barra do tempo guardado, e a do que falta de correr, no andar dela em cima do aluno (px).
     constexpr float kBarra = 48.0f;
     constexpr float kGrossura = 4.0f;
+    /// O lugar dos z, a direita da barra: a largura, a altura e quanto eles balancam (px).
+    constexpr float kZzz = 32.0f;
+    constexpr float kAltura = 24.0f;
+    constexpr float kBalanca = 2.0f;
     /// Os riscos de quem corre, atras dele (px).
     constexpr int kRiscos = 3;
-    constexpr float kRisco = 26.0f;
+    constexpr float kRisco = 20.0f;
+    constexpr float kAtrasDoAluno = 16.0f;
 
     class Sleep final : public PoderDoFoco {
     public:
         explicit Sleep(Campo& campo)
-            : PoderDoFoco(campo), mZzz(campo.Texto(20, 60)), mAndar(campo.andares.Reservar(kGrossura + 6.0f, true)) {
+            : PoderDoFoco(campo), mZzz(campo.Texto(16, 60)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kBarra + kZzz, kAltura, Campo::Vez::Sempre)) {
+            campo.EmVolta(kAtrasDoAluno + kRisco);
             mZzz->SetColor(ParaVector3(campo.Cor()));
         }
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
             const Vector2 c = campo.Centro();
-            const bool dorme = Segurando() && mSono.Guardados() >= kMinimo;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            const bool dorme = lugar && Segurando() && mSono.Guardados() >= kMinimo;
             mZzz->SetIsVisible(dorme);
             if (dorme) {
                 // Um z por segundo guardado.
                 const std::string z(static_cast<std::size_t>(std::min(3.0f, 1.0f + mSono.Guardados())), 'z');
                 if (z != mEscrito) mZzz->SetText(mEscrito = z);
-                mZzz->GetOwner()->SetPosition(c + Vector2(40.0f, -34.0f - 4.0f * Math::Sin(3.0f * campo.Relogio())));
+                mZzz->GetOwner()->SetPosition(*lugar + Vector2(0.5f * kBarra, -0.5f * kAltura - kBalanca * Math::Sin(3.0f * campo.Relogio())));
             }
             const float cheia = mCorrendo > 0.0f ? mCorrendo / mDesde : std::min(1.0f, mSono.Guardados() / kMaximo);
-            if (cheia > 0.0f) {
-                const Vector2 de = c - Vector2(0.5f * kBarra, campo.andares.Pe(mAndar) + kGrossura + 1.0f);
+            if (lugar && cheia > 0.0f) {
+                const Vector2 de = *lugar - Vector2(0.5f * (kBarra + kZzz), 0.5f * (kAltura + kGrossura));
                 Retangulo(l, de - Vector2(1.0f, 1.0f), de + Vector2(kBarra + 1.0f, kGrossura + 1.0f), campo.Cor(110));
                 l.Preencher(de, de + Vector2(kBarra * cheia, kGrossura), mCorrendo > 0.0f ? kBranco : campo.Cor(220));
             }
@@ -61,7 +69,7 @@ namespace {
             rumo.Normalize();
             const Vector2 lado(-rumo.y, rumo.x);
             for (int k = 0; k < kRiscos; ++k) {
-                const Vector2 de = c - rumo * 24.0f + lado * (13.0f * static_cast<float>(k - kRiscos / 2));
+                const Vector2 de = c - rumo * kAtrasDoAluno + lado * (13.0f * static_cast<float>(k - kRiscos / 2));
                 Grossa(l, de, de - rumo * kRisco, 2.5f, campo.Cor(170));
             }
         }
@@ -102,7 +110,7 @@ namespace {
         }
 
         DrawTextComponent* mZzz = nullptr;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         std::string mEscrito;
         Sono mSono;
         DuvidasDoBotao mDuvidas;

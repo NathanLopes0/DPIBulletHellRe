@@ -22,17 +22,18 @@ namespace {
 
     using namespace Aprendizados::CasoDeBorda;
 
-    /// Os riscos da carga, embaixo do aluno: o raio do arco (px), o comprimento de cada um e o angulo entre
-    /// dois (graus).
-    constexpr float kRaioDaCarga = 46.0f;
+    /// Os riscos da carga, em cima do aluno: o comprimento de cada um, e de um ao outro (px).
     constexpr float kRisco = 8.0f;
-    constexpr float kEntreRiscos = 10.0f;
+    constexpr float kEntreRiscos = 7.0f;
     /// O anel da Duvida carregada (px).
     constexpr float kAnel = 19.0f;
 
     class CasoDeBorda final : public ACadaRaspoes {
     public:
-        explicit CasoDeBorda(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit CasoDeBorda(Campo& campo)
+            : ACadaRaspoes(campo, kRaspoes),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kEntreRiscos * static_cast<float>(kDuvidas), kRisco + 6.0f,
+                                    Campo::Vez::SoAoAgir)) {}
 
         /// Puxado por uma conexao, o defeito aparece sem os raspoes.
         void AgirAgora(Campo& campo) override {
@@ -42,12 +43,11 @@ namespace {
 
         void Desenhar(Campo& campo) override {
             DrawLinhasComponent& l = campo.Linhas();
-            const Vector2 c = campo.Centro();
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
             // Um risco por Duvida que ainda sai carregada.
-            for (int k = 0; k < mDuvidas; ++k) {
-                const float graus = 90.0f + kEntreRiscos * (static_cast<float>(k) - 0.5f * static_cast<float>(mDuvidas - 1));
-                const Vector2 d(Math::Cos(Math::ToRadians(graus)), Math::Sin(Math::ToRadians(graus)));
-                Grossa(l, c + d * kRaioDaCarga, c + d * (kRaioDaCarga + kRisco), 4.0f, campo.Cor(230));
+            for (int k = 0; lugar && k < mDuvidas; ++k) {
+                const Vector2 pe = *lugar + Vector2(kEntreRiscos * (static_cast<float>(k) - 0.5f * static_cast<float>(mDuvidas - 1)), 0.0f);
+                Grossa(l, pe, pe - Vector2(0.0f, kRisco), 4.0f, campo.Cor(230));
             }
             ProjectileManager* gerente = campo.batalha.GerenteDeProjeteis();
             if (!gerente) return;
@@ -89,6 +89,7 @@ namespace {
             SoAsVivas(mVistas, vivas);
         }
 
+        Campo::Reserva mLugar;
         /// Quantas ainda saem carregadas.
         int mDuvidas = 0;
         /// As Duvidas do aluno ja vistas, pelo Id: cada uma se carrega, ou nao, quando sai.

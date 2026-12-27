@@ -12,6 +12,7 @@
 #include "../../../Actors/Player/Player.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF220.h"
+#include "../../../Interface/EstrelasDoBolso.h"
 
 namespace PoderesDoAluno {
 namespace {
@@ -26,7 +27,10 @@ namespace {
 
     class Trigger final : public Poder {
     public:
-        explicit Trigger(Campo& campo) : mCarimbo(campo), mAndar(campo.andares.Reservar(kAltura + 6.0f, false)) {}
+        explicit Trigger(Campo& campo)
+            : mCarimbo(campo),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, kLargura * static_cast<float>(EstrelasDoBolso::kMaximo), kAltura + 6.0f,
+                                    Campo::Vez::SoAoAgir)) {}
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);
@@ -51,15 +55,15 @@ namespace {
         }
 
         void Desenhar(Campo& campo) override {
-            if (mIdade < 0.0f) return;
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (mIdade < 0.0f || !lugar) return;
             DrawLinhasComponent& l = campo.Linhas();
             // A linha entra pela direita e assenta; cada estrela do bolso ocupa uma casa.
             const float u = mIdade / kLinha;
             const float falta = u < 0.35f ? 1.0f - u / 0.35f : 0.0f;
             const float alfa = u < 0.7f ? 1.0f : (1.0f - u) / 0.3f;
             const int casas = std::max(kCasas, mEstrelas);
-            const Vector2 canto = campo.Centro() + Vector2(-0.5f * kLargura * static_cast<float>(casas) + kVemDe * falta * falta,
-                                                           -campo.andares.Pe(mAndar) - kAltura);
+            const Vector2 canto = *lugar + Vector2(-0.5f * kLargura * static_cast<float>(casas) + kVemDe * falta * falta, -kAltura);
             for (int k = 0; k < casas; ++k) {
                 const Vector2 de = canto + Vector2(kLargura * static_cast<float>(k), 0.0f);
                 l.Preencher(de, de + Vector2(kLargura, kAltura), ComAlfa(campo.Cor(70), alfa));
@@ -76,7 +80,7 @@ namespace {
 
     private:
         Carimbo mCarimbo;
-        int mAndar = 0;
+        Campo::Reserva mLugar;
         float mIdade = -1.0f;
         /// Quantas havia no bolso quando a ultima entrou.
         int mEstrelas = 0;

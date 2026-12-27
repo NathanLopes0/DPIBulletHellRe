@@ -44,6 +44,9 @@ public:
     /// A largura do texto de agora no tamanho natural, em pixels do jogo: para uma caixa em volta dele.
     [[nodiscard]] float LarguraNatural() const;
 
+    /// A largura e a altura com que o texto aparece, em pixels do jogo.
+    [[nodiscard]] Vector2 Ocupa() const;
+
     void Draw(SDL_Renderer* renderer) override;
 
 protected:

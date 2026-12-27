@@ -14,7 +14,6 @@
 #include "../ProjectileManager.h"
 #include "../../../Actors/Player/Player.h"
 #include "../../../Actors/Teachers/Boss.h"
-#include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF250.h"
@@ -27,8 +26,11 @@ namespace {
     /// O mostrador aparece daqui para cima (GHz): o aluno ve a camera lenta chegando, e o resto do tempo a onda
     /// basta.
     constexpr float kMostradorDesde = 5.0f;
-    /// O andar da onda e do mostrador, quando vao para cima da cabeca (px).
+    /// A onda e o mostrador, em cima do aluno (px).
     constexpr float kAltura = 32.0f;
+    constexpr float kMeiaOnda = 34.0f;
+    /// O arco do que falta da camera lenta, em volta do aluno (px).
+    constexpr float kArco = 36.0f;
     /// O acento do que esquenta: o clock perto do maximo.
     constexpr SDL_Color kQuente{255, 176, 84, 255};
     /// Cair de menos que isto (GHz) nao se anuncia.
@@ -41,13 +43,9 @@ namespace {
     class Overclock final : public Poder {
     public:
         explicit Overclock(Campo& campo)
-            : mCarimbo(campo), mMostrador(campo.Texto(15, 80)), mAndar(campo.andares.Reservar(kAltura, true)) {
-            // O aluno para no campo com o centro a uma altura do desenho do fundo, e o desenho dele vai
-            // ate meia altura abaixo disso (Player::PrenderNoCampo, MolduraDoCampo).
-            const SDL_FRect area = campo.batalha.GetPlayfieldBounds();
-            const auto* desenho = campo.aluno.GetComponent<DrawAnimatedComponent>();
-            const float altura = desenho ? static_cast<float>(desenho->GetSpriteHeight()) : 48.0f;
-            mFundoVisivel = area.y + area.h - altura / 2.0f;
+            : mCarimbo(campo), mMostrador(campo.Texto(15, 80)),
+              mLugar(campo.Reservar(Campo::Lado::EmCima, 2.0f * kMeiaOnda + 8.0f, kAltura, Campo::Vez::Sempre)) {
+            campo.EmVolta(kArco);
         }
 
         void ComecarDeUm() override { mClock.ComecarDeUm(); }
@@ -90,32 +88,26 @@ namespace {
                 constexpr int kPedacos = 24;
                 const auto em = [&](const int k) {
                     const float a = -0.5f * Math::Pi + falta * static_cast<float>(k) / kPedacos;
-                    return c + Vector2(std::cos(a), std::sin(a)) * 50.0f;
+                    return c + Vector2(std::cos(a), std::sin(a)) * kArco;
                 };
                 for (int k = 0; k < kPedacos; ++k) Grossa(l, em(k), em(k + 1), 4.0f, kBranco);
             }
 
-            // A onda quadrada embaixo dele aperta e acelera com o clock, e o mostrador diz quanto na segunda
-            // metade. Colado no fundo do campo nao cabe embaixo: os dois vao para cima da cabeca. Restaurando,
-            // a volta e da VM: o clock some.
+            // A onda quadrada em cima dele aperta e acelera com o clock, e o mostrador diz quanto na segunda metade.
+            // Restaurando, a volta e da VM: o clock some.
             bool mostrador = false;
-            if (!campo.restaurando) {
-                const float precisa = c.y + 58.0f;
-                if (!mOndaEmCima && precisa > mFundoVisivel) mOndaEmCima = true;
-                if (mOndaEmCima && precisa + 16.0f <= mFundoVisivel) mOndaEmCima = false;
-                const bool embaixo = !mOndaEmCima;
-                const float pe = c.y - campo.andares.Pe(mAndar);
-                const float x0 = std::max(c.x - 34.0f, area.x + 2.0f);
-                const float x1 = std::min(c.x + 34.0f, area.x + area.w - 2.0f);
+            const std::optional<Vector2> lugar = campo.Onde(mLugar);
+            if (!campo.restaurando && lugar) {
+                const float x0 = std::max(lugar->x - kMeiaOnda, area.x + 2.0f);
+                const float x1 = std::min(lugar->x + kMeiaOnda, area.x + area.w - 2.0f);
                 const float u = (mClock.Ghz() - kMinimo) / (kMaximo - kMinimo);
                 const SDL_Color cor = turbo ? kBranco : campo.Cor(static_cast<Uint8>(90.0f + 150.0f * u));
-                OndaQuadrada(l, x0, x1, embaixo ? c.y + 34.0f : pe - 5.0f, 34.0f / mClock.Ghz(), 9.0f, mFase, cor);
+                OndaQuadrada(l, x0, x1, lugar->y - 5.0f, 34.0f / mClock.Ghz(), 9.0f, mFase, cor);
                 if (mClock.Ghz() >= kMostradorDesde) {
                     mostrador = true;
                     mMostrador->SetText(EmGhz(mClock.Ghz()));
                     mMostrador->SetColor(ParaVector3(turbo ? kBranco : mClock.Ghz() >= kMaximo - kPorRaspao ? kQuente : campo.Cor()));
-                    const Vector2 onde(std::clamp(c.x, area.x + 40.0f, area.x + area.w - 40.0f),
-                                       embaixo ? c.y + 50.0f : pe - 22.0f);
+                    const Vector2 onde(std::clamp(lugar->x, area.x + 40.0f, area.x + area.w - 40.0f), lugar->y - 22.0f);
                     mMostrador->GetOwner()->SetPosition(onde);
                     // Em cima do titulo da janela da VM o mostrador sai; a onda fica, e ela tambem diz
                     // o clock.
@@ -139,14 +131,9 @@ namespace {
 
         Carimbo mCarimbo;
         DrawTextComponent* mMostrador = nullptr;
-        int mAndar;
+        Campo::Reserva mLugar;
         Clock mClock;
         float mFase = 0.0f;
-        /// A onda e o mostrador vao para cima da cabeca quando nao cabem embaixo; voltam com folga,
-        /// para nao trocarem de lado a cada quadro.
-        bool mOndaEmCima = false;
-        /// Onde o desenho do aluno acaba, no fundo do campo (a moldura cobre o resto).
-        float mFundoVisivel = 0.0f;
     };
 }
 

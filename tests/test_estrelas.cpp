@@ -11,7 +11,6 @@
 #include <string>
 #include <vector>
 
-#include "../Source/Curso/Aprendizados/Andares.h"
 #include "../Source/Curso/Aprendizados/Aprendizados.h"
 #include "../Source/Curso/Semestre.h"
 #include "../Source/Regras/PontoExtra.h"
@@ -358,54 +357,4 @@ TEST_CASE("Estrelas: as que sobram numa prova so vao para a proxima com o localS
     dupla.GuardarEstrelas(2, 5);   // aluno que nao ha: nada
     CHECK(dupla.BolsoDe(0).comeca == 2);
     CHECK(dupla.BolsoDe(1).cabem == 0);
-}
-
-TEST_CASE("Estrelas: os desenhos em cima do aluno nao se cobrem, e os carimbos vao acima de todos") {
-    Aprendizados::Andares andares(38.0f);
-    CHECK(andares.Topo() == doctest::Approx(38.0f));
-    const int leque = andares.Reservar(26.0f, false);
-    CHECK(andares.Pe(leque) == doctest::Approx(38.0f));
-    // O que fica a luta toda mora perto do aluno, mesmo escolhido depois.
-    const int urna = andares.Reservar(14.0f, true);
-    const int parcelas = andares.Reservar(36.0f, false);
-    const int etapas = andares.Reservar(30.0f, true);
-    CHECK(andares.Pe(urna) == doctest::Approx(38.0f));
-    CHECK(andares.Pe(etapas) == doctest::Approx(52.0f));
-    CHECK(andares.Pe(leque) == doctest::Approx(82.0f));
-    CHECK(andares.Pe(parcelas) == doctest::Approx(108.0f));
-    CHECK(andares.Topo() == doctest::Approx(144.0f));
-
-    // Os carimbos do mesmo gasto, um por linha; a linha de quem ja sumiu fica livre.
-    CHECK(andares.Linha(10.0f, 0.8f) == 0);
-    CHECK(andares.Linha(10.0f, 0.8f) == 1);
-    CHECK(andares.Linha(10.5f, 0.8f) == 2);
-    CHECK(andares.Linha(11.0f, 0.8f) == 0);
-    CHECK(andares.Linha(11.2f, 0.8f) == 1);
-
-    // O nome da conexao vai acima da linha mais alta que ainda se le, com uma livre no meio ou nao.
-    CHECK(andares.Linhas(11.25f) == 3);
-    CHECK(andares.Linhas(11.5f) == 2);
-    CHECK(andares.Linhas(11.9f) == 2);   // a de baixo ja sumiu, a de cima nao
-    CHECK(andares.Linhas(12.1f) == 0);
-    CHECK(Aprendizados::Andares(38.0f).Linhas(0.0f) == 0);
-}
-
-TEST_CASE("Andares: o que solta Duvidas fica colado no aluno, e ninguem fica por cima do que nao sai do lugar") {
-    // O vetor dinamico entrou antes da fita da maquina de Turing: ela vem antes assim mesmo, e os dois nao se tocam.
-    Aprendizados::Andares andares(38.0f);
-    const int vetor = andares.Reservar(20.0f, true);
-    const int leque = andares.Reservar(26.0f, false);
-    const int fita = andares.Colar(30.0f);
-    CHECK(andares.Pe(fita) == doctest::Approx(38.0f));
-    CHECK(andares.Pe(vetor) == doctest::Approx(68.0f));
-    CHECK(andares.Pe(leque) == doctest::Approx(88.0f));
-    CHECK(andares.Topo() == doctest::Approx(114.0f));
-
-    // Os nos da lista e as estrelas do bolso nao saem do lugar: os andares todos sobem para depois deles.
-    andares.Livrar(64.0f);
-    CHECK(andares.Pe(fita) == doctest::Approx(64.0f));
-    CHECK(andares.Topo() == doctest::Approx(140.0f));
-    // O que vai menos longe nao os traz de volta.
-    andares.Livrar(50.0f);
-    CHECK(andares.Pe(fita) == doctest::Approx(64.0f));
 }

@@ -45,8 +45,8 @@ namespace {
     class Lista final : public Poder {
     public:
         explicit Lista(Campo& campo) : mCarimbo(campo) {
-            // Os nos barram tiros, e ficam onde estao: os desenhos dos outros poderes vao por cima deles.
-            campo.andares.Livrar(kRaio + kAlturaDoNo);
+            // Os nos barram tiros, e ficam onde estao: os desenhos dos outros poderes vao depois deles.
+            campo.EmVolta(kRaio + 0.5f * kAlturaDoNo);
             for (int k = 0; k < kNos; ++k) mNos.push_back(Lugar(k, kNos));
         }
 

@@ -38,7 +38,7 @@ namespace {
 
     class DuckTyping final : public ACadaRaspoes {
     public:
-        explicit DuckTyping(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit DuckTyping(Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
         void Desenhar(Campo& campo) override {
             const float bate = std::sin(campo.Relogio() * 26.0f);

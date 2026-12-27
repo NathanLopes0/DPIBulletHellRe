@@ -30,7 +30,7 @@ namespace {
 
     class Guardrails final : public Poder {
     public:
-        explicit Guardrails(Campo& campo) : mCarimbo(campo) {}
+        explicit Guardrails(Campo& campo) : mCarimbo(campo) { campo.EmVolta(kRaio); }
 
         void Atualizar(Campo& /*campo*/, const float deltaTime) override {
             mCarimbo.Andar(deltaTime);

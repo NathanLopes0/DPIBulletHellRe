@@ -30,7 +30,7 @@ namespace {
 
     class Malloc final : public ACadaRaspoes {
     public:
-        explicit Malloc(const Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
+        explicit Malloc(Campo& campo) : ACadaRaspoes(campo, kRaspoes) {}
 
         void Desenhar(Campo& campo) override {
             const std::optional<Vector2> professor = campo.CentroDoProfessor(campo.Centro());
