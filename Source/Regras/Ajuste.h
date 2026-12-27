@@ -46,7 +46,7 @@ namespace Ajuste {
 
     /// As provas do semestre com "aperto" (Assets/semestre.json): nas ultimas o aluno chega com o caderno cheio,
     /// e a prova acompanha; nas primeiras, e o que cobra de quem nao desvia. Igual para todo mundo, e sem olhar as reprovacoes.
-    constexpr int kMaiorAperto = 3;
+    constexpr int kMaiorAperto = 4;
 
     /// Quanto cada grau de aperto poe na velocidade dos projeteis do professor, e na perda por acerto.
     constexpr float kVelocidadePorAperto = 0.05f;

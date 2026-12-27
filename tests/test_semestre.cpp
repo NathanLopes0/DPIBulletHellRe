@@ -203,7 +203,7 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras, aperto o
             "g",
             { "grupo": "g", "fasesExtras": 3 },
             { "grupo": "g", "fasesExtras": "duas" },
-            { "grupo": "g", "aperto": 4 },
+            { "grupo": "g", "aperto": 5 },
             { "grupo": "g", "apertoDaDupla": 2 },
             { "grupo": "g", "musica": 3 },
             { "grupo": "g", "musica": "" },
@@ -218,7 +218,7 @@ TEST_CASE("Semestre: a etapa com grupo, nivel, agravante, fases extras, aperto o
     CHECK(Menciona(r.problemas, "a etapa 5 deveria ser um objeto"));
     CHECK(Menciona(r.problemas, "a etapa 6: o \"fasesExtras\" e um inteiro de 0 a 2"));
     CHECK(Menciona(r.problemas, "a etapa 7: o \"fasesExtras\""));
-    CHECK(Menciona(r.problemas, "a etapa 8: o \"aperto\" e um inteiro de 0 a 3"));
+    CHECK(Menciona(r.problemas, "a etapa 8: o \"aperto\" e um inteiro de 0 a 4"));
     CHECK(Menciona(r.problemas, "a etapa 9: o \"apertoDaDupla\" e um inteiro de 0 a 1"));
     CHECK(Menciona(r.problemas, "a etapa 10: a \"musica\" e o nome de um arquivo de Assets/Sounds"));
     CHECK(Menciona(r.problemas, "a etapa 11: a \"musica\""));

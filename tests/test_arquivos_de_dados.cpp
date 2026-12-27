@@ -254,10 +254,10 @@ TEST_CASE("Dados: Assets/semestre.json nao tem problema nenhum, e todo semestre 
             CAPTURE(k);
             CHECK(plano[k].nivel == Dificuldade::Nivel::Dificil);
         }
-        // ...os projeteis e as fases a mais, da terceira em diante (D4), e o aperto, da segunda (D17 e 7.16).
+        // ...os projeteis e as fases a mais, da terceira em diante (D4), e o aperto, da segunda (D17, 7.16 e 7.17).
         constexpr std::array<int, 8> kAgravantes{0, 0, 1, 1, 2, 2, 3, 3};
         constexpr std::array<int, 8> kFasesExtras{0, 0, 1, 1, 1, 2, 2, 2};
-        constexpr std::array<int, 8> kApertos{0, 2, 1, 1, 1, 2, 2, 3};
+        constexpr std::array<int, 8> kApertos{0, 2, 1, 1, 2, 2, 3, 4};
         for (std::size_t k = 0; k < plano.size(); ++k) {
             CAPTURE(k);
             CHECK(plano[k].agravante == kAgravantes[k]);
