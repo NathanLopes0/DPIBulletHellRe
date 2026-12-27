@@ -167,45 +167,46 @@ def _de_frente(g):
                 g[y][C + 33 - x] = g[y][C + x]
 
 
+# O casaco e simetrico em volta do meio do corpo, que passa entre as colunas 31 e 32 (o vao das pernas):
+# so o lado esquerdo se escreve, e o direito e o espelho dele. Cada linha diz onde o casaco comeca.
+MEIO = 32
+BEIRA_DO_CASACO = {31: 26, 32: 25, 33: 25, 53: 25}     # nas outras linhas, a coluna 24
+
+
+def _casaco(y, x):
+    """A cor da metade esquerda, da beira de fora ate o meio (a camiseta vai da coluna 28 a 31)."""
+    if x >= 28:
+        return CAMISETA_SOMBRA if x == 28 or y <= 32 else CAMISETA
+    if x == 27:
+        return FORRO if y <= 38 else JAQUETA_SOMBRA
+    if y >= 33 and (y - 33) % 4 == 3 or y == 53:
+        return JAQUETA_SOMBRA                             # a costura entre os gomos
+    return JAQUETA_LUZ if y >= 33 and (y - 33) % 4 == 0 else JAQUETA
+
+
 def _roupa(g):
-    """A jaqueta aberta por cima da camiseta, e o jeans. O que era braco do molde some."""
-    for y in range(64):
-        for x in range(64):
-            c = g[y][x]
-            if c[3] == 0:
-                continue
-            if 38 <= y <= 45 and (x <= 24 or x >= 41):
-                g[y][x] = VAZIO                       # os bracos do molde
-                continue
-            if 32 <= y <= 53 and c in (dr.CAMISA, dr.CAMISA_SOMBRA, dr.CAMISA_BORDA, dr.PELE, dr.PELE_SOMBRA,
-                                       (224, 172, 134, 255)):
-                meio = 29 <= x <= 36
-                if meio and y >= 32:
-                    g[y][x] = CAMISETA_SOMBRA if (x in (29, 36) or y == 32) else CAMISETA
-                else:
-                    costura = (y - 34) % 4 == 0
-                    g[y][x] = JAQUETA_SOMBRA if costura else (JAQUETA_LUZ if (y - 34) % 4 == 1 else JAQUETA)
-        # o forro na gola e a beira aberta da jaqueta
+    """A jaqueta aberta por cima da camiseta, e o jeans. O que era do molde, do pescoco a cintura, some."""
     for y in range(31, 54):
-        for x in (28, 37):
-            if g[y][x][3]:
-                g[y][x] = FORRO if y <= 38 else JAQUETA_SOMBRA
-    for y in (31, 32):
-        for x in range(25, 41):
-            if g[y][x][3] and not (29 <= x <= 36):
-                g[y][x] = FORRO if x in (27, 28, 37, 38) else JAQUETA
+        inicio = BEIRA_DO_CASACO.get(y, 24)
+        for x in range(MEIO):
+            pescoco = y == 31 and x >= 28
+            for lado in (x, 2 * MEIO - 1 - x):
+                if x < inicio:
+                    g[y][lado] = VAZIO
+                elif not pescoco:
+                    g[y][lado] = _casaco(y, x)
     dr.troca(g, {dr.CALCA: JEANS, dr.CALCA_SOMBRA: JEANS_SOMBRA, dr.FIVELA: JEANS_SOMBRA}, range(53, 62))
     dr.troca(g, {dr.SAPATO: TENIS, dr.SAPATO_LUZ: TENIS_LUZ}, range(60, 64))
     # a estampa: o texto branco em cima e um controle de videogame (o direcional e dois botoes)
     dr.estampa(g, [
-        "w.ww.ww",
-        ".......",
-        ".ggggg.",
-        "ggwggrg",
-        "gwwwbgg",
-        "ggwgggg",
-        "gg...gg",
-    ], dict(w=(210, 210, 214, 255), g=(150, 150, 162, 255), r=VERMELHO, b=(80, 150, 235, 255)), 30, 38)
+        "ww.ww.ww",
+        "........",
+        ".gggggg.",
+        "ggwgggrg",
+        "gwwwgbgg",
+        "ggwggggg",
+        "gg....gg",
+    ], dict(w=(210, 210, 214, 255), g=(150, 150, 162, 255), r=VERMELHO, b=(80, 150, 235, 255)), 28, 38)
 
 
 def corpo():
@@ -215,6 +216,9 @@ def corpo():
     dr.sem_cabelo(g)
     _rosto(g)
     _cabelo(g)
+    # A cabeca do molde fica uma coluna a direita do meio do corpo.
+    for y in range(0, 32):
+        g[y] = g[y][1:] + [VAZIO]
     _roupa(g)
     return {(x, y): g[y][x] for y in range(64) for x in range(64) if g[y][x][3]}
 
