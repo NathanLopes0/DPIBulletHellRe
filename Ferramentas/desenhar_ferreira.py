@@ -10,7 +10,8 @@ ombro ate onde a pose pede. Assim cada comando tem o gesto dele, o objeto na mao
     python3 Ferramentas/desenhar_ferreira.py        # grava o retrato e a folha
     python3 Ferramentas/desenhar_ferreira.py --ver  # e uma prancha de conferencia, no scratchpad
 
-O desenho: o cabelo castanho-escuro, cheio e ondulado; a barba cheia e escura; o fone branco na
+O desenho: o cabelo castanho-escuro, volumoso e baguncado, com a franja para um lado; a barba cheia e escura,
+rente ao queixo; o fone branco na
 orelha; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
 um controle de videogame e o texto em cima; o jeans escuro.
 
@@ -54,7 +55,7 @@ VAZIO = (0, 0, 0, 0)
 
 # ---- As cores ------------------------------------------------------------------------------------
 
-PELE, PELE_SOMBRA, PELE_DOBRA = (240, 206, 180, 255), (222, 180, 152, 255), (204, 158, 130, 255)
+PELE, PELE_SOMBRA, PELE_DOBRA = (234, 192, 162, 255), (212, 164, 134, 255), (192, 144, 116, 255)
 CABELO = {"H": (34, 24, 20, 255), "G": (52, 37, 29, 255), "L": (86, 62, 46, 255)}
 BARBA, BARBA_ESCURA = (50, 35, 27, 255), (36, 25, 20, 255)
 JAQUETA, JAQUETA_LUZ, JAQUETA_SOMBRA = (34, 40, 60, 255), (52, 62, 90, 255), (20, 23, 36, 255)
@@ -80,24 +81,28 @@ CABECA_ATE = 32     # as linhas da cabeca (com a barba e o pescoco): o que acena
 
 # ---- O retrato parado, sem os bracos --------------------------------------------------------------
 
-# O cabelo cheio e ondulado: mechas largas, todas penteadas para o mesmo lado, com a luz em cima de cada
-# uma; a franja cai em mechas curtas e deixa a testa aparecer. '.' deixa o rosto que ja esta ali.
+# O cabelo volumoso e baguncado: as mechas sobem e se soltam em tufos no alto; a franja, comprida, cai
+# para o lado esquerdo da imagem ate a sobrancelha, e do outro lado a testa aparece. '.' deixa o rosto
+# que ja esta ali.
 MECHAS = {
     #    0123456789012345678901234567890123
-    0:  "...............HHH................",
-    1:  "...........HH.HHGGHHH..HH.........",
-    2:  ".........HHHHHHGGGGHHHHHHH........",
-    3:  "........HHGGGGLLGHHGGGGHHHH.......",
-    4:  "......HHHGGLLLGGHHGGLLLGGHH.......",
-    5:  ".....HHHGGLLGGHHHGGLLGGGHHGHH.....",
-    6:  "......HGGLLGHHHGGGLLGGHHHGGHHH....",
-    7:  ".....HHGGLGHHHGGLLGGHHHGGLGGH.....",
-    8:  "....HHGGGGHHHGGGLGGHHHHGLLGHH.....",
-    9:  ".....HGGGHHHGGGGHHHosHHHGGGHH.....",
-    10: ".....HHGHHosHHHHosssssoHHGHHHH....",
-    11: "......HHHossssHossssssssoHHHH.....",
-    12: "......HHs....ss....ss....sHH......",
-    13: "......HH..................HH......",
+    0:  "...........HH.......HH............",
+    1:  ".......HH..HHH..HH.HHH..HH........",
+    2:  "........HHHHGHHHHGHHGHHHHH.HH.....",
+    3:  "......HHGHHHGGHGGGHGGHHGGHHH......",
+    4:  "...HHHHGGHHGLGHHGLGHHGLGHHGHH.....",
+    5:  "....HHGGLGHHGLGHGGLGHHGLGHHGHH....",
+    6:  "....HHGLGHHGGLGHHGLGGHHGLGHGHHHH..",
+    7:  "....HGGLGHHGLGHHHHGLGHHHGLGHGHH...",
+    8:  "..HHHGLGHHGGLGHHoHHGLGHHHGLGHH....",
+    9:  "...HHGLGHHGLGHHosooHHGGHHHGGHH....",
+    10: "....HGGHHGGGHHosssssooHHGHHGGH....",
+    11: "....HGGHHGHHHosssssssssoHHGGHHH...",
+    12: "....HHGHHHHo............oHHGHHHH..",
+    13: ".....HGHHo...............HHGHH....",
+    14: ".....HHHo.................HHH.....",
+    15: "......HH...................HH.....",
+    16: "......H.....................H.....",
 }
 
 
@@ -138,10 +143,7 @@ def _rosto(g):
         27: [(7, "DDDDDDBBBBBBBBDDDDDD")],
         28: [(8, "DDDDDBBBBBBBBDDDDD")],
         29: [(10, "DDDDBBBBBBDDDD")],
-        30: [(11, "DDDBBBBBBDDD")],
-        31: [(12, "DDBBBBBBDD")],
-        32: [(14, "DBBBBD")],
-        33: [(15, "DBBD")],
+        30: [(12, "DDBBBBBBDD")],
     })
     dr.salpica(desenho, "D", "B", 5, range(14, 34))
     dr.pinta(g, desenho, pal)
