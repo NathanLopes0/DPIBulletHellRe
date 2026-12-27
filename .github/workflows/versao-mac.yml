@@ -42,8 +42,10 @@ permissions:
 jobs:
   compilar:
     name: Compilar para Mac
-    runs-on: macos-15
-    timeout-minutes: 45
+    # No Intel de proposito, e o executavel sai universal do mesmo jeito: as maquinas com chip Apple tem
+    # fila no GitHub, e quem espera mais de 15 minutos por uma e cancelado. So o teste rapido pede uma.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
