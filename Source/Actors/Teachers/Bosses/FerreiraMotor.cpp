@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <memory>
 
 #include "../../../Components/AIComponents/FSMComponent.h"
@@ -136,7 +137,7 @@ bool Ferreira::Esbarra() const {
 
 void Ferreira::DesmontarOMotor() {
     // Os blocos do passo saem com o ato; os atores ficam, para o ato seguinte.
-    for (AndanteVivo& a : mMotor.andantes) Matar(a.p);
+    for (BlocoVivo& b : mMotor.blocos) Matar(b.p);
     const Vector2 mouse = mMotor.ondeOMouse, direcional = mMotor.ondeODirecional;
     mMotor = EstadoDoMotor{};
     mMotor.ondeOMouse = mouse;
@@ -246,7 +247,9 @@ void Ferreira::MostrarOCodigo(const bool mostrar) {
     };
     for (size_t k = 0; k < kCodigo.size(); ++k) {
         if (quebrou && static_cast<int>(k) == kLinhaDoBreak) escrever(kBreak);
-        escrever(kCodigo[k]);
+        // Com um professor em aula, o atualizar(dt) e o dele.
+        const bool dele = mTruques.professor && mTruques.professor->comecou >= 0.0f && static_cast<int>(k) == LinhaDo(Ato::Atualizacao);
+        escrever(dele ? "    " + mTruques.professor->nome + ".atualizar(dt);" : kCodigo[k]);
     }
 }
 
@@ -537,7 +540,7 @@ void Ferreira::AtualizarAEntrada(const float te, const float deltaTime) {
     }
     PassarAsSelecoes(te);
     PassarASequencia(te);
-    // Ctrl+C em quem joga, e Ctrl+V tres vezes; no fim, sem parar (TruquesDoMotor.h).
+    // Ctrl+C em quem joga, Ctrl+V tres vezes, e mais duas depois; no fim, sem parar (TruquesDoMotor.h).
     MarcarACopia(te);
     while (mTruques.coladas < TruquesDoMotor::kColadas.size() && te >= TruquesDoMotor::kColadas[mTruques.coladas].quando) {
         const TruquesDoMotor::Colada& k = TruquesDoMotor::kColadas[mTruques.coladas++];
@@ -557,19 +560,50 @@ void Ferreira::AtualizarAEntrada(const float te, const float deltaTime) {
 
 // ---- Ato 2: atualizar() ----
 
-void Ferreira::SoltarOsAndantes(const float entre) {
-    using namespace MotorDoJogo;
-    for (AndanteVivo& a : mMotor.andantes) {
-        if (!Vivo(a.p)) continue;
-        // So as fileiras, que tem por onde passar: o trem, no meio do ato seguinte, fecharia o caminho.
-        if (a.a.dl == 0) {
-            Matar(a.p);
-            continue;
-        }
-        Andar(a.p, Vector2(static_cast<float>(a.a.dc), static_cast<float>(a.a.dl)) * (kCasa / std::max(0.1f, entre)));
-        mTruques.cubos.push_back(a.p);
+void Ferreira::DissolverOsBlocos() {
+    Battle* b = Batalha();
+    int k = 0;
+    for (BlocoVivo& v : mMotor.blocos) {
+        if (Vivo(v.p) && ++k % 3 == 0 && b) b->Faiscar(v.p->GetPosition(), Hud::Faisca::Dissolvido);
+        Matar(v.p);
     }
-    mMotor.andantes.clear();
+    mMotor.blocos.clear();
+}
+
+void Ferreira::PorOsBlocos(const std::vector<AulasDaFinal::Bloco>& novos) {
+    using namespace MotorDoJogo;
+    if (novos.empty()) return;
+    for (const AulasDaFinal::Bloco& b : novos) mMotor.blocos.push_back(BlocoVivo{b, 0, nullptr, false});
+    mMotor.atacou = 0.25f;
+    SomDoDisparo();
+}
+
+void Ferreira::DesenharOsBlocos(const float falta, const int casas, const SDL_Color contorno) {
+    using namespace MotorDoJogo;
+    const JogosDigitais::Campo campo = CampoPuro();
+    const float meio = kCasa / 2.0f - 3.0f;
+    const auto quadrado = [&](const Casa k, const float lado, const SDL_Color cor) {
+        if (!NoCampo(k, campo, 0)) return;
+        const Vector2 centro = CentroDa(k, campo);
+        Retangulo(centro - Vector2(lado, lado), centro + Vector2(lado, lado), cor);
+    };
+    for (const BlocoVivo& v : mMotor.blocos) {
+        const Casa agora = AulasDaFinal::Onde(v.b, v.idade);
+        const bool vale = AulasDaFinal::Valendo(v.b, v.idade), vai = AulasDaFinal::Valendo(v.b, v.idade + casas);
+        // A aresta ate o bloco de cima, que nao machuca.
+        if ((v.b.liga.coluna != 0 || v.b.liga.linha != 0) && (vale || vai)) {
+            Linha(CentroDa(agora, campo), CentroDa(Casa{agora.coluna + v.b.liga.coluna, agora.linha + v.b.liga.linha}, campo), ComAlfa(kLaranja, vale ? 0.5f : 0.25f));
+        }
+        if (vai && (vale || mMotor.travado)) {
+            const Casa para = AulasDaFinal::Onde(v.b, v.idade + casas);
+            quadrado(para, meio, contorno);
+            if (mMotor.travado && NoCampo(para, campo, 0) && v.p) Tracejada(v.p->GetPosition(), CentroDa(para, campo), ComAlfa(kPerigo, 0.45f), 6.0f);
+        } else if (!vale && v.idade < v.b.rascunho) {
+            // O contorno do que ainda vai nascer enche a casa ate o passo em que ele vale.
+            const float u = (static_cast<float>(v.idade) + 1.0f - falta) / static_cast<float>(v.b.rascunho);
+            quadrado(agora, meio * (0.45f + 0.55f * u), ComAlfa(kPerigo, 0.45f + 0.55f * u));
+        }
+    }
 }
 
 void Ferreira::AtualizarOPasso(const float te, const float entre, const bool comPicos) {
@@ -597,7 +631,7 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
     // O pico de dt: o laco trava, e o contorno ja mostra para onde tudo vai pular.
     if (comPicos && !m.travado && PicosAte(te) > m.picos) {
         // Enquanto tudo esta parado, o mouse traz um professor.
-        ChamarOProfessor(static_cast<size_t>(m.picos), te);
+        ChamarOProfessor(static_cast<size_t>(m.picos), te, TruquesDoMotor::kEntraOProfessor, AulasDaFinal::kMinimoDaAula);
         ++m.picos;
         m.travado = true;
         m.casasDoPico = TruquesDoMotor::CasasNoPico(m.picos - 1);
@@ -613,40 +647,13 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
         Esconder(mEtiquetasDosTruques);
     }
     const float falta = std::clamp((m.proximoPasso - te) / std::max(0.05f, m.travado ? kTravado : entre), 0.0f, 1.0f);
-    const SDL_Color contorno = m.travado ? (Aceso(te, 0.08f) ? (casas < 0 ? kCiano : kPerigo) : kLaranja) : ComAlfa(kLaranja, 0.35f + 0.6f * (1.0f - falta));
-    for (const AndanteVivo& a : m.andantes) {
-        if (!a.p) continue;
-        const Casa para = Depois(a.a, casas);
-        if (!NoCampo(para, campo, 0)) continue;
-        const Vector2 centro = CentroDa(para, campo);
-        const float meio = kCasa / 2.0f - 3.0f;
-        Retangulo(centro - Vector2(meio, meio), centro + Vector2(meio, meio), contorno);
-        if (m.travado) Tracejada(a.p->GetPosition(), centro, ComAlfa(kPerigo, 0.45f), 6.0f);
-    }
-    // E onde vai nascer o que um professor prepara.
-    for (const ProfessorVivo& p : mTruques.professores) {
-        for (const Andante& a : p.prepara) {
-            if (!NoCampo(a.onde, campo, 0)) continue;
-            const Vector2 centro = CentroDa(a.onde, campo);
-            const float meio = (kCasa / 2.0f - 3.0f) * (1.0f - 0.5f * falta);
-            Retangulo(centro - Vector2(meio, meio), centro + Vector2(meio, meio), kPerigo);
-        }
-    }
+    DesenharOsBlocos(falta, casas, m.travado ? (Aceso(te, 0.08f) ? (casas < 0 ? kCiano : kPerigo) : kLaranja)
+                                             : ComAlfa(kLaranja, 0.35f + 0.6f * (1.0f - falta)));
     if (te < m.proximoPasso) return;
 
-    // O passo: tudo pula de uma vez.
-    for (AndanteVivo& a : m.andantes) {
-        if (!a.p) continue;
-        a.a.onde = Depois(a.a, casas);
-        // O trem ainda entra pelo lado; os outros, fora do campo, acabaram.
-        if (!NoCampo(a.a.onde, campo, a.a.dl == 0 ? kVagoes + 2 : 0)) {
-            Matar(a.p);
-            continue;
-        }
-        Mover(a.p, CentroDa(a.a.onde, campo), Vector2::Zero);
-        a.p->RenovarTempoDeVida();
-    }
-    m.andantes.erase(std::remove_if(m.andantes.begin(), m.andantes.end(), [](const AndanteVivo& a) { return !a.p; }), m.andantes.end());
+    // O passo: tudo pula de uma vez. O contador do motor anda com o dt, para a frente ou para tras.
+    m.passos += casas;
+    for (BlocoVivo& v : m.blocos) v.idade += casas;
     if (m.travado) {
         m.travado = false;
         mClarao = 0.08f;
@@ -655,30 +662,44 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
     m.batida = 1.0f;
     m.proximoPasso = std::max(m.proximoPasso + entre, te);
 
-    const auto por = [&](const std::vector<Andante>& novos) {
-        for (const Andante& a : novos) {
-            BossProjectile* p = Peca(kGatilhoDoQuadro, CentroDa(a.onde, campo), "Quadro");
-            if (!p) continue;
-            p->SetScale(p->GetScale() * kTamanhoDoQuadro);
-            m.andantes.push_back(AndanteVivo{p, a});
+    // Com um professor no campo, o atualizar(dt) e o dele; sem ninguem, o do motor: as fileiras, os trens e o anel.
+    if (!PassoDoProfessor(te)) {
+        const auto por = [&](const std::vector<Andante>& novos) {
+            std::vector<AulasDaFinal::Bloco> blocos;
+            for (const Andante& a : novos) blocos.push_back(AulasDaFinal::DoMotor(a));
+            PorOsBlocos(blocos);
+        };
+        const int passo = m.passos - 1;
+        if (passo % kPassosEntreFileiras == 0) {
+            if (passo > 0) m.comeco = ProximoComeco(mSorteio, m.comeco);
+            por(Fileira(m.comeco, campo));
         }
-        m.atacou = 0.25f;
-        SomDoDisparo();
-    };
-    const int passo = m.passos++;
-    if (passo % kPassosEntreFileiras == 0) {
-        if (passo > 0) m.comeco = ProximoComeco(mSorteio, m.comeco);
-        por(Fileira(m.comeco, campo));
+        if (passo % kPassosEntreTrens == kPassosEntreTrens - 1) {
+            const int linha = std::clamp(CasaDe(PosicaoDoAluno(), campo).linha + mSorteio.Inteiro(-1, 1), 7, Linhas(campo) - 1);
+            por(Trem(linha, mSorteio.Chance(0.5f), campo));
+        }
+        if (passo % kPassosEntreAneis == kPassosEntreAneis - 2) por(AnelNaGrade(CasaDe(GetPosition() + Vector2(0.0f, 90.0f), campo)));
     }
-    // Com um professor no campo, e ele quem ataca de lado: os trens e os aneis esperam.
-    const bool sozinho = mTruques.professores.empty();
-    if (sozinho && passo % kPassosEntreTrens == kPassosEntreTrens - 1) {
-        const int linha = std::clamp(CasaDe(PosicaoDoAluno(), campo).linha + mSorteio.Inteiro(-1, 1), 7, Linhas(campo) - 1);
-        por(Trem(linha, mSorteio.Chance(0.5f), campo));
+
+    // E cada bloco vai para onde a idade dele diz: o contorno ganha corpo, e o que acabou some.
+    for (BlocoVivo& v : m.blocos) {
+        const Casa k = AulasDaFinal::Onde(v.b, v.idade);
+        if (!AulasDaFinal::Valendo(v.b, v.idade) || !NoCampo(k, campo, 0)) {
+            Matar(v.p);
+            v.nasceu = false;
+            continue;
+        }
+        if (!v.p) {
+            v.p = Peca(kGatilhoDoQuadro, CentroDa(k, campo), "Quadro");
+            if (!v.p) continue;
+            v.p->SetScale(v.p->GetScale() * kTamanhoDoQuadro);
+            v.nasceu = true;
+        }
+        Mover(v.p, CentroDa(k, campo), Vector2::Zero);
+        v.p->RenovarTempoDeVida();
     }
-    // O que eles atacam teve o contorno por um passo, como tudo aqui.
-    if (const std::vector<Andante> deles = PassoDosProfessores(); !deles.empty()) por(deles);
-    if (sozinho && passo % kPassosEntreAneis == kPassosEntreAneis - 2) por(AnelNaGrade(CasaDe(GetPosition() + Vector2(0.0f, 90.0f), campo)));
+    m.blocos.erase(std::remove_if(m.blocos.begin(), m.blocos.end(),
+                                  [&](const BlocoVivo& v) { return AulasDaFinal::Acabou(v.b, v.idade, campo); }), m.blocos.end());
 }
 
 // ---- Ato 3: desenhar() ----
@@ -863,10 +884,8 @@ void Ferreira::AtualizarOLaco(const float te, const float deltaTime) {
     const int trecho = (agora.volta + (te < kFimDoLaco ? 0 : 1)) * 3 + static_cast<int>(agora.ato) - static_cast<int>(Ato::Entrada);
     const float entre = 0.31f - 0.035f * static_cast<float>(agora.volta);
     if (trecho != m.trecho) {
-        // A funcao anterior acabou: o que ela deixou no campo segue andando. Na tela tombada, na velocidade dos cubos:
-        // uma fileira que alcanca a outra fecharia os dois vaos.
-        const bool tomba = agora.ato == Ato::Desenho && agora.volta == 0;
-        SoltarOsAndantes(tomba ? kCasa / kCubosNoLaco : entre);
+        // A funcao anterior acabou, e o que e da grade se desfaz com ela.
+        DissolverOsBlocos();
         m.trecho = trecho;
         m.proximoPasso = -1.0f;
         m.travado = false;
@@ -874,7 +893,7 @@ void Ferreira::AtualizarOLaco(const float te, const float deltaTime) {
         mProximoLeque = te + 1.05f;
         mProximoAnel = te + 0.35f;
         mTruques.querTombar = mTruques.querPegar = false;
-        DispensarOsProfessores();
+        DispensarOProfessor();
         if (agora.ato == Ato::Entrada) {
             // Cada volta comeca com a tela limpa: as fileiras da anterior nao se somam as selecoes.
             MatarTodos(mTiros);
@@ -886,13 +905,15 @@ void Ferreira::AtualizarOLaco(const float te, const float deltaTime) {
                 ColarUmaCopia(te, TruquesDoMotor::kColadas[static_cast<size_t>(k)].atraso, te + agora.dura);
             }
         }
-        if (agora.ato == Ato::Atualizacao) ChamarOProfessor(static_cast<size_t>(agora.volta) + 1, te);
+        if (agora.ato == Ato::Atualizacao) {
+            ChamarOProfessor(static_cast<size_t>(agora.volta) + 1, te, TruquesDoMotor::kEntraNoLaco, AulasDaFinal::kMinimoNoLaco);
+        }
         if (agora.ato == Ato::Desenho) {
             // A primeira volta tomba a tela; a segunda e a terceira a pegam, e a ultima a vira inteira.
-            mTruques.querTombar = tomba;
+            mTruques.querTombar = agora.volta == 0;
             mTruques.querPegar = agora.volta > 0;
             mTruques.vao = -1.0f;
-            mTruques.proximoCubo = te + 0.9f;   // o tempo de chegar ao vao deles, vindo de uma fileira
+            mTruques.proximoCubo = te + 0.6f;
             TocarSom("gamer_racha.wav");
         }
     }
@@ -931,13 +952,13 @@ void Ferreira::AtualizarOBreak(const float te, const float deltaTime) {
         mTruques.querTombar = mTruques.querPegar = false;
         mTruques.gira = 0.0f;
         for (CopiaViva& k : mTruques.copias) Matar(k.p);
-        DispensarOsProfessores();
+        DispensarOProfessor();
         Esconder(mEtiquetaDoJogando);
         LimparOCampo();
         m.selecoes.clear();
         m.selecoesPorVir.clear();
         m.raios.clear();
-        m.andantes.clear();
+        m.blocos.clear();
         Anunciar("break;", kRacha);
         RegistrarEtapas(mFase, {{kDuracaoDoLaco, "return 0;"}});
         mGlitch = JogosDigitais::kGlitch;
@@ -995,6 +1016,30 @@ std::optional<Vector2> Ferreira::LugarNoMotor(const Vector2 aluno) const {
         if (te - s.aperta < kArrasta + kSolta && Dentro(s.caixa, aluno, 16.0f)) return Saida(s.caixa, aluno, campo, 34.0f);
     }
     if (mMotor.sequencia) return mMotor.sequencia->s.seguro;
+    // No passo, o que os contornos dizem: a casa mais perto em que nada vale agora nem nos passos seguintes.
+    if (!mMotor.blocos.empty()) {
+        const Casa aqui = CasaDe(aluno, campo);
+        Casa melhor = aqui;
+        float menor = 1e9f;
+        for (int dc = -5; dc <= 5; ++dc) {
+            for (int dl = -3; dl <= 3; ++dl) {
+                const Casa k{aqui.coluna + dc, aqui.linha + dl};
+                if (!NoCampo(k, campo, 0) || k.linha < Linhas(campo) / 2 || k.linha >= Linhas(campo) - 1) continue;
+                // Longe das paredes, de onde so se sai para um lado.
+                const float parede = static_cast<float>(std::max(0, 6 - std::min(k.coluna, Colunas(campo) - 1 - k.coluna)));
+                float custo = static_cast<float>(std::max(std::abs(dc), std::abs(dl))) + 1.2f * parede;
+                for (const BlocoVivo& v : mMotor.blocos) {
+                    for (int passos = 0; passos <= 3; ++passos) {
+                        if (AulasDaFinal::Valendo(v.b, v.idade + passos) && AulasDaFinal::Onde(v.b, v.idade + passos) == k) custo += 12.0f - 3.0f * static_cast<float>(passos);
+                    }
+                }
+                if (custo >= menor) continue;
+                menor = custo;
+                melhor = k;
+            }
+        }
+        return CentroDa(melhor, campo);
+    }
     // O vao da parede de cubos mais perto de chegar.
     if (!mTruques.cubos.empty() && mTruques.vao > 0.0f) {
         const float chao = campo.y + campo.h - 110.0f;

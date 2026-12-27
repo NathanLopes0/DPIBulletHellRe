@@ -170,17 +170,15 @@ void Ferreira::Sanear() {
     }
     mLetrasQueCaem.erase(std::remove_if(mLetrasQueCaem.begin(), mLetrasQueCaem.end(), [](const LetraQueCai& l) { return !l.p; }),
                          mLetrasQueCaem.end());
-    mMotor.andantes.erase(std::remove_if(mMotor.andantes.begin(), mMotor.andantes.end(),
-                                         [](const AndanteVivo& a) { return !Vivo(a.p); }), mMotor.andantes.end());
+    mMotor.blocos.erase(std::remove_if(mMotor.blocos.begin(), mMotor.blocos.end(),
+                                       [](const BlocoVivo& b) { return b.nasceu && !Vivo(b.p); }), mMotor.blocos.end());
     for (CopiaViva& c : mTruques.copias) {
         if (!Vivo(c.p)) c.p = nullptr;
     }
     for (BossProjectile*& p : mTruques.naFila) {
         if (!Vivo(p)) p = nullptr;
     }
-    for (ProfessorVivo& p : mTruques.professores) {
-        if (!Vivo(p.p)) p.p = nullptr;
-    }
+    if (mTruques.professor && !Vivo(mTruques.professor->p)) mTruques.professor->p = nullptr;
     Sanear(mTruques.cubos, true);
     Sanear(mTruques.gotas, true);
     for (PilhaViva& p : mPilhas) Sanear(p.caixas, false);

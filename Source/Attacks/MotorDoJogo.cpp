@@ -230,10 +230,6 @@ namespace MotorDoJogo {
                     std::clamp(static_cast<int>(std::floor((p.y - c.y) / kCasa)), 0, Linhas(c) - 1)};
     }
 
-    Casa Depois(const Andante& a, const int passos) {
-        return Casa{a.onde.coluna + a.dc * passos, a.onde.linha + a.dl * passos};
-    }
-
     bool NoCampo(const Casa k, const Campo& c, const int folga) {
         return k.coluna >= -folga && k.coluna < Colunas(c) + folga && k.linha >= -folga && k.linha < Linhas(c) + folga;
     }

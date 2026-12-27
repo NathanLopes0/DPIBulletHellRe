@@ -79,7 +79,9 @@ TEST_CASE("Truques do motor: os tempos do ato 1 nao se atropelam") {
         } else {
             // Ninguem e selecionado enquanto e copiado, nem depois que a fila entra.
             const float fim = e.quando + MotorDoJogo::kEntreSelecoes * static_cast<float>(e.quantas - 1) + MotorDoJogo::kArrasta + MotorDoJogo::kSolta;
-            CHECK((fim < kCopiaEm || e.quando >= kColadas.back().quando + kMaterializa));
+            CHECK((fim < kCopiaEm || e.quando > kColadas.front().quando));
+            // E cada "Ctrl+V" so fica perigoso com o campo livre dela.
+            for (const Colada& c : kColadas) CHECK((fim <= c.quando || e.quando >= c.quando + kMaterializa));
             CHECK(fim < kMontaAFila);
         }
     }
@@ -87,6 +89,9 @@ TEST_CASE("Truques do motor: os tempos do ato 1 nao se atropelam") {
     CHECK(kApagaAsCopias < kMontaAFila);
     // A fila entra a tempo de ser vista antes de o ato poder acabar.
     CHECK(kMontaAFila + 5.0f < MotorDoJogo::kDuracaoDoAto * MotorDoJogo::kMinimoDoAto);
+    // Quem a apaga depressa ve outra; perto do fim, nao mais.
+    CHECK(CabeOutraFila(kMontaAFila + 6.0f + kOutraFilaEm, MotorDoJogo::kDuracaoDoAto));
+    CHECK_FALSE(CabeOutraFila(MotorDoJogo::kDuracaoDoAto - kFilaCabe + 0.1f, MotorDoJogo::kDuracaoDoAto));
 }
 
 TEST_CASE("Truques do motor: a fila anda de lado, desce na borda, vira, e nunca sai do campo nem passa do piso") {
@@ -150,88 +155,11 @@ TEST_CASE("Truques do motor: voltam os professores das menores notas, o mais dif
     CHECK(QuemVolta({}, 3).empty());
 }
 
-TEST_CASE("Truques do motor: cada professor anda como a peca dele, na area dele e longe de quem joga") {
-    using namespace TruquesDoMotor;
-    using MotorDoJogo::Casa;
-    Variacao::Sorteio s(11);
-    for (const Peca p : kPecas) {
-        CAPTURE(NomeDa(p));
-        for (int vez = 0; vez < 60; ++vez) {
-            const Casa aluno{s.Inteiro(1, MotorDoJogo::Colunas(kCampo) - 2), s.Inteiro(9, MotorDoJogo::Linhas(kCampo) - 2)};
-            // Na dupla, a peca persegue um, e nao cai em cima do outro.
-            const Casa outro{s.Inteiro(1, MotorDoJogo::Colunas(kCampo) - 2), s.Inteiro(9, MotorDoJogo::Linhas(kCampo) - 2)};
-            Casa onde = EntradaDa({aluno}, {}, kCampo);
-            REQUIRE(NaAreaDela(onde, kCampo));
-            CHECK(std::abs(onde.coluna - aluno.coluna) >= kDistanciaDoConvidado);
-            for (int lance = 0; lance < 12; ++lance) {
-                const Casa para = LanceDa(p, onde, {aluno, outro}, s, kCampo);
-                const int dc = std::abs(para.coluna - onde.coluna), dl = std::abs(para.linha - onde.linha);
-                CHECK(NaAreaDela(para, kCampo));
-                if (dc + dl > 0) {
-                    for (const Casa a : {aluno, outro}) {
-                        CHECK(std::max(std::abs(para.coluna - a.coluna), std::abs(para.linha - a.linha)) >= kDistanciaDoConvidado);
-                    }
-                    if (p == Peca::Torre) CHECK((dc == 0 || dl == 0));
-                    if (p == Peca::Bispo) CHECK(dc == dl);
-                    if (p == Peca::Cavalo) CHECK(dc * dl == 2);
-                    if (p == Peca::Rei) CHECK(std::max(dc, dl) == 1);
-                }
-                onde = para;
-            }
-        }
-    }
-}
-
-TEST_CASE("Truques do motor: o professor que entra nao cai em cima de outro nem de quem joga") {
-    using namespace TruquesDoMotor;
-    using MotorDoJogo::Casa;
-    for (int coluna = 1; coluna < MotorDoJogo::Colunas(kCampo) - 1; ++coluna) {
-        CAPTURE(coluna);
-        const Casa aluno{coluna, 16};
-        std::vector<Casa> la;
-        for (int k = 0; k < 3; ++k) {
-            const Casa nova = EntradaDa({aluno}, la, kCampo);
-            CHECK(NaAreaDela(nova, kCampo));
-            CHECK(CabeEm(nova, la));
-            la.push_back(nova);
-        }
-        // O primeiro vem do lado em que quem joga nao esta.
-        CHECK(std::abs(la.front().coluna - coluna) >= MotorDoJogo::Colunas(kCampo) / 3);
-    }
-    // Quem ja esta na entrada de sempre faz a peca entrar por outra.
-    const Casa sempre = EntradaDa({Casa{3, 16}}, {}, kCampo);
-    const Casa nova = EntradaDa({Casa{3, 16}, Casa{sempre.coluna + 1, sempre.linha + 1}}, {}, kCampo);
-    CHECK(std::abs(nova.coluna - sempre.coluna - 1) >= kDistanciaDoConvidado);
-    // Entre um e outro cabem o desenho e o nome de cada um: tres casas livres.
-    CHECK(CabeEm(Casa{12, 9}, {Casa{16, 9}, Casa{12, 13}}));
-    CHECK_FALSE(CabeEm(Casa{12, 9}, {Casa{15, 9}}));
-    CHECK_FALSE(CabeEm(Casa{12, 9}, {Casa{10, 12}}));
-}
-
-TEST_CASE("Truques do motor: o que o professor atira anda nos rumos da peca, e sai de perto dele") {
-    using namespace TruquesDoMotor;
-    const MotorDoJogo::Casa onde{12, 9};
-    for (const Peca p : kPecas) {
-        CAPTURE(NomeDa(p));
-        const auto a = AtaqueDa(p, onde);
-        CHECK(a.size() >= 8);
-        for (const auto& k : a) {
-            CHECK((k.dc != 0 || k.dl != 0));
-            CHECK_FALSE(k.onde == onde);
-            if (p == Peca::Torre) CHECK(k.dc * k.dl == 0);
-            if (p == Peca::Bispo) CHECK(std::abs(k.dc) == std::abs(k.dl));
-            if (p == Peca::Cavalo) CHECK(std::abs(k.dc * k.dl) == 2);
-        }
-    }
-}
-
 TEST_CASE("Truques do motor: no pico do meio o dt e negativo, e tudo volta") {
     using namespace TruquesDoMotor;
     CHECK(CasasNoPico(0) == MotorDoJogo::kCasasNoPico);
     CHECK(CasasNoPico(1) == -MotorDoJogo::kCasasNoPico);
     CHECK(CasasNoPico(2) == MotorDoJogo::kCasasNoPico);
-    const MotorDoJogo::Andante a{MotorDoJogo::Casa{5, 9}, 1, 2};
-    CHECK(MotorDoJogo::Depois(a, CasasNoPico(1)) == MotorDoJogo::Casa{2, 3});
 }
 
 // ---- A tela inclinada ----
@@ -375,7 +303,7 @@ TEST_CASE("Truques do motor: a variavel vira false letra a letra, e so no fim") 
     CHECK(ValorDoJogando(1.0f) == "false");
     CHECK(ValorDoJogando(3.0f) == "false");
     std::vector<std::string> vistos;
-    for (int k = 0; k <= 26; ++k) {
+    for (int k = 0; k <= static_cast<int>(kVidaDoJogando); ++k) {
         const std::string v = ValorDoJogando(static_cast<float>(k) / kVidaDoJogando);
         if (vistos.empty() || vistos.back() != v) vistos.push_back(v);
     }
