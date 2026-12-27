@@ -89,7 +89,7 @@ namespace MotorDoJogo {
             case Ato::Entrada:     sozinho = 210.0f; break;
             case Ato::Atualizacao: sozinho = 210.0f; break;
             case Ato::Desenho:     sozinho = 210.0f; break;
-            case Ato::Laco:        sozinho = 230.0f; break;
+            case Ato::Laco:
             case Ato::Nenhum:      break;
         }
         return alunos > 1 ? sozinho * kNaDupla : sozinho;

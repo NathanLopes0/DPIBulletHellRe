@@ -1085,7 +1085,7 @@ todo jogo tem, com a linha da vez acesa no fundo:
 | `while (jogando)` | os três, três voltas, cada uma mais curta. Com 60, o `break`: o motor racha, estoura, e o professor volta |
 
 - **A integridade**, a barra do alto: quem a zera passa para o ato seguinte antes do tempo, e ganha 3 pontos. Nenhum ato
-  acaba antes de 60% dele.
+  acaba antes de 60% dele. No laço ela só conta quanto falta para o `break`.
 - **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) tem uma parte para cada fase: trava nos picos de
   `dt`, acelera e sobe um tom a cada volta do laço, e vai para o fim dela, em ré maior, quando o motor racha.
 - **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.

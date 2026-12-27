@@ -99,7 +99,7 @@ namespace MotorDoJogo {
 
     // ---- A integridade ----
 
-    /// Os acertos que cada ato aguenta, sozinho e em dupla.
+    /// Os acertos que cada ato aguenta, sozinho e em dupla. O laco nao tem os dele: so o break o quebra.
     float IntegridadeDo(Ato a, std::size_t alunos);
     constexpr float kNaDupla = 1.7f;
     /// Nenhum ato acaba antes de kMinimoDoAto da duracao dele: ate la a integridade nao cai abaixo de PisoEm (uma

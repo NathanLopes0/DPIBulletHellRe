@@ -14,6 +14,7 @@
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Components/DrawComponents/DrawMotorDoJogoComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Regras/Nota.h"
 #include "../../../Scenes/Battle/Battle.h"
@@ -44,7 +45,9 @@ void Ferreira::SortearALuta() {
     mDegrauDasRegras = RegrasTrocadas::DegrauDo(n);
     mDegrauDosPoderes = TresPoderes::DegrauDo(n);
     mDegrauDoLancamento = Lancamento::DegrauDo(n);
-    mSuprema = Batalha() && Batalha()->EhAProvaFinal();
+    // Um fases-final.json com problema deixa as fases de sempre (FasesDeAtaqueArquivo): ai a prova e a de sempre.
+    const auto* fsm = GetComponent<FSMComponent>();
+    mSuprema = Batalha() && Batalha()->EhAProvaFinal() && fsm && fsm->TemEstado(MotorDoJogo::kFaseDaQueda);
     if (mSuprema) {
         mDegrauDoHud = HudHostil::DegrauDaFinal();
         mDegrauDaGravidade = Gravidade::DegrauDaFinal();
@@ -351,6 +354,8 @@ void Ferreira::Desmontar() {
 }
 
 void Ferreira::AoTerminarABatalha() {
+    // Ninguem mais atualiza o cenario: o do break some de vez, e o de quem nao passou fica, com o motor inteiro.
+    if (mCenarioDoMotor && mMotor.estourou) mCenarioDoMotor->Mostrar(0.0f, MotorDoJogo::Ato::Nenhum, mRelogio, 0.0f, 0.0f, 0.0f);
     Desmontar();
 }
 

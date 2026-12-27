@@ -89,6 +89,8 @@ public:
     /// Cada pergunta no motor do jogo gasta a integridade dele (MotorDoJogo::IntegridadeDo).
     void AoSerPerguntado() override;
     [[nodiscard]] float FolgaDoRelogio() const override;
+    /// Com o jogo caido ele nem aparece, e depois do break nada mais machuca.
+    [[nodiscard]] bool Esbarra() const override;
     /// O nome da animacao do comando da fase 'fase' no instante 't' dela.
     [[nodiscard]] std::string ComandoDaEtapa(const std::string& fase, float t) const;
     /// A pausa de verdade ganha a linha do que ele mexeu (PausaDeVerdade).
@@ -106,7 +108,7 @@ private:
     void SortearALuta();
     bool mLutaSorteada = false;
     bool mDificil = false;
-    /// Se esta e a prova final do semestre (Battle::EhAProvaFinal).
+    /// Se esta e a prova final do semestre (Battle::EhAProvaFinal), com as fases dela montadas.
     bool mSuprema = false;
     /// A fase dos creditos: a StateFinal - e a oitava, na prova final do semestre.
     [[nodiscard]] const char* FaseDosCreditos() const { return mSuprema ? MotorDoJogo::kFaseDosCreditos : Lancamento::kFase; }
@@ -643,7 +645,7 @@ private:
     bool mVestido = false;
     float mMontadoAgora = 0.0f;
     struct EstadoDoMotor {
-        float levados = 0.0f;         ///< as perguntas que a integridade ja levou neste ato
+        float levados = 0.0f;         ///< as perguntas que a integridade ja levou neste ato (no laco, nao contam)
         float atacou = 0.0f;          ///< quanto a boca aberta ainda dura
         float batida = 0.0f;
         size_t evento = 0;

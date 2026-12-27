@@ -126,6 +126,10 @@ float Ferreira::FolgaDoRelogio() const {
     return mVestido ? 128.0f : 0.0f;
 }
 
+bool Ferreira::Esbarra() const {
+    return !mSuprema || (mFase != MotorDoJogo::kFaseDaQueda && mMotor.racha < 0.0f);
+}
+
 void Ferreira::DesmontarOMotor() {
     // Os blocos do passo saem com o ato; os atores ficam, para o ato seguinte.
     for (AndanteVivo& a : mMotor.andantes) Matar(a.p);
@@ -135,6 +139,7 @@ void Ferreira::DesmontarOMotor() {
     mMotor.ondeODirecional = direcional;
     Esconder(mTerminal);
     Esconder(mTitulo);
+    if (mLinhasDoMotor) mLinhasDoMotor->Limpar();
     MostrarOCodigo(false);
     mTituloAte = -1.0f;
 }
@@ -375,7 +380,7 @@ void Ferreira::AtualizarOMotor(const float te, const float deltaTime) {
     MostrarOCodigo(mMontadoAgora >= 1.0f);
     if (mVestido) DesenharAIntegridade();
 
-    // Quem zera a integridade passa para a funcao seguinte antes do tempo; no laco, o que ela adianta e o break.
+    // Quem zera a integridade passa para a funcao seguinte antes do tempo. No laco ela so conta quanto falta para o break.
     if (ato == Ato::Laco || m.pisouNoFim) return;
     const float cheia = 1.0f - m.levados / std::max(1.0f, IntegridadeDo(ato, Jogadores().size()));
     if (std::max(cheia, PisoEm(te, DuracaoDa(mFase))) > 0.0f) return;
@@ -839,7 +844,6 @@ void Ferreira::AtualizarOBreak(const float te, const float deltaTime) {
         m.selecoesPorVir.clear();
         m.raios.clear();
         m.andantes.clear();
-        m.levados = 1.0e6f;
         Anunciar("break;", kRacha);
         mGlitch = JogosDigitais::kGlitch;
         mClarao = 0.25f;

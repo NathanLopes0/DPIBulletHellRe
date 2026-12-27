@@ -81,7 +81,9 @@ TEST_CASE("Motor do jogo: nenhum ato acaba antes de kMinimoDoAto, por mais que s
     CHECK(PisoEm(27.0f * kMinimoDoAto * 0.5f, 27.0f) == doctest::Approx(0.5f));
     CHECK(PisoEm(27.0f * kMinimoDoAto - 0.1f, 27.0f) > 0.0f);
     CHECK(PisoEm(27.0f * kMinimoDoAto + 0.1f, 27.0f) == doctest::Approx(0.0f));
+    CHECK(IntegridadeDo(Ato::Laco, 1) == 0.0f);
     for (const Ato a : kAtos) {
+        if (a == Ato::Laco) continue;
         CHECK(IntegridadeDo(a, 1) > 0.0f);
         CHECK(IntegridadeDo(a, 2) == doctest::Approx(IntegridadeDo(a, 1) * kNaDupla));
     }
