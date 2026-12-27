@@ -992,8 +992,10 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   no semestre, "que ele já tinha cursado"; o segundo poder, de outra. Assim nenhuma prova
   perde carta.
 - **O Atestado e a Bolsa** ficam atrás de `MelhoriasEmCampo`, que só existe no semestre e com
-  quem tem uma das duas (P1). O acerto perdoado conta como sofrido, e mostra um carimbo
-  ("atestado 1/3") no lugar do que a nota perdeu.
+  quem tem uma das duas (P1). O acerto perdoado não tira nota nem conta para perder o
+  100 (`Nota::Conta::Perdoar`), e mostra um carimbo ("atestado 1/3") no lugar do que a nota
+  perdeu. No resto ele é um acerto sofrido: aparece no resultado, tira o bônus de fase limpa
+  daquela fase e a menção Intocável.
 - **Onde se gastam**: um botão embaixo da faixa do Modo Semestre, na tela da dificuldade,
   mostra as horas do aluno e acende em dourado quando alguma melhoria já cabe nelas. Ele
   abre a `TelaDasMelhorias` (em dupla, uma `ListaDeMelhorias` para cada um, com o próprio
