@@ -26,6 +26,13 @@ namespace AulasDaFinal {
         using Blocos = std::vector<Bloco>;
 
         const std::vector<Trecho> kCai = {{0, 1, 0}};
+        constexpr int kMaisQueUmPasso = 3;
+
+        bool PertoDeAlguem(const Casa k, const std::vector<Casa>& alunos) {
+            return std::any_of(alunos.begin(), alunos.end(), [&](const Casa a) {
+                return std::max(std::abs(a.coluna - k.coluna), std::abs(a.linha - k.linha)) < kLongeDeQuemJoga;
+            });
+        }
 
         int Sinal(const int x) { return x > 0 ? 1 : x < 0 ? -1 : 0; }
         /// O resto que nunca e negativo.
@@ -401,7 +408,8 @@ namespace AulasDaFinal {
                                Variacao::Sorteio& s, const Campo& c) {
         const Aula* a = AulaDe(chefe);
         if (!a) return {};
-        if (!m.comecou) m.antes = aluno;
+        // Na dupla a aula troca de aluno: ninguem anda tantas casas num passo, e entao e o outro.
+        if (!m.comecou || std::max(std::abs(aluno.coluna - m.antes.coluna), std::abs(aluno.linha - m.antes.linha)) > kMaisQueUmPasso) m.antes = aluno;
         std::vector<Bloco> b = a->passo(Quadro{passo, professor, aluno, m, s, MotorDoJogo::Colunas(c), MotorDoJogo::Linhas(c)});
         m.comecou = true;
         m.antes = aluno;
@@ -423,9 +431,12 @@ namespace AulasDaFinal {
 
     // ---- Onde ele fica ----
 
-    Casa EntradaDa(const Casa aluno, const Campo& c) {
+    Casa EntradaDa(const std::vector<Casa>& alunos, const Campo& c) {
         const int colunas = MotorDoJogo::Colunas(c);
-        return Casa{aluno.coluna * 2 >= colunas ? colunas / 4 : colunas - 1 - colunas / 4, kLinhaDoProfessor};
+        const bool naDireita = !alunos.empty() && alunos.front().coluna * 2 >= colunas;
+        const Casa esquerda{colunas / 4, kLinhaDoProfessor}, direita{colunas - 1 - colunas / 4, kLinhaDoProfessor};
+        const Casa longe = naDireita ? esquerda : direita;
+        return PertoDeAlguem(longe, alunos) ? (naDireita ? direita : esquerda) : longe;
     }
 
     float RestaDele(const float levou, const float vida, const int passos, const int minimo) {
@@ -434,10 +445,11 @@ namespace AulasDaFinal {
         return std::clamp(std::max(cheio, piso), 0.0f, 1.0f);
     }
 
-    Casa Passear(const Casa onde, int& rumo, const Campo& c) {
+    Casa Passear(const Casa onde, int& rumo, const std::vector<Casa>& alunos, const Campo& c) {
         const int colunas = MotorDoJogo::Colunas(c), de = colunas / 4, ate = colunas - 1 - colunas / 4;
         if (onde.coluna <= de) rumo = 1;
         if (onde.coluna >= ate) rumo = -1;
-        return Casa{onde.coluna + (rumo < 0 ? -1 : 1), onde.linha};
+        const Casa para{onde.coluna + (rumo < 0 ? -1 : 1), onde.linha};
+        return PertoDeAlguem(para, alunos) ? onde : para;
     }
 }

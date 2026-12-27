@@ -287,6 +287,8 @@ void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
         mTruques.apanhou[i] = 0.08f;
         f.vidas[i] -= levou;
         if (f.vidas[i] > 0) continue;
+        Mostrar(corpo, false);
+        Matar(mTruques.naFila[i]);
         if (b) {
             b->Faiscar(onde, Hud::Faisca::Derrubada);
             b->Conquistar(kPremioDaCopia);
@@ -342,7 +344,7 @@ void Ferreira::ChamarOProfessor(const size_t k, const float te, const float entr
     p.chefe = materia->chefe;
     p.nome = materia->professor;
     p.nome.erase(std::remove(p.nome.begin(), p.nome.end(), ' '), p.nome.end());
-    p.casa = AulasDaFinal::EntradaDa(MotorDoJogo::CasaDe(PosicaoDoAluno(), campo), campo);
+    p.casa = AulasDaFinal::EntradaDa(CasasDosAlunos(), campo);
     const Vector2 para = MotorDoJogo::CentroDa(p.casa, campo);
     p.onde = Vector2(para.x < campo.x + campo.w / 2.0f ? campo.x - 70.0f : campo.x + campo.w + 70.0f, para.y - 40.0f);
     p.entrou = te;
@@ -441,12 +443,19 @@ bool Ferreira::PassoDoProfessor(const float te) {
         if (p.minimo >= kMinimoDaAula) Anunciar(p.nome + "::atualizar(dt)", 0.95f);
     }
     const JogosDigitais::Campo campo = CampoPuro();
-    if (passo % kPassosDoPasseio == kPassosDoPasseio - 1) p.casa = Passear(p.casa, p.rumo, campo);
+    if (passo % kPassosDoPasseio == kPassosDoPasseio - 1) p.casa = Passear(p.casa, p.rumo, CasasDosAlunos(), campo);
     // Na dupla, a aula e um pouco para cada um.
-    const std::vector<Player*> alunos = Jogadores();
-    const Vector2 aluno = alunos.empty() ? PosicaoDoAluno() : alunos[static_cast<size_t>(passo / kMinimoNoLaco) % alunos.size()]->GetPosition();
-    PorOsBlocos(NoPasso(p.chefe, passo, p.casa, MotorDoJogo::CasaDe(aluno, campo), p.memoria, mSorteio, campo));
+    const std::vector<MotorDoJogo::Casa> alunos = CasasDosAlunos();
+    PorOsBlocos(NoPasso(p.chefe, passo, p.casa, alunos[static_cast<size_t>(passo / kMinimoNoLaco) % alunos.size()], p.memoria, mSorteio, campo));
     return true;
+}
+
+std::vector<MotorDoJogo::Casa> Ferreira::CasasDosAlunos() const {
+    const JogosDigitais::Campo campo = CampoPuro();
+    std::vector<MotorDoJogo::Casa> casas;
+    for (const Player* a : Jogadores()) casas.push_back(MotorDoJogo::CasaDe(a->GetPosition(), campo));
+    if (casas.empty()) casas.push_back(MotorDoJogo::CasaDe(PosicaoDoAluno(), campo));
+    return casas;
 }
 
 // ---- desenhar(): a camera em perspectiva ----

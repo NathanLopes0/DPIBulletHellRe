@@ -738,6 +738,8 @@ private:
     void AtualizarOProfessor(float te, float deltaTime);
     /// No passo do laco, a aula dele: Thiago::atualizar(dt). Devolve se e ele quem poe os blocos, e nao o motor.
     bool PassoDoProfessor(float te);
+    /// Onde esta cada um dos que jogam; sempre ha um.
+    [[nodiscard]] std::vector<MotorDoJogo::Casa> CasasDosAlunos() const;
 
     /// A tela tombada, com as paredes de cubos; e nas maos dele, com o que cai la dentro.
     void AtualizarOsCubos(float te, bool nascem, float velocidade, float entre);

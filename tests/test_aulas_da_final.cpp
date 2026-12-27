@@ -39,7 +39,7 @@ namespace {
         std::set<std::pair<int, int>> Passar(const Casa aluno) {
             for (Vivo& v : blocos) ++v.idade;
             blocos.erase(std::remove_if(blocos.begin(), blocos.end(), [](const Vivo& v) { return Acabou(v.b, v.idade, kCampo); }), blocos.end());
-            if (passo % kPassosDoPasseio == kPassosDoPasseio - 1) professor = Passear(professor, rumo, kCampo);
+            if (passo % kPassosDoPasseio == kPassosDoPasseio - 1) professor = Passear(professor, rumo, {aluno}, kCampo);
             for (Bloco& b : NoPasso(chefe, passo++, professor, aluno, m, s, kCampo)) blocos.push_back(Vivo{std::move(b), 0});
             return Cheias();
         }
@@ -166,17 +166,20 @@ TEST_CASE("Aulas da final: quem fica parado leva, com qualquer professor") {
     }
 }
 
-TEST_CASE("Aulas da final: o professor entra do outro lado, e passeia sem sair do meio") {
+TEST_CASE("Aulas da final: o professor entra do outro lado, e passeia sem sair do meio nem ir para cima de ninguem") {
     for (int coluna = 0; coluna < 30; ++coluna) {
-        const Casa e = EntradaDa(Casa{coluna, 16}, kCampo);
+        const Casa e = EntradaDa({Casa{coluna, 16}}, kCampo);
         CHECK(std::abs(e.coluna - coluna) >= 7);
         CHECK(e.linha == kLinhaDoProfessor);
+        // Na dupla, o outro pode estar bem na entrada.
+        const Casa outra = EntradaDa({Casa{coluna, 16}, e}, kCampo);
+        CHECK(std::abs(outra.coluna - e.coluna) >= kLongeDeQuemJoga);
     }
-    Casa k = EntradaDa(Casa{20, 16}, kCampo);
+    Casa k = EntradaDa({Casa{20, 16}}, kCampo);
     int rumo = 0;
     std::set<int> pisou;
     for (int passo = 0; passo < 80; ++passo) {
-        const Casa nova = Passear(k, rumo, kCampo);
+        const Casa nova = Passear(k, rumo, {Casa{20, 16}}, kCampo);
         CHECK(std::abs(nova.coluna - k.coluna) == 1);
         k = nova;
         pisou.insert(k.coluna);
@@ -184,6 +187,20 @@ TEST_CASE("Aulas da final: o professor entra do outro lado, e passeia sem sair d
     CHECK(*pisou.begin() >= 6);
     CHECK(*pisou.rbegin() <= 23);
     CHECK(pisou.size() > 12);
+    // Com alguem no caminho, ele espera do lado.
+    k = Casa{10, kLinhaDoProfessor};
+    rumo = 1;
+    for (int passo = 0; passo < 20; ++passo) k = Passear(k, rumo, {Casa{2, 16}, Casa{15, 9}}, kCampo);
+    CHECK(k.coluna == 15 - kLongeDeQuemJoga);
+}
+
+TEST_CASE("Aulas da final: na dupla, trocar de aluno nao e andar - o proximo token cai em quem ele mira") {
+    Variacao::Sorteio s(3);
+    Memoria m;
+    const Casa um{4, 15}, outro{22, 15};
+    for (int passo = 0; passo < 6; ++passo) NoPasso("julio", passo, Casa{15, kLinhaDoProfessor}, um, m, s, kCampo);
+    const auto novos = NoPasso("julio", 6, Casa{15, kLinhaDoProfessor}, outro, m, s, kCampo);
+    CHECK(std::any_of(novos.begin(), novos.end(), [&](const Bloco& b) { return b.onde.coluna == outro.coluna; }));
 }
 
 TEST_CASE("Aulas da final: ninguem derruba o professor antes de ver a aula, e depois so as perguntas o seguram") {

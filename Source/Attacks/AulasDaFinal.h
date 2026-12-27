@@ -49,7 +49,7 @@ namespace AulasDaFinal {
         int a = 0;
         int b = 0;
         bool comecou = false;
-        Casa antes;                     ///< onde quem joga estava no passo anterior
+        Casa antes;                     ///< onde quem joga estava no passo anterior; na dupla, o mesmo dos dois
         std::vector<int> fila;
     };
     /// Os blocos novos do passo 'passo' (de 0 em diante) da aula do professor 'chefe', que esta na casa 'professor',
@@ -61,12 +61,14 @@ namespace AulasDaFinal {
     /// Todos os que tem aula.
     std::vector<std::string> Quem();
 
-    /// Onde ele entra: do lado em que quem joga nao esta. E, dai em diante, um passeio devagar de um lado ao outro, na
-    /// mesma linha: ele anda uma casa a cada kPassosDoPasseio.
+    /// Onde ele entra: do lado em que quem joga nao esta - na dupla, o primeiro, a menos que o outro esteja la. E, dai em
+    /// diante, um passeio devagar de um lado ao outro, na mesma linha: ele anda uma casa a cada kPassosDoPasseio, e nunca
+    /// para mais perto de alguem que kLongeDeQuemJoga casas.
     constexpr int kLinhaDoProfessor = 8;
     constexpr int kPassosDoPasseio = 3;
-    Casa EntradaDa(Casa aluno, const Campo& c);
-    Casa Passear(Casa onde, int& rumo, const Campo& c);
+    constexpr int kLongeDeQuemJoga = 3;
+    Casa EntradaDa(const std::vector<Casa>& alunos, const Campo& c);
+    Casa Passear(Casa onde, int& rumo, const std::vector<Casa>& alunos, const Campo& c);
     /// Quantos passos ele fica em campo antes de comecar: o que ja estava la ainda anda.
     constexpr int kPassosAntesDaAula = 2;
     /// Quanto resta dele, de 1 a 0, depois de levar 'levou' de 'vida' perguntas. Antes de 'minimo' passos de aula ele nao
