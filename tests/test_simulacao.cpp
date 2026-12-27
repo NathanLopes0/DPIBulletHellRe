@@ -256,6 +256,11 @@ TEST_CASE("Simulacao: o piloto que desvia conta com o impulso so ate ele acabar"
 
 TEST_CASE("Simulacao: o piloto que caca mira o contorno vermelho mais perto acima dele") {
     CHECK(Ler({"--piloto", "caca"}).piloto == Piloto::Caca);
+    CHECK(Ler({"--piloto", "preve"}).piloto == Piloto::Preve);
+    CHECK(Ler({"--jogadas", "64"}).jogadas == 64);
+    CHECK(Ler({"--jogadas", "2"}).jogadas == 48);
+    CHECK(Ler({"--adiante", "150"}).adiante == 150);
+    CHECK(Ler({"--processos", "2"}).processos == 2);
     // Sem presa, nenhuma mira: ele segue o chefe.
     CHECK_FALSE(MiraDaCaca(500.0f, 600.0f, {}).has_value());
     // A mais perto das que estao acima.

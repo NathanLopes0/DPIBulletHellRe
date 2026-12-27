@@ -37,6 +37,7 @@ class IBossFactory;
 class MusicaDasTelas;
 class Actor;
 class Opcoes;
+class PilotoQuePreve;
 
 class Game {
 public:
@@ -312,6 +313,11 @@ public:
     /// Quantos quadros ja foram desenhados. E o relogio do roteiro de teclas, das fotos e do fim
     /// forcado da simulacao.
     [[nodiscard]] int Quadro() const { return mQuadro; }
+
+    /// O piloto que preve (--piloto preve); nulo nos outros.
+    [[nodiscard]] PilotoQuePreve* Preve() const { return mPreve.get(); }
+    /// Um quadro do jogo, sem desenhar: o das copias em que ele joga os futuros.
+    void AndarSemDesenhar();
 
     /// O modo de dificuldade das batalhas (Dificuldade.h).
     [[nodiscard]] Dificuldade::Nivel NivelDeDificuldade() const { return mDificuldade; }
@@ -656,6 +662,7 @@ private:
     Simulacao::Configuracao mSimulacao;
     bool mEmNatal = false;
     int mQuadro = 0;
+    std::unique_ptr<PilotoQuePreve> mPreve;
     /// O teclado de verdade, com as teclas do roteiro apertadas por cima.
     std::vector<Uint8> mTecladoDoRoteiro;
     /// Os codigos das teclas do roteiro, na ordem dele; lidos no primeiro quadro, com o SDL de pe.

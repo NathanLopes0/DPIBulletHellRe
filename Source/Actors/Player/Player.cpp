@@ -168,7 +168,7 @@ void Player::LerBotaoDeTiro(const Uint8* keyState) {
     // A sobrecarga trava o tiro, o branco tambem, e o foco de quem enche o lote. O piloto da simulacao atira
     // sempre que pode (--atira).
     if (TiroTravado() || (mFocado && mSeguraOTiroNoFoco)) return;
-    const bool atira = GetScene()->GetGame()->ConfiguracaoDaSimulacao().atira ||
+    const bool atira = (GetScene()->GetGame()->ConfiguracaoDaSimulacao().atira && mPiloto.Atira(*this)) ||
                        Painel::Apertado(keyState, MeuPainel(), Painel::Botao::Um);
     if (atira) Atirar();
 }

@@ -446,6 +446,13 @@ namespace Simulacao {
                         static_cast<int>(q);
                 } else problema(a + " precisa de um numero de quadro");
             }
+            else if (a == "--jogadas" || a == "--adiante" || a == "--processos") {
+                long n = 0;
+                if (!valor(v)) continue;
+                if (LerInteiro(v, n) && n >= (a == "--jogadas" ? 8 : 1) && n <= 10000) {
+                    (a == "--jogadas" ? c.jogadas : a == "--adiante" ? c.adiante : c.processos) = static_cast<int>(n);
+                } else problema(a + " precisa de um numero que sirva");
+            }
             else if (a == "--piloto") {
                 if (!valor(v)) continue;
                 if (v == "segue") c.piloto = Piloto::Segue;
@@ -453,6 +460,7 @@ namespace Simulacao {
                 else if (v == "vaivem") c.piloto = Piloto::VaiVem;
                 else if (v == "esquiva") c.piloto = Piloto::Esquiva;
                 else if (v == "caca") c.piloto = Piloto::Caca;
+                else if (v == "preve") c.piloto = Piloto::Preve;
                 else problema("piloto desconhecido: \"" + v + "\"");
             }
             else if (a == "--teclas") {

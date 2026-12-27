@@ -28,6 +28,7 @@ namespace Simulacao {
         VaiVem,   ///< varre a largura de um lado ao outro, sem mirar
         Esquiva,  ///< segue o chefe como o Segue, mas olha adiante e desvia (o perfil das optativas)
         Caca,     ///< desvia como o Esquiva, mas vai para baixo do contorno vermelho mais perto (MiraDaCaca)
+        Preve,    ///< joga varios futuros e fica com o melhor (PilotoQuePreve); pede --relatorio e --sair-no-fim
     };
 
     /// Uma tecla do roteiro: o nome dela no SDL ("Space", "B", "Return") e o quadro em que e apertada.
@@ -78,7 +79,10 @@ namespace Simulacao {
         float passo = 0.0f;           ///< --passo: segundos por quadro, sem esperar o relogio
 
         // ---- O piloto ----
-        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|caca
+        Piloto piloto = Piloto::Nenhum;     ///< --piloto segue|parado|vaivem|esquiva|caca|preve
+        int jogadas = 48;             ///< --jogadas N: quantos futuros o piloto que preve joga em cada decisao
+        int adiante = 120;            ///< --adiante N: e quantos quadros de cada um
+        int processos = 0;            ///< --processos N: quantos ao mesmo tempo; zero, um por nucleo
         bool atira = false;           ///< --atira: atira sempre que pode
         bool emFoco = false;          ///< --em-foco: segura o foco; na dupla, de onde o fio aparece
         /// --foco-em-ciclos 1.2,0.8: o piloto segura o foco 1,2 s e solta 0,8 s, sem parar. Zero: o foco

@@ -396,6 +396,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Pesquisa/DadosDoSemestre.cpp
         Source/Pesquisa/DadosDoSemestre.h
         Source/Pesquisa/ResumoDoSemestre.cpp
+        Source/Simulacao/PilotoQuePreve.cpp
+        Source/Simulacao/PilotoQuePreve.h
         Source/Simulacao/Simulacao.cpp
         Source/Simulacao/Simulacao.h
         Source/Pesquisa/TentativasArquivo.cpp

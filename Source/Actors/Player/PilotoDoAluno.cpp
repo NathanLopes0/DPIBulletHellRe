@@ -18,6 +18,7 @@
 #include "../../Scenes/Battle/Battle.h"
 #include "../../Scenes/Battle/Agravantes/ZonasEmCampo.h"
 #include "../../Scenes/Battle/ProjectileManager.h"
+#include "../../Simulacao/PilotoQuePreve.h"
 #include "../Teachers/Boss.h"
 #include "../Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../Teachers/Bosses/Ferreira.h"
@@ -117,7 +118,22 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
     // O que segue casa o x com o do chefe; no TCC, com o Hugo blindado, vai ao alvo do objetivo e ao
     // lugar que a etapa pede (em x e em y). O que desvia quer o mesmo lugar, mas olha os tiros antes; o
     // que caca desvia como ele, e vai antes para baixo do contorno vermelho mais perto.
-    const bool desvia = piloto == Simulacao::Piloto::Esquiva || piloto == Simulacao::Piloto::Caca;
+    // O que preve segue a ordem da jogada que escolheu; a de seguir o chefe e a do que desvia.
+    if (const PilotoQuePreve* preve = aluno.GetScene()->GetGame()->Preve(); preve && !preve->Agora().segueOChefe) {
+        const PilotoQuePreve::Ordem& o = preve->Agora();
+        if (o.desvia && !aluno.Chao()) {
+            Desviar(aluno, corpo, andando, o.alvo.x, o.alvo.y);
+        } else {
+            const Vector2 eu = aluno.GetPosition();
+            const int dx = Simulacao::Direcao(eu.x, o.alvo.x), dy = Simulacao::Direcao(eu.y, o.alvo.y);
+            const float n = dx != 0 && dy != 0 ? 0.70710678f : 1.0f;
+            corpo.SetVelocity(Vector2(static_cast<float>(dx), static_cast<float>(dy)) * (n * aluno.VelocidadeDeAndar()));
+            andando = dx != 0 || dy != 0;
+        }
+        InverterNaCamera(aluno, corpo);
+        return true;
+    }
+    const bool desvia = piloto == Simulacao::Piloto::Esquiva || piloto == Simulacao::Piloto::Caca || piloto == Simulacao::Piloto::Preve;
     if (piloto == Simulacao::Piloto::Segue || desvia) {
         // No jogo de plataforma, os dois andam pelo chao rumo ao chefe: o que segue so anda (e e
         // pego pelo que vem); o que desvia pula.
@@ -198,7 +214,13 @@ bool PilotoDoAluno::Dirigir(Player& aluno, RigidBodyComponent& corpo, bool& anda
     return true;
 }
 
+bool PilotoDoAluno::Atira(Player& aluno) const {
+    const PilotoQuePreve* preve = aluno.GetScene()->GetGame()->Preve();
+    return !preve || preve->Agora().atira;
+}
+
 bool PilotoDoAluno::GastaOPontoExtra(Player& aluno) const {
+    if (const PilotoQuePreve* preve = aluno.GetScene()->GetGame()->Preve()) return preve->Agora().gasta;
     if (!JogaOSemestre(aluno)) return false;
     auto* batalha = dynamic_cast<Battle*>(aluno.GetScene());
     // Na dupla, ele protege o parceiro: e o aperto dele que conta.

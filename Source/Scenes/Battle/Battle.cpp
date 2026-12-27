@@ -1244,6 +1244,12 @@ void Battle::EncerrarFase() {
     mAvisoDeFaseLimpa = kDuracaoDoAvisoDeFaseLimpa;
 }
 
+float Battle::NotaComAFaseFechada() const {
+    Nota::Conta conta = mConta;
+    conta.FecharFase(mChefe ? mChefe->FatorDaFaseLimpa(mFaseEmCurso) : 1.0f);
+    return conta.Valor();
+}
+
 SDL_FRect Battle::GetPlayfieldBounds() const
 {
     // O campo acaba onde a faixa da nota comeca, e esse numero e o da barra - nao uma copia dele.

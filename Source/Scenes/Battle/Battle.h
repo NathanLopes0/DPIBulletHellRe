@@ -308,6 +308,10 @@ public:
     /// A nota da batalha em curso. Quem precisa dela e a maquina de estados do chefe, para decidir
     /// entre a repescagem e o fim.
     [[nodiscard]] float NotaAtual() const { return mConta.Valor(); }
+    /// A nota mais a extra escondida depois do 100 (Nota::Conta::Extra).
+    [[nodiscard]] float NotaComAExtra() const { return mConta.Valor() + mConta.Extra(); }
+    /// A nota com que o aluno sairia se a fase acabasse agora: com o bonus da fase limpa, se ela esta.
+    [[nodiscard]] float NotaComAFaseFechada() const;
     /// Quantas vezes a dupla foi acertada nesta batalha.
     [[nodiscard]] int AcertosSofridos() const { return mConta.AcertosSofridos(); }
     /// O indice da materia desta batalha (Materias::Lista).

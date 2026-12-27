@@ -53,6 +53,7 @@
 #include "../Scenes/Battle/Battle.h"
 #include "../Actors/Teachers/BossFactory/Chefes.h"
 #include "../Actors/Actor.h"
+#include "../Simulacao/PilotoQuePreve.h"
 
 #include "CaminhosArquivo.h"
 #include "../Regras/Natal.h"
@@ -164,6 +165,12 @@ bool Game::Initialize() {
     // O sorteio: novo a cada abertura, ou preso pela simulacao (--semente).
     if (mSimulacao.semente) Random::Seed(*mSimulacao.semente);
     else Random::Init();
+
+    if (mSimulacao.piloto == Simulacao::Piloto::Preve) {
+        // Sem o relatorio que sai no fim, uma copia que acabasse a luta gravaria a ficha.
+        if (mSimulacao.relatorio && mSimulacao.sairNoFim && mSimulacao.passo > 0.0f) mPreve = std::make_unique<PilotoQuePreve>(*this);
+        else SDL_Log("SIMULACAO: --piloto preve pede --relatorio, --sair-no-fim e --passo; ele joga como o esquiva.");
+    }
 
     AcertarACadencia();
     mInicioDoQuadro = SDL_GetPerformanceCounter();
@@ -305,10 +312,17 @@ void Game::RunLoop() {
         // A espera vem antes de ler os botoes: o quadro responde ao que esta apertado agora, e nao ao
         // que estava antes de esperar.
         EsperarOQuadro();
+        if (mPreve) mPreve->AntesDoQuadro();
         ProcessInput();
         UpdateGame();
         GenerateOutput();
     }
+}
+
+void Game::AndarSemDesenhar() {
+    ProcessInput();
+    UpdateGame();
+    ++mQuadro;
 }
 
 void Game::EsperarOQuadro() {
