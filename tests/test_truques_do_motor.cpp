@@ -192,6 +192,10 @@ TEST_CASE("Truques do motor: o professor que entra nao cai em cima de outro nem 
         // O primeiro vem do lado em que quem joga nao esta.
         CHECK(std::abs(la.front().coluna - coluna) >= MotorDoJogo::Colunas(kCampo) / 3);
     }
+    // Entre um e outro cabem o desenho e o nome de cada um: tres casas livres.
+    CHECK(CabeEm(Casa{12, 9}, {Casa{16, 9}, Casa{12, 13}}));
+    CHECK_FALSE(CabeEm(Casa{12, 9}, {Casa{15, 9}}));
+    CHECK_FALSE(CabeEm(Casa{12, 9}, {Casa{10, 12}}));
 }
 
 TEST_CASE("Truques do motor: o que o professor atira anda nos rumos da peca, e sai de perto dele") {
@@ -311,6 +315,7 @@ TEST_CASE("Truques do motor: a parede de cubos so tem o vao, e de um vao se cheg
             if (xs[i] - xs[i - 1] < kCubo + 0.1f) continue;
             ++vaos;
             CHECK((xs[i] + xs[i - 1]) / 2.0f == doctest::Approx(vao));
+            CHECK(xs[i] - xs[i - 1] - kCubo == doctest::Approx(kVaoDosCubos));
         }
         // Encostado na parede ele pode ser a propria beirada.
         CHECK(vaos <= 1);
@@ -392,6 +397,7 @@ TEST_CASE("Cobras da final: a cabeca bate no rabo de quem joga, menos nos dois p
     CHECK(OndeBateNoRabo(rabo[4], rabo) >= 3);
     CHECK(OndeBateNoRabo(rabo[4], rabo) <= 4);
     CHECK(OndeBateNoRabo(Vector2(600.0f, 500.0f), rabo) == -1);
+    CHECK(OndeBateNoRabo(rabo[0], {rabo[0], rabo[1]}) == -1);
     CHECK(OndeBateNoRabo(Vector2(500.0f, 300.0f), rabo) == -1);
 }
 
@@ -419,6 +425,12 @@ TEST_CASE("Cobras da final: ela come a maca em que encosta, e nao fica rodando e
         }
         CHECK(passos < 90);
     }
+    Cobra c;
+    c.corpo = {{10, 10}, {9, 10}};
+    CHECK(Come(c, Celula{10, 10}));
+    CHECK(Come(c, Celula{11, 11}));
+    CHECK_FALSE(Come(c, Celula{12, 10}));
+    CHECK_FALSE(Come(c, Celula{8, 10}));
 }
 
 TEST_CASE("Cobras da final: ela desvia do que ve na hora de virar, e bate no que lhe fecha a frente na reta") {
