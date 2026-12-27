@@ -75,11 +75,18 @@ namespace HorasDoSemestre {
         int horas = 0;
     };
 
+    /// Quanto rende a prova final do semestre (Semestre::Final). Zerada, um semestre sem ela.
+    struct DaFinal {
+        int aprovada = 0;
+        int reprovada = 0;
+    };
+
     /// Os blocos "horas" e "melhorias". Vazia - um arquivo sem eles -, os semestres nao rendem nada.
     struct Tabela {
         std::vector<int> porProva;     ///< quanto rende cada prova aprovada, na ordem do semestre
         int reprovada = 0;             ///< quanto rende a que reprovou sem zerar a nota
         std::vector<Faixa> porNota;    ///< o que a nota da aprovada muda, da menor para a maior; vazio, nada
+        DaFinal daFinal;               ///< a prova depois da ultima; a nota so diz se passou
         std::array<std::array<Nivel, kNiveis>, kTodas.size()> niveis{};
 
         [[nodiscard]] bool Vazia() const { return porProva.empty(); }
@@ -91,7 +98,7 @@ namespace HorasDoSemestre {
 
     /// Quanto rende a prova 'prova' (0, 1, 2...) com esta nota: a aprovada, as horas dela mais as da faixa da
     /// nota (Tabela::porNota), e sempre mais que a reprovada. A zerada, nada: e a unica que acaba antes do
-    /// tempo, e com horas nela perder de proposito renderia mais que jogar.
+    /// tempo, e com horas nela perder de proposito renderia mais que jogar. A depois da ultima e a prova final.
     int DaProva(const Tabela& tabela, int prova, float nota);
     /// Quanto rende um semestre com estas notas.
     int DoSemestre(const Tabela& tabela, const std::vector<float>& notas);

@@ -60,6 +60,29 @@
     "colisorDivisor": 2.0
   },
 
+  // Os tiros do motor do jogo, na Fase Final da prova final do semestre (fases-final.json): o pixel da parede
+  // do direcional, a alca da selecao do mouse, o foton do anel e o lixo da memoria. A folha sai de
+  // Ferramentas/desenhar_motor.py.
+  "Motor": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraMotorTiros.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraMotorTiros.json",
+    "animacoes": { "Pixel": [0], "Alca": [1], "Foton": [3], "Lixo": [4] },
+    "animacaoInicial": "Pixel",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 2.6
+  },
+
+  // O bloco do passo, no segundo ato: enche a casa da grade (MotorDoJogo::kTamanhoDoQuadro), e entre dois
+  // vizinhos ninguem passa.
+  "Quadro": {
+    "sprite": "Teachers/Projectiles/DPIBHFerreiraMotorTiros.png",
+    "dados":  "Teachers/Projectiles/DPIBHFerreiraMotorTiros.json",
+    "animacoes": { "Quadro": [2] },
+    "animacaoInicial": "Quadro",
+    "ordemDeDesenho": 92,
+    "colisorDivisor": 1.95
+  },
+
   // Uma letra dos creditos, que sobem como no cinema: e enfeite, e o tiro do aluno que encosta nela a
   // acende. A cara e o codigo do caractere ("L65" e o A; "O65", o A dourado - aceso, ou do obrigado).
   "Letra": {

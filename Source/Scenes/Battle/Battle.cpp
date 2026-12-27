@@ -45,6 +45,7 @@
 #include "../../Actors/Teachers/ExtraPointItem.h"
 #include "MedidorDaDupla.h"
 #include "MomentosDaDupla.h"
+#include "../../Attacks/FasesDeAtaqueArquivo.h"
 #include "../../Interface/Devolutiva.h"
 #include "../../Regras/PontoExtra.h"
 #include "../../Regras/Raspao.h"
@@ -120,6 +121,7 @@ void Battle::Load() {
 
     // O modo e a semente antes do chefe: a fabrica e o chefe podem perguntar pelos dois.
     mNivel = mGame->NivelDeDificuldade();
+    mProvaFinal = mGame->EmSemestre() && mGame->SemestreEmCurso()->NaFinal();
 
     EscolherOAjuste();
     EscolherASemente();
@@ -128,12 +130,12 @@ void Battle::Load() {
     CriarJogadores();
     // No semestre, o bolso de cada aluno e o do caderno dele: sem a classe Ponto Extra, fechado
     // (Aprendizados::Estrelas; requisitos-semestre.md, D16). E o Botao 4 so vale com a classe Foco
-    // (Aprendizados::Foco, D20).
+    // (Aprendizados::Foco, D20) - ou na prova final, em que a prova do FPS pede o foco de todo mundo (D21).
     if (const Semestre::Andamento* andamento = mGame->EmSemestre() ? mGame->SemestreEmCurso() : nullptr) {
         for (size_t quem = 0; quem < std::min(mJogadores.size(), andamento->Alunos()); ++quem) {
             if (!mJogadores[quem]) continue;
             mJogadores[quem]->DefinirBolso(andamento->BolsoDe(quem));
-            mJogadores[quem]->LiberarOFoco(Aprendizados::Foco::Liberado(andamento->Caderno(quem)));
+            mJogadores[quem]->LiberarOFoco(mProvaFinal || Aprendizados::Foco::Liberado(andamento->Caderno(quem)));
         }
     }
     // Os momentos da dupla antes do chefe: a primeira fase ja avisa ao comecar (Boss::Start). Sorteados
@@ -152,7 +154,7 @@ void Battle::Load() {
     mDesenhoSobreOsAlunos = std::make_unique<DesenhoSobreOsAlunos>(*this);
     mMedidorDaDupla = std::make_unique<MedidorDaDupla>(*this, mGame->GetWindowWidth(), mGame->GetWindowHeight());
     mPausa = std::make_unique<PausaDaBatalha>(*this, mFonteDaNota.get(), GetPlayfieldBounds(),
-                                              mGame->EmSemestre());
+                                              mGame->EmSemestre(), mProvaFinal);
     if (mGame->EmSemestre()) LigarOSemestre(medidaDoSemestre);
 
     // Os cosmeticos (CosmeticosEmCampo.h): so com alguem usando algum. Valem em qualquer prova, e so desenham.
@@ -501,7 +503,7 @@ void Battle::TerminarCarregamento() {
     const Semestre::Prova* prova = andamento ? andamento->Atual() : nullptr;
     mMusica = std::make_unique<MusicaDaBatalha>(mGame->GetAudio());
     mMusica->Comecar(Materias::Carregadas().Por(mMateria), etapa ? etapa->musica : Materias::Musica{},
-                     prova ? prova->fasesExtras : 0);
+                     prova ? FasesDaProva{prova->fasesExtras, prova->aFinal} : FasesDaProva{});
 
     // Reativa o Player, pausado em ComecarCarregamento().
     for (Player* jogador : mJogadores) {
@@ -1424,6 +1426,10 @@ int Battle::PosicaoDoAluno(const Actor* ator) const {
 
 void Battle::Faiscar(const Vector2& onde, const Hud::Faisca tipo) {
     if (mEfeitos) mEfeitos->Faiscar(onde, tipo);
+}
+
+void Battle::AdiantarOFimDaMusica() {
+    if (mMusica) mMusica->TocarOUltimoAcorde();
 }
 
 void Battle::SoltarPontoExtra(Vector2 position) {

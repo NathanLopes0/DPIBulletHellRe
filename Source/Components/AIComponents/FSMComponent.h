@@ -37,6 +37,9 @@ public:
     /// Retorna o tempo (em seg) decorrido no estado atual.
     [[nodiscard]] float GetStateTime() const { return mStateTime; }
 
+    /// Se o estado com esse nome foi registrado.
+    [[nodiscard]] bool TemEstado(const std::string& nome) const { return mStates.count(nome) > 0; }
+
     /// Registra um callback para ser chamado toda vez que o estado for trocado com sucesso.
     void SetOnStateChanged(std::function<void(float newDuration)> callback);
 

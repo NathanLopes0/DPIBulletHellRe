@@ -95,6 +95,23 @@ void Ferreira::AtualizarCamera(const float te, const float deltaTime) {
     // O professor varre o alto da tela, levado pela camera - e parado, com o jogo pausado.
     if (momento != Camera::Menu && mAlvo) mAlvo = ProfessorNaTela(*mAlvo - mCamera, CampoPuro(), 48.0f, kFundoDoProfessor);
     if (momento != Camera::Menu) AtirarNaCamera(te, momento);
+    if (mSuprema) DesenharAsTarjas(te);
+}
+
+void Ferreira::DesenharAsTarjas(const float te) {
+    using namespace HudHostil;
+    if (!mLinhasDoContador) return;
+    // O corte do cinema: descem juntas no aviso, e saem quando a camera volta para casa.
+    const float resta = JogosDigitais::DuracaoDa(kFaseDaCamera) - te;
+    const float u = Math::Suave(std::clamp(std::min(te, resta) / kTarjaDesce, 0.0f, 1.0f));
+    const float altura = kTarja * u;
+    if (altura < 1.0f) return;
+    const SDL_FRect c = Campo();
+    const SDL_Color preto{4, 4, 8, 255}, fio{235, 240, 255, 70};
+    mLinhasDoContador->Preencher(Vector2(c.x, c.y), Vector2(c.x + c.w, c.y + altura), preto);
+    mLinhasDoContador->Preencher(Vector2(c.x, c.y + c.h - altura), Vector2(c.x + c.w, c.y + c.h), preto);
+    mLinhasDoContador->Acrescentar(Vector2(c.x, c.y + altura), Vector2(c.x + c.w, c.y + altura), fio);
+    mLinhasDoContador->Acrescentar(Vector2(c.x, c.y + c.h - altura - 1.0f), Vector2(c.x + c.w, c.y + c.h - altura - 1.0f), fio);
 }
 
 void Ferreira::PausarOCampo() {
@@ -569,11 +586,13 @@ void Ferreira::AtualizarBarra(const int etapa, const float te) {
         return;
     }
     faixa->Pousar(pose.centro, pose.comprimento, pose.angulo, pose.espelhada);
+    const bool virou = pose.perigo && mPoseDaBarra.perigo && pose.espelhada != mPoseDaBarra.espelhada;
     mPoseDaBarra = pose;
 
     // O que machuca: um segmento sem cara embaixo de cada pedaco cheio do que a barra MOSTRA - a
     // nota que se ve, e nao a que ela ainda vai alcancar.
     const float mostrada = faixa->Mostrada();
+    if (mSuprema && virou) CuspirDaBarra(pose, mostrada);
     const int n = std::max(1, static_cast<int>(pose.comprimento / kSegmento));
     if (static_cast<int>(mBarra.size()) != n) {
         MatarTodos(mBarra);
@@ -620,6 +639,25 @@ void Ferreira::AtualizarBarra(const int etapa, const float te) {
         Preencher(Vector2(c.x, a.y), Vector2(c.x + c.w, b.y), kSeguro);
         Tracejada(Vector2(c.x, corte.y), Vector2(c.x + c.w, corte.y), kGuia, 10.0f);
     }
+}
+
+void Ferreira::CuspirDaBarra(const HudHostil::PoseDaBarra& pose, const float mostrada) {
+    using namespace HudHostil;
+    if (mCemNaPlaca) return;
+    const int n = std::max(1, static_cast<int>(pose.comprimento / kSegmento));
+    const int cheios = std::clamp(Cheios(mostrada, n), 1, n);
+    const Vector2 ponta = CentroDoSegmento(pose, pose.espelhada ? n - cheios : cheios - 1, n);
+    // Em cima de quem joga nao ha para onde ir: colada nele, ela so vira.
+    constexpr float kPertoDemais = 190.0f;
+    for (const Player* a : Jogadores()) {
+        if ((a->GetPosition() - ponta).Length() < kPertoDemais) return;
+    }
+    const float centro = AnguloAteOAluno(ponta), v = mDegrauDoHud.velocidade;
+    auto leque = DispararEm(kGatilhoDoLeque, ponta, kCuspe, centro, kAberturaDoCuspe, v);
+    AndarEmLeque(leque, centro, kAberturaDoCuspe, v);
+    for (BossProjectile* p : leque) Cara(p, "Tiro");
+    if (Battle* b = Batalha()) b->Faiscar(ponta, Hud::Faisca::Acerto);
+    SomDoDisparo();
 }
 
 void Ferreira::QuebrarABarra() {

@@ -33,6 +33,8 @@
 ///      outros;
 ///   e os creditos (Lancamento, a prova final): sobem e param, sem perigo, e cada letra acertada vale
 ///   um pouco.
+/// Na prova final do semestre (requisitos-semestre.md, D21) as sete sao as mesmas, no degrau que cada uma da em
+/// DegrauDaFinal e com uma peca a mais, a que ela anota; e depois dos creditos vem a Fase Final (MotorDoJogo.h).
 /// Aqui ficam as contas; quem poe os tiros no campo e o Ferreira (Ferreira.cpp e um arquivo por prova).
 namespace JogosDigitais {
 
@@ -335,6 +337,15 @@ namespace HudHostil {
         float primeiraParede = 2.5f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
+    /// O da prova final do semestre: quem chega nela tem tudo comprado e o caderno cheio. As paredes da camera nao
+    /// chegam mais perto do que isto: abaixo, o vao de uma ficaria fora do alcance do da outra (AlcanceEntreVaos).
+    Degrau DegrauDaFinal();
+    /// Nela, a ponta do cheio cospe um leque mirado cada vez que a barra vira (kCuspe tiros), e a camera ganha as
+    /// tarjas do cinema, que escondem o alto e o pe do campo.
+    constexpr int kCuspe = 5;
+    constexpr float kAberturaDoCuspe = 44.0f;
+    constexpr float kTarja = 84.0f;
+    constexpr float kTarjaDesce = 0.8f;
 
     /// Quanto dura cada passada, deitada e de pe: as passadas e as pausas enchem a etapa.
     float IdaDeitada(const Degrau& g);
@@ -590,6 +601,8 @@ namespace Gravidade {
         float velocidade = 220.0f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
+    /// O da prova final do semestre.
+    Degrau DegrauDaFinal();
 
     /// O que cada desafio poe no campo, em segundos da etapa (de kComecaODesafio a kAcabaODesafio).
     std::vector<Pilha> Pulos(Variacao::Sorteio& s, const Degrau& g);
@@ -834,6 +847,36 @@ namespace RegrasTrocadas {
         float velocidadeAzul = 225.0f;     ///< px/s, em qualquer FPS
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
+
+    // ---- As mesmas regras, na prova final do semestre ----
+
+    /// O da prova final do semestre: tres cobras.
+    Degrau DegrauDaFinal();
+    /// O fogo amigo volta mirando: o rumo de um tiro do aluno que volta de 'de', ate kMiraDoRetorno graus
+    /// virado para 'aluno'.
+    constexpr float kMiraDoRetorno = 24.0f;
+    Vector2 RumoDoRetorno(Vector2 de, Vector2 aluno);
+    /// O FPS engasga: a cada kEntreEngasgos, o vermelho para por kDuracaoDoEngasgo e depois anda, em kDuracaoDoSalto,
+    /// tudo o que ficou devendo - o quadro longo de quem nao usa deltaTime. O fator do relogio dele em 'te': zero
+    /// parado, 1 fora do engasgo, e o que falta para cobrir a parada no salto. O primeiro vem em kPrimeiroEngasgo.
+    constexpr float kPrimeiroEngasgo = 4.0f;
+    constexpr float kEntreEngasgos = 3.4f;
+    constexpr float kDuracaoDoEngasgo = 0.55f;
+    constexpr float kDuracaoDoSalto = 0.16f;
+    enum class Quadro { Normal, Parado, Salto };
+    Quadro QuadroEm(float te);
+    float FatorDoEngasgo(float te);
+    /// Quantos segundos do vermelho faltam para o fim do salto, com 'te' no engasgo: ate onde o aviso dele vai.
+    float DevendoNoEngasgo(float te);
+    /// O save corrompido: um disquete a mais, que nunca foge - persegue, machuca, e volta kVoltaDoCorrompido depois de
+    /// pegar alguem ou de a onda do Ponto Extra o levar. Mais devagar que o aluno, sempre.
+    constexpr float kPrimeiroCorrompido = 3.0f;
+    constexpr float kVoltaDoCorrompido = 1.6f;
+    constexpr float kCorrompidoDe = 120.0f;
+    constexpr float kCorrompidoAte = 190.0f;
+    /// A velocidade dele 's' segundos depois de nascer: de kCorrompidoDe a kCorrompidoAte em kCorrompidoAcelera.
+    constexpr float kCorrompidoAcelera = 5.0f;
+    float RapidezDoCorrompido(float s);
 }
 
 // ---- Prova 7: os poderes ----
@@ -931,6 +974,12 @@ namespace TresPoderes {
         int tirosDoLeque = 7;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
+
+    /// O da prova final do semestre, em que ele ainda compra um poder a mais: o conteudo adicional, um dos que nao
+    /// estavam nas capsulas ('tres').
+    Degrau DegrauDaFinal();
+    Poder ConteudoAdicional(Variacao::Sorteio& s, const std::array<Poder, 3>& tres);
+    constexpr float kAvisoDoConteudo = 2.4f;
 }
 
 // ---- A prova final: os creditos ----
@@ -996,6 +1045,29 @@ namespace Lancamento {
     struct Degrau {
         /// A subida dos creditos, em px/s.
         float subida = 64.0f;
+        /// O que cada letra acesa paga.
+        float premio = kPremioPorLetra;
+        /// De quanto em quanto tempo uma letra apagada cai em quem joga; zero, nenhuma cai.
+        float entreQuedas = 0.0f;
+        float entreQuedasNoFim = 0.0f;
+        float velocidadeDaQueda = 0.0f;
     };
     Degrau DegrauDo(Dificuldade::Nivel n);
+
+    // ---- Os creditos da prova final do semestre ----
+
+    /// La eles nao sao um descanso: a letra que ninguem acendeu pisca por kAvisoDaLetra e cai em quem joga. A acesa
+    /// fica. E valem mais: quem chegou neles sem a nota de passar ainda a alcanca aqui.
+    Degrau DegrauDaFinal();
+    constexpr float kComecamACair = 3.2f;
+    constexpr float kAvisoDaLetra = 0.55f;
+    /// So cai a letra que esta ao menos isto acima do aluno.
+    constexpr float kAcimaDoAluno = 190.0f;
+    /// Quanto falta para a proxima queda em 'te', com a prova de 'duracao' segundos.
+    float EntreQuedasEm(float te, float duracao, const Degrau& g);
+    /// E o fim deles e mentira: nos ultimos kSegundosDoBug a linha dos bugs volta sozinha, e se corrige.
+    constexpr float kSegundosDoBug = 3.4f;
+    constexpr float kCorrigeOBug = 1.7f;   ///< desde o comeco do trecho
+    constexpr const char* kSemBugs = "BUGS CONHECIDOS · NENHUM";
+    constexpr const char* kComUmBug = "BUGS CONHECIDOS · 1";
 }

@@ -1,5 +1,5 @@
 """
-As fases de uma luta (Assets/Attacks/<chefe>/fases.json, e fases-semestre.json), para a musica que a acompanha: cada
+As fases de uma luta (Assets/Attacks/<chefe>/fases.json, fases-semestre.json e fases-final.json), para a musica que a acompanha: cada
 parte dela dura o que dura uma fase, e o jogo poe as duas no mesmo lugar a cada troca
 (Source/Scenes/Battle/MusicaDaBatalha.h).
 """
@@ -20,12 +20,13 @@ def _ler(chefe, nome):
     return [fase['duracao'] for fase in fases.values()]
 
 
-def duracoes(chefe, extras=0):
+def duracoes(chefe, extras=0, arquivo='fases.json'):
     """
     Os segundos de cada fase, na ordem do arquivo, que e a da luta. 'extras': quantas fases a mais ela tem, no Modo
-    Semestre; elas entram antes da ultima, a prova final (Source/Attacks/FasesExtras.h).
+    Semestre; elas entram antes da ultima, a prova final (Source/Attacks/FasesExtras.h). 'arquivo': as fases de uma
+    luta com as dela, como a prova final do semestre (fases-final.json).
     """
-    sempre = _ler(chefe, 'fases.json')
+    sempre = _ler(chefe, arquivo)
     a_mais = _ler(chefe, 'fases-semestre.json')[:extras] if extras else []
     return sempre[:-1] + a_mais + sempre[-1:]
 

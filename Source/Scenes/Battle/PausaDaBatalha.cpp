@@ -38,12 +38,13 @@ namespace {
 }
 
 PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const SDL_FRect& campo,
-                               const bool noSemestre)
+                               const bool noSemestre, const bool naFinal)
     : mCena(cena), mFonte(fonte) {
     // No semestre, a prova nao se refaz: continuar, mexer nas opcoes ou trancar o semestre.
     if (noSemestre) {
         mOpcoes = {Pausa::Opcao::Continuar, Pausa::Opcao::Opcoes, Pausa::Opcao::Sair};
-        mTextoDoSair = "Trancar o semestre";
+        // Na prova final o semestre ja esta concluido: quem sai so perde ela.
+        mTextoDoSair = naFinal ? "Desistir da prova final" : "Trancar o semestre";
     } else {
         mOpcoes.assign(std::begin(Pausa::kOpcoes), std::end(Pausa::kOpcoes));
     }

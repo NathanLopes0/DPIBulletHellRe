@@ -17,11 +17,13 @@
 
 #include "../Boss.h"
 #include "../../../Attacks/JogosDigitais.h"
+#include "../../../Attacks/MotorDoJogo.h"
 #include "../../../Regras/PoseDoFerreira.h"
 #include "../../../Scenes/Battle/ExtrasDaPausa.h"
 
 class BossProjectile;
 class DrawLinhasComponent;
+class DrawMotorDoJogoComponent;
 class EtiquetaDeCodigo;
 class FaixaDaNota;
 class PainelDeMenu;
@@ -45,6 +47,10 @@ class Player;
 ///   7. os poderes (StateSeven): o aluno escolhe um de tres, e o professor fica com os outros;
 ///   e os creditos (StateFinal): sobem e param, sem perigo, e cada letra acertada vale um pouco.
 /// As contas estao em JogosDigitais.h; aqui, os tiros no campo (um arquivo por prova).
+///
+/// Na prova final do semestre (Battle::EhAProvaFinal; requisitos-semestre.md, D21) as sete sao as mesmas, mais dificeis
+/// e cada uma com uma peca a mais; os creditos deixam de ser um descanso; e depois deles o jogo cai, o professor vira
+/// o motor do jogo, e vem a Fase Final (MotorDoJogo.h, FerreiraMotor.cpp).
 class Ferreira : public Boss {
 public:
     explicit Ferreira(Scene* scene);
@@ -52,15 +58,22 @@ public:
 
     void OnUpdate(float deltaTime) override;
     /// O de cada prova: na dos poderes, menos (o poder ja multiplica os acertos).
-    [[nodiscard]] float FatorDoGanho() const override { return JogosDigitais::FatorDoGanhoDa(mFase); }
+    [[nodiscard]] float FatorDoGanho() const override {
+        return mSuprema ? MotorDoJogo::FatorDoGanhoDa(mFase) : JogosDigitais::FatorDoGanhoDa(mFase);
+    }
     /// De lado nos creditos o tiro nele nao conta; com o menu dele aberto o jogo esta pausado; e com o
     /// escudo dos poderes ligado, ele tambem nao leva tiro.
     [[nodiscard]] bool AceitaDano() const override;
     /// A decisao (a prova final ou o fim) vem depois da setima prova, e nao da terceira.
-    [[nodiscard]] const char* UltimaFaseRegular() const override { return TresPoderes::kFase; }
+    /// Na prova final do semestre nenhuma fase decide assim: quem leva uma a outra e o arquivo delas, e o que cada
+    /// uma pede para seguir e NotaMinimaNoFimDe.
+    [[nodiscard]] const char* UltimaFaseRegular() const override { return mSuprema ? "" : TresPoderes::kFase; }
+    [[nodiscard]] float NotaMinimaNoFimDe(const std::string& fase) const override {
+        return mSuprema ? MotorDoJogo::NotaMinimaNoFimDe(fase) : 0.0f;
+    }
     /// Sete provas pagam o bonus de fase limpa das tres de um professor; os creditos nao pagam.
     [[nodiscard]] float FatorDaFaseLimpa(const std::string& fase) const override {
-        return JogosDigitais::FatorDaFaseLimpa(fase);
+        return mSuprema ? MotorDoJogo::FatorDaFaseLimpaDa(fase) : JogosDigitais::FatorDaFaseLimpa(fase);
     }
     /// O que o piloto da simulacao (PilotoDoAluno) mira, no x: nos creditos, a letra apagada mais
     /// perto do aluno em 'aluno'. Sem nada, o professor, como sempre.
@@ -73,6 +86,11 @@ public:
     /// de quem so desvia. Ele nunca pausa: os graus dele sao sempre os do professor.
     [[nodiscard]] bool CameraInvertida() const { return mCameraLigada && mMenuDaCamera < 0 && mGrausDaCamera.inverter >= 2; }
     void AoTerminarABatalha() override;
+    /// Cada pergunta no motor do jogo gasta a integridade dele (MotorDoJogo::IntegridadeDo).
+    void AoSerPerguntado() override;
+    [[nodiscard]] float FolgaDoRelogio() const override;
+    /// Com o jogo caido ele nem aparece, e depois do break nada mais machuca.
+    [[nodiscard]] bool Esbarra() const override;
     /// O nome da animacao do comando da fase 'fase' no instante 't' dela.
     [[nodiscard]] std::string ComandoDaEtapa(const std::string& fase, float t) const;
     /// A pausa de verdade ganha a linha do que ele mexeu (PausaDeVerdade).
@@ -90,6 +108,10 @@ private:
     void SortearALuta();
     bool mLutaSorteada = false;
     bool mDificil = false;
+    /// Se esta e a prova final do semestre (Battle::EhAProvaFinal), com as fases dela montadas.
+    bool mSuprema = false;
+    /// A fase dos creditos: a StateFinal - e a oitava, na prova final do semestre.
+    [[nodiscard]] const char* FaseDosCreditos() const { return mSuprema ? MotorDoJogo::kFaseDosCreditos : Lancamento::kFase; }
     /// Cada prova sorteia do seu: o que muda numa nao muda as outras.
     Variacao::Sorteio mSorteio{0u};
     /// O da fisica e sorteado no comeco da luta: o placar de cada etapa ja diz o lado que ela tem.
@@ -151,7 +173,8 @@ private:
 
     /// O texto no campo (a nota do save, o nome de um poder): as etiquetas nascem na primeira vez e
     /// depois so se escondem.
-    EtiquetaDeCodigo* Etiqueta(std::vector<EtiquetaDeCodigo*>& grupo, size_t k, int largura, int altura);
+    EtiquetaDeCodigo* Etiqueta(std::vector<EtiquetaDeCodigo*>& grupo, size_t k, int largura, int altura,
+                               int ordem = kOrdemDasEtiquetas, int letra = 20);
     void Escrever(EtiquetaDeCodigo* e, const std::string& texto, Vector2 onde);
     static void Esconder(std::vector<EtiquetaDeCodigo*>& grupo);
     std::vector<EtiquetaDeCodigo*> mEtiquetasDoSave;
@@ -206,6 +229,8 @@ private:
     std::vector<HudHostil::Caco> mCacos;
     SDL_Color mCorDosCacos{200, 150, 0, 255};
     void QuebrarABarra();
+    /// Na prova final do semestre, a ponta do cheio cospe um leque quando a barra vira (HudHostil::kCuspe).
+    void CuspirDaBarra(const HudHostil::PoseDaBarra& pose, float mostrada);
     void AtualizarQuebra(float deltaTime);
 
     // ---- Prova 2: a camera (HudHostil::Camera, StateTwo) ----
@@ -222,6 +247,8 @@ private:
     /// professor e o fundo quadriculado da batalha.
     void DeslocarOMundo(Vector2 passo);
     void AtirarNaCamera(float te, HudHostil::Camera momento);
+    /// As tarjas do cinema, na prova final do semestre (HudHostil::kTarja).
+    void DesenharAsTarjas(float te);
     /// O menu do professor (HudHostil::MenuDaCamera): o jogo pausa - o campo congela -, a pausa da
     /// batalha abre com a linha dele, e o cursor dele muda as opcoes da camera. Fecha e devolve o campo.
     void AtualizarOMenuDaCamera(float te, float deltaTime);
@@ -425,6 +452,11 @@ private:
     void AtualizarSaveLoad(float te, float deltaTime);
     /// O quick load: quem o save encostou volta para onde estava, e a nota volta a ser a dele.
     void Carregar(float te);
+    /// O save corrompido da prova final do semestre: um disquete a mais, que so persegue e machuca.
+    void AtualizarOCorrompido(float te, float deltaTime);
+    BossProjectile* mCorrompido = nullptr;
+    float mCorrompidoNasceu = 0.0f;
+    float mCorrompidoVolta = RegrasTrocadas::kPrimeiroCorrompido;
     struct Salvo {
         bool tem = false;
         float nota = 0.0f;
@@ -447,6 +479,10 @@ private:
     void PoderesDoAluno(float te, float deltaTime);
     void PoderesDoProfessor(float te, float deltaTime);
     void AtirarComPoderes(float te);
+    /// O conteudo adicional da prova final do semestre: ele compra mais um poder, um que nem estava nas capsulas.
+    void ComprarOConteudo(float te);
+    float mComprouEm = -1.0f;
+    std::string mConteudo;
     /// Um tiro a mais do aluno 'aluno', saindo de 'onde' no rumo 'rumo' (Player::DispararExtra): os
     /// poderes ja o viram, e ele nao abre outro leque.
     void TiroExtra(Player& aluno, Vector2 onde, Vector2 rumo);
@@ -499,6 +535,20 @@ private:
     void EstourarConfete(Vector2 onde, int quantos);
     /// O tiro do aluno que encosta numa letra apagada a acende: ela fica dourada e paga um pouco.
     void AcenderAsLetras();
+    /// Na prova final do semestre, a letra apagada cai em quem joga (Lancamento::EntreQuedasEm); e no fim a linha dos
+    /// bugs volta e se corrige (Lancamento::kSegundosDoBug).
+    void DerrubarAsLetras(float te);
+    void MostrarOBug(float te);
+    struct LetraQueCai {
+        BossProjectile* p = nullptr;
+        float em = 0.0f;   ///< quando ela se solta; antes, pisca
+        bool solta = false;
+    };
+    std::vector<LetraQueCai> mLetrasQueCaem;
+    float mProximaQueda = 0.0f;
+    float mBugDesde = -1.0f;
+    bool mBugCorrigido = false;
+    std::vector<BossProjectile*> mLinhaDoBug;
     struct LinhaDeCredito {
         std::vector<BossProjectile*> letras;
         std::vector<float> xs;   ///< o x de cada letra
@@ -519,8 +569,116 @@ private:
     float mProximoConfete = 0.0f;
     int mConfetesFeitos = 0;
 
+    // ---- A Fase Final da prova final do semestre: o motor do jogo (MotorDoJogo, FerreiraMotor.cpp) ----
+
+    /// Os corpos dele: a cabeca na engrenagem, o mouse e o direcional; e o cenario do editor.
+    void CriarOMotor();
+    /// O corpo do professor some, e o do motor aparece no lugar dele (ou o contrario).
+    void VestirOMotor(bool vestir);
+    void DesmontarOMotor();
+    /// Tira de campo tudo o que ele atirou, com uma faisca em cada um.
+    void LimparOCampo();
+    void AtualizarAQueda(float te, float deltaTime);
+    void AtualizarOMotor(float te, float deltaTime);
+    void AtualizarAEntrada(float te);
+    void AtualizarOPasso(float te, float entre, bool comPicos);
+    void AtualizarODesenho(float te, float duracao);
+    void AtualizarOLaco(float te);
+    /// O break: o motor para, racha, estoura, e o professor volta.
+    void AtualizarOBreak(float te, float deltaTime);
+
+    void AbrirSelecao(float te);
+    void PassarAsSelecoes(float te);
+    void PassarASequencia(float te);
+    /// Os blocos do passo que sobram quando o ato acaba seguem andando, sem grade.
+    void SoltarOsAndantes(float entre);
+    void AnelDeFotons(int quantos);
+    void TracarRaios(float te, int quantos);
+    void PassarOsRaios(float te);
+    /// A tela que nao foi desenhada: 'quanto' (0 a 1) do escuro, com a varredura e a luz de cada um.
+    void Escurecer(float quanto, float te);
+    void DesenharAIntegridade();
+    void MostrarOCodigo(bool mostrar);
+    /// O titulo grande, no meio do campo, por 'segundos'.
+    void Anunciar(const std::string& texto, float segundos);
+    void PosarOMotor(float te, float deltaTime);
+    /// Para onde o piloto da simulacao vai na Fase Final: fora da selecao, no ponto que serve a sequencia inteira, ou
+    /// para o lado do raio.
+    [[nodiscard]] std::optional<Vector2> LugarNoMotor(Vector2 aluno) const;
+
+    struct SelecaoViva {
+        MotorDoJogo::Caixa caixa;
+        float aperta = 0.0f;
+        bool soltou = false;
+    };
+    struct SequenciaViva {
+        MotorDoJogo::Sequencia s;
+        float comeco = 0.0f;
+        size_t apertadas = 0;
+    };
+    struct AndanteVivo {
+        BossProjectile* p = nullptr;
+        MotorDoJogo::Andante a;
+    };
+    struct RaiosVivos {
+        Vector2 de;
+        std::vector<float> graus;
+        float nasceu = 0.0f;
+        bool acenderam = false;
+    };
+    /// Os atores e o desenho duram a luta inteira; o resto e do ato em curso (DesmontarOMotor).
+    Actor* mCorpoDoMotor = nullptr;
+    Actor* mMouse = nullptr;
+    Actor* mDirecional = nullptr;
+    DrawMotorDoJogoComponent* mCenarioDoMotor = nullptr;
+    /// Por cima do escuro do terceiro ato: os raios, e a barra da integridade.
+    DrawLinhasComponent* mLinhasDoMotor = nullptr;
+    static constexpr int kOrdemDoCenario = 12;
+    static constexpr int kOrdemDoCodigo = 14;
+    static constexpr int kOrdemDoCorpoDoMotor = 88;
+    static constexpr int kOrdemDasMaos = 97;
+    std::vector<EtiquetaDeCodigo*> mTerminal;
+    std::vector<EtiquetaDeCodigo*> mCodigo;
+    std::vector<EtiquetaDeCodigo*> mTitulo;
+    float mTituloAte = -1.0f;
+    float mRaioDoProfessor = 0.0f;   ///< o do colisor dele, antes do motor
+    bool mVestido = false;
+    float mMontadoAgora = 0.0f;
+    struct EstadoDoMotor {
+        float levados = 0.0f;         ///< as perguntas que a integridade ja levou neste ato (no laco, nao contam)
+        float atacou = 0.0f;          ///< quanto a boca aberta ainda dura
+        float batida = 0.0f;
+        size_t evento = 0;
+        std::vector<float> selecoesPorVir;
+        std::vector<SelecaoViva> selecoes;
+        size_t selecoesFeitas = 0;
+        std::optional<SequenciaViva> sequencia;
+        std::vector<AndanteVivo> andantes;
+        float proximoPasso = -1.0f;
+        int passos = 0;
+        int comeco = 0;               ///< onde comeca a ultima fileira
+        int picos = 0;
+        bool travado = false;
+        float proximoRaio = 0.0f;
+        std::vector<RaiosVivos> raios;
+        int trecho = -1;              ///< a volta e o ato do laco, juntos
+        float escuro = 0.0f;
+        float racha = -1.0f;          ///< quando o break chegou
+        bool estourou = false;
+        bool pisouNoFim = false;
+        int comandoDoMouse = 0;       ///< 1 apertando
+        std::string teclaDoDirecional;
+        Vector2 ondeOMouse;
+        Vector2 ondeODirecional;
+    };
+    EstadoDoMotor mMotor;
+
     // ---- As cores ----
 
+    /// O motor: o ciano do cursor, o laranja do passo e a luz do raio.
+    static constexpr SDL_Color kCiano = {90, 235, 255, 230};
+    static constexpr SDL_Color kLaranja = {255, 160, 70, 220};
+    static constexpr SDL_Color kRaio = {255, 246, 200, 255};
     static constexpr SDL_Color kGuia = {235, 240, 255, 110};
     static constexpr SDL_Color kSeguro = {90, 255, 150, 22};
     static constexpr SDL_Color kVazio = {235, 240, 255, 70};

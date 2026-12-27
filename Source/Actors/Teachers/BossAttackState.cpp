@@ -28,9 +28,20 @@ void BossAttackState::HandleStateTransition(float stateTime)
     }
 
     // O segundo corpo nao transiciona, e nao decide a batalha.
-    const auto* corpo = dynamic_cast<Boss*>(mFSM->GetOwner());
+    auto* corpo = dynamic_cast<Boss*>(mFSM->GetOwner());
     if (corpo && corpo->EhClone()) {
         return;
+    }
+
+    // Na luta de mais de uma decisao (a prova final do semestre), quem nao chega a nota desta fase para nela.
+    if (const float minima = corpo ? corpo->NotaMinimaNoFimDe(mName) : 0.0f; minima > 0.0f) {
+        if (const auto battle = dynamic_cast<Battle*>(corpo->GetScene())) {
+            battle->FecharPendencias();
+            if (battle->NotaAtual() < minima) {
+                battle->EncerrarBatalha(false);
+                return;
+            }
+        }
     }
 
     // Adicionar aqui lógicas personalizadas de mudança de estado. A nota decide no fim da ultima

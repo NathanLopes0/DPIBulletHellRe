@@ -158,6 +158,24 @@ namespace HudHostil {
         return d;
     }
 
+    Degrau DegrauDaFinal() {
+        Degrau d = DegrauDo(Dificuldade::Nivel::Dificil);
+        d.passadasDePe = 7;
+        d.entreLeques = 0.6f;
+        d.tirosDoLeque = 9;
+        d.velocidade = 305.0f;
+        d.entreAneisDaCamera = 0.8f;
+        d.tirosDoAnelDaCamera = 23;
+        d.velocidadeDaCamera = 225.0f;
+        d.entreCaixas = 0.4f;
+        d.entreLequesDaCamera = 0.8f;
+        d.tirosDoLequeDaCamera = 9;
+        d.tremorDaCamera = 18.0f;
+        d.entreParedes = 1.65f;
+        d.velocidadeDaParede = 165.0f;
+        return d;
+    }
+
     Camera CameraEm(const float te) {
         if (te < kAvisoDaCamera) return Camera::Aviso;
         if (te < kMenusDaCamera[0]) return Camera::Livre;
@@ -707,6 +725,28 @@ namespace Gravidade {
         return d;
     }
 
+    Degrau DegrauDaFinal() {
+        Degrau d = DegrauDo(Dificuldade::Nivel::Dificil);
+        d.entrePilhasDe = 0.55f;
+        d.entrePilhasAte = 0.8f;
+        d.pilhaDe = 395.0f;
+        d.pilhaAte = 470.0f;
+        d.entreLancasDe = 0.38f;
+        d.entreLancasAte = 0.55f;
+        d.lanca = 700.0f;
+        d.entreQuedasDe = 0.32f;
+        d.entreQuedasAte = 0.5f;
+        d.queda = 480.0f;
+        d.fagulha = 410.0f;
+        d.esteira = 200.0f;
+        d.entreBuracosDe = 0.6f;
+        d.entreBuracosAte = 0.86f;
+        d.entreLeques = 0.95f;
+        d.tirosDoLeque = 9;
+        d.velocidade = 275.0f;
+        return d;
+    }
+
     std::vector<Pilha> Pulos(Variacao::Sorteio& s, const Degrau& g) {
         std::vector<Pilha> pilhas;
         float t = kComecaODesafio;
@@ -1081,6 +1121,77 @@ namespace RegrasTrocadas {
         d.velocidadeAzul = 250.0f;
         return d;
     }
+
+    // ---- Na prova final do semestre ----
+
+    Degrau DegrauDaFinal() {
+        Degrau d = DegrauDo(Dificuldade::Nivel::Dificil);
+        d.velocidade = 250.0f;
+        d.entreTiros = 0.68f;
+        d.tirosDoLeque = 9;
+        d.cobras = 3;
+        d.passoDaCobra = 0.1f;
+        d.comprimentoDaCobra = 11;
+        d.crescer = 1.4f;
+        d.maximoDaCobra = 19;
+        d.entreAneisDoMotor = 0.54f;
+        d.tirosDoAnelDoMotor = 27;
+        d.velocidadeDoMotor = 240.0f;
+        d.entreLequesDoMotor = 0.64f;
+        d.tirosDoLequeDoMotor = 11;
+        d.fpsMaximo = 300.0f;
+        d.entreEspirais = 0.078f;
+        d.giroDaEspiral = 13.0f;
+        d.velocidadeVermelha = 148.0f;
+        d.entreParedes = 1.62f;
+        d.velocidadeAzul = 268.0f;
+        return d;
+    }
+
+    Vector2 RumoDoRetorno(const Vector2 de, const Vector2 aluno) {
+        // Sempre para cima; so inclina, e nunca mais que kMiraDoRetorno.
+        const float graus = Math::ToDegrees(std::atan2(aluno.x - de.x, std::max(1.0f, de.y - aluno.y)));
+        const float a = Math::ToRadians(std::clamp(graus, -kMiraDoRetorno, kMiraDoRetorno));
+        return Vector2(Math::Sin(a), -Math::Cos(a));
+    }
+
+    namespace {
+        /// Os segundos desde o comeco do engasgo de agora; negativo antes do primeiro.
+        float NoCicloDoEngasgo(const float te) {
+            return te < kPrimeiroEngasgo ? -1.0f : std::fmod(te - kPrimeiroEngasgo, kEntreEngasgos);
+        }
+    }
+
+    Quadro QuadroEm(const float te) {
+        const float s = NoCicloDoEngasgo(te);
+        if (s < 0.0f || s >= kDuracaoDoEngasgo + kDuracaoDoSalto) return Quadro::Normal;
+        return s < kDuracaoDoEngasgo ? Quadro::Parado : Quadro::Salto;
+    }
+
+    float FatorDoEngasgo(const float te) {
+        switch (QuadroEm(te)) {
+            case Quadro::Parado: return 0.0f;
+            // O que andou devendo parado, mais o do proprio salto.
+            case Quadro::Salto:  return (kDuracaoDoEngasgo + kDuracaoDoSalto) / kDuracaoDoSalto;
+            case Quadro::Normal: break;
+        }
+        return 1.0f;
+    }
+
+    float DevendoNoEngasgo(const float te) {
+        const float inteiro = kDuracaoDoEngasgo + kDuracaoDoSalto;
+        switch (QuadroEm(te)) {
+            case Quadro::Parado: return inteiro;
+            case Quadro::Salto:
+                return inteiro * (inteiro - NoCicloDoEngasgo(te)) / kDuracaoDoSalto;
+            case Quadro::Normal: break;
+        }
+        return 0.0f;
+    }
+
+    float RapidezDoCorrompido(const float s) {
+        return kCorrompidoDe + (kCorrompidoAte - kCorrompidoDe) * std::clamp(s / kCorrompidoAcelera, 0.0f, 1.0f);
+    }
 }
 
 // ---- Prova 7: os poderes ----
@@ -1157,6 +1268,25 @@ namespace TresPoderes {
         d.tirosDoLeque = 9;
         return d;
     }
+
+    Degrau DegrauDaFinal() {
+        Degrau d = DegrauDo(Dificuldade::Nivel::Dificil);
+        d.entreAneis = 0.68f;
+        d.tirosDoAnel = 25;
+        d.velocidade = 245.0f;
+        d.entreLeques = 0.7f;
+        d.tirosDoLeque = 11;
+        return d;
+    }
+
+    Poder ConteudoAdicional(Variacao::Sorteio& s, const std::array<Poder, 3>& tres) {
+        std::vector<Poder> fora;
+        for (int k = 0; k < kPoderes; ++k) {
+            const auto p = static_cast<Poder>(k);
+            if (std::find(tres.begin(), tres.end(), p) == tres.end()) fora.push_back(p);
+        }
+        return fora[static_cast<std::size_t>(s.Inteiro(0, static_cast<int>(fora.size()) - 1))];
+    }
 }
 
 // ---- A prova final: os creditos ----
@@ -1228,5 +1358,21 @@ namespace Lancamento {
         Degrau d;
         if (n == Dificuldade::Nivel::Dificil) d.subida = 70.0f;
         return d;
+    }
+
+    Degrau DegrauDaFinal() {
+        Degrau d = DegrauDo(Dificuldade::Nivel::Dificil);
+        d.subida = 76.0f;
+        d.premio = 0.12f;
+        d.entreQuedas = 0.3f;
+        d.entreQuedasNoFim = 0.13f;
+        d.velocidadeDaQueda = 250.0f;
+        return d;
+    }
+
+    float EntreQuedasEm(const float te, const float duracao, const Degrau& g) {
+        const float fim = duracao - kSegundosDoBug;
+        const float u = fim > kComecamACair ? std::clamp((te - kComecamACair) / (fim - kComecamACair), 0.0f, 1.0f) : 1.0f;
+        return g.entreQuedas + (g.entreQuedasNoFim - g.entreQuedas) * u;
     }
 }

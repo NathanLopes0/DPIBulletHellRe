@@ -1,0 +1,459 @@
+{
+ "frames": [
+  {
+   "filename": "DPIBHFerreiraMotor 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 1.png",
+   "frame": {
+    "x": 288,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 2.png",
+   "frame": {
+    "x": 576,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 3.png",
+   "frame": {
+    "x": 864,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 4.png",
+   "frame": {
+    "x": 1152,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 5.png",
+   "frame": {
+    "x": 1440,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 6.png",
+   "frame": {
+    "x": 0,
+    "y": 256,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 7.png",
+   "frame": {
+    "x": 288,
+    "y": 256,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 8.png",
+   "frame": {
+    "x": 576,
+    "y": 256,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 9.png",
+   "frame": {
+    "x": 864,
+    "y": 256,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 10.png",
+   "frame": {
+    "x": 1152,
+    "y": 256,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 11.png",
+   "frame": {
+    "x": 1440,
+    "y": 256,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 12.png",
+   "frame": {
+    "x": 0,
+    "y": 512,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 13.png",
+   "frame": {
+    "x": 288,
+    "y": 512,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 14.png",
+   "frame": {
+    "x": 576,
+    "y": 512,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 15.png",
+   "frame": {
+    "x": 864,
+    "y": 512,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 16.png",
+   "frame": {
+    "x": 1152,
+    "y": 512,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 17.png",
+   "frame": {
+    "x": 1440,
+    "y": 512,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotor 18.png",
+   "frame": {
+    "x": 0,
+    "y": 768,
+    "w": 288,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 256
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "desenhar_motor.py",
+  "version": "1.0",
+  "image": "DPIBHFerreiraMotor.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1728,
+   "h": 1024
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "Parado",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "Atacando",
+    "from": 6,
+    "to": 8,
+    "direction": "forward"
+   },
+   {
+    "name": "Malha",
+    "from": 9,
+    "to": 14,
+    "direction": "forward"
+   },
+   {
+    "name": "Rachando",
+    "from": 15,
+    "to": 18,
+    "direction": "forward"
+   }
+  ]
+ }
+}

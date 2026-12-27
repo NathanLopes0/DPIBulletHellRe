@@ -267,7 +267,7 @@ void Colisoes::Contato() {
 
         for (Boss* corpo : mCorpos) {
             const auto* colisorDoCorpo = corpo ? corpo->GetComponent<CircleColliderComponent>() : nullptr;
-            if (!colisorDoCorpo) continue;
+            if (!colisorDoCorpo || !corpo->Esbarra()) continue;
 
             if (colisor->Intersect(*colisorDoCorpo) && !jogador->EstaInvencivel() &&
                 !jogador->JaFoiAcertadoPor(corpo, 0.0f)) {

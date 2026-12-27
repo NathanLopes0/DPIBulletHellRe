@@ -103,6 +103,8 @@ namespace {
                                                 // e os creditos.
                                                 "tiro", "espinho", "lanca", "bloco", "fagulha", "retorno",
                                                 "disquete", "vermelho", "azul", "cobra", "drone",
+                                                // E o motor do jogo, na prova final do semestre.
+                                                "alca", "quadro", "foton", "lixo",
                                                 // O professor generico do tutorial: o tiro mirado e a
                                                 // chuva cheia (a chuva e o anel ja existiam); e, no da
                                                 // dupla, a garoa e a chuva vermelha do fio.
@@ -118,9 +120,11 @@ namespace {
                                                 "gosma", "item", "furia", "anel_furia",
                                                 "fenix", "cinzas", "pena", "socket", "renascer"};
     /// Os nomes que a maquina de estados procura por texto. Nao sao livres. Os professores tem tres
-    /// fases e a prova final; o Lucas Ferreira, sete (Boss::UltimaFaseRegular).
+    /// fases e a prova final; o Lucas Ferreira, sete (Boss::UltimaFaseRegular), e doze na prova final do
+    /// semestre.
     const std::vector<std::string> kNomesDeFase = {
-        "StateOne", "StateTwo", "StateThree", "StateFour", "StateFive", "StateSix", "StateSeven", "StateFinal"
+        "StateOne", "StateTwo", "StateThree", "StateFour", "StateFive", "StateSix", "StateSeven",
+        "StateEight", "StateNine", "StateTen", "StateEleven", "StateTwelve", "StateFinal"
     };
 
     /// Le um numero opcional. Ausente devolve nullopt, e nao um padrao inventado: e o que garante
@@ -836,7 +840,7 @@ namespace {
         }
         if (!NomeDeFaseExiste(nomeFase)) {
             problemas.emplace_back(onde + "nome de fase invalido. Use StateOne, "
-                                          "StateTwo, StateThree (ate StateSeven) ou StateFinal");
+                                          "StateTwo, StateThree (ate StateTwelve) ou StateFinal");
             return std::nullopt;
         }
 
