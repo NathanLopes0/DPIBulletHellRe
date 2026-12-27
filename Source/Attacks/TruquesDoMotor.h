@@ -145,7 +145,7 @@ namespace TruquesDoMotor {
     /// A tela inteira ('largura' x 'altura') nas maos dele, 'u' (0 a 1) do caminho, girada de 'gira' graus.
     TelaInclinada::Pose PoseNasMaos(float u, float gira, float largura, float altura);
     /// O que cai la dentro: nasce na beirada de cima de quem segura, e a gravidade a puxa para a de baixo.
-    constexpr float kEntreGotas = 0.12f;
+    constexpr float kEntreGotas = 0.085f;
     constexpr float kGravidade = 620.0f;
     constexpr float kMaximaDaGota = 245.0f;
     constexpr float kEscorrega = 105.0f;     ///< quem joga tambem escorrega: px/s, com a tela de lado

@@ -130,7 +130,8 @@ float Ferreira::FolgaDoRelogio() const {
 }
 
 bool Ferreira::Esbarra() const {
-    return !mSuprema || (mFase != MotorDoJogo::kFaseDaQueda && mMotor.racha < 0.0f);
+    // Com a tela tombada, ou nas maos dele, ele esta fora dela: no campo nao ha em quem esbarrar.
+    return !mSuprema || (mFase != MotorDoJogo::kFaseDaQueda && mMotor.racha < 0.0f && mTruques.tombada <= 0.0f && mTruques.pega <= 0.0f);
 }
 
 void Ferreira::DesmontarOMotor() {
@@ -375,7 +376,7 @@ void Ferreira::AtualizarOMotor(const float te, const float deltaTime) {
         mAlvo = Vector2(c.x + c.w / 2.0f + largo * Math::Sin(te * 0.55f), c.y + kAlturaDoMotor + (kForaDaTela - kAlturaDoMotor) * mTruques.pega);
         AtualizarOsTruques(te, deltaTime);
         switch (ato) {
-            case Ato::Entrada:     AtualizarAEntrada(te); break;
+            case Ato::Entrada:     AtualizarAEntrada(te, deltaTime); break;
             case Ato::Atualizacao: AtualizarOPasso(te, EntrePassos(te, DuracaoDa(mFase)), true); break;
             case Ato::Desenho:     AtualizarODesenho(te, DuracaoDa(mFase), deltaTime); break;
             case Ato::Laco:        AtualizarOLaco(te, deltaTime); break;
@@ -521,7 +522,7 @@ void Ferreira::PassarASequencia(const float te) {
     if (ha > QuandoAperta(quantas - 1, quantas) + 1.9f) m.sequencia.reset();
 }
 
-void Ferreira::AtualizarAEntrada(const float te) {
+void Ferreira::AtualizarAEntrada(const float te, const float deltaTime) {
     using namespace MotorDoJogo;
     EstadoDoMotor& m = mMotor;
     while (m.evento < kEventos.size() && te >= kEventos[m.evento].quando) {
@@ -541,7 +542,7 @@ void Ferreira::AtualizarAEntrada(const float te) {
         ColarUmaCopia(te, k.atraso, TruquesDoMotor::kApagaAsCopias);
     }
     if (te >= TruquesDoMotor::kMontaAFila) {
-        AtualizarAFila(te);
+        AtualizarAFila(te, deltaTime);
         return;
     }
     // Fora da sequencia, em que se le o direcional, ele cospe o lixo da memoria em quem joga.
@@ -834,7 +835,7 @@ void Ferreira::AtualizarOLaco(const float te, const float deltaTime) {
     EstadoDoMotor& m = mMotor;
     if (te >= kFimDoLaco && te < kDuracaoDoLaco - kRacha - 0.6f && Nota() >= Nota::kNotaAprovacao) {
         // A variavel do laco fica ao alcance das perguntas; quando ela e false, vem o break.
-        if (AtualizarOJogando(te)) m.racha = te;
+        if (AtualizarOJogando(te, deltaTime)) m.racha = te;
         return;
     }
     if (mTruques.jogando) {

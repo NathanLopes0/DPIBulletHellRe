@@ -135,7 +135,7 @@ void Ferreira::AtualizarOsTruques(const float te, const float deltaTime) {
 
 // ---- processarEntrada(): copiar e colar ----
 
-Actor* Ferreira::CorpoDaCopia(const size_t k, const size_t aluno) {
+Actor* Ferreira::CorpoDaCopia(const size_t k) {
     while (mCorposDasCopias.size() <= k) {
         // Na dupla, metade delas de cada um.
         const size_t quem = Jogadores().size() > 1 ? mCorposDasCopias.size() % 2 : 0;
@@ -150,7 +150,6 @@ Actor* Ferreira::CorpoDaCopia(const size_t k, const size_t aluno) {
         mCorposDasCopias.push_back(ator.get());
         mScene->AddActor(std::move(ator));
     }
-    (void)aluno;
     return mCorposDasCopias[k];
 }
 
@@ -165,7 +164,7 @@ void Ferreira::AtualizarAsCopias(const float te) {
     Battle* b = Batalha();
     for (size_t k = 0; k < mTruques.copias.size(); ++k) {
         CopiaViva& c = mTruques.copias[k];
-        Actor* corpo = CorpoDaCopia(k, c.aluno);
+        Actor* corpo = CorpoDaCopia(k);
         DrawAnimatedComponent* d = DesenhoDe(corpo);
         if (te >= c.ate) {
             if (d && d->IsVisible() && b) b->Faiscar(corpo->GetPosition(), Hud::Faisca::Dissolvido);
@@ -218,7 +217,7 @@ void Ferreira::MarcarACopia(const float te) {
     if (mTruques.coladas > 0) EscreverOTruque("Ctrl+V", o + Vector2(0.0f, -76.0f - (Aceso(te, 0.08f) ? 4.0f : 0.0f)), kMagenta);
 }
 
-void Ferreira::AtualizarAFila(const float te) {
+void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
     using namespace TruquesDoMotor;
     Battle* b = Batalha();
     const JogosDigitais::Campo campo = CampoPuro();
@@ -238,11 +237,11 @@ void Ferreira::AtualizarAFila(const float te) {
     } else {
         Esconder(mEtiquetasDosTruques);
     }
-    if (montando && static_cast<int>((ha - 0.016f) / kEntreColas) + 1 != prontas) TocarSom("gamer_tecla.wav");
+    if (montando && static_cast<int>((ha - deltaTime) / kEntreColas) + 1 != prontas) TocarSom("gamer_tecla.wav");
     const float vida = static_cast<float>(kVidaNaFila) * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
     for (int k = 0; k < kNaFila; ++k) {
         const auto i = static_cast<size_t>(k);
-        Actor* corpo = CorpoDaCopia(i, i);
+        Actor* corpo = CorpoDaCopia(i);
         DrawAnimatedComponent* d = DesenhoDe(corpo);
         if (f.vidas[i] <= 0 || k >= prontas) {
             Mostrar(corpo, false);
@@ -251,7 +250,7 @@ void Ferreira::AtualizarAFila(const float te) {
         }
         const Vector2 onde = OndeNaFila(f, k);
         corpo->SetPosition(onde);
-        mTruques.apanhou[i] = std::max(0.0f, mTruques.apanhou[i] - 0.016f);
+        mTruques.apanhou[i] = std::max(0.0f, mTruques.apanhou[i] - deltaTime);
         if (d) {
             d->SetIsVisible(true);
             d->DefinirFantasma(0.9f, mTruques.apanhou[i] > 0.0f ? SDL_Color{255, 255, 255, 255} : kMagenta);
@@ -559,7 +558,7 @@ void Ferreira::AtualizarATela(const float deltaTime) {
 
 // ---- while (jogando): a variavel do laco ----
 
-bool Ferreira::AtualizarOJogando(const float te) {
+bool Ferreira::AtualizarOJogando(const float te, const float deltaTime) {
     using namespace TruquesDoMotor;
     EstadoDosTruques& t = mTruques;
     const SDL_FRect c = Campo();
@@ -590,7 +589,7 @@ bool Ferreira::AtualizarOJogando(const float te) {
     const std::string antes = ValorDoJogando(t.levou / total);
     t.levou += static_cast<float>(levou);
     if (levou > 0) t.tremeu = 0.1f;
-    t.tremeu = std::max(0.0f, t.tremeu - 0.016f);
+    t.tremeu = std::max(0.0f, t.tremeu - deltaTime);
     const std::string agora = ValorDoJogando(t.levou / total);
     if (agora != antes) {
         TocarSom("gamer_quebra1.wav");

@@ -615,7 +615,7 @@ private:
     void LimparOCampo();
     void AtualizarAQueda(float te, float deltaTime);
     void AtualizarOMotor(float te, float deltaTime);
-    void AtualizarAEntrada(float te);
+    void AtualizarAEntrada(float te, float deltaTime);
     void AtualizarOPasso(float te, float entre, bool comPicos);
     void AtualizarODesenho(float te, float duracao, float deltaTime);
     void AtualizarOLaco(float te, float deltaTime);
@@ -723,9 +723,9 @@ private:
     void ColarUmaCopia(float quando, float atraso, float ate);
     void AtualizarAsCopias(float te);
     void MarcarACopia(float te);
-    void AtualizarAFila(float te);
-    /// O corpo de quem joga, para uma copia: um ator que se reusa.
-    Actor* CorpoDaCopia(size_t k, size_t aluno);
+    void AtualizarAFila(float te, float deltaTime);
+    /// O corpo da copia 'k', com a cara de quem joga; na dupla, um de cada, alternados. Um ator que se reusa.
+    Actor* CorpoDaCopia(size_t k);
 
     /// new Thiago(): o professor da prova 'k' da lista de QuemVolta entra, arrastado pelo mouse.
     void ChamarOProfessor(size_t k, float te);
@@ -742,7 +742,7 @@ private:
     /// A tela vai para onde 'mTruques' a quer, e o gigante com ela.
     void AtualizarATela(float deltaTime);
     /// bool jogando = true: enquanto nao se le "false", o laco segue. Devolve se acabou.
-    bool AtualizarOJogando(float te);
+    bool AtualizarOJogando(float te, float deltaTime);
     /// O atalho do teclado, ou o que o dt virou.
     void EscreverOTruque(const std::string& texto, Vector2 onde, SDL_Color moldura);
     /// Gasta as perguntas que chegam ao circulo, e devolve quantas foram.

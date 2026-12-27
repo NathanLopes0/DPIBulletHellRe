@@ -1090,10 +1090,23 @@ graus mais altos (`JogosDigitais::DegrauDaFinal`) e uma peça a mais em cada uma
 | 1. A barra da nota | cada vez que a barra vira, a ponta dela cospe um leque mirado; e a onda do Ponto Extra não destrói mais a nota |
 | 2. A câmera | as tarjas do cinema escondem o alto e o pé do campo |
 | 3. A física | nada novo, só mais cheia e mais rápida: ela já é a mais longa |
-| 4. O fogo amigo | três cobras, e a Dúvida que volta mira em quem a mandou |
+| 4. O fogo amigo | ele vale para todo mundo: são três cobras, e a que bate a cabeça noutra explode em maçãs. Quem joga também come, e ganha um rabo; a cobra que bate nele explode do mesmo jeito (abaixo) |
 | 5. O FPS | o jogo engasga: o vermelho para, e depois anda de uma vez tudo o que devia (o traço mostra até onde) |
 | 6. O save | um segundo disquete, corrompido, que só persegue |
 | 7. Os poderes | o professor compra um "conteúdo adicional": um poder que nem estava nas cápsulas |
+
+**A prova da cobra** (`CobrasDaFinal.h`, puro, e `FerreiraCobras.cpp`) é a de sempre — o campo dá a volta, a Dúvida que
+errou volta por baixo, as cobras perseguem quem joga — com o que falta num jogo da cobrinha:
+
+- **As maçãs** (douradas: o vermelho, ali, é o tiro que volta) nascem ao alcance de quem joga, até duas por vez, e valem
+  0,35 cada. As cobras também as querem: largam quem joga pela que está a menos da metade do caminho, e crescem.
+- **O rabo**: cada maçã dá três pedaços, até quinze, que seguem o caminho de quem joga e não machucam ninguém. É a isca:
+  corta-se a frente de uma cobra, ela bate, explode em maçãs e vale 1,2. O rabo perde dali para trás.
+- **As cobras** desviam do que veem na hora de virar, mas não na reta obrigatória de três células: é aí que se fecha a
+  frente delas. Voltam em 2,5 s, maiores e mais rápidas, até três vezes.
+
+Na primeira versão (26/12/2026) esta prova só tinha uma cobra a mais e a Dúvida que voltava mirando: era a mesma prova,
+mais apertada. Quem jogou achou sem graça, e ela mudou em 27/12/2026 (#159).
 
 Depois da sétima, com 40, vêm **os créditos**, que na INF 216 são o prêmio e aqui são uma prova: a letra que ninguém
 acende pisca e cai em quem joga. Com 60 no fim deles, a linha "BUGS CONHECIDOS · NENHUM" se corrige sozinha para "· 1".
@@ -1102,15 +1115,20 @@ acende pisca e cai em quem joga. Com 60 no fim deles, a linha "BUGS CONHECIDOS �
 depurador, e o bug é o professor. O campo vira o editor do motor, ele vira o próprio motor, e a luta segue pelo laço que
 todo jogo tem, com a linha da vez acesa no fundo:
 
-| Ato | O que faz |
-|---|---|
-| `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor |
-| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas |
-| `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender |
-| `while (jogando)` | os três, três voltas, cada uma mais curta. Com 60, o `break`: o motor racha, estoura, e o professor volta |
+| Ato | O que faz | O truque: ele mexe no próprio jogo |
+|---|---|---|
+| `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor | ele seleciona quem joga, **Ctrl+C**, e **Ctrl+V** três vezes: as cópias refazem o caminho de quem joga, 0,85, 1,45 e 2,05 s atrás, e encostar nelas machuca. No fim, doze **Ctrl+V** seguidos: as cópias em fila marcham, descem na borda e atiram |
+| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | em cada pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`): os das provas de menor nota, o mais difícil por último. Eles andam e atacam na grade como peças de xadrez (torre, bispo, cavalo), e levam perguntas até cair. No segundo pico o `dt` é negativo: **tudo volta** |
+| `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender | `camera.projecao = PERSPECTIVA`: **a tela tomba**, o motor aparece enorme no horizonte, e vêm de lá paredes de cubos. Depois `this->segurar(tela)`: **ele pega o jogo inteiro nas mãos**, HUD e tudo, e o inclina; o que está dentro cai para o lado de baixo, e quem joga escorrega. No fim, a volta inteira |
+| `while (jogando)` | os três, três voltas, cada uma mais curta | os truques em cada volta. Depois, com 60, `bool jogando = true;` fica no meio da tela, e cada pergunta estraga uma letra: quando se lê `false`, o `break` — o motor racha, estoura, e o professor volta |
 
+- **Os truques** têm as contas em `TruquesDoMotor.h` (puro), a trilha das cópias em `Trilha.h`, e a tela que se inclina em
+  `TelaInclinada.h`; quem os põe em campo é o `FerreiraTruques.cpp`, e quem desenha a tela tombada é o
+  `DrawTelaInclinadaComponent`, que captura a cena numa textura entre duas ordens de desenho. **A luta não sabe que a tela
+  tombou**: as posições, as colisões e a mira são as de sempre, e só onde cada ponto aparece muda.
 - **A integridade**, a barra do alto: quem a zera passa para o ato seguinte antes do tempo, e ganha 3 pontos. Nenhum ato
-  acaba antes de 60% dele. No laço ela só conta quanto falta para o `break`.
+  acaba antes de 90% dele, para todo mundo ver o truque dele. As cópias em fila e os professores também a gastam. No laço ela
+  só conta quanto falta para o `break`; e quem não quebra o `jogando` até os 25,6 s vê o laço acabar do mesmo jeito.
 - **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) é o remix da música da INF 216: as melodias dela, na
   ordem das provas, com outra batida e outros sons (`Ferramentas/musicas/remix.py`). Tem uma parte para cada fase, e dentro
   de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade, engasga com o
@@ -1118,11 +1136,21 @@ todo jogo tem, com a linha da vez acesa no fundo:
   dela, em ré maior, quando o motor racha. Quem muda um desses tempos muda o trecho dele e gera a música de novo.
 - **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
 
-**O que foi medido** (27/12/2026, piloto `segue`, `--imortal`, com todas as melhorias e o caderno do piloto que monta
-*build*): na Fase Final sozinha, começando com 40 de nota, ele leva de 16 a 29 acertos e reprova nas quatro sementes, com
-o laço tirando mais que os outros três atos juntos. Cada acerto que tira nota tira 8,7. O piloto não é medida do que uma pessoa
-consegue, e **ninguém passou nela ainda**: os primeiros botões são o `aperto` no `semestre.json`, os degraus de `DegrauDaFinal` e as
-constantes do `MotorDoJogo.h`.
+**O que foi medido** (27/12/2026, piloto `esquiva`, `--imortal`, todas as melhorias, o caderno do piloto que monta *build*,
+sementes 7, 11 e 23, cada fase sozinha, começando com 40 de nota). Acertos sofridos, antes e depois dos truques e da prova da
+cobra refeita:
+
+| Fase | Antes | Agora |
+|---|---|---|
+| A prova da cobra (`StateFour`) | 30, 34 e 33 | 9, 16 e 7 |
+| Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 |
+| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 9, 8 e 16 |
+| Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 |
+| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 2, 6 e 4 |
+
+O piloto não é medida do que uma pessoa consegue: ele enxerga no escuro, e a tela inclinada não o confunde (para ele o campo
+segue reto). Os primeiros botões são o `aperto` no `semestre.json`, os degraus de `DegrauDaFinal` e as constantes do
+`MotorDoJogo.h` e do `TruquesDoMotor.h`.
 
 **Para jogá-la direto**: `--semestre --etapa 9 --melhorias todas --aprendizados montador`; com `--estado StateTen`, da
 Fase Final em diante (`build-e-testes.md`). Ela não tem linha de base ainda.
