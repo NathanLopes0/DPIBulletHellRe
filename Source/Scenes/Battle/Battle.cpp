@@ -591,7 +591,7 @@ void Battle::OnUpdate(float deltaTime) {
     if (mCapturando > 0.0f) mCapturando = std::max(0.0f, mCapturando - deltaTime);
 
     if (mRelogio && mChefe && mHUD) mRelogio->Seguir(*mChefe, mHUD->Restante());
-    mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f, Nota::PerdeuACheia(mConta.AcertosSofridos()));
+    mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f, Nota::PerdeuACheia(mConta.AcertosQueContam()));
 
     AtualizarIntercambio(deltaTime);
     AtualizarPlacar();
@@ -780,9 +780,10 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     for (AprendizadosEmCampo* aprendizados : mAprendizados) {
         if (aprendizados && aprendizados->DesfazerOAcerto(aluno)) return;
     }
-    // O atestado das horas complementares: o acerto conta, e a nota fica.
+    // O atestado das horas complementares: a nota fica, e o 100 continua possivel (Nota::Conta::Perdoar).
     const bool perdoado = mMelhorias && mMelhorias->Perdoar(PosicaoDoAluno(&aluno), aluno.GetPosition());
-    const float perda = mConta.Descer(perdoado ? 0.0f : multiplicador);
+    if (perdoado) mConta.Perdoar();
+    const float perda = perdoado ? 0.0f : mConta.Descer(multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     // O perdoado ja tem o som dele (MelhoriasEmCampo).
     if (!perdoado) TocarODano();
@@ -1480,7 +1481,7 @@ void Battle::DestruirANota(std::string frase) {
     mNotaDestruida = true;
     mConta.Definir(0.0f);
     // A faixa para de andar com a luta: o zero tem de estar nela antes.
-    if (mFaixa) mFaixa->Atualizar(0.0f, false, Nota::PerdeuACheia(mConta.AcertosSofridos()));
+    if (mFaixa) mFaixa->Atualizar(0.0f, false, Nota::PerdeuACheia(mConta.AcertosQueContam()));
     EncerrarBatalha(false);
 }
 

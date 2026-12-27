@@ -9,7 +9,7 @@
     "proximo": "StateTwo",
     "anuncio": "Programação linear: a região viável",
     "etapas": [
-      { "nome": "Simplex", "duracao": 11.0, "anuncio": "Simplex: a seta diz qual vértice é o ótimo" },
+      { "nome": "Simplex", "duracao": 11.0, "anuncio": "Simplex: o vértice ótimo" },
       { "nome": "Sensibilidade", "duracao": 9.0, "anuncio": "Sensibilidade: uma restrição aperta" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },
@@ -34,7 +34,7 @@
     "proximo": "StateThree",
     "anuncio": "Redes: fluxo máximo, corte mínimo",
     "etapas": [
-      { "nome": "Fluxo", "duracao": 20.0, "anuncio": "Fluxo máximo: atire nos arcos finos" }
+      { "nome": "Fluxo", "duracao": 20.0, "anuncio": "Fluxo máximo" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 220 },
     "ataques": [
@@ -56,7 +56,7 @@
     "proximo": "",
     "anuncio": "Programação inteira: branch and bound",
     "etapas": [
-      { "nome": "Ramos", "duracao": 20.0, "anuncio": "Branch and bound: fique no ramo de melhor z" }
+      { "nome": "Ramos", "duracao": 20.0, "anuncio": "Branch and bound" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },
     "ataques": [
@@ -82,7 +82,7 @@
     "proximo": "StateOne",
     "anuncio": "Programação não linear: mínimos locais",
     "etapas": [
-      { "nome": "Descida", "duracao": 20.0, "anuncio": "Não linear: o mínimo global é o mais fundo" }
+      { "nome": "Descida", "duracao": 20.0, "anuncio": "Não linear: o mínimo global" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 200 },
     "ataques": [

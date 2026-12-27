@@ -992,8 +992,10 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   no semestre, "que ele já tinha cursado"; o segundo poder, de outra. Assim nenhuma prova
   perde carta.
 - **O Atestado e a Bolsa** ficam atrás de `MelhoriasEmCampo`, que só existe no semestre e com
-  quem tem uma das duas (P1). O acerto perdoado conta como sofrido, e mostra um carimbo
-  ("atestado 1/3") no lugar do que a nota perdeu.
+  quem tem uma das duas (P1). O acerto perdoado não tira nota nem conta para perder o
+  100 (`Nota::Conta::Perdoar`), e mostra um carimbo ("atestado 1/3") no lugar do que a nota
+  perdeu. No resto ele é um acerto sofrido: aparece no resultado, tira o bônus de fase limpa
+  daquela fase e a menção Intocável.
 - **Onde se gastam**: um botão embaixo da faixa do Modo Semestre, na tela da dificuldade,
   mostra as horas do aluno e acende em dourado quando alguma melhoria já cabe nelas. Ele
   abre a `TelaDasMelhorias` (em dupla, uma `ListaDeMelhorias` para cada um, com o próprio
@@ -2367,7 +2369,7 @@ disparo para o outro sai da semente, como em toda fase.
 | INF 250 (Ricardo) | *Deslocamento: x << 2, x >> 2* | a cada pulso do clock cai uma palavra de 16 bits com duas brechas de dois zeros. Na seguinte, uma andou duas casas para a direita e a outra, duas para a esquerda: elas saem das bordas, viram uma só no meio e voltam. O aluno escolhe uma e anda com ela, e os LEDs mirados o tiram do lugar |
 | INF 425 (Daniel) | *Validação cruzada: k = 5* | o campo são cinco dobras. Em quatro chovem dados dos três tipos: o aluno passa pelos do seu e absorve os do que ele vence. Na quinta o professor aplica a prova, uma parede que vale contra todos. São cinco rodadas, e cada dobra é a prova uma vez só |
 | INF 425 (Daniel) | *Floresta aleatória: as árvores votam* | cinco árvores em volta do professor votam cada uma num tipo, e atiram o tipo do voto no aluno. Fechada a urna, elas caem, e vêm os anéis do tipo da maioria. São três votações, e cada tipo ganha uma |
-| INF 221 (Maria Lúcia) | *Dívida técnica: pague antes dos juros* | junto com os requisitos novos, ela deixa blocos de dívida parados no campo, que dois tiros derrubam; o que ninguém paga vira bug e vem no aluno. A cada etapa a dívida é maior, e os juros chegam antes |
+| INF 221 (Maria Lúcia) | *Dívida técnica: os juros* | junto com os requisitos novos, ela deixa blocos de dívida parados no campo, que dois tiros derrubam; o que ninguém paga vira bug e vem no aluno. A cada etapa a dívida é maior, e os juros chegam antes |
 | INF 221 (Maria Lúcia) | *Código espaguete* | as setas são o fluxo do programa. No primeiro commit elas descem em linhas retas; três anos depois os caminhos ondulam e se cruzam, e o aluno vive nas bolhas entre um nó e o seguinte, que andam com a professora |
 | INF 451 (Goulart) | *Interrupções: o programa para e volta* | o programa sai em duas varreduras de instruções e congela no ar quando a interrupção que esperava na borda é atendida: os traps cruzam o campo de lado a lado, e ele volta de onde parou. O relógio, o teclado e o disco pedem cada vez mais faixas |
 | INF 451 (Goulart) | *Kernel panic: o dump da memória* | o oops, com os traps mirados; depois a memória inteira cai em fileiras de molduras, e só se passa pelas livres; no fim, a contagem para reiniciar, com os nove processos, os anéis e os traps juntos |

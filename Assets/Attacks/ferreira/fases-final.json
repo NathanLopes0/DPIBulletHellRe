@@ -14,11 +14,11 @@
   "StateOne": {
     "duracao": 26.5,
     "proximo": "StateTwo",
-    "anuncio": "A interface ataca: nada na tela esta a salvo",
+    "anuncio": "Interface do jogo: a HUD",
     "etapas": [
       { "nome": "Abertura",  "duracao": 4.5,  "anuncio": "hud.nota: este número é meu" },
-      { "nome": "BarraSobe", "duracao": 11.0, "anuncio": "hud.nota.soltar(): passe pelo pedaço VAZIO" },
-      { "nome": "BarraJoga", "duracao": 11.0, "anuncio": "hud.nota.girar(): agora ela vem de lado" }
+      { "nome": "BarraSobe", "duracao": 11.0, "anuncio": "hud.nota.soltar()" },
+      { "nome": "BarraJoga", "duracao": 11.0, "anuncio": "hud.nota.girar()" }
     ],
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
@@ -50,9 +50,9 @@
   "StateThree": {
     "duracao": 40,
     "proximo": "StateFour",
-    "anuncio": "A fisica muda: o jogo virou plataforma",
+    "anuncio": "Física do jogo: a gravidade",
     "etapas": [
-      { "nome": "Lado1", "duracao": 10.0, "anuncio": "fisica.gravidade = (0, 1): PULE as caixas" },
+      { "nome": "Lado1", "duracao": 10.0, "anuncio": "fisica.gravidade = (0, 1)" },
       { "nome": "Lado2", "duracao": 10.0, "anuncio": "fisica.gravidade virou" },
       { "nome": "Lado3", "duracao": 10.0, "anuncio": "fisica.gravidade virou de novo" },
       { "nome": "Lado4", "duracao": 10.0, "anuncio": "fisica.gravidade: o último lado" }
@@ -80,7 +80,7 @@
   "StateFour": {
     "duracao": 22,
     "proximo": "StateFive",
-    "anuncio": "fogoAmigo = true: o campo dá a volta",
+    "anuncio": "fogoAmigo = true",
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
@@ -98,7 +98,7 @@
   "StateFive": {
     "duracao": 18,
     "proximo": "StateSix",
-    "anuncio": "fps.limite = off: o vermelho não usa deltaTime",
+    "anuncio": "fps.limite = off",
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "som": false, "gatilho": "vermelho", "estrategia": "WaveAttack", "projetil": "Tiro",
@@ -113,7 +113,7 @@
   "StateSix": {
     "duracao": 16,
     "proximo": "StateSeven",
-    "anuncio": "quicksave(): o save foge ou te persegue",
+    "anuncio": "quicksave()",
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
@@ -130,7 +130,7 @@
   "StateSeven": {
     "duracao": 26,
     "proximo": "StateEight",
-    "anuncio": "poderes.sortear(3): o que você não pegar é meu",
+    "anuncio": "poderes.sortear(3)",
     "movimento": { "tipo": "Conduzido", "a": 230 },
     "ataques": [
       { "som": false, "gatilho": "capsula", "estrategia": "WaveAttack", "projetil": "Poder",
@@ -150,7 +150,7 @@
   "StateEight": {
     "duracao": 24,
     "proximo": "StateNine",
-    "anuncio": "acenda as letras antes que caiam",
+    "anuncio": "creditos.rolar()",
     "movimento": { "tipo": "Conduzido", "a": 260 },
     "ataques": [
       { "som": false, "gatilho": "letra", "estrategia": "WaveAttack", "projetil": "Letra",
@@ -178,7 +178,7 @@
   "StateTen": {
     "duracao": 27,
     "proximo": "StateEleven",
-    "anuncio": "saia da seleção e leia as setas",
+    "anuncio": "processarEntrada()",
     "movimento": { "tipo": "Conduzido", "a": 260 },
     "ataques": [
       { "som": false, "gatilho": "pixel", "estrategia": "WaveAttack", "projetil": "Motor",
@@ -196,7 +196,7 @@
   "StateEleven": {
     "duracao": 27,
     "proximo": "StateTwelve",
-    "anuncio": "tudo pula junto, para o contorno",
+    "anuncio": "atualizar(dt)",
     "movimento": { "tipo": "Conduzido", "a": 260 },
     "ataques": [
       { "som": false, "gatilho": "quadro", "estrategia": "WaveAttack", "projetil": "Quadro",
@@ -210,7 +210,7 @@
   "StateTwelve": {
     "duracao": 27,
     "proximo": "StateFinal",
-    "anuncio": "a tela não foi desenhada",
+    "anuncio": "desenhar()",
     "movimento": { "tipo": "Conduzido", "a": 260 },
     "ataques": [
       { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
@@ -224,7 +224,7 @@
   "StateFinal": {
     "duracao": 28,
     "proximo": "StateOne",
-    "anuncio": "chegue a 60 para dar o break",
+    "anuncio": "while (jogando)",
     "movimento": { "tipo": "Conduzido", "a": 260 },
     "ataques": [
       { "som": false, "gatilho": "alca", "estrategia": "WaveAttack", "projetil": "Motor",
