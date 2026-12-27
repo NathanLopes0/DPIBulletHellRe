@@ -331,14 +331,13 @@ chefe (`FerreiraPoderes.cpp`) e só valem na prova 7 dele.
   e a linha de baixo diz os dois: "Você aprendeu *pipeline* e fechou o combo:
   linkagem."
 - **Desde a classe Ponto Extra** (4.8): a carta que o libera leva a etiqueta amarela
-  `LIBERA O PONTO EXTRA`, e, com o cursor nela, a linha de baixo diz o que ele é: "acerte o
-  professor para ganhar estrelas, e gaste no Botão 2" — em dupla, também "Gastar também
-  protege seu parceiro". Escolhida, o carimbo é `PONTO EXTRA!`, com o
-  momento maior do combo.
-- **Desde a classe Foco** (4.10): o mesmo com o Modo Foco. A etiqueta é `LIBERA O MODO FOCO`,
-  a linha de baixo diz o que ele é ("segure o Botão 4 na prova para andar devagar, ver onde
-  pode ser acertado e usar este poder"), e o carimbo é `MODO FOCO!`. No teclado, os textos
-  dizem o nome da tecla.
+  `LIBERA O PONTO EXTRA`. A linha de baixo não explica o que ele é (pedido do Nathan,
+  27/12/2026): só chega ao semestre quem já fez o TCC, e o conhece. Escolhida, o carimbo é
+  `PONTO EXTRA!`, com o momento maior do combo.
+- **Desde a classe Foco** (4.10): o mesmo com o Modo Foco, mas explicado. A etiqueta é
+  `LIBERA O MODO FOCO`, com o cursor nela a linha de baixo diz o que ele é ("segure o Botão 4
+  na prova para andar devagar, ver onde pode ser acertado e usar este poder"), e o carimbo é
+  `MODO FOCO!`. No teclado, os textos dizem o nome da tecla.
 
 ### S5. O especial do Botão 3 — *descartado*
 
