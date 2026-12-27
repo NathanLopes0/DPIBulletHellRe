@@ -9,10 +9,18 @@
 class Boss;
 class FSMComponent;
 
-/// Monta as fases de um chefe a partir de Assets/Attacks/fases.json. E a unica maneira de um chefe
-/// ganhar fases. 'fasesExtras': quantas do fases-semestre.json dele entram depois da terceira
-/// (FasesExtras.h). Sem o arquivo, ou com um problema nele, o chefe joga as de sempre.
-bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& nomeDoConjunto, int fasesExtras = 0);
+/// Quais fases o chefe joga, alem das de sempre: o que a prova do semestre pede.
+struct FasesDaProva {
+    /// Quantas do fases-semestre.json dele entram depois da terceira (FasesExtras.h).
+    int extras = 0;
+    /// A prova final do semestre (Semestre::Prova::aFinal): as do fases-final.json, no lugar das de sempre.
+    bool aFinal = false;
+};
 
-/// Quantos segundos duram as fases do chefe, todas, com a prova final e as 'fasesExtras' que ele ganhou.
-double DuracaoDaLutaInteira(const std::string& chefe, int fasesExtras = 0);
+/// Monta as fases de um chefe a partir de Assets/Attacks/fases.json. E a unica maneira de um chefe
+/// ganhar fases. Sem o arquivo que a 'prova' pede, ou com um problema nele, o chefe joga as de sempre.
+bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& nomeDoConjunto,
+                              const FasesDaProva& prova = {});
+
+/// Quantos segundos duram as fases do chefe, todas, com a ultima e as que a 'prova' pede.
+double DuracaoDaLutaInteira(const std::string& chefe, const FasesDaProva& prova = {});

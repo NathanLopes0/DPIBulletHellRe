@@ -75,12 +75,14 @@ void IBossFactory::ConfigureAttacksAndFSM(Boss* boss) {
         return;
     }
 
-    // As fases a mais que a prova do semestre pede (requisitos-semestre.md, D4); fora dele, nenhuma.
+    // As fases que a prova do semestre pede: as extras (requisitos-semestre.md, D4), ou as da prova final (D21).
+    // Fora dele, as de sempre.
     const Game* game = boss->GetScene() ? boss->GetScene()->GetGame() : nullptr;
     const Semestre::Prova* prova = game && game->EmSemestre() ? game->SemestreEmCurso()->Atual() : nullptr;
 
     // Nao ha configuracao de reserva em c++.
-    if (!ConfigurarFasesDeArquivo(boss, fsm, Pasta(), prova ? prova->fasesExtras : 0)) {
+    const FasesDaProva fases = prova ? FasesDaProva{prova->fasesExtras, prova->aFinal} : FasesDaProva{};
+    if (!ConfigurarFasesDeArquivo(boss, fsm, Pasta(), fases)) {
         SDL_Log("ERRO CRITICO: o chefe \"%s\" nao pode ser montado a partir de "
                 "Assets/Attacks/%s/fases.json e ficara sem ataque. As linhas "
                 "FASES: acima dizem o motivo.", Pasta().c_str(), Pasta().c_str());

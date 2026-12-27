@@ -34,21 +34,21 @@
 namespace {
 
     /// O caminho e montado na hora, e nao guardado num const de namespace.
-    std::string Caminho(const std::string& chefe) {
-        return Caminhos::Asset(PastaDoChefe::Arquivo(chefe, PastaDoChefe::kFases));
+    std::string Caminho(const std::string& chefe, const char* arquivo = PastaDoChefe::kFases) {
+        return Caminhos::Asset(PastaDoChefe::Arquivo(chefe, arquivo));
     }
 
     /// Um chefe de cada vez, lido na primeira vez que alguem o pede. Montar o Thiago nao abre mais
-    /// os arquivos dos outros quatro.
-    std::map<std::string, FasesLidas> gPorChefe;
+    /// os arquivos dos outros quatro. A chave e o caminho: o de sempre, ou o da prova final do semestre.
+    std::map<std::string, FasesLidas> gPorCaminho;
 
-    const FasesLidas& Lidas(const std::string& chefe) {
+    const FasesLidas& Lidas(const std::string& chefe, const char* arquivo = PastaDoChefe::kFases) {
 
-        const auto ja = gPorChefe.find(chefe);
-        if (ja != gPorChefe.end()) return ja->second;
+        const std::string caminho = Caminho(chefe, arquivo);
+        const auto ja = gPorCaminho.find(caminho);
+        if (ja != gPorCaminho.end()) return ja->second;
 
         FasesLidas lidas;
-        const std::string caminho = Caminho(chefe);
 
         const std::optional<std::string> texto = Caminhos::LerTexto(caminho);
         if (!texto) {
@@ -65,7 +65,13 @@ namespace {
             }
         }
 
-        return gPorChefe.emplace(chefe, std::move(lidas)).first->second;
+        return gPorCaminho.emplace(caminho, std::move(lidas)).first->second;
+    }
+
+    /// O arquivo das fases que a 'prova' pede; sem nenhuma fase no da prova final, o de sempre.
+    const char* ArquivoDa(const std::string& chefe, const FasesDaProva& prova) {
+        const bool tem = prova.aFinal && !Lidas(chefe, PastaDoChefe::kFasesDaFinal).fases.empty();
+        return tem ? PastaDoChefe::kFasesDaFinal : PastaDoChefe::kFases;
     }
 
     /// As fases extras de cada chefe, lidas na primeira luta que as pede.
@@ -190,17 +196,18 @@ namespace {
 }
 
 bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& nomeDoConjunto,
-                              const int fasesExtras) {
+                              const FasesDaProva& prova) {
 
     if (!boss || !fsm) {
         SDL_Log("FASES: chamada com boss ou fsm nulo para \"%s\".", nomeDoConjunto.c_str());
         return false;
     }
 
-    const FasesLidas& lidas = Lidas(nomeDoConjunto);
+    const char* const arquivo = ArquivoDa(nomeDoConjunto, prova);
+    const FasesLidas& lidas = Lidas(nomeDoConjunto, arquivo);
 
     if (lidas.fases.empty()) {
-        SDL_Log("FASES: %s nao trouxe nenhuma fase.", Caminho(nomeDoConjunto).c_str());
+        SDL_Log("FASES: %s nao trouxe nenhuma fase.", Caminho(nomeDoConjunto, arquivo).c_str());
         return false;
     }
 
@@ -208,7 +215,7 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
     const auto problemas = ValidarTransicoes(lidas.fases, nomeDoConjunto);
     if (!problemas.empty()) {
         for (const auto& p : problemas) {
-            SDL_Log("FASES em %s: %s", Caminho(nomeDoConjunto).c_str(), p.c_str());
+            SDL_Log("FASES em %s: %s", Caminho(nomeDoConjunto, arquivo).c_str(), p.c_str());
         }
         SDL_Log("FASES: as fases de \"%s\" foram recusadas pela validacao. "
                 "Nada foi registrado.", nomeDoConjunto.c_str());
@@ -217,8 +224,8 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
 
     // As extras entram depois da terceira. Um conjunto que nao fecha com elas fica com as de sempre.
     FasesExtras::Conjunto comExtras;
-    if (fasesExtras > 0) {
-        comExtras = FasesExtras::Juntar(lidas.fases, Extras(nomeDoConjunto), fasesExtras);
+    if (prova.extras > 0) {
+        comExtras = FasesExtras::Juntar(lidas.fases, Extras(nomeDoConjunto), prova.extras);
         const auto daEmenda = ValidarTransicoes(comExtras.fases, nomeDoConjunto + "/" + PastaDoChefe::kFasesExtras);
         for (const auto& p : daEmenda) SDL_Log("FASES: %s", p.c_str());
         if (!daEmenda.empty()) comExtras = {};
@@ -324,12 +331,12 @@ bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& 
     return true;
 }
 
-double DuracaoDaLutaInteira(const std::string& chefe, const int fasesExtras) {
+double DuracaoDaLutaInteira(const std::string& chefe, const FasesDaProva& prova) {
     double soma = 0.0;
-    for (const DescricaoDeFase& fase : Lidas(chefe).fases) soma += fase.duracao;
-    if (fasesExtras > 0) {
+    for (const DescricaoDeFase& fase : Lidas(chefe, ArquivoDa(chefe, prova)).fases) soma += fase.duracao;
+    if (prova.extras > 0) {
         const std::vector<DescricaoDeFase>& extras = Extras(chefe);
-        const std::size_t quantas = std::min(extras.size(), static_cast<std::size_t>(fasesExtras));
+        const std::size_t quantas = std::min(extras.size(), static_cast<std::size_t>(prova.extras));
         for (std::size_t k = 0; k < quantas; ++k) soma += extras[k].duracao;
     }
     return soma;

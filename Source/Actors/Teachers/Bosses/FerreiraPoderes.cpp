@@ -45,6 +45,7 @@ void Ferreira::AtualizarPoderes(const float te, const float deltaTime) {
     mSemLevarTiro = mEscolhaAcabou < 0.0f;
     if (mEscolhaAcabou < 0.0f) DesenharOEscudo(GetPosition(), 74.0f, kGuia);
     PoderesDoAluno(te, deltaTime);
+    if (mSuprema) ComprarOConteudo(te);
     PoderesDoProfessor(te, deltaTime);
     AtirarComPoderes(te);
 }
@@ -146,6 +147,27 @@ void Ferreira::AtualizarAsCapsulas(const float te) {
     }
 }
 
+void Ferreira::ComprarOConteudo(const float te) {
+    using namespace TresPoderes;
+    if (mEscolhaAcabou < 0.0f || te < mEscolhaAcabou + kVooDaCapsula) return;
+    if (mComprouEm < 0.0f) {
+        mComprouEm = te;
+        const Poder novo = ConteudoAdicional(mSorteio, {mCapsulas[0].poder, mCapsulas[1].poder, mCapsulas[2].poder});
+        mPoderesDoProfessor.push_back(novo);
+        mConteudo = std::string("CONTEÚDO ADICIONAL: ") + NomeDo(novo);
+        if (Battle* b = Batalha()) b->Faiscar(GetPosition(), Hud::Faisca::Coleta);
+        TocarSom("powerup.wav");
+    }
+    EtiquetaDeCodigo* e = Etiqueta(mEtiquetasDosPoderes, mCapsulas.size(), 380, 30);
+    if (!e) return;
+    if (te - mComprouEm >= kAvisoDoConteudo) {
+        e->Mostrar(false);
+        return;
+    }
+    e->Pintar(kDoProfessor, SDL_Color{34, 10, 14, 230}, SDL_Color{255, 214, 190, 255});
+    Escrever(e, mConteudo, GetPosition() + Vector2(0.0f, 92.0f));
+}
+
 float Ferreira::InicioDoPoderDoAluno(const size_t aluno) const {
     for (const Capsula& c : mCapsulas) {
         if (c.dono == static_cast<int>(aluno)) return c.pegaEm + TresPoderes::kVooDaCapsula;
@@ -172,6 +194,7 @@ std::optional<TresPoderes::Poder> Ferreira::PoderDoAluno(const size_t aluno) con
 }
 
 std::optional<Vector2> Ferreira::LugarDoPiloto(const Vector2 aluno) const {
+    if (mVestido) return LugarNoMotor(aluno);
     // Na escolha, a capsula mais perto que ainda espera um dono.
     if (mFase != TresPoderes::kFase || !mCapsulasMontadas || mEscolhaAcabou >= 0.0f) return std::nullopt;
     std::optional<Vector2> melhor;

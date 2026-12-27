@@ -44,6 +44,14 @@ void Ferreira::SortearALuta() {
     mDegrauDasRegras = RegrasTrocadas::DegrauDo(n);
     mDegrauDosPoderes = TresPoderes::DegrauDo(n);
     mDegrauDoLancamento = Lancamento::DegrauDo(n);
+    mSuprema = Batalha() && Batalha()->EhAProvaFinal();
+    if (mSuprema) {
+        mDegrauDoHud = HudHostil::DegrauDaFinal();
+        mDegrauDaGravidade = Gravidade::DegrauDaFinal();
+        mDegrauDasRegras = RegrasTrocadas::DegrauDaFinal();
+        mDegrauDosPoderes = TresPoderes::DegrauDaFinal();
+        mDegrauDoLancamento = Lancamento::DegrauDaFinal();
+    }
 
     // A ordem dos lados: o placar de cada etapa da fisica diz o lado que ela vai ter.
     mSorteioDaFisica = SorteioDaFase(Gravidade::kFase);
@@ -144,13 +152,23 @@ void Ferreira::Sanear() {
     // Quem tira um segmento da barra e o proprio professor (Matar ja o esquece); morto e ainda
     // guardado, so a onda do Ponto Extra o levou.
     const Battle* batalha = Batalha();
-    if (mQuebrada < 0.0f && batalha) {
+    // Na prova final do semestre a brincadeira nao vale: a barra se refaz, e a nota fica.
+    if (mQuebrada < 0.0f && batalha && !mSuprema) {
         for (const BossProjectile* p : mBarra) {
             if (p && !Vivo(p) && batalha->DissolvidoPelaOnda(p)) mBarraAcertada = true;
         }
     }
     Sanear(mBarra, false);
     if (!Vivo(mSave)) mSave = nullptr;
+    if (!Vivo(mCorrompido)) mCorrompido = nullptr;
+    Sanear(mLinhaDoBug, false);
+    for (LetraQueCai& l : mLetrasQueCaem) {
+        if (!Vivo(l.p)) l.p = nullptr;
+    }
+    mLetrasQueCaem.erase(std::remove_if(mLetrasQueCaem.begin(), mLetrasQueCaem.end(), [](const LetraQueCai& l) { return !l.p; }),
+                         mLetrasQueCaem.end());
+    mMotor.andantes.erase(std::remove_if(mMotor.andantes.begin(), mMotor.andantes.end(),
+                                         [](const AndanteVivo& a) { return !Vivo(a.p); }), mMotor.andantes.end());
     for (PilhaViva& p : mPilhas) Sanear(p.caixas, false);
     for (LancaViva& l : mLancas) {
         if (!Vivo(l.p)) l.p = nullptr;
@@ -286,6 +304,8 @@ void Ferreira::Desmontar() {
     Matar(mSave);
     mFuga = RegrasTrocadas::Fuga{};
     mUltimoLoad = -1.0f;
+    Matar(mCorrompido);
+    mCorrompidoVolta = RegrasTrocadas::kPrimeiroCorrompido;
     Esconder(mEtiquetasDoSave);
 
     // Os poderes sao da setima prova: acabam com ela, no aluno e no professor.
@@ -302,6 +322,7 @@ void Ferreira::Desmontar() {
     mSegundoLeque = -1.0f;
     mProximoTiroDoDrone = {};
     mProximoTiroDoDroneDele = 0.0f;
+    mComprouEm = -1.0f;
     Esconder(mEtiquetasDosPoderes);
 
     // Os creditos.
@@ -312,6 +333,13 @@ void Ferreira::Desmontar() {
     mLetrasAcesas = 0;
     mConfete.clear();
     mProximoConfete = 0.0f;
+    for (LetraQueCai& l : mLetrasQueCaem) Matar(l.p);
+    mLetrasQueCaem.clear();
+    mProximaQueda = 0.0f;
+    mBugDesde = -1.0f;
+    mBugCorrigido = false;
+    MatarTodos(mLinhaDoBug);
+    DesmontarOMotor();
 
     if (mLinhas) mLinhas->Limpar();
     if (mLinhasDoChao) mLinhasDoChao->Limpar();
@@ -355,10 +383,11 @@ void Ferreira::SetaGrande(const Vector2 centro, const Vector2 d, const float tam
     }
 }
 
-EtiquetaDeCodigo* Ferreira::Etiqueta(std::vector<EtiquetaDeCodigo*>& grupo, const size_t k, const int largura, const int altura) {
+EtiquetaDeCodigo* Ferreira::Etiqueta(std::vector<EtiquetaDeCodigo*>& grupo, const size_t k, const int largura, const int altura,
+                                     const int ordem, const int letra) {
     if (!mScene) return nullptr;
     while (grupo.size() <= k) {
-        auto nova = std::make_unique<EtiquetaDeCodigo>(mScene, " ", largura, altura, kOrdemDasEtiquetas);
+        auto nova = std::make_unique<EtiquetaDeCodigo>(mScene, " ", largura, altura, ordem, letra);
         nova->Pintar(SDL_Color{235, 240, 255, 120}, SDL_Color{10, 12, 24, 215}, SDL_Color{240, 244, 255, 255});
         nova->Mostrar(false);
         grupo.push_back(nova.get());
@@ -393,7 +422,7 @@ std::string Ferreira::ComandoDaEtapa(const std::string& fase, const float t) con
     if (fase == RegrasTrocadas::kFaseDoFps) return PoseDoFerreira::Comando(Prova::Fps);
     if (fase == RegrasTrocadas::kFaseDoSave) return PoseDoFerreira::Comando(Prova::Save);
     if (fase == TresPoderes::kFase) return PoseDoFerreira::Comando(Prova::Poderes);
-    if (fase == Lancamento::kFase) return PoseDoFerreira::Comando(Prova::Creditos);
+    if (fase == FaseDosCreditos()) return PoseDoFerreira::Comando(Prova::Creditos);
     return {};
 }
 
@@ -434,6 +463,7 @@ void Ferreira::OnUpdate(const float deltaTime) {
     if (mLinhasDoChao) mLinhasDoChao->Limpar();
     if (mLinhasDoContador) mLinhasDoContador->Limpar();
     if (mLinhasDoMenu) mLinhasDoMenu->Limpar();
+    if (mLinhasDoMotor) mLinhasDoMotor->Limpar();
 
     if (mBarraAcertada && mQuebrada < 0.0f) QuebrarABarra();
     if (mQuebrada >= 0.0f) AtualizarQuebra(deltaTime);
@@ -444,7 +474,9 @@ void Ferreira::OnUpdate(const float deltaTime) {
     else if (fase == RegrasTrocadas::kFaseDoFps) AtualizarFps(t, deltaTime);
     else if (fase == RegrasTrocadas::kFaseDoSave) AtualizarSaveLoad(t, deltaTime);
     else if (fase == TresPoderes::kFase) AtualizarPoderes(t, deltaTime);
-    else if (fase == Lancamento::kFase) AtualizarCreditos(t, deltaTime);
+    else if (fase == FaseDosCreditos()) AtualizarCreditos(t, deltaTime);
+    else if (mSuprema && fase == MotorDoJogo::kFaseDaQueda) AtualizarAQueda(t, deltaTime);
+    else if (mSuprema && MotorDoJogo::AtoDa(fase) != MotorDoJogo::Ato::Nenhum) AtualizarOMotor(t, deltaTime);
 
     // O clarao de um instante, por cima do campo.
     if (mClarao > 0.0f) {

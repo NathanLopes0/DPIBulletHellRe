@@ -31,6 +31,8 @@ class DrawTextComponent;
 /// tranca. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
 /// complementares que ele rendeu, que o Botao 1 leva para gastar (TelaDasMelhorias) e o Botao 2 guarda, de volta
 /// a escolha da dificuldade. Sem horas, os dois voltam.
+/// Para quem pode fazer a prova final (Semestre::AbreAFinal), o fim do semestre traz mais um cartao, com outras cores, e a
+/// pergunta: enfrentar, sair e continuar depois, ou encerrar sem ela, confirmado duas vezes.
 /// O que cada aluno aprendeu, os combos e as conexoes ficam so em TelaDosPoderes. Em dupla as provas e as notas sao dos
 /// dois; qualquer um dos dois segue.
 /// No comeco e no fim as provas entram em fila; entre duas, o brilho passa da aprovada para a
@@ -67,13 +69,17 @@ private:
     void VerOsPoderes();
     /// A loja das horas complementares, que volta para esta tela.
     void AbrirALoja();
-    /// O primeiro aperto avisa, e o segundo tranca: um so, sem querer, jogaria fora o semestre inteiro.
+    /// O primeiro aperto avisa, e o segundo tranca: um so, sem querer, jogaria fora o semestre inteiro - ou, na
+    /// pergunta da prova final, ela.
     void Trancar();
     /// O brilho de cada cartao como ele esta agora.
     void Brilhar();
     /// O rodape e o aviso do trancar.
     void MostrarRodape();
     void Seguir();
+    /// A pergunta da prova final esta na tela.
+    [[nodiscard]] bool PerguntaDaFinal() const;
+    void IrParaAProva();
     /// No fim, o semestre rendeu horas e ainda ha melhoria para comprar: o Botao 1 vai para a tela delas.
     [[nodiscard]] bool TemOQueGastar() const;
     /// Fecha o semestre e volta para a escolha da dificuldade, com o cursor nele.
@@ -86,6 +92,8 @@ private:
 
     std::unique_ptr<Font> mFonte;
     std::vector<DrawCartaoComponent*> mCartoes;
+    /// A largura de cada um: com a prova final sao nove, e eles se apertam.
+    int mLarguraDoCartao = 0;
     /// So enquanto ela acontece.
     std::unique_ptr<ChegadaDaSubstitutiva> mChegada;
     EntradaEmFila mEntrada;

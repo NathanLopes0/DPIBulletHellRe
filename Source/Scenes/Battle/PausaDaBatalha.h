@@ -34,8 +34,10 @@ public:
     enum class Pedido { Nada, Recomecar, Sair };
 
     /// 'campo': a contagem fica no meio dele.
-    /// 'noSemestre': sem o Recomecar (a prova do semestre nao se refaz), e o Sair tranca o semestre.
-    PausaDaBatalha(Scene& cena, Font* fonte, const SDL_FRect& campo, bool noSemestre = false);
+    /// 'noSemestre': sem o Recomecar (a prova do semestre nao se refaz), e o Sair tranca o semestre. 'naFinal': e a
+    /// prova final, e o Sair so desiste dela.
+    PausaDaBatalha(Scene& cena, Font* fonte, const SDL_FRect& campo, bool noSemestre = false,
+                   bool naFinal = false);
     ~PausaDaBatalha();
 
     /// Abre o menu com o foco no Continuar. A contagem, se corria, para: ao fechar de novo ela

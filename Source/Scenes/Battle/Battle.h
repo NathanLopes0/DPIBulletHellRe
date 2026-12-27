@@ -127,6 +127,8 @@ public:
     /// Uma faisca que o chefe pede: o que a fase dele faz brilhar (a base que encaixa no aluno, na
     /// Sabrina).
     void Faiscar(const Vector2& onde, Hud::Faisca tipo);
+    /// A musica da luta vai ja para o fim dela: a prova final do semestre acabou antes do relogio (FerreiraMotor.cpp).
+    void AdiantarOFimDaMusica();
 
     /// A faixa da nota: o Lucas Ferreira arranca a barra dela e a usa de golpe (FaixaDaNota::Soltar).
     [[nodiscard]] FaixaDaNota* Faixa() const { return mFaixa.get(); }
@@ -169,6 +171,9 @@ public:
 
     /// O modo desta batalha (Dificuldade.h).
     [[nodiscard]] Dificuldade::Nivel NivelDeDificuldade() const { return mNivel; }
+    /// Se esta e a prova final do semestre (requisitos-semestre.md, D21): a INF 216 no nivel mais dificil, com a
+    /// Fase Final. O chefe e as fases dele perguntam.
+    [[nodiscard]] bool EhAProvaFinal() const { return mProvaFinal; }
 
     /// A semente desta luta (Variacao.h): de onde cada chefe tira o que muda de uma batalha para a
     /// outra dentro de cada fase.
@@ -374,6 +379,7 @@ private:
     float mAvisoDeFaseLimpa{};
 
     Dificuldade::Nivel mNivel = Dificuldade::Nivel::Normal;
+    bool mProvaFinal = false;   ///< decidido no Load: depois de a nota ir para o semestre, ele ja nao diz
 
     std::uint32_t mSemente = 0;
     Ajuste::Degrau mAjuste;

@@ -889,6 +889,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/Sequenciamento.h
         Source/Attacks/JogosDigitais.cpp
         Source/Attacks/JogosDigitais.h
+        Source/Attacks/MotorDoJogo.cpp
+        Source/Attacks/MotorDoJogo.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp
@@ -931,6 +933,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Components/DrawComponents/DrawCemPerdidoComponent.h
         Source/Components/DrawComponents/DrawMolduraDoCampoComponent.cpp
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.cpp
+        Source/Components/DrawComponents/DrawMotorDoJogoComponent.cpp
+        Source/Components/DrawComponents/DrawMotorDoJogoComponent.h
         Source/Components/DrawComponents/DrawFundoDoCampoComponent.h
         Source/Components/DrawComponents/CenasDoFundo.cpp
         Source/Components/DrawComponents/CenasDoFundo.h
@@ -967,6 +971,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/Ferreira.cpp
         Source/Actors/Teachers/Bosses/FerreiraInterface.cpp
         Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp
+        Source/Actors/Teachers/Bosses/FerreiraMotor.cpp
         Source/Actors/Teachers/Bosses/FerreiraFisica.cpp
         Source/Actors/Teachers/Bosses/FerreiraRegras.cpp
         Source/Actors/Teachers/Bosses/FerreiraLancamento.cpp
@@ -1617,6 +1622,8 @@ add_executable(dpi_tests
         Source/Attacks/Sequenciamento.h
         Source/Attacks/JogosDigitais.cpp
         Source/Attacks/JogosDigitais.h
+        Source/Attacks/MotorDoJogo.cpp
+        Source/Attacks/MotorDoJogo.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp

@@ -9,14 +9,15 @@
 #include "../../Attacks/FasesDeAtaqueArquivo.h"
 #include "../../Curso/Materias.h"
 
-void MusicaDaBatalha::Comecar(const Materias::Materia* materia, const Materias::Musica& daProva, const int fasesExtras) {
+void MusicaDaBatalha::Comecar(const Materias::Materia* materia, const Materias::Musica& daProva,
+                              const FasesDaProva& fases) {
     if (!mAudio) return;
     const Materias::Musica musica = Materias::MusicaDaBatalha(materia, daProva);
     mMusica = mAudio->PlaySound(musica.arquivo, true);
     if (mMusica.IsValid()) {
         SDL_Log("BATALHA: tocando %s.", musica.arquivo.c_str());
         mAcompanha = musica.porFase;
-        if (mAcompanha && materia) mUltimoAcorde = DuracaoDaLutaInteira(materia->chefe, fasesExtras);
+        if (mAcompanha && materia) mUltimoAcorde = DuracaoDaLutaInteira(materia->chefe, fases);
     } else if (musica.arquivo != Materias::kMusicaPadrao) {
         SDL_Log("BATALHA: a musica %s nao tocou; vai a de sempre.", musica.arquivo.c_str());
         mMusica = mAudio->PlaySound(Materias::kMusicaPadrao, true);
@@ -38,7 +39,9 @@ void MusicaDaBatalha::Recomecar() {
 }
 
 void MusicaDaBatalha::TocarOUltimoAcorde() {
-    if (mAcompanha) mAudio->LevarA(mMusica, mUltimoAcorde);
+    if (!mAcompanha || mNoUltimoAcorde) return;
+    mNoUltimoAcorde = true;
+    mAudio->LevarA(mMusica, mUltimoAcorde);
 }
 
 void MusicaDaBatalha::AoMudarDeFase(const float duracao) {

@@ -4,7 +4,7 @@
 
   // Os grupos, cada um da materia mais facil para a mais dificil - a ordem pela linha de base de
   // 12/12/2026, sozinho, no Normal (requisitos-semestre.md, secao 6). Fora: o TCC (pede orientador),
-  // a INF 216 (a secreta) e a INF 191 (o tutorial).
+  // a INF 216 (a secreta, que e a prova "final") e a INF 191 (o tutorial).
   "grupos": {
     // Thiago 88,2 | Salles 85,1 | Arroyo 82,7 | Vladimir 82,5 | Lucas 82,2 | Ricardo 81,1
     "faceis": ["INF220", "INF213", "INF332", "INF331", "INF321", "INF250"],
@@ -55,6 +55,17 @@
     { "grupo": "optativas", "nivel": "dificil", "agravante": 3, "fasesExtras": 2, "aperto": 3, "apertoDaDupla": 1,
       "musica": "prova_final.ogg", "musicaPorFase": true }
   ],
+
+  // A prova final (requisitos-semestre.md, D21): depois da oitava, so para quem ja passou na INF 216 do curso
+  // e concluiu o semestre com todas as melhorias compradas ("melhorias", mais abaixo). Faze-la e escolha de quem
+  // joga, e o semestre ja esta concluido: reprovar nela nao o desfaz. Ela nao entra no CR nem no recorde. Os campos
+  // sao os de uma etapa, com a "materia" no lugar do "grupo"; as fases dela moram em
+  // Assets/Attacks/<professor>/fases-final.json. "horas": o que rende quem passa e quem reprova sem zerar.
+  "final": {
+    "materia": "INF216", "nivel": "dificil", "aperto": 3, "apertoDaDupla": 1,
+    "musica": "fase_final.ogg", "musicaPorFase": true,
+    "horas": { "aprovada": 120, "reprovada": 10 }
+  },
 
   // As horas complementares (requisitos-semestre.md, S14): quanto cada semestre rende. "porProva": as de
   // cada prova aprovada, na ordem das etapas. "porNota": quantas a mais, ou a menos, conforme a nota dela; a

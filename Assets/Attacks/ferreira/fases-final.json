@@ -1,0 +1,240 @@
+{
+  // As fases do Lucas Ferreira na prova final do Modo Semestre (requisitos-semestre.md, D21): a INF 216 mais
+  // dificil do jogo, que so aparece depois da oitava prova, para quem passou na INF 216 e comprou todas as
+  // melhorias. Quem escolhe este arquivo no lugar do fases.json e o "final" de semestre.json
+  // (PastaDoChefe::kFasesDaFinal). As sete provas sao as mesmas - os mesmos tiros, nomes e duracoes -, nos
+  // graus mais altos (DegrauDaFinal, em JogosDigitais.h) e cada uma com uma peca a mais; depois delas os
+  // creditos, que aqui mentem, e a Fase Final: o jogo cai, e o professor vira o motor do jogo
+  // (MotorDoJogo.h, FerreiraMotor.cpp).
+
+  // ==========================================================================
+
+  // Prova 1 - a barra da nota (fases.json). A mais, aqui: cada vez que a barra vira, a ponta do cheio cospe
+  // um leque mirado; e a onda do Ponto Extra ja nao destroi a nota - a barra se refaz.
+  "StateOne": {
+    "duracao": 26.5,
+    "proximo": "StateTwo",
+    "anuncio": "A interface ataca: nada na tela esta a salvo",
+    "etapas": [
+      { "nome": "Abertura",  "duracao": 4.5,  "anuncio": "hud.nota: este número é meu" },
+      { "nome": "BarraSobe", "duracao": 11.0, "anuncio": "hud.nota.soltar(): passe pelo pedaço VAZIO" },
+      { "nome": "BarraJoga", "duracao": 11.0, "anuncio": "hud.nota.girar(): agora ela vem de lado" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "som": false, "gatilho": "barra", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0, "fio": 1 }
+    ]
+  },
+
+  // Prova 2 - a camera (fases.json). A mais, aqui: as tarjas do cinema escondem o alto e o pe do campo.
+  "StateTwo": {
+    "duracao": 22,
+    "proximo": "StateThree",
+    "anuncio": "camera.ligar()",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 12, "velocidade": 150, "angulo": 330, "intervalo": 0, "fio": 3 },
+      { "gatilho": "leque", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 230, "angulo": 26, "intervalo": 0 },
+      // As caixas paradas do mundo, que so a camera move.
+      { "som": false, "gatilho": "caixa", "estrategia": "WaveAttack", "projetil": "Peca",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // Prova 3 - a fisica (fases.json). Aqui, o mesmo jogo de plataforma, mais cheio e mais rapido.
+  "StateThree": {
+    "duracao": 40,
+    "proximo": "StateFour",
+    "anuncio": "A fisica muda: o jogo virou plataforma",
+    "etapas": [
+      { "nome": "Lado1", "duracao": 10.0, "anuncio": "fisica.gravidade = (0, 1): PULE as caixas" },
+      { "nome": "Lado2", "duracao": 10.0, "anuncio": "fisica.gravidade virou" },
+      { "nome": "Lado3", "duracao": 10.0, "anuncio": "fisica.gravidade virou de novo" },
+      { "nome": "Lado4", "duracao": 10.0, "anuncio": "fisica.gravidade: o último lado" }
+    ],
+    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "ataques": [
+      { "som": false, "gatilho": "caixa", "estrategia": "WaveAttack", "projetil": "Peca",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "espinho", "estrategia": "WaveAttack", "projetil": "Peca",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "lanca", "estrategia": "WaveAttack", "projetil": "Peca",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "bloco", "estrategia": "WaveAttack", "projetil": "Peca",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "fagulha", "estrategia": "WaveAttack", "projetil": "Peca",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "moeda", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 200, "angulo": 30, "intervalo": 0, "fio": 1 }
+    ]
+  },
+
+  // Prova 4 - o fogo amigo (fases.json). A mais, aqui: o tiro do aluno volta mirando nele, e sao tres cobras.
+  "StateFour": {
+    "duracao": 22,
+    "proximo": "StateFive",
+    "anuncio": "fogoAmigo = true: o campo dá a volta",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 190, "angulo": 30, "intervalo": 0 },
+      { "som": false, "gatilho": "retorno", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 3 },
+      // Cada celula do corpo da cobra: um colisor sem cara, embaixo do desenho dela.
+      { "som": false, "gatilho": "cobra", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // Prova 5 - o FPS (fases.json). A mais, aqui: o jogo engasga - o vermelho para, e depois anda de uma vez
+  // tudo o que devia; o traco mostra ate onde.
+  "StateFive": {
+    "duracao": 18,
+    "proximo": "StateSix",
+    "anuncio": "fps.limite = off: o vermelho não usa deltaTime",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "som": false, "gatilho": "vermelho", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 2, "velocidade": 120, "angulo": 180, "intervalo": 0, "fio": 1 },
+      { "som": false, "gatilho": "azul", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 1, "velocidade": 205, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // Prova 6 - o quick save (fases.json). A mais, aqui: um segundo disquete, corrompido, que so persegue e
+  // machuca.
+  "StateSix": {
+    "duracao": 16,
+    "proximo": "StateSeven",
+    "anuncio": "quicksave(): o save foge ou te persegue",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0, "fio": 3 },
+      { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 245, "angulo": 28, "intervalo": 0 },
+      { "som": false, "gatilho": "disquete", "estrategia": "WaveAttack", "projetil": "Save",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // Prova 7 - os poderes (fases.json). A mais, aqui: depois da escolha ele compra um conteudo adicional, um
+  // poder que nem estava nas capsulas.
+  "StateSeven": {
+    "duracao": 26,
+    "proximo": "StateEight",
+    "anuncio": "poderes.sortear(3): o que você não pegar é meu",
+    "movimento": { "tipo": "Conduzido", "a": 230 },
+    "ataques": [
+      { "som": false, "gatilho": "capsula", "estrategia": "WaveAttack", "projetil": "Poder",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "gatilho": "anel", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 12, "velocidade": 175, "angulo": 330, "intervalo": 0, "fio": 3 },
+      { "gatilho": "tiro", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 235, "angulo": 28, "intervalo": 0 },
+      { "som": false, "gatilho": "drone", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 1, "velocidade": 215, "angulo": 0, "intervalo": 0, "fio": 1 }
+    ]
+  },
+
+  // Prova 8 - os creditos | gesto: o professor fica de lado, sem levar tiro. As letras sobem como no
+  // lancamento de sempre, e acender uma ainda vale nota - mas a que ninguem acende pisca e cai em quem joga.
+  // No fim, para quem chegou a nota de passar, a linha "BUGS CONHECIDOS · NENHUM" se corrige sozinha.
+  "StateEight": {
+    "duracao": 24,
+    "proximo": "StateNine",
+    "anuncio": "acenda as letras antes que caiam",
+    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "ataques": [
+      { "som": false, "gatilho": "letra", "estrategia": "WaveAttack", "projetil": "Letra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // A queda do jogo: a tela apaga, o terminal diz o que houve, e o depurador reabre o jogo por dentro. Nada
+  // machuca, e ninguem leva tiro: o motor so se monta.
+  "StateNine": {
+    "duracao": 8,
+    "proximo": "StateTen",
+    "anuncio": "Segmentation fault (core dumped)",
+    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "ataques": [
+      { "som": false, "gatilho": "letra", "estrategia": "WaveAttack", "projetil": "Letra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+    ]
+  },
+
+  // Fase Final, ato 1 - processarEntrada() | gesto: o motor balanca no alto, entre o mouse e o direcional. O
+  // mouse arrasta uma selecao em cima de quem joga - saia dela antes de ele soltar; as alcas voam. O direcional
+  // mostra uma sequencia de setas e depois a aperta: cada seta e uma parede de pixels para aquele lado, com um
+  // corredor. No meio, leques de lixo da memoria.
+  "StateTen": {
+    "duracao": 27,
+    "proximo": "StateEleven",
+    "anuncio": "saia da seleção e leia as setas",
+    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "ataques": [
+      { "som": false, "gatilho": "pixel", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 5 },
+      { "som": false, "gatilho": "alca", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 1, "velocidade": 190, "angulo": 0, "intervalo": 0, "fio": 4 },
+      { "som": false, "gatilho": "lixo", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 5, "velocidade": 225, "angulo": 62, "intervalo": 0, "fio": 2 }
+    ]
+  },
+
+  // Fase Final, ato 2 - atualizar(dt) | gesto: o motor para no meio do alto. Nada anda entre um passo do laco e
+  // o outro: no passo, todos os blocos pulam uma casa da grade para onde o contorno ja mostrava. Fileiras com
+  // vaos, aneis e trens; e, tres vezes, um pico de dt: tudo trava e depois pula tres casas.
+  "StateEleven": {
+    "duracao": 27,
+    "proximo": "StateTwelve",
+    "anuncio": "tudo pula junto, para o contorno",
+    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "ataques": [
+      { "som": false, "gatilho": "quadro", "estrategia": "WaveAttack", "projetil": "Quadro",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 6 }
+    ]
+  },
+
+  // Fase Final, ato 3 - desenhar() | gesto: o motor balanca no alto, aceso. A tela nao foi desenhada: so se ve
+  // em volta de cada aluno e onde a linha de varredura passa. Aneis de fotons no escuro, e os raios que ele
+  // traca - primeiro so o traco, depois o raio.
+  "StateTwelve": {
+    "duracao": 27,
+    "proximo": "StateFinal",
+    "anuncio": "a tela não foi desenhada",
+    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "ataques": [
+      { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 }
+    ]
+  },
+
+  // Fase Final, ato 4 - while (jogando) | gesto: o motor balanca depressa. As tres funcoes em sequencia, tres
+  // voltas, cada uma mais curta; o que uma deixa no campo segue andando na seguinte. Com a nota de passar, o
+  // break: o motor racha, estoura, e o professor volta.
+  "StateFinal": {
+    "duracao": 28,
+    "proximo": "StateOne",
+    "anuncio": "chegue a 60 para dar o break",
+    "movimento": { "tipo": "Conduzido", "a": 260 },
+    "ataques": [
+      { "som": false, "gatilho": "alca", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 1, "velocidade": 190, "angulo": 0, "intervalo": 0, "fio": 4 },
+      { "som": false, "gatilho": "lixo", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 5, "velocidade": 225, "angulo": 62, "intervalo": 0, "fio": 2 },
+      { "som": false, "gatilho": "quadro", "estrategia": "WaveAttack", "projetil": "Quadro",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 6 },
+      { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 }
+    ]
+  }
+}

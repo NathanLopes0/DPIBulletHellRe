@@ -42,7 +42,10 @@ void Ferreira::AtualizarFogoAmigo(const float te, const float /*deltaTime*/) {
             if (!p || p->GetState() != ActorState::Active) continue;
             const Vector2 onde = p->GetPosition();
             if (!SaiuPorCima(onde.y, c.y) || !mVoltaram.insert(p->Id()).second) continue;
-            Um(kGatilhoDoRetorno, OndeVolta(onde.x, c.y + c.h), "Seu", Vector2(0.0f, -kVelocidadeDoRetorno));
+            const Vector2 volta = OndeVolta(onde.x, c.y + c.h);
+            // Na prova final do semestre ele volta mirando em quem joga.
+            const Vector2 rumo = mSuprema ? RumoDoRetorno(volta, PosicaoDoAluno()) : Vector2(0.0f, -1.0f);
+            Um(kGatilhoDoRetorno, volta, "Seu", rumo * kVelocidadeDoRetorno);
         }
     }
 
@@ -246,11 +249,13 @@ void Ferreira::AtualizarFps(const float te, const float deltaTime) {
     // Soltar o foco tem um respiro: o FPS segura kFolgaAoSoltar antes de subir.
     const float valendo = FocadosComFolga(mFolgaDoFoco, fracao, deltaTime);
     if (te >= kComecaOFps) mFps = PassoDoFps(mFps, FpsAlvo(valendo, g.fpsMaximo), g.fpsMaximo, deltaTime);
-    const float fator = SemDeltaTime(mFps);
+    // Na prova final do semestre o jogo engasga: o vermelho para, e depois anda tudo o que devia num quadro so.
+    const Quadro quadro = mSuprema ? QuadroEm(te) : Quadro::Normal;
+    const float fator = SemDeltaTime(mFps) * (mSuprema ? FatorDoEngasgo(te) : 1.0f);
     mRelogioSemDt += deltaTime * fator;
     if (te >= mProximaAmostra) {
         mProximaAmostra = te + 0.05f;
-        mHistoricoDoFps.push_back(mFps);
+        mHistoricoDoFps.push_back(quadro == Quadro::Parado ? 1.0f : mFps);
         if (mHistoricoDoFps.size() > kAmostrasDoGrafico) mHistoricoDoFps.erase(mHistoricoDoFps.begin());
     }
 
@@ -277,6 +282,12 @@ void Ferreira::AtualizarFps(const float te, const float deltaTime) {
         const float escrita = v.v.Length();
         if (escrita < 1.0f) continue;
         const Vector2 onde = v.p->GetPosition();
+        if (quadro != Quadro::Normal) {
+            // Ate onde ele vai pular: o traco, e o lugar.
+            const Vector2 ate = onde + v.v * (SemDeltaTime(mFps) * DevendoNoEngasgo(te));
+            Tracejada(onde, ate, kPerigo, 7.0f);
+            Circulo(ate, 9.0f, kPerigo, 10);
+        }
         Linha(onde - v.v * (std::min(70.0f, escrita * fator * 0.08f) / escrita), onde, kRastro);
     }
 
@@ -328,7 +339,7 @@ void Ferreira::AtualizarFps(const float te, const float deltaTime) {
     if (mLinhasDoContador) mLinhas = mLinhasDoContador;
     Preencher(canto - Vector2(12.0f, 10.0f), canto + Vector2(250.0f, 112.0f), SDL_Color{8, 10, 20, 235});
     Retangulo(canto - Vector2(12.0f, 10.0f), canto + Vector2(250.0f, 112.0f), SDL_Color{cor.r, cor.g, cor.b, 120});
-    const float largura = SeteSegmentos(std::to_string(static_cast<int>(std::lround(mFps))), canto, 46.0f, cor);
+    const float largura = SeteSegmentos(quadro == Quadro::Parado ? std::string("1") : std::to_string(static_cast<int>(std::lround(mFps))), canto, 46.0f, cor);
     SeteSegmentos("FPS", canto + Vector2(largura + 10.0f, 20.0f), 26.0f, cor);
     const Vector2 g0(canto.x, canto.y + 60.0f), g1(canto.x + 238.0f, canto.y + 100.0f);
     Retangulo(g0, g1, SDL_Color{150, 160, 200, 110});
@@ -360,6 +371,8 @@ void Ferreira::AtualizarSaveLoad(const float te, const float deltaTime) {
         mProximoLeque = te + g.entreLequesDoMotor;
         for (BossProjectile* p : Leque(kGatilhoDoTiro, g.tirosDoLequeDoMotor, 28.0f, g.velocidadeDoMotor + 70.0f, "Tiro")) mTiros.push_back(p);
     }
+
+    if (mSuprema) AtualizarOCorrompido(te, deltaTime);
 
     const float agora = Nota();
     // Onde o disquete anda: o campo sem a faixa do professor, e so ate onde o centro do aluno chega
@@ -463,8 +476,60 @@ void Ferreira::AtualizarSaveLoad(const float te, const float deltaTime) {
             }
         }
     }
-    if (!mSalvo.tem) {
-        Esconder(mEtiquetasDoSave);
+    if (!mSalvo.tem && !mEtiquetasDoSave.empty()) {
+        mEtiquetasDoSave.front()->Mostrar(false);
+    }
+}
+
+void Ferreira::AtualizarOCorrompido(const float te, const float deltaTime) {
+    using namespace RegrasTrocadas;
+    // A etiqueta dele e a segunda: a primeira e a do save de verdade.
+    Etiqueta(mEtiquetasDoSave, 0, 110, 24);
+    EtiquetaDeCodigo* e = Etiqueta(mEtiquetasDoSave, 1, 150, 24);
+    const SDL_Color cor{255, 60, 120, 230};
+    if (!mCorrompido) {
+        if (e) e->Mostrar(false);
+        // Pegou alguem, ou a onda do Ponto Extra o levou: volta, saindo do professor.
+        if (mCorrompidoVolta < 0.0f) mCorrompidoVolta = te + kVoltaDoCorrompido;
+        const Vector2 de = GetPosition() + Vector2(0.0f, 30.0f);
+        if (te < mCorrompidoVolta) {
+            if (te >= mCorrompidoVolta - 0.8f && Aceso(te, 0.1f)) Circulo(de, 30.0f, cor, 16);
+            return;
+        }
+        mCorrompido = Peca(kGatilhoDoDisquete, de, "Persegue");
+        if (!mCorrompido) return;
+        mCorrompidoNasceu = te;
+        mCorrompidoVolta = -1.0f;
+        TocarSom("sinal.wav");
+    }
+    // Ele vai atras de quem esta mais perto, sempre, e cada vez mais depressa.
+    const Vector2 eu = mCorrompido->GetPosition();
+    Vector2 para = PosicaoDoAluno();
+    float perto = 1e9f;
+    for (const Player* a : Jogadores()) {
+        const float d = (a->GetPosition() - eu).Length();
+        if (d < perto) {
+            perto = d;
+            para = a->GetPosition();
+        }
+    }
+    const Vector2 falta = para - eu;
+    const float longe = falta.Length();
+    const Vector2 v = longe > 1.0f ? falta * (RapidezDoCorrompido(te - mCorrompidoNasceu) / longe) : Vector2::Zero;
+    // Quem o leva e o corpo dele: assim o raspao e o piloto da simulacao sabem para onde ele vai.
+    Andar(mCorrompido, v);
+    mCorrompido->RenovarTempoDeVida();
+    (void) deltaTime;
+    // Os setores estragados em volta dele.
+    for (int k = 0; k < 7; ++k) {
+        const Vector2 q = eu + Vector2((Ruido(k, mRelogio) - 0.5f) * 58.0f, (Ruido(k + 20, mRelogio) - 0.5f) * 58.0f);
+        const float lado = 3.0f + 5.0f * Ruido(k + 40, mRelogio);
+        Preencher(q, q + Vector2(lado, lado), k % 2 == 0 ? cor : SDL_Color{60, 240, 255, 200});
+    }
+    Circulo(eu, 27.0f + 2.0f * Math::Sin(mRelogio * 14.0f), cor, 14);
+    if (e) {
+        e->Pintar(cor, SDL_Color{24, 6, 16, 225}, SDL_Color{255, 170, 190, 255});
+        Escrever(e, "CORROMPIDO", eu + Vector2(0.0f, -38.0f));
     }
 }
 
@@ -480,7 +545,7 @@ void Ferreira::Carregar(const float te) {
     Matar(mSave);
     mSalvo.tem = false;
     mUltimoLoad = te;
-    Esconder(mEtiquetasDoSave);
+    if (!mEtiquetasDoSave.empty()) mEtiquetasDoSave.front()->Mostrar(false);
     mClarao = 0.25f;
     mCorDoClarao = SDL_Color{255, 255, 255, 255};
     SomDoDisparo();

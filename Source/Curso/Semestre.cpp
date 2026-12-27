@@ -132,6 +132,29 @@ namespace {
         return 0;
     }
 
+    /// O que toda etapa tem, a da prova final tambem: tudo menos o grupo.
+    void LerEtapa(const nlohmann::json& j, const std::string& aEtapa, Etapa& e, std::vector<std::string>& problemas) {
+        if (j.contains("nivel")) {
+            const std::string nivel = j["nivel"].is_string() ? j["nivel"].get<std::string>() : "";
+            if (nivel == "normal") e.nivel = Dificuldade::Nivel::Normal;
+            else if (nivel == "dificil") e.nivel = Dificuldade::Nivel::Dificil;
+            else problemas.push_back(aEtapa + ": o \"nivel\" e \"normal\" ou \"dificil\"");
+        }
+        e.agravante = LerQuantos(j, "agravante", kMaiorAgravante, aEtapa, problemas);
+        e.fasesExtras = LerQuantos(j, "fasesExtras", kMaximoDeFasesExtras, aEtapa, problemas);
+        e.aperto = LerQuantos(j, "aperto", Ajuste::kMaiorAperto, aEtapa, problemas);
+        e.apertoDaDupla = LerQuantos(j, "apertoDaDupla", Ajuste::kMaiorApertoDaDupla, aEtapa, problemas);
+        if (j.contains("musica")) {
+            if (j["musica"].is_string()) e.musica.arquivo = j["musica"].get<std::string>();
+            if (e.musica.arquivo.empty()) problemas.push_back(aEtapa + ": a \"musica\" e o nome de um arquivo de Assets/Sounds");
+        }
+        if (j.contains("musicaPorFase")) {
+            if (j["musicaPorFase"].is_boolean()) e.musica.porFase = j["musicaPorFase"].get<bool>();
+            else problemas.push_back(aEtapa + ": a \"musicaPorFase\" e true ou false");
+            if (e.musica.porFase && e.musica.arquivo.empty()) problemas.push_back(aEtapa + ": a \"musicaPorFase\" pede uma \"musica\"");
+        }
+    }
+
     void LerEtapas(const nlohmann::json& etapas, Regras& r) {
         int numero = 0;
         for (const auto& j : etapas) {
@@ -145,25 +168,7 @@ namespace {
             if (!r.GrupoDe(e.grupo)) {
                 r.problemas.push_back(aEtapa + " cita o grupo \"" + e.grupo + "\", que nao existe em \"grupos\"");
             }
-            if (j.contains("nivel")) {
-                const std::string nivel = j["nivel"].is_string() ? j["nivel"].get<std::string>() : "";
-                if (nivel == "normal") e.nivel = Dificuldade::Nivel::Normal;
-                else if (nivel == "dificil") e.nivel = Dificuldade::Nivel::Dificil;
-                else r.problemas.push_back(aEtapa + ": o \"nivel\" e \"normal\" ou \"dificil\"");
-            }
-            e.agravante = LerQuantos(j, "agravante", kMaiorAgravante, aEtapa, r.problemas);
-            e.fasesExtras = LerQuantos(j, "fasesExtras", kMaximoDeFasesExtras, aEtapa, r.problemas);
-            e.aperto = LerQuantos(j, "aperto", Ajuste::kMaiorAperto, aEtapa, r.problemas);
-            e.apertoDaDupla = LerQuantos(j, "apertoDaDupla", Ajuste::kMaiorApertoDaDupla, aEtapa, r.problemas);
-            if (j.contains("musica")) {
-                if (j["musica"].is_string()) e.musica.arquivo = j["musica"].get<std::string>();
-                if (e.musica.arquivo.empty()) r.problemas.push_back(aEtapa + ": a \"musica\" e o nome de um arquivo de Assets/Sounds");
-            }
-            if (j.contains("musicaPorFase")) {
-                if (j["musicaPorFase"].is_boolean()) e.musica.porFase = j["musicaPorFase"].get<bool>();
-                else r.problemas.push_back(aEtapa + ": a \"musicaPorFase\" e true ou false");
-                if (e.musica.porFase && e.musica.arquivo.empty()) r.problemas.push_back(aEtapa + ": a \"musicaPorFase\" pede uma \"musica\"");
-            }
+            LerEtapa(j, aEtapa, e, r.problemas);
             r.etapas.push_back(std::move(e));
         }
     }
@@ -219,6 +224,30 @@ namespace {
         const int menor = *std::min_element(t.porProva.begin(), t.porProva.end());
         t.reprovada = LerInteiro(horas, "reprovada", 0, menor - 1, "as \"horas\"", problemas);
         if (horas.contains("porNota")) LerFaixas(horas["porNota"], t, problemas);
+    }
+
+    /// "final": a prova depois do semestre concluido, e quanto ela rende.
+    void LerAFinal(const nlohmann::json& j, const Materias::Lista& materias, Regras& r) {
+        const std::string aFinal = "a \"final\"";
+        if (!j.is_object()) {
+            r.problemas.push_back(aFinal + " deveria ser um objeto");
+            return;
+        }
+        const std::string codigo = j.contains("materia") && j["materia"].is_string() ? j["materia"].get<std::string>() : "";
+        const int indice = materias.IndiceDe(codigo);
+        if (indice < 0) {
+            r.problemas.push_back(aFinal + " cita \"" + codigo + "\", que nao existe em materias.json");
+        } else if (const std::string porque = PorQueFicaDeFora(*materias.Por(indice)); !porque.empty()) {
+            r.problemas.push_back(aFinal + " cita \"" + codigo + "\", que " + porque + ": ela nao se joga assim");
+        } else {
+            r.aFinal.materia = indice;
+        }
+        LerEtapa(j, aFinal, r.aFinal.etapa, r.problemas);
+        const bool temHoras = j.contains("horas") && j["horas"].is_object();
+        const nlohmann::json horas = temHoras ? j["horas"] : nlohmann::json::object();
+        r.horas.daFinal.aprovada = LerInteiro(horas, "aprovada", 1, kMaximoDeHoras, aFinal + ", nas \"horas\"", r.problemas);
+        r.horas.daFinal.reprovada =
+            LerInteiro(horas, "reprovada", 0, r.horas.daFinal.aprovada - 1, aFinal + ", nas \"horas\"", r.problemas);
     }
 
     /// "melhorias": o preco e o efeito de cada nivel. O efeito de cada uma tem o nome dela, e um limite.
@@ -298,6 +327,7 @@ const Grupo* Regras::GrupoDe(const std::string& nome) const {
 }
 
 const Etapa* Regras::EtapaDe(const int prova) const {
+    if (aFinal.Existe() && prova == static_cast<int>(etapas.size())) return &aFinal.etapa;
     return prova >= 0 && prova < static_cast<int>(etapas.size()) ? &etapas[static_cast<size_t>(prova)] : nullptr;
 }
 
@@ -335,6 +365,11 @@ Regras LerRegras(const std::string& texto, const Materias::Lista& materias) {
         LerHoras(raiz["horas"], r.etapas.size(), r.horas, r.problemas);
         LerMelhorias(raiz["melhorias"], static_cast<int>(r.etapas.size()), r.horas, r.problemas);
     }
+    if (raiz.contains("final")) {
+        // Ela pede todas as melhorias: sem elas no arquivo, ninguem a abre.
+        if (r.horas.Vazia()) r.problemas.emplace_back("a \"final\" pede as \"horas\" e as \"melhorias\"");
+        LerAFinal(raiz["final"], materias, r);
+    }
     if (r.problemas.empty() && Emparelhar(Candidatos(r)).empty()) {
         r.problemas.emplace_back("as etapas nao cabem: os grupos nao tem materias diferentes para todas as "
                                  "etapas que os usam");
@@ -360,6 +395,16 @@ std::vector<Prova> Plano(const Regras& regras, const std::uint32_t semente) {
         provas.push_back(Prova{materias[k], e.nivel, e.agravante, e.fasesExtras, e.aperto, e.apertoDaDupla});
     }
     return provas;
+}
+
+Prova DaFinal(const Regras& regras) {
+    const Etapa& e = regras.aFinal.etapa;
+    return Prova{regras.aFinal.materia, e.nivel, e.agravante, e.fasesExtras, e.aperto, e.apertoDaDupla, true};
+}
+
+bool AbreAFinal(const Regras& regras, const Progresso& progresso, const HorasDoSemestre::Efeitos& melhorias) {
+    return regras.problemas.empty() && regras.aFinal.Existe() && progresso.Aprovado(regras.aFinal.materia) &&
+           HorasDoSemestre::TemTodas(HorasDoSemestre::NiveisDe(regras.horas, melhorias));
 }
 
 std::uint32_t SementeDaProva(const std::uint32_t semente, const int etapa, const bool substitutiva) {
@@ -497,9 +542,26 @@ bool Andamento::Registrar(const float nota) {
         mSubstituida = Feitas();
         return false;
     }
+    // A prova final e a ultima, e reprovar nela nao desfaz o semestre.
+    const bool naFinal = NaFinal();
     mNotas.push_back(nota);
-    mReprovou = reprovou;
+    mReprovou = reprovou && !naFinal;
     return true;
+}
+
+bool Andamento::AbrirAFinal(Prova prova) {
+    if (!Concluido() || TemAFinal() || prova.materia < 0) return false;
+    prova.aFinal = true;
+    mProvas.push_back(prova);
+    return true;
+}
+
+void Andamento::RecusarAFinal() {
+    if (NaFinal()) mProvas.pop_back();
+}
+
+bool Andamento::PassouNaFinal() const {
+    return TemAFinal() && Feitas() > Regulares() && mNotas.back() >= Progresso::kNotaDeAprovacao;
 }
 
 void Andamento::PorMelhorias(const std::vector<HorasDoSemestre::Efeitos>& melhorias) {
@@ -512,8 +574,10 @@ void Andamento::PorMelhorias(const std::vector<HorasDoSemestre::Efeitos>& melhor
 
 bool Andamento::TemSubstitutiva() const {
     if (Acabou() || GastouASubstitutiva()) return false;
-    return std::any_of(mMelhorias.begin(), mMelhorias.end(), [this](const HorasDoSemestre::Efeitos& e) {
-        return Feitas() < e.substitutivaAte;
+    // A que alcanca qualquer prova do semestre alcanca a final tambem.
+    const int daVez = std::min(Feitas(), Regulares() - 1);
+    return std::any_of(mMelhorias.begin(), mMelhorias.end(), [daVez](const HorasDoSemestre::Efeitos& e) {
+        return daVez < e.substitutivaAte;
     });
 }
 
@@ -527,7 +591,7 @@ bool Andamento::Acabou() const {
 }
 
 bool Andamento::Concluido() const {
-    return !mReprovou && !mTrancado && !mProvas.empty() && mNotas.size() == mProvas.size();
+    return !mReprovou && !mProvas.empty() && Feitas() >= Regulares();
 }
 
 int Andamento::Aprovadas() const {
@@ -536,10 +600,11 @@ int Andamento::Aprovadas() const {
 }
 
 float Andamento::CR() const {
-    if (mNotas.empty()) return 0.0f;
+    const int contam = std::min(Feitas(), Regulares());
+    if (contam <= 0) return 0.0f;
     float soma = 0.0f;
-    for (const float n : mNotas) soma += n;
-    return soma / static_cast<float>(mNotas.size());
+    for (int k = 0; k < contam; ++k) soma += mNotas[static_cast<std::size_t>(k)];
+    return soma / static_cast<float>(contam);
 }
 
 bool Andamento::EscolhaPendente() const {
@@ -589,7 +654,7 @@ void Andamento::Trocar(const std::size_t quem) {
 
 bool Andamento::UsouAsTrocas(const std::size_t quem) const {
     // A ultima prova nao deixa escolha.
-    return quem < Alunos() && mProvas.size() > 1 && mEscolhas[quem] + 1 >= static_cast<int>(mProvas.size()) &&
+    return quem < Alunos() && Regulares() > 1 && mEscolhas[quem] + 1 >= Regulares() &&
            !mSobrouTroca[quem] && mTrocasDaMonitoria[quem] == 0;
 }
 

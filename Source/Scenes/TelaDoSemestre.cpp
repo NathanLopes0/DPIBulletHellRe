@@ -36,6 +36,10 @@ namespace {
     constexpr int kLarguraDoCartao = 130;
     constexpr int kAlturaDoCartao = 250;
     constexpr float kEntreCartoes = 143.0f;   ///< de um meio de cartao ao outro
+    /// Com a prova final, nove.
+    constexpr int kOitoCartoes = 8;
+    constexpr int kLarguraDeNove = 118;
+    constexpr float kEntreNove = 129.0f;
     /// A regra do modo - e, no fim, o recorde -, embaixo dos cartoes (da altura).
     constexpr float kRegraEm = 0.735f;
     /// Embaixo dela: o aviso do trancar e, no fim, as horas que o semestre rendeu.
@@ -61,10 +65,14 @@ namespace {
     const DrawCartaoComponent::Cores kReprovada{{235, 100, 90, 220}, kFundo};
     const DrawCartaoComponent::Cores kReprovadaAcesa{{255, 112, 100, 255}, {66, 32, 34, 215}};
     const DrawCartaoComponent::Cores kApagada{{235, 235, 235, 40}, {34, 38, 48, 110}};
+    // A prova final: o magenta do bug, que nenhuma outra prova usa.
+    const DrawCartaoComponent::Cores kDaFinal{{200, 60, 190, 220}, {44, 16, 52, 220}};
+    const DrawCartaoComponent::Cores kDaFinalAcesa{{255, 92, 236, 255}, {78, 22, 88, 235}};
 
     const Vector3 kApagado(0.55f, 0.57f, 0.62f);
     const Vector3 kVerde(0.55f, 0.86f, 0.6f);
     const Vector3 kVermelho(1.0f, 0.45f, 0.42f);
+    const Vector3 kMagenta(1.0f, 0.55f, 0.94f);
 }
 
 TelaDoSemestre::TelaDoSemestre(Game* game)
@@ -106,13 +114,21 @@ void TelaDoSemestre::Load() {
 
     const int quantas = static_cast<int>(a->Provas().size());
     const float yDosCartoes = altura * 0.50f;
+    mLarguraDoCartao = quantas > kOitoCartoes ? kLarguraDeNove : kLarguraDoCartao;
+    const float entre = quantas > kOitoCartoes ? kEntreNove : kEntreCartoes;
     for (int k = 0; k < quantas; ++k) {
-        const float x = meio + (static_cast<float>(k) - static_cast<float>(quantas - 1) / 2.0f) * kEntreCartoes;
+        const float x = meio + (static_cast<float>(k) - static_cast<float>(quantas - 1) / 2.0f) * entre;
         CriarCartao(k, x, yDosCartoes);
     }
 
-    // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
-    if (!a->Acabou()) {
+    // A pergunta da prova final (D21), no lugar da regra do modo: o semestre ja esta concluido.
+    if (PerguntaDaFinal()) {
+        Texto(QuadroDoSemestre::Convite(Semestre::Carregadas().horas.daFinal.aprovada), meio, altura * kRegraEm + 6.0f, 22, 1120,
+              2)->SetColor(kMagenta);
+        mAviso = Texto(" ", meio, altura * kAvisoEm + 14.0f, 24, 1000);
+        CriarOpcoes();
+    } else if (!a->Acabou()) {
+        // A regra do modo, enquanto ele anda (requisitos-semestre.md, D5).
         if (const std::string regra = QuadroDoSemestre::Regra(*a); !regra.empty()) {
             Texto(regra, meio, altura * kRegraEm, 22, 900)->SetColor(a->NaSubstitutiva() ? Color::LightBlue : kApagado);
         }
@@ -133,11 +149,12 @@ void TelaDoSemestre::Load() {
 }
 
 void TelaDoSemestre::CriarOpcoes() {
-    std::vector<std::pair<Opcao, const char*>> quais{{Opcao::Prova, "PRÓXIMA PROVA"}};
+    const bool aFinal = PerguntaDaFinal();
+    std::vector<std::pair<Opcao, const char*>> quais{{Opcao::Prova, aFinal ? "ENFRENTAR A PROVA FINAL" : "PRÓXIMA PROVA"}};
     if (QuadroDosPoderes::TemOQueVer(*mGame->SemestreEmCurso())) quais.emplace_back(Opcao::Poderes, "VER APRENDIZADOS");
     if (!Semestre::Carregadas().horas.Vazia()) quais.emplace_back(Opcao::Horas, "HORAS COMPLEMENTARES");
     // Sem guardar, quem tranca e o Botao 2.
-    if (mGame->SemestreEstaGuardado()) quais.emplace_back(Opcao::Trancar, "TRANCAR O SEMESTRE");
+    if (mGame->SemestreEstaGuardado()) quais.emplace_back(Opcao::Trancar, aFinal ? "ENCERRAR O SEMESTRE" : "TRANCAR O SEMESTRE");
     if (quais.size() < 2) return;
     const float meio = static_cast<float>(mGame->GetWindowWidth()) / 2.0f;
     const bool quatro = quais.size() > 3;
@@ -157,8 +174,14 @@ void TelaDoSemestre::Trancar() {
         MostrarRodape();
         return;
     }
-    mGame->TrancarSemestre();
+    if (PerguntaDaFinal()) mGame->RecusarAFinal();
+    else mGame->TrancarSemestre();
     mGame->RequestSceneChange(SceneType::Semestre);
+}
+
+bool TelaDoSemestre::PerguntaDaFinal() const {
+    const Semestre::Andamento* a = mGame->SemestreEmCurso();
+    return a && a->NaFinal();
 }
 
 void TelaDoSemestre::VerOsPoderes() {
@@ -199,13 +222,13 @@ void TelaDoSemestre::CriarCartao(const int prova, const float x, const float y) 
                                              Chegada::kOrdemDoVelho + 5);
         Chegada::Cartao novo = MontarCartao(prova, onde, estado, fim, Chegada::kOrdemDoNovo, Chegada::kOrdemDoNovo + 5);
         mCartoes.push_back(novo.caixa);
-        mChegada = std::make_unique<Chegada>(*this, onde, kLarguraDoCartao, kAlturaDoCartao, std::move(velho), std::move(novo));
+        mChegada = std::make_unique<Chegada>(*this, onde, mLarguraDoCartao, kAlturaDoCartao, std::move(velho), std::move(novo));
         return;
     }
     const ChegadaDaSubstitutiva::Cartao cartao = MontarCartao(prova, onde, estado, fim, kOrdemDaCaixa, kOrdemDoTexto);
     mCartoes.push_back(cartao.caixa);
     // Entre duas provas os cartoes ja estavam na tela: so no comeco e no fim eles entram em fila.
-    if (a.Acabou() || (a.Feitas() == 0 && !a.NaSubstitutiva())) {
+    if (a.Acabou() || (a.NaFinal() && !a.NaSubstitutiva()) || (a.Feitas() == 0 && !a.NaSubstitutiva())) {
         for (Actor* ator : cartao.atores) mEntrada.Acrescentar(ator, prova);
     }
 }
@@ -219,7 +242,10 @@ ChegadaDaSubstitutiva::Cartao TelaDoSemestre::MontarCartao(const int prova, cons
     const bool apagado = estado == QuadroDoSemestre::Estado::Futura || estado == QuadroDoSemestre::Estado::Fora;
 
     DrawCartaoComponent::Cores parado = kApagada, aceso = kDaVez;
-    if (estado == QuadroDoSemestre::Estado::Aprovada) {
+    if (p.aFinal && estado != QuadroDoSemestre::Estado::Fora) {
+        parado = kDaFinal;
+        aceso = kDaFinalAcesa;
+    } else if (estado == QuadroDoSemestre::Estado::Aprovada) {
         parado = kAprovada;
         aceso = a.Concluido() ? kDaVez : kAprovadaAcesa;
     } else if (estado == QuadroDoSemestre::Estado::Reprovada) {
@@ -229,15 +255,15 @@ ChegadaDaSubstitutiva::Cartao TelaDoSemestre::MontarCartao(const int prova, cons
     ChegadaDaSubstitutiva::Cartao cartao;
     auto caixa = std::make_unique<Actor>(this);
     caixa->SetPosition(onde);
-    cartao.caixa = caixa->AddComponent<DrawCartaoComponent>(kLarguraDoCartao, kAlturaDoCartao, parado, aceso, ordemDaCaixa);
+    cartao.caixa = caixa->AddComponent<DrawCartaoComponent>(mLarguraDoCartao, kAlturaDoCartao, parado, aceso, ordemDaCaixa);
     cartao.caixa->SetCantoneiras(false);   // um cartao encosta no outro
     if (estado == QuadroDoSemestre::Estado::DaVez) {
-        mEstouro = caixa->AddComponent<DrawCursorDeMenuComponent>(DrawCursorDeMenuComponent::Forma::Nenhuma, kLarguraDoCartao,
-                                                                  kAlturaDoCartao, kDaVez.moldura, ordemDoTexto + 5);
+        mEstouro = caixa->AddComponent<DrawCursorDeMenuComponent>(DrawCursorDeMenuComponent::Forma::Nenhuma, mLarguraDoCartao,
+                                                                  kAlturaDoCartao, aceso.moldura, ordemDoTexto + 5);
     }
     cartao.atores.push_back(AddActor(std::move(caixa)));
 
-    const int largura = kLarguraDoCartao - 12;
+    const int largura = mLarguraDoCartao - 12;
     auto texto = [&](const std::string& conteudo, const float dy, const int tamanho) {
         DrawTextComponent* t = Texto(conteudo, onde.x, onde.y + dy, tamanho, largura, 1, ordemDoTexto);
         cartao.atores.push_back(t->GetOwner());
@@ -248,10 +274,18 @@ ChegadaDaSubstitutiva::Cartao TelaDoSemestre::MontarCartao(const int prova, cons
         return t;
     };
     const bool substitutiva = estado == QuadroDoSemestre::Estado::DaVez && a.NaSubstitutiva();
-    texto(substitutiva ? "SUBSTITUTIVA" : "PROVA " + std::to_string(prova + 1), -98.0f, 18)
-        ->SetColor(substitutiva ? Color::Gold : kApagado);
+    texto(substitutiva ? "SUBSTITUTIVA" : p.aFinal ? "PROVA FINAL" : "PROVA " + std::to_string(prova + 1), -98.0f, 18)
+        ->SetColor(substitutiva ? Color::Gold : p.aFinal ? kMagenta : kApagado);
     apagar(texto(m ? m->nome : "?", -62.0f, 30));
-    apagar(texto(m ? m->professor : "", -28.0f, 22));
+    // Com nove cartoes, mais estreitos, o nome do professor vai em duas linhas.
+    const bool estreito = mLarguraDoCartao < kLarguraDoCartao;
+    if (estreito) {
+        DrawTextComponent* quem = Texto(m ? m->professor : "", onde.x, onde.y - 26.0f, 18, largura, 2, ordemDoTexto);
+        cartao.atores.push_back(quem->GetOwner());
+        apagar(quem);
+    } else {
+        apagar(texto(m ? m->professor : "", -28.0f, 22));
+    }
     auto* nivel = texto(Dificuldade::Nome(p.nivel), 8.0f, 20);
     if (p.nivel == Dificuldade::Nivel::Dificil && !apagado) {
         const float* c = Dificuldade::kCorDoDificil;
@@ -260,9 +294,9 @@ ChegadaDaSubstitutiva::Cartao TelaDoSemestre::MontarCartao(const int prova, cons
         apagar(nivel);
     }
 
-    auto* fim = texto(conteudoDoFim, 62.0f, 28);
+    auto* fim = texto(conteudoDoFim, 62.0f, estreito ? 22 : 28);
     switch (estado) {
-        case QuadroDoSemestre::Estado::DaVez:     fim->SetColor(Color::Gold); break;
+        case QuadroDoSemestre::Estado::DaVez:     fim->SetColor(p.aFinal ? kMagenta : Color::Gold); break;
         case QuadroDoSemestre::Estado::Aprovada:  fim->SetColor(kVerde); break;
         case QuadroDoSemestre::Estado::Reprovada: fim->SetColor(kVermelho); break;
         default:                                  fim->SetColor(kApagado); break;
@@ -284,7 +318,11 @@ void TelaDoSemestre::Brilhar() {
     for (size_t k = 0; k < mCartoes.size(); ++k) {
         const int prova = static_cast<int>(k);
         float foco = 0.0f;
-        if (a->Concluido()) {
+        if (a->Provas()[k].aFinal) {
+            // A prova final acende depois da onda, e fica acesa enquanto esta por fazer.
+            const float chega = Destaque::Suave((mTempo - kOndaEntreProvas * static_cast<float>(k)) / kPassagem);
+            foco = a->NaFinal() ? chega : a->PassouNaFinal() ? 1.0f : 0.0f;
+        } else if (a->Concluido()) {
             // A onda da vitoria: cada prova acende um pouco depois da anterior.
             foco = Destaque::Pulso(mTempo - kOndaEntreProvas * static_cast<float>(k));
         } else {
@@ -297,7 +335,7 @@ void TelaDoSemestre::Brilhar() {
                 default: break;
             }
         }
-        mCartoes[k]->SetFoco(foco, a->Concluido() ? 1.0f : pulso);
+        mCartoes[k]->SetFoco(foco, a->Concluido() && !a->Provas()[k].aFinal ? 1.0f : pulso);
         mCartoes[k]->SetClarao(mConfirmacao.Clarao() && QuadroDoSemestre::EstadoDa(*a, prova) == QuadroDoSemestre::Estado::DaVez);
     }
 }
@@ -314,7 +352,8 @@ void TelaDoSemestre::MostrarRodape() {
             if (QuadroDosPoderes::TemOQueVer(*a)) acoes.push_back({Painel::Jogador::Um, Painel::Botao::Tres, "ver aprendizados"});
         }
         acoes.push_back({Painel::Jogador::Um, Painel::Botao::Dois,
-                         mGame->SemestreEstaGuardado() ? "sair e continuar depois" : "trancar o semestre"});
+                         mGame->SemestreEstaGuardado() ? "sair e continuar depois"
+                         : PerguntaDaFinal()           ? "encerrar o semestre" : "trancar o semestre"});
     } else {
         if (TemOQueGastar()) {
             bool compra = false;
@@ -333,7 +372,8 @@ void TelaDoSemestre::MostrarRodape() {
         const bool guardado = mGame->SemestreEstaGuardado();
         const std::string qual = Painel::NoTexto(Painel::Jogador::Um, guardado ? Painel::Botao::Um : Painel::Botao::Dois,
                                                  mGame->JeitoDosBotoes(Painel::Jogador::Um));
-        mAviso->SetText(mTrancando > 0.0f ? "Aperte o " + qual + " de novo para trancar o semestre." : " ");
+        const std::string oQue = PerguntaDaFinal() ? " de novo para encerrar sem a prova final." : " de novo para trancar o semestre.";
+        mAviso->SetText(mTrancando > 0.0f ? "Aperte o " + qual + oQue : " ");
         mAviso->SetColor(kVermelho);
     }
 }
@@ -342,7 +382,7 @@ void TelaDoSemestre::Seguir() {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     if (a && !a->Acabou()) {
         SonsDeMenu::Confirmar(mGame);
-        mConfirmacao.Comecar([this] { mGame->IrParaAProvaDoSemestre(); });
+        mConfirmacao.Comecar([this] { IrParaAProva(); });
         return;
     }
     SonsDeMenu::Confirmar(mGame);
@@ -352,6 +392,11 @@ void TelaDoSemestre::Seguir() {
         return;
     }
     Sair();
+}
+
+void TelaDoSemestre::IrParaAProva() {
+    if (PerguntaDaFinal()) mGame->AceitarAFinal();
+    else mGame->IrParaAProvaDoSemestre();
 }
 
 bool TelaDoSemestre::TemOQueGastar() const {
@@ -390,7 +435,7 @@ void TelaDoSemestre::OnUpdate(const float deltaTime) {
     const Semestre::Andamento* a = mGame->SemestreEmCurso();
     if (!mSeguiu && !mChegada && sim.piloto != Simulacao::Piloto::Nenhum && a && !a->Acabou() && mTempo >= kEsperaNaSimulacao) {
         mSeguiu = true;
-        mGame->IrParaAProvaDoSemestre();
+        IrParaAProva();
     }
 }
 
