@@ -245,9 +245,7 @@ namespace {
         LerEtapa(j, aFinal, r.aFinal.etapa, r.problemas);
         const bool temHoras = j.contains("horas") && j["horas"].is_object();
         const nlohmann::json horas = temHoras ? j["horas"] : nlohmann::json::object();
-        r.horas.daFinal.aprovada = LerInteiro(horas, "aprovada", 1, kMaximoDeHoras, aFinal + ", nas \"horas\"", r.problemas);
-        r.horas.daFinal.reprovada =
-            LerInteiro(horas, "reprovada", 0, r.horas.daFinal.aprovada - 1, aFinal + ", nas \"horas\"", r.problemas);
+        r.horas.daFinal = LerInteiro(horas, "aprovada", 1, kMaximoDeHoras, aFinal + ", nas \"horas\"", r.problemas);
     }
 
     /// "melhorias": o preco e o efeito de cada nivel. O efeito de cada uma tem o nome dela, e um limite.
@@ -542,10 +540,8 @@ bool Andamento::Registrar(const float nota) {
         mSubstituida = Feitas();
         return false;
     }
-    // A prova final e a ultima, e reprovar nela nao desfaz o semestre.
-    const bool naFinal = NaFinal();
     mNotas.push_back(nota);
-    mReprovou = reprovou && !naFinal;
+    mReprovou = reprovou;
     return true;
 }
 
@@ -557,7 +553,9 @@ bool Andamento::AbrirAFinal(Prova prova) {
 }
 
 void Andamento::RecusarAFinal() {
-    if (NaFinal()) mProvas.pop_back();
+    if (!NaFinal()) return;
+    if (NaSubstitutiva()) Trancar();
+    else mProvas.pop_back();
 }
 
 bool Andamento::PassouNaFinal() const {
@@ -591,11 +589,12 @@ bool Andamento::Acabou() const {
 }
 
 bool Andamento::Concluido() const {
-    return !mReprovou && !mProvas.empty() && Feitas() >= Regulares();
+    // Trancar so acontece com prova por fazer: com todas as outras feitas, e a final.
+    return !mReprovou && !mTrancado && !mProvas.empty() && Feitas() >= Regulares();
 }
 
 int Andamento::Aprovadas() const {
-    return static_cast<int>(std::count_if(mNotas.begin(), mNotas.end(),
+    return static_cast<int>(std::count_if(mNotas.begin(), mNotas.begin() + std::min(Feitas(), Regulares()),
                                           [](const float n) { return n >= Progresso::kNotaDeAprovacao; }));
 }
 
@@ -638,13 +637,17 @@ void Andamento::PularEscolha(const std::size_t quem) {
 }
 
 void Andamento::Escolheu(const std::size_t quem) {
+    if (EscolhaLivre(quem)) {
+        ++mEscolhas[quem];
+        return;
+    }
     ++(EscolhaDoVeterano(quem) ? mPoderes : mEscolhas)[quem];
     if (mTrocas[quem] > 0) mSobrouTroca[quem] = true;
     if (kTrocasVoltamACadaEscolha) mTrocas[quem] = kTrocas;
 }
 
 int Andamento::Trocas(const std::size_t quem) const {
-    return EscolhaPendente(quem) ? mTrocas[quem] + mTrocasDaMonitoria[quem] : 0;
+    return EscolhaPendente(quem) && !EscolhaLivre(quem) ? mTrocas[quem] + mTrocasDaMonitoria[quem] : 0;
 }
 
 void Andamento::Trocar(const std::size_t quem) {
@@ -672,7 +675,8 @@ RecordeDoSemestre::Jeito JeitoDe(const Andamento& a, const std::size_t quem, con
                   static_cast<std::size_t>(Tipo::PontoExtra) == RecordeDoSemestre::kPontoExtra &&
                   Aprendizados::kTipos.size() == RecordeDoSemestre::kClasses.size());
     RecordeDoSemestre::Jeito j;
-    j.notas = a.Notas();
+    // A prova final fica de fora, como no CR.
+    j.notas.assign(a.Notas().begin(), a.Notas().begin() + std::min(a.Feitas(), a.Regulares()));
     j.refezAPrimeira = a.SubstituiuAPrimeira();
     const Aprendizados::Caderno& caderno = a.Caderno(quem);
     for (std::size_t i = 0; i < j.fechou.size(); ++i) {

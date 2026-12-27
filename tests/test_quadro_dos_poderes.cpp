@@ -5,10 +5,12 @@
 #include "doctest.h"
 
 #include <cstddef>
+#include <set>
 #include <string>
 #include <vector>
 
 #include "../Source/Curso/Aprendizados/Combos.h"
+#include "../Source/Curso/Aprendizados/Conexoes.h"
 #include "../Source/Interface/QuadroDosPoderes.h"
 
 namespace {
@@ -166,4 +168,93 @@ TEST_CASE("Quadro dos poderes: o cursor da a volta, e a lista rola so quando ele
     CHECK(QuadroDosPoderes::Topo(linhas, 3, 4, 4) == 4);
     CHECK(QuadroDosPoderes::Topo(linhas, 2, 4, 4) == 3);
     CHECK(QuadroDosPoderes::Topo(linhas, 0, 3, 4) == 0);
+}
+
+TEST_CASE("Quadro dos poderes: a escolha livre tem todos os que faltam, uma vez, e na frente os que fecham alguma coisa") {
+    // Dois de tiro: qualquer outro deles fecha o combo. E o 301, que se conecta com o guardrails.
+    const std::vector<Id> tem{Id::Select, Id::Fork, Id::Redirecionado};
+    const auto a = Andamento({tem});
+    const std::vector<Item> livres = QuadroDosPoderes::Livres(a, 0);
+    std::set<Id> vistos;
+    for (const Item& item : livres) {
+        CAPTURE(item.nome);
+        CHECK(vistos.insert(item.id).second);
+        CHECK_FALSE(Aprendizados::Combos::E(item.id));
+        CHECK_FALSE(a.Caderno(0).Tem(item.id));
+    }
+    std::size_t poderes = 0;
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) poderes += Aprendizados::Combos::E(d.id) ? 0 : 1;
+    CHECK(livres.size() == poderes - tem.size());
+
+    // As partes, cada uma num bloco so: o combo, as conexoes, e as classes com quantos ele tem.
+    std::vector<std::string> titulos;
+    for (const auto& linha : QuadroDosPoderes::Linhas(livres)) {
+        if (linha.item < 0) titulos.push_back(linha.titulo);
+    }
+    CHECK(titulos == std::vector<std::string>{"FECHA O COMBO DE TIRO", "ATIVA UMA CONEXÃO", "RASPÃO 0/3", "DEFESA 0/3", "CAMPO 1/3",
+                                              "PONTO EXTRA 0/3", "FOCO 0/3"});
+    const auto secaoDo = [&](const Id id) {
+        for (const Item& item : livres) {
+            if (item.id == id) return item.secao;
+        }
+        return std::string();
+    };
+    CHECK(secaoDo(Id::Guardrails) == "ATIVA UMA CONEXÃO");
+    // O RPC e de tiro e se conecta com o 301: aparece uma vez, no combo, e antes dos que so fecham o combo.
+    CHECK(livres[0].id == Id::Rpc);
+    CHECK(livres[0].secao == "FECHA O COMBO DE TIRO");
+}
+
+TEST_CASE("Quadro dos poderes: a escolha livre diz o que cada um fecha, e com o parceiro tambem") {
+    using V = std::vector<std::string>;
+    const auto a = Andamento({{Id::Select, Id::Fork}});
+    const Item rpc{Grupo::Poder, "RPC", "RPC", "", true, Id::Rpc};
+    const std::string doCombo = "Fecha o combo de tiro: " + Aprendizados::Da(Id::Compilacao).nome + ".";
+    const auto inteiro = QuadroDosPoderes::DetalharLivre(a, 0, rpc, {}, false);
+    CHECK(inteiro.etiqueta == "TIRO 2/3");
+    CHECK(inteiro.frase == Aprendizados::Da(Id::Rpc).linha);
+    CHECK(inteiro.notas == V{doCombo, Aprendizados::Da(Id::Compilacao).linha});
+    // Em dupla o lugar e pouco: so o que fecha.
+    CHECK(QuadroDosPoderes::DetalharLivre(a, 0, rpc, {}, true).notas == V{doCombo});
+
+    // O par do 301 esta no caderno de J2.
+    const auto dupla = Andamento({{}, {Id::Guardrails}});
+    const std::vector<Item> livres = QuadroDosPoderes::Livres(dupla, 0);
+    REQUIRE(livres[0].secao == "ATIVA UMA CONEXÃO");
+    bool achou = false;
+    for (const Item& item : livres) {
+        if (item.id != Id::Redirecionado) continue;
+        achou = true;
+        CHECK(item.secao == "ATIVA UMA CONEXÃO");
+        CHECK(QuadroDosPoderes::DetalharLivre(dupla, 0, item, {}, true).notas == V{"Ativa a conexão desvio 301, com guardrails de J2."});
+    }
+    CHECK(achou);
+
+    // Com o caderno cheio, tudo o que um poder fecha ainda cabe no detalhe.
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        if (Aprendizados::Combos::E(d.id)) continue;
+        Aprendizados::Caderno quase;
+        for (const Aprendizados::Descricao& outro : Aprendizados::Catalogo()) {
+            if (outro.id != d.id && !Aprendizados::Combos::E(outro.id)) quase.Aprender(outro.id);
+        }
+        const Semestre::Andamento cheio(std::vector<Semestre::Prova>(3), {quase});
+        const std::vector<Item> falta = QuadroDosPoderes::Livres(cheio, 0);
+        CAPTURE(d.nome);
+        REQUIRE(falta.size() == 1);
+        CHECK(falta[0].id == d.id);
+        const std::size_t conexoes = Aprendizados::Conexoes::Fecha(quase, d.id).size();
+        const std::size_t combo = Aprendizados::Combos::Fecha(quase, d.id) ? 1 : 0;
+        CHECK(QuadroDosPoderes::DetalharLivre(cheio, 0, falta[0], {}, true).notas.size() == conexoes + combo);
+    }
+}
+
+TEST_CASE("Quadro dos poderes: os lados pulam de uma parte da lista para a outra, dando a volta") {
+    std::vector<Item> itens(6);
+    for (std::size_t k = 0; k < itens.size(); ++k) itens[k].secao = k < 3 ? "A" : k < 5 ? "B" : "C";
+    CHECK(QuadroDosPoderes::MoverSecao(itens, 1, 1) == 3);
+    CHECK(QuadroDosPoderes::MoverSecao(itens, 4, 1) == 5);
+    CHECK(QuadroDosPoderes::MoverSecao(itens, 5, 1) == 0);
+    CHECK(QuadroDosPoderes::MoverSecao(itens, 4, -1) == 0);
+    CHECK(QuadroDosPoderes::MoverSecao(itens, 0, -1) == 5);
+    CHECK(QuadroDosPoderes::MoverSecao({}, 0, 1) == 0);
 }

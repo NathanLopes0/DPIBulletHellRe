@@ -240,9 +240,10 @@ namespace Semestre {
 
         /// Reprovou numa prova, trancou, ou fez todas.
         [[nodiscard]] bool Acabou() const;
-        /// Passou em todas. A prova final nao conta: quem reprova nela, ou nem a faz, continua com o semestre
-        /// concluido.
+        /// Passou em todas. A prova final e opcional, e quem a recusa continua com o semestre concluido; quem perde
+        /// nela (PerdeuNaFinal), nao.
         [[nodiscard]] bool Concluido() const;
+        /// Quantas, sem contar a prova final.
         [[nodiscard]] int Aprovadas() const;
         /// O coeficiente de rendimento: a media das notas tiradas, a da reprovada inclusive (D7), e sem a da prova
         /// final. Zero sem nenhuma.
@@ -256,7 +257,8 @@ namespace Semestre {
         /// Com o semestre concluido, mais uma prova: ele volta a andar, com a escolha da ultima e a final por fazer.
         /// Devolve se abriu: so depois de concluido, e uma vez.
         bool AbrirAFinal(Prova prova);
-        /// Quem joga nao quis: a prova final por fazer some, e o semestre fica como tinha acabado.
+        /// Quem joga nao quis: a prova final por fazer some, e o semestre fica como tinha acabado. Quem ja reprovou nela
+        /// uma vez, e larga a substitutiva, perdeu nela.
         void RecusarAFinal();
         /// Ha uma prova final neste semestre, por fazer ou feita.
         [[nodiscard]] bool TemAFinal() const { return !mProvas.empty() && mProvas.back().aFinal; }
@@ -264,6 +266,9 @@ namespace Semestre {
         [[nodiscard]] bool NaFinal() const { return TemAFinal() && !Acabou() && Feitas() == Regulares(); }
         /// Ela foi feita, e com nota para passar.
         [[nodiscard]] bool PassouNaFinal() const;
+        /// Reprovou nela, ou desistiu no meio: o semestre acaba em derrota, como em qualquer prova, e metade das horas
+        /// dele se perde (HorasDoSemestre::Perdidas).
+        [[nodiscard]] bool PerdeuNaFinal() const { return TemAFinal() && (mReprovou || mTrancado); }
 
         // ---- As horas complementares (Aluno/HorasDoSemestre.h) ----
 
@@ -300,6 +305,9 @@ namespace Semestre {
         [[nodiscard]] bool EscolhaPendente(std::size_t quem) const;
         /// A escolha pendente dele e do Veterano: de antes da primeira prova, e nao de uma aprovacao.
         [[nodiscard]] bool EscolhaDoVeterano(std::size_t quem) const;
+        /// A escolha pendente dele e a de antes da prova final: um aprendizado qualquer dos que ele ainda nao tem, e nao
+        /// uma carta da ultima prova. Ela nao tem trocas.
+        [[nodiscard]] bool EscolhaLivre(const std::size_t quem) const { return NaFinal() && EscolhaPendente(quem); }
         /// Quantos poderes do Veterano ele ja escolheu: o da escolha pendente e o deste indice.
         [[nodiscard]] int PoderesDoVeterano(const std::size_t quem) const { return mPoderes[quem]; }
         /// A prova que deu a escolha pendente (a ultima feita), ou nula sem escolha pendente e nas do Veterano.

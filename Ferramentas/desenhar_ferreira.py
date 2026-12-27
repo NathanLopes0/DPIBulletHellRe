@@ -10,9 +10,10 @@ ombro ate onde a pose pede. Assim cada comando tem o gesto dele, o objeto na mao
     python3 Ferramentas/desenhar_ferreira.py        # grava o retrato e a folha
     python3 Ferramentas/desenhar_ferreira.py --ver  # e uma prancha de conferencia, no scratchpad
 
-O desenho: o cabelo castanho-escuro, baguncado e espetado; a barba cheia e escura; o fone branco na
-orelha; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
-um controle de videogame e o texto em cima; o jeans escuro.
+O desenho: o cabelo castanho-escuro e baguncado, com a franja para um lado; a barba cheia e escura,
+rente ao queixo; o fone auricular branco nas duas orelhas; a jaqueta acolchoada azul-marinho, aberta,
+com o forro azul na gola; a camiseta grafite com um controle de videogame e o texto em cima; o jeans
+escuro.
 
 A FOLHA (Assets/Teachers/DPIBHFerreiraAnimado.png/.json) tem quadros de 128x128, 8 por linha. Os 16
 primeiros sao os de todo professor, na ordem de PoseDoProfessor.h (Idle, Andando, Atacando,
@@ -54,8 +55,8 @@ VAZIO = (0, 0, 0, 0)
 
 # ---- As cores ------------------------------------------------------------------------------------
 
-PELE, PELE_SOMBRA, PELE_DOBRA = (240, 206, 180, 255), (222, 180, 152, 255), (204, 158, 130, 255)
-CABELO = {"H": (34, 24, 20, 255), "G": (52, 37, 29, 255), "L": (80, 58, 44, 255)}
+PELE, PELE_SOMBRA, PELE_DOBRA = (234, 192, 162, 255), (212, 164, 134, 255), (192, 144, 116, 255)
+CABELO = {"H": (34, 24, 20, 255), "G": (52, 37, 29, 255), "L": (86, 62, 46, 255)}
 BARBA, BARBA_ESCURA = (50, 35, 27, 255), (36, 25, 20, 255)
 JAQUETA, JAQUETA_LUZ, JAQUETA_SOMBRA = (34, 40, 60, 255), (52, 62, 90, 255), (20, 23, 36, 255)
 FORRO = (60, 128, 160, 255)
@@ -80,28 +81,34 @@ CABECA_ATE = 32     # as linhas da cabeca (com a barba e o pescoco): o que acena
 
 # ---- O retrato parado, sem os bracos --------------------------------------------------------------
 
+# O cabelo baguncado, de volume medio: as mechas se soltam em tufos curtos no alto; a franja, comprida, cai
+# para o lado esquerdo da imagem ate a sobrancelha, e do outro lado a testa aparece. '.' deixa o rosto
+# que ja esta ali.
+MECHAS = {
+    #    0123456789012345678901234567890123
+    3:  "............HH.....HH.............",
+    4:  "........HH.HHHHHH.HHHHH.HH........",
+    5:  ".........HHHGGHHGGHHHGHHH.........",
+    6:  ".......HHHGLGHHGGLGHHHGLGHHH......",
+    7:  "......HHGGLGHHGGLGGHHHHGLGHHH.....",
+    8:  ".....HHGGLGHHGGLGGHoHHGGLGHGH.....",
+    9:  "......HGLGHHGGLGHHosoHHGGHHGH.....",
+    10: ".....HGGLGHGGGHHossssoHHGHHGH.....",
+    11: "......HGGHHGGHHosssssssoHHGHH.....",
+    12: "......HHGHHHHo...........oHHGH....",
+    13: "......HGHHo..............HHHH.....",
+    14: "......HHo.................HHH.....",
+    15: "......HH...................HH.....",
+    16: "......H....................H......",
+}
+
+
 def _cabelo(g):
-    """O cabelo baguncado: o topo em pontas, as mechas para cima e para os lados, a franja caindo."""
-    pontas = {8: 3, 11: 4, 14: 2, 17: 5, 20: 3, 23: 4, 26: 2}
-    def topo(x):
-        base = 5 + ((x - 16.5) / 12.0) ** 2 * 4
-        alto = max((h - abs(x - c) * 1.6 for c, h in pontas.items()), default=0)
-        return int(round(base - max(0.0, alto)))
-    franja = {9: 10, 10: 11, 12: 10, 15: 11, 16: 12, 19: 10, 21: 11, 24: 10}
-    def baixo(x):
-        if x <= 6 or x >= 27:
-            return 13
-        return franja.get(x, 9)
-    for x in range(3, 31):
-        t = max(0, topo(x))
-        for y in range(t, baixo(x) + 1):
-            borda = y == t or x in (3, 30) or y == baixo(x)
-            mecha = (x * 5 + y * 3 + (x * y) % 4) % 7
-            cor = "H" if borda else ("L" if mecha == 0 and y % 2 else ("G" if mecha in (2, 5) else "H"))
-            g[y][dr.COLUNA + x] = CABELO[cor]
-    # as mechas soltas para os lados
-    for x, y in ((2, 9), (2, 10), (1, 9), (31, 10), (31, 11), (32, 10)):
-        g[y][dr.COLUNA + x] = CABELO["H"]
+    pal = dict(CABELO, o=PELE_SOMBRA, s=PELE)
+    for y, linha in MECHAS.items():
+        for x, ch in enumerate(linha):
+            if ch != ".":
+                g[y][dr.COLUNA + x] = pal[ch]
 
 
 def _rosto(g):
@@ -115,9 +122,6 @@ def _rosto(g):
     desenho = {
         12: dr.linha((8, "bbbb"), (21, "bbbb"), fundo="."),
         13: dr.linha((7, "bbbbbb"), (20, "bbbbbb"), fundo="."),
-        # o fone na orelha esquerda dele (a direita da imagem)
-        18: dr.linha((30, "w"), fundo="."),
-        19: dr.linha((30, "e"), fundo="."),
     }
     # a barba cheia, das costeletas ao queixo em ponta
     dr.junta(desenho, {y: [(5, "D"), (28, "D")] for y in range(14, 19)})
@@ -133,16 +137,19 @@ def _rosto(g):
         27: [(7, "DDDDDDBBBBBBBBDDDDDD")],
         28: [(8, "DDDDDBBBBBBBBDDDDD")],
         29: [(10, "DDDDBBBBBBDDDD")],
-        30: [(11, "DDDBBBBBBDDD")],
-        31: [(12, "DDBBBBBBDD")],
-        32: [(14, "DBBBBD")],
-        33: [(15, "DBBD")],
+        30: [(12, "DDBBBBBBDD")],
     })
     dr.salpica(desenho, "D", "B", 5, range(14, 34))
     dr.pinta(g, desenho, pal)
     _de_frente(g)
-    # o fone, depois do espelho
-    g[18][dr.COLUNA + 30], g[19][dr.COLUNA + 30] = BRANCO, (170, 170, 176, 255)
+    # o rosto mais fino que o do molde
+    dr.afina(g, (22, 31, 32, 43), range(0, 32))
+
+
+def _fones(g):
+    """O fone auricular branco, um em cada orelha."""
+    for x in (20, 2 * MEIO - 1 - 20):
+        g[18][x], g[19][x] = BRANCO, (170, 170, 176, 255)
 
 
 def _de_frente(g):
@@ -161,45 +168,46 @@ def _de_frente(g):
                 g[y][C + 33 - x] = g[y][C + x]
 
 
+# O casaco e simetrico em volta do meio do corpo, que passa entre as colunas 31 e 32 (o vao das pernas):
+# so o lado esquerdo se escreve, e o direito e o espelho dele. Cada linha diz onde o casaco comeca.
+MEIO = 32
+BEIRA_DO_CASACO = {31: 26, 32: 25, 33: 25, 53: 25}     # nas outras linhas, a coluna 24
+
+
+def _casaco(y, x):
+    """A cor da metade esquerda, da beira de fora ate o meio (a camiseta vai da coluna 28 a 31)."""
+    if x >= 28:
+        return CAMISETA_SOMBRA if x == 28 or y <= 32 else CAMISETA
+    if x == 27:
+        return FORRO if y <= 38 else JAQUETA_SOMBRA
+    if y >= 33 and (y - 33) % 4 == 3 or y == 53:
+        return JAQUETA_SOMBRA                             # a costura entre os gomos
+    return JAQUETA_LUZ if y >= 33 and (y - 33) % 4 == 0 else JAQUETA
+
+
 def _roupa(g):
-    """A jaqueta aberta por cima da camiseta, e o jeans. O que era braco do molde some."""
-    for y in range(64):
-        for x in range(64):
-            c = g[y][x]
-            if c[3] == 0:
-                continue
-            if 38 <= y <= 45 and (x <= 24 or x >= 41):
-                g[y][x] = VAZIO                       # os bracos do molde
-                continue
-            if 32 <= y <= 53 and c in (dr.CAMISA, dr.CAMISA_SOMBRA, dr.CAMISA_BORDA, dr.PELE, dr.PELE_SOMBRA,
-                                       (224, 172, 134, 255)):
-                meio = 29 <= x <= 36
-                if meio and y >= 32:
-                    g[y][x] = CAMISETA_SOMBRA if (x in (29, 36) or y == 32) else CAMISETA
-                else:
-                    costura = (y - 34) % 4 == 0
-                    g[y][x] = JAQUETA_SOMBRA if costura else (JAQUETA_LUZ if (y - 34) % 4 == 1 else JAQUETA)
-        # o forro na gola e a beira aberta da jaqueta
+    """A jaqueta aberta por cima da camiseta, e o jeans. O que era do molde, do pescoco a cintura, some."""
     for y in range(31, 54):
-        for x in (28, 37):
-            if g[y][x][3]:
-                g[y][x] = FORRO if y <= 38 else JAQUETA_SOMBRA
-    for y in (31, 32):
-        for x in range(25, 41):
-            if g[y][x][3] and not (29 <= x <= 36):
-                g[y][x] = FORRO if x in (27, 28, 37, 38) else JAQUETA
+        inicio = BEIRA_DO_CASACO.get(y, 24)
+        for x in range(MEIO):
+            pescoco = y == 31 and x >= 28
+            for lado in (x, 2 * MEIO - 1 - x):
+                if x < inicio:
+                    g[y][lado] = VAZIO
+                elif not pescoco:
+                    g[y][lado] = _casaco(y, x)
     dr.troca(g, {dr.CALCA: JEANS, dr.CALCA_SOMBRA: JEANS_SOMBRA, dr.FIVELA: JEANS_SOMBRA}, range(53, 62))
     dr.troca(g, {dr.SAPATO: TENIS, dr.SAPATO_LUZ: TENIS_LUZ}, range(60, 64))
     # a estampa: o texto branco em cima e um controle de videogame (o direcional e dois botoes)
     dr.estampa(g, [
-        "w.ww.ww",
-        ".......",
-        ".ggggg.",
-        "ggwggrg",
-        "gwwwbgg",
-        "ggwgggg",
-        "gg...gg",
-    ], dict(w=(210, 210, 214, 255), g=(150, 150, 162, 255), r=VERMELHO, b=(80, 150, 235, 255)), 30, 38)
+        "ww.ww.ww",
+        "........",
+        ".gggggg.",
+        "ggwgggrg",
+        "gwwwgbgg",
+        "ggwggggg",
+        "gg....gg",
+    ], dict(w=(210, 210, 214, 255), g=(150, 150, 162, 255), r=VERMELHO, b=(80, 150, 235, 255)), 28, 38)
 
 
 def corpo():
@@ -207,8 +215,12 @@ def corpo():
     g = dr.grade()
     dr.troca(g, {dr.PELE: PELE, dr.PELE_SOMBRA: PELE_SOMBRA}, range(0, 32))
     dr.sem_cabelo(g)
-    _cabelo(g)
     _rosto(g)
+    _cabelo(g)
+    # A cabeca do molde fica uma coluna a direita do meio do corpo.
+    for y in range(0, 32):
+        g[y] = g[y][1:] + [VAZIO]
+    _fones(g)
     _roupa(g)
     return {(x, y): g[y][x] for y in range(64) for x in range(64) if g[y][x][3]}
 
@@ -463,7 +475,7 @@ def animacoes(b):
     ]
     # Perguntado: a mao no queixo, pensando, e os tres pontinhos do balao do lado.
     pontos = lambda n: {(48 + 2 * i, 20): BRANCO for i in range(n)}
-    queixo = dict(maoD=(36.0, 33.0), cotoveloD=(45.0, 44.0))
+    queixo = dict(maoD=(35.0, 30.0), cotoveloD=(45.0, 44.0))
     A["Perguntado"] = [
         b.pose(cabeca=(0, 1), frente=[pontos(1)], **queixo),
         b.pose(frente=[pontos(2)], **queixo),

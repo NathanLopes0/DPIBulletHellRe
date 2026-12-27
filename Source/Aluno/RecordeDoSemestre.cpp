@@ -11,6 +11,8 @@ namespace RecordeDoSemestre {
 bool Melhor(const Marca& a, const Marca& b) {
     if (a.sequencia != b.sequencia) return a.sequencia > b.sequencia;
     if (a.aprovadas != b.aprovadas) return a.aprovadas > b.aprovadas;
+    // Com as mesmas aprovadas, so quem perdeu na prova final nao concluiu.
+    if (a.concluido != b.concluido) return a.concluido;
     return a.cr > b.cr;
 }
 

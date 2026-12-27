@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Gera as musicas do jogo (Assets/Sounds/*.ogg), compostas para ele, em estilo de console de 16 bits. Cada
-uma repete sem emenda, e as sete tem o mesmo tema, cada uma do seu jeito.
+uma repete sem emenda, e as sete primeiras tem o mesmo tema, cada uma do seu jeito.
 
 - selecao.ogg: a selecao de fases, calma (Source/Motor/MusicaDasTelas.h).
 - batalha.ogg: as batalhas (Materias::kMusicaPadrao).
@@ -9,15 +9,18 @@ uma repete sem emenda, e as sete tem o mesmo tema, cada uma do seu jeito.
 - prova_final.ogg: a ultima prova do semestre, tambem no semestre.json.
 - secreta.ogg: a fase secreta, a INF 216 ("musica" em Assets/materias.json).
 - tcc.ogg: o TCC, tambem no materias.json.
-- fase_final.ogg: a prova final do semestre, a INF 216 depois da oitava ("final" em Assets/semestre.json).
+- fase_final.ogg: o remix da secreta, na prova final do semestre, a INF 216 depois da oitava ("final" no semestre.json).
+- convite_gamer.ogg: a tela que convida para ela, e a escolha do ultimo aprendizado (Source/Motor/MusicaDasTelas.h).
+- abertura_gamer.ogg: o quadro dela chegando na tela (Source/Interface/ProvaGamerAbre.h). So esta nao repete.
 
-As quatro ultimas acompanham a luta, com uma parte para cada fase dela: a duracao das partes sai do
+A secreta, a do TCC e as duas provas finais acompanham a luta, com uma parte para cada fase dela: a duracao das partes sai do
 Assets/Attacks/<chefe>/fases.json (e do fases-semestre.json e do fases-final.json), e quem muda a de uma fase gera a musica de novo.
 
 A partitura de cada uma e o Ferramentas/musicas/<nome>.py; os instrumentos, a escrita das notas e a mesa de som
 ficam ao lado. Nenhum som e gravado: tudo sai de conta. Precisa do numpy e do ffmpeg.
 
-Uso:  python3 Ferramentas/gerar_musicas.py [--em pasta] [selecao batalha prova_dificil prova_final secreta tcc fase_final]
+Uso:  python3 Ferramentas/gerar_musicas.py [--em pasta] [selecao batalha prova_dificil prova_final secreta tcc fase_final
+                                              convite_gamer abertura_gamer]
 """
 
 import argparse
@@ -29,7 +32,7 @@ import sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(RAIZ, 'Ferramentas'))
 
-MUSICAS = ('selecao', 'batalha', 'prova_dificil', 'prova_final', 'secreta', 'tcc', 'fase_final')
+MUSICAS = ('selecao', 'batalha', 'prova_dificil', 'prova_final', 'secreta', 'tcc', 'fase_final', 'convite_gamer', 'abertura_gamer')
 QUALIDADE = '5'   # do Vorbis: uns 160 kb/s
 
 

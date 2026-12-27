@@ -228,6 +228,16 @@ void AudioSystem::StopAllSounds(const SoundHandle menos)
     }
 }
 
+void AudioSystem::StopSound(const SoundHandle sound)
+{
+    const auto it = mHandleMap.find(sound);
+    if (it == mHandleMap.end()) return;
+    const int canal = it->second.mChannel;
+    Mix_HaltChannel(canal);
+    mHandleMap.erase(it);
+    mChannels[canal].Reset();
+}
+
 // Cache all sounds under Assets/Sounds.
 void AudioSystem::CacheAllSounds()
 {

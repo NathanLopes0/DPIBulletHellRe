@@ -48,6 +48,12 @@ TEST_CASE("RecordeDoSemestre: o melhor passa em mais provas e, no empate, tem o 
     CHECK(RecordeDoSemestre::Melhor(UmSemestre(6, 6, 80.0f), UmSemestre(6, 6, 79.5f)));
     // O empate inteiro nao passa: o recorde de antes fica.
     CHECK_FALSE(RecordeDoSemestre::Melhor(UmSemestre(6, 6, 80.0f), UmSemestre(6, 6, 80.0f)));
+    // Quem passou nas seis e perdeu na prova final fica atras de quem concluiu, seja qual for o CR.
+    Marca perdeuNaFinal = UmSemestre(6, 6, 95.0f);
+    perdeuNaFinal.concluido = false;
+    CHECK(RecordeDoSemestre::Melhor(UmSemestre(6, 6, 60.0f), perdeuNaFinal));
+    CHECK_FALSE(RecordeDoSemestre::Melhor(perdeuNaFinal, UmSemestre(6, 6, 60.0f)));
+    CHECK(RecordeDoSemestre::Melhor(perdeuNaFinal, UmSemestre(6, 5, 100.0f)));
 }
 
 TEST_CASE("RecordeDoSemestre: o progresso guarda so o melhor semestre") {
@@ -282,6 +288,16 @@ TEST_CASE("Semestre: o jeito do aluno sai do andamento") {
     CHECK(j.conexoes == static_cast<int>(Aprendizados::Conexoes::Ativas(um).size()));
     CHECK(j.conexoes >= 1);
     CHECK(Semestre::JeitoDe(a, 1, 0, 0).fechou == std::array<bool, 6>{});
+
+    // A nota da prova final nao entra: ela nao e do CR, e reprovar nela nao faz de ninguem uma Fenix.
+    Semestre::Andamento comAFinal(provas);
+    comAFinal.Registrar(80.0f);
+    comAFinal.Registrar(90.0f);
+    Semestre::Prova aFinal{0, Dificuldade::Nivel::Dificil};
+    aFinal.aFinal = true;
+    REQUIRE(comAFinal.AbrirAFinal(aFinal));
+    comAFinal.Registrar(12.0f);
+    CHECK(Semestre::JeitoDe(comAFinal, 0, 0, 0).notas == std::vector<float>{80.0f, 90.0f});
 
     // Recusar todas as cartas deixa o caderno vazio: a Autodidata.
     Semestre::Andamento sem(provas);

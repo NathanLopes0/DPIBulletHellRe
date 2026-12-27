@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "AberturaDaProvaFinal.h"
 #include "BotaoDasHoras.h"
 #include "ChegadaDaSubstitutiva.h"
 #include "EntradaEmFila.h"
@@ -31,8 +32,9 @@ class DrawTextComponent;
 /// tranca. Acabado, a mesma tela e o fim dele: como acabou, as notas e o CR, e as horas
 /// complementares que ele rendeu, que o Botao 1 leva para gastar (TelaDasMelhorias) e o Botao 2 guarda, de volta
 /// a escolha da dificuldade. Sem horas, os dois voltam.
-/// Para quem pode fazer a prova final (Semestre::AbreAFinal), o fim do semestre traz mais um cartao, com outras cores, e a
-/// pergunta: enfrentar, sair e continuar depois, ou encerrar sem ela, confirmado duas vezes.
+/// Para quem pode fazer a prova final (Semestre::AbreAFinal), o fim do semestre vira outra coisa: os cartoes quebram, e o
+/// quadro dela chega bem grande no meio (AberturaDaProvaFinal), com a pergunta: enfrentar, sair e continuar depois, ou
+/// encerrar sem ela, confirmado duas vezes. Quem aceita passa antes pela escolha livre (EscolhaLivre).
 /// O que cada aluno aprendeu, os combos e as conexoes ficam so em TelaDosPoderes. Em dupla as provas e as notas sao dos
 /// dois; qualquer um dos dois segue.
 /// No comeco e no fim as provas entram em fila; entre duas, o brilho passa da aprovada para a
@@ -69,6 +71,10 @@ private:
     void VerOsPoderes();
     /// A loja das horas complementares, que volta para esta tela.
     void AbrirALoja();
+    /// O quadro da prova final no lugar dos cartoes, e a animacao dele se ela ainda nao foi vista.
+    void AbrirAFinal(DrawTextComponent* titulo, DrawTextComponent* subtitulo);
+    /// Com o quadro no lugar: a frase e os botoes.
+    void ConvidarParaAFinal();
     /// O primeiro aperto avisa, e o segundo tranca: um so, sem querer, jogaria fora o semestre inteiro - ou, na
     /// pergunta da prova final, ela.
     void Trancar();
@@ -96,6 +102,13 @@ private:
     int mLarguraDoCartao = 0;
     /// So enquanto ela acontece.
     std::unique_ptr<ChegadaDaSubstitutiva> mChegada;
+    /// O quadro da prova final; nulo sem ela por fazer.
+    std::unique_ptr<AberturaDaProvaFinal> mAbertura;
+    /// Os cartoes que a abertura vai quebrar.
+    std::vector<AberturaDaProvaFinal::Cartao> mParaQuebrar;
+    AberturaDaProvaFinal::Comeco mComeco = AberturaDaProvaFinal::Comeco::Pronta;
+    /// Os segundos que faltam para o segundo aperto pular a abertura; zero sem o primeiro.
+    float mPulando = 0.0f;
     EntradaEmFila mEntrada;
     /// O pisca do cartao da vez quando o aluno vai para a prova, e os pixels que saltam dele.
     Confirmacao mConfirmacao;
