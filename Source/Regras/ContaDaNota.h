@@ -23,7 +23,10 @@ namespace Nota {
         /// A nota extra, escondida depois do 100: o que o aluno ganharia acima da nota cheia, menos o
         /// que perdeu quando foi atingido. Nao muda a nota; so desempata os 100 no ranking.
         [[nodiscard]] float Extra() const { return mExtra; }
+        /// Todos, inclusive os perdoados.
         [[nodiscard]] int AcertosSofridos() const { return mAcertosSofridos; }
+        /// Os que contam para perder a nota cheia (Nota::PerdeuACheia): os sofridos, menos os perdoados.
+        [[nodiscard]] int AcertosQueContam() const { return mAcertosSofridos - mPerdoados; }
         /// Quantas fases pagaram o bonus de fase limpa.
         [[nodiscard]] int FasesLimpas() const { return mFasesLimpas; }
 
@@ -48,6 +51,9 @@ namespace Nota {
         /// 'multiplicador'. Devolve quanto a nota caiu - perto do zero, menos que a perda. A extra
         /// perde o mesmo, sem passar de zero.
         float Descer(float multiplicador = 1.0f);
+        /// Um acerto sofrido que o Atestado perdoa (MelhoriasEmCampo): nao tira nota nem baixa o teto.
+        /// Continua sendo um acerto sofrido, e a fase dele nao sai limpa.
+        void Perdoar();
 
         /// Um aluno gastou o Ponto Extra: a sobrecarga vale os acertos que ele daria nela
         /// (PontoExtra::NotaDepois), repartidos como os de um jogador.
@@ -67,8 +73,9 @@ namespace Nota {
             float nota = 0.0f;
             int acertosSofridos = 0;
             float extra = 0.0f;
+            int perdoados = 0;
         };
-        [[nodiscard]] Marca Marcar() const { return {mNota, mAcertosSofridos, mExtra}; }
+        [[nodiscard]] Marca Marcar() const { return {mNota, mAcertosSofridos, mExtra, mPerdoados}; }
 
         /// O fim da transacao. Se a nota caiu desde a marca, e ROLLBACK: ela volta, e os acertos
         /// sofridos desde entao deixam de contar - o teto e a fase limpa voltam junto. Se nao caiu, e
@@ -92,6 +99,7 @@ namespace Nota {
         float mFatorDoGanho = 1.0f;
         std::size_t mJogadores;
         int mAcertosSofridos = 0;
+        int mPerdoados = 0;
         int mAcertosNaFase = 0;
         bool mPrimeiraFase = true;
         int mFasesLimpas = 0;
