@@ -1,10 +1,10 @@
 """
 A Fase Final da musica da prova final do semestre (musicas/fase_final.py): da queda do jogo ate o break.
 
-O jogo caiu, e o que toca dai em diante e a maquina: nada de guitarra nem de cordas. O tema da INF 216 volta corrompido
-- "re la la bemol fa la bemol mi bemol", com o tritono e o segundo grau abaixado no lugar das notas de sempre -, e o que
-se copia e cola sobe uma terca menor de cada vez. Quando ele volta inteiro, e por cima do baixo que desce de meio em
-meio tom.
+O jogo caiu, e o que toca dai em diante e a maquina: nada de guitarra nem de cordas. Ela tem o canto dela, que desce de
+degrau em degrau, e o que se copia e cola sobe uma terca menor de cada vez. O tema da INF 216, que e das outras musicas
+do jogo, so aparece nos pontos-chave: corrompido, quando o motor diz quem e; no pedaco que o Ctrl+C copia; inteiro,
+quando a camera desce e os cubos crescem; aos poucos, no "bool jogando"; e inteiro outra vez no break.
 
 Cada trecho segue os segundos do ato dele (Source/Attacks/MotorDoJogo.h e TruquesDoMotor.h): quem muda um tempo la muda
 o relogio do trecho aqui.
@@ -20,19 +20,18 @@ from .partitura import PASSOS, a_partir, alargar, arpejo, baixo, base, cifra, no
 
 # ---- O que os atos dividem ----
 
-# O tema corrompido: o de secreta.TEMA, com o la bemol e o mi bemol.
-TEMA_CORROMPIDO = '''
->D5:3 >A5:3 Ab5:2 F5:2 Ab5:2 >Eb5:4 |
->C5:3 >F5:3 Eb5:2 >D5:8 |
-'''
 DO_CORROMPIDO = 'Dm Dm Fm/Ab Eb | Cm Bdim7'
+# O canto da maquina: desce de degrau em degrau, sem nunca saltar a quinta do tema.
+CANTO = '''
+>F5:2 E5:1 F5:1 r:1 >D5:3 >Ab5:3 G5:1 >G5:2 Eb5:2 |
+>Eb5:2 D5:1 Eb5:1 r:1 >C5:3 >F5:3 D5:1 >B4:2 Ab4:2 |
+'''
 RIFE = '''
 >D2:3 >D2:3 >Ab2:2 r:2 >Ab2:2 F2:2 Eb2:2 |
 >C2:3 >C2:3 >Eb2:2 r:2 >B1:2 D2:2 F2:2 |
 '''
 # O tema inteiro, sobre o baixo que desce: re, do sustenido, do, si, si bemol, la.
 DO_LAMENTO = 'Dm C#dim7 | Dm/C Bm7b5 | Bb A7'
-FIM_DO_LAMENTO = '>F5:3 >C6:3 Bb5:2 A5:2 Bb5:2 G5:4 |'
 
 
 def _relogio(marcas):
@@ -95,7 +94,8 @@ def _golpe(m, passo, acorde, chao=50, forca=1.0):
 # O motor do jogo mora a um tritono de re.
 DO_MOTOR = -6
 # Aos 0,6 s o terminal comeca a escrever, uma linha a cada 0,55 s, e aos 5 s o motor acende (MotorDoJogo.h).
-NO_TERMINAL = '>D3:8 A3:8 | Ab3:8 F3:8 | Ab3:8 Eb3:8 | C3:8 C#3:8 |'
+NO_TERMINAL = '>D3:8 D3:8 | >Ab3:8 r:8 | >D3:8 D3:8 | >Eb3:8 C#3:8 |'
+TEMA_CORROMPIDO = '>D2:3 >A2:3 >Ab2:2 >F2:2 >Ab2:2 >Eb2:3 r:1'
 DIGITA = ('t.tut.tuuttut...', 'tututt.u' 't.uttut.', 'u.tutt.u' 'tut.uttu', 'ttut.u..' '........')
 
 
@@ -141,8 +141,8 @@ def queda():
     m.tocar('baixo', monta, notas('>D2:14 r:2', tom), solta=0.98)
     m.crescer('robos', monta, monta + 1, -9.0, 0.0)
     m.bater('bateria', monta, dict(K='X...x...x.x.xxxx', X='x...............', T='X.......x...x.x.'), pecas)
-    # E diz o tema dele, todo mundo junto.
-    junto = notas('>D2:3 >A2:3 >Ab2:2 >F2:2 >Ab2:2 >Eb2:3 r:1', tom)
+    # E diz quem ele e, todo mundo junto: o tema corrompido, com o la bemol e o mi bemol.
+    junto = notas(TEMA_CORROMPIDO, tom)
     for faixa, oitava in (('baixo', 0), ('enxame', 12), ('orgao', 24), ('monta', 24)):
         m.tocar(faixa, monta + 1, junto, tom=oitava, solta=0.90)
     m.bater('bateria', monta + 1, dict(K='X..X..X.X.X.X...', S='X..X..X.X.X.X...', C='X...........X...',
@@ -157,17 +157,20 @@ def queda():
 
 # (passos, ate que segundo). O mouse solta as selecoes aos 2,1 e aos 3,7; o direcional mostra tres setas aos 4,4 e as
 # aperta aos 5,92, uma parede a cada 0,82; o mouse pega quem joga aos 9,6, copia aos 10,5 e cola aos 11,0, 11,35 e 11,7;
-# as outras selecoes soltam aos 13,7, 15,4, 15,82, 17,3 e 17,72; dos 18,6 em diante sao doze colas, uma a cada 0,07; e a
-# fila marcha dos 20,1 ate o fim, um passo a cada 0,4 (MotorDoJogo::kEventos, TruquesDoMotor::kColadas, kMontaAFila).
+# as selecoes soltam aos 13,7, 15,4, 15,82, 17,3 e 17,72; mais duas colas aos 18,6 e 18,95; e as selecoes aos 21,3,
+# 21,72 e 23,3. Aos 24,4 as copias somem; dos 24,8 em diante sao doze colas, uma a cada 0,07; e a fila marcha dos 26,34
+# ate o fim, um passo a cada 0,4 (MotorDoJogo::kEventos, TruquesDoMotor::kColadas, kMontaAFila).
 DA_ENTRADA = ((20, 2.1), (16, 3.7), (8, 4.4), (18, 5.92), (36, 9.6), (8, 10.5), (4, 11.0), (12, 12.05), (16, 13.7),
-              (16, 15.4), (18, 17.3), (4, 17.72), (10, 18.6), (12, 19.44), (6, 20.1), (69, 27.0))
-MOSTRA, PAREDES, PEGA, COPIA, COLA, IMITAM, DOZE, MARCHA = 44, 62, 98, 106, 110, 122, 186, 204
+              (16, 15.4), (18, 17.3), (4, 17.72), (10, 18.6), (8, 19.3), (20, 21.3), (4, 21.72), (16, 23.3),
+              (12, 24.4), (4, 24.8), (12, 25.64), (8, 26.34), (157, 42.0))
+MOSTRA, PAREDES, PEGA, COPIA, COLA, IMITAM, COLA_MAIS, MAIS_COPIAS, SOMEM, DOZE, MARCHA = (
+    44, 62, 98, 106, 110, 122, 186, 194, 246, 250, 270)
 # As copias repetem o que ele acabou de fazer.
 O_QUE_ELAS_IMITAM = '''
->D5:3 >A5:3 Ab5:2 r:8 |
->Bb4:3 >F5:3 E5:2 r:8 |
->G5:3 >D6:3 C#6:2 r:8 |
->A5:3 >E6:3 Eb6:2 r:8 |
+>D5:1 E5:1 >F5:1 D5:1 >Ab5:2 F5:2 r:8 |
+>Bb4:1 C5:1 >Db5:1 Bb4:1 >E5:2 Db5:2 r:8 |
+>G5:1 A5:1 >Bb5:1 G5:1 >Db6:2 Bb5:2 r:8 |
+>E5:1 F5:1 >G5:1 E5:1 >Bb5:2 G5:2 r:8 |
 '''
 IMITADO = 'Dm | Bbm | Gm | C#dim7/A'
 RIFE_DAS_COPIAS = '''
@@ -176,13 +179,44 @@ RIFE_DAS_COPIAS = '''
 >G2:3 >G2:3 >Db3:2 r:2 >Db3:2 Bb2:2 Ab2:2 |
 >A2:3 >A2:3 >Bb2:2 r:2 >C#3:2 >E3:2 >G3:2 |
 '''
-A_FILA = 'Dm A7/C# Dm/C E7/B | Bb A7 G#dim7 A7sus4 | Fm C7/E Fm/Eb G7/D | Db C7 Bdim7 C7sus4'
-SOLO_DA_FILA = '''
->D5:3 >A5:3 G5:2 F5:2 G5:2 >E5:4 |
->C5:3 >F5:3 E5:2 >D5:8 |
->F5:3 >C6:3 Bb5:2 Ab5:2 Bb5:2 >G5:4 |
->Eb5:3 >Ab5:3 G5:2 >F5:8 |
+# Com cinco copias, elas ja nao esperam: a mesma frase, uma atras da outra, a cada tempo.
+EM_CANONE = '''
+>F5:1 G5:1 >Ab5:1 F5:1 >B5:2 Ab5:2 >F5:2 >Ab5:1 G5:1 >F5:2 C5:2 |
+>Db5:1 Eb5:1 >E5:1 Db5:1 >G5:2 E5:2 >Db5:2 >E5:1 Eb5:1 >Db5:2 Ab4:2 |
+>G5:1 A5:1 >Bb5:1 G5:1 >C#6:2 Bb5:2 >G5:2 >Bb5:1 A5:1 >G5:2 E5:2 |
 '''
+DO_CANONE = 'Fm | C#m | C#dim7/A'
+RIFE_DO_CANONE = '''
+>F2:3 >F2:3 >B2:2 r:2 >B2:2 Ab2:2 Gb2:2 |
+>Db2:3 >Db2:3 >G2:2 r:2 >G2:2 E2:2 D2:2 |
+>A2:3 >A2:3 >Bb2:2 r:2 >C#3:2 >E3:2 >G3:2 |
+'''
+# A fila marcha como uma procissao: um acorde por passo, o baixo desce de meio em meio tom, e o coro canta uma nota por
+# acorde. A cada dois compassos tudo sobe uma terca menor, como o que se copia e cola; a quarta volta chega de novo ao
+# comeco, uma oitava acima.
+PROCISSAO = 'Dm C#dim7 Dm/C Bm7b5 | Gm/Bb A7 G#dim7 A7sus4'
+CORO_DA_FILA = '>F5:4 E5:4 F5:4 D5:4 | >D5:4 E5:4 F5:4 G5:4 |'
+SOLOS_DA_FILA = (None, '''
+>F5:3 G5:1 >E5:3 F5:1 >F5:3 E5:1 >D5:4 |
+>D5:3 E5:1 >E5:3 F5:1 >F5:3 G5:1 >G5:4 |
+''', '''
+>A5:6 >G5:4 F5:2 >D5:4 |
+>F5:6 >E5:4 F5:2 >G5:4 |
+''', '''
+>F5:2 E5:2 >E5:2 G5:2 >F5:2 D5:2 >D5:2 B4:2 |
+>Bb4:2 D5:2 >C#5:2 E5:2 >D5:2 F5:2 >G5:2 A5:2 |
+''')
+
+
+def _colar(m, passo, k, nota, pecas):
+    """O Ctrl+V de numero 'k': o mesmo pedaco do tema, na altura dele, com uma voz a mais a cada vez."""
+    for faixa in ('aluno', 'copia', 'copia2')[:k + 1]:
+        m.tocar(faixa, _em(passo), [(0, 2, nota, 1.0, False), (2, 2, nota + 7, 1.0, False)], solta=0.75)
+    m.tocar('enxame', _em(passo), [(0, 4, nota - 12, 1.0, False)], solta=0.80)
+    m.tocar('baixo', _em(passo), [(0, 3, nota - 36, 1.0, False)])
+    m.soltar('efeitos', passo, maquina.tranca(1500.0), 1.2)
+    m.soltar('golpes', passo, maquina.martelo(), 0.9)
+    m.soltar('golpes', passo, maquina.chapa(420.0 * 2.0 ** (k / 4.0)), 0.5)
 
 
 def entrada():
@@ -206,15 +240,15 @@ def entrada():
     m.faixa('efeitos', None, -20.0, sala=0.20)
 
     # O rife do motor e o tema corrompido. O mouse arrasta, e solta no segundo tempo do compasso.
-    c, rife, tema = cifra(DO_CORROMPIDO, tom), notas(RIFE, tom), notas(TEMA_CORROMPIDO, tom)
+    c, rife, canto = cifra(DO_CORROMPIDO, tom), notas(RIFE, tom), notas(CANTO, tom)
     corta = notas('>F2:3 >F2:3 >B2:2 r:2 >B2:1 >B2:1', tom, 12)
-    pergunta = notas('>F5:3 >C6:3 >B5:2 r:4', tom, 12)
+    pergunta = notas('>Ab5:2 G5:1 Ab5:1 r:1 >F5:3 r:4', tom, 12)
     m.soltar('golpes', 0, som.impacto(), 1.0)
     for faixa in ('baixo', 'grave', 'fala'):
         m.tocar(faixa, 0, rife)
         m.tocar(faixa, 2, corta)
-    m.tocar('solo', 0, tema)
-    m.tocar('enxame', 0, tema, tom=-12)
+    m.tocar('solo', 0, canto)
+    m.tocar('enxame', 0, canto, tom=-12)
     m.tocar('solo', 2, pergunta)
     m.tocar('enxame', 2, pergunta, tom=-12)
     m.tocar('robos', 0, base(c, 52, 4), solta=0.98)
@@ -260,14 +294,7 @@ def entrada():
     m.tocar('bipe', _em(COPIA), [(0, 1, 86 + tom, 0.9, False), (2, 1, 86 + tom, 0.6, False)], solta=0.5)
     m.soltar('golpes', COLA, som.ao_contrario(0.45), 0.6, ate=True)
     for k in range(3):
-        passo, nota = COLA + 4 * k, 74 + 3 * k + tom
-        for faixa in ('aluno', 'copia', 'copia2')[:k + 1]:
-            m.tocar(faixa, _em(passo), [(0, 2, nota, 1.0, False), (2, 2, nota + 7, 1.0, False)], solta=0.75)
-        m.tocar('enxame', _em(passo), [(0, 4, nota - 12, 1.0, False)], solta=0.80)
-        m.tocar('baixo', _em(passo), [(0, 3, nota - 36, 1.0, False)])
-        m.soltar('efeitos', passo, maquina.tranca(1500.0), 1.2)
-        m.soltar('golpes', passo, maquina.martelo(), 0.9)
-        m.soltar('golpes', passo, maquina.chapa(420.0 * 2.0 ** (k / 4.0)), 0.5)
+        _colar(m, COLA + 4 * k, k, 74 + 3 * k + tom, pecas)
     m.bater('bateria', _em(COLA + 8), dict(s='x.xx............'), pecas)
 
     # As copias refazem o caminho de quem joga: a frase dele, e elas atras, uma de cada lado.
@@ -286,7 +313,27 @@ def entrada():
     for solta, acorde in ((138, 'Bbm'), (154, 'Gm'), (158, 'Gm'), (172, 'A7'), (176, 'A7')):
         m.soltar('efeitos', solta, maquina.arrasta(0.42 if solta in (158, 176) else 0.9), 0.8, ate=True)
         _golpe(m, solta, cifra(acorde, tom)[0][2], forca=0.7)
-    m.soltar('efeitos', 181, som.desligar(0.4), 0.6)
+
+    # Mais dois Ctrl+V, do mesmo pedaco; e as cinco copias atras dele, uma a cada tempo, cada uma num canto.
+    for k in range(3, 5):
+        _colar(m, COLA_MAIS + 4 * (k - 3), k, 74 + 3 * k + tom, pecas)
+    c, frase = cifra(DO_CANONE, tom), notas(EM_CANONE, tom)
+    for faixa, atraso in (('solo', 0), ('copia', 4), ('copia2', 8), ('aluno', 12)):
+        m.tocar(faixa, _em(MAIS_COPIAS + atraso), _ate(frase, 48 - atraso), solta=0.80)
+    m.tocar('enxame', _em(MAIS_COPIAS), frase, tom=-12)
+    for faixa in ('baixo', 'grave', 'fala'):
+        m.tocar(faixa, _em(MAIS_COPIAS), notas(RIFE_DO_CANONE, tom))
+    m.tocar('robos', _em(MAIS_COPIAS), base(c, 52, 4, 'x-----x---x-x---'), solta=0.90)
+    m.tocar('dados', _em(MAIS_COPIAS), arpejo(c, '0213243524354657', 62))
+    m.bater('bateria', _em(MAIS_COPIAS), dict(K='X..x..x...X..x..', S='....X.......X..o', H='xxxxxxxxxxxxxxxx',
+                                             C='X...............', N='......x...x...x.'), pecas, 3)
+    for solta, acorde in ((214, 'C#m'), (218, 'C#m'), (234, 'A7')):
+        m.soltar('efeitos', solta, maquina.arrasta(0.42 if solta == 218 else 0.9), 0.8, ate=True)
+        _golpe(m, solta, cifra(acorde, tom)[0][2], forca=0.7)
+    m.bater('bateria', _em(SOMEM - 4), dict(S='xxXX............', K='x.x.............'), pecas)
+    # As copias somem, e sobra um buraco.
+    m.soltar('golpes', SOMEM, som.impacto(), 0.8)
+    m.soltar('efeitos', SOMEM, som.desligar(0.45), 0.9)
 
     # Ctrl+V doze vezes: doze semitons, um para cada copia da fila.
     doze = [(k, 1, 62 + k + tom, 0.75 + 0.02 * k, False) for k in range(12)]
@@ -295,51 +342,74 @@ def entrada():
     m.tocar('enxame', _em(DOZE), doze, tom=-12, solta=0.80)
     m.bater('bateria', _em(DOZE), dict(k='xxxxxxxxxxxx....', s='ooooxxxxXXXX....', N='xxxxxxxxxxxx....'), pecas)
     _golpe(m, DOZE + 12, cifra('Dm', tom)[0][2])
-    m.soltar('efeitos', MARCHA, som.ao_contrario(0.60), 1.0, ate=True)
+    m.soltar('efeitos', MARCHA, som.ao_contrario(0.65), 1.0, ate=True)
 
-    # A fila marcha: um acorde por passo, o baixo desce de meio em meio tom, e o tema inteiro por cima. Quando restam
-    # poucas copias ela corre: os dois ultimos compassos sao uma terca menor acima, com o passo dobrado.
-    c, solo = cifra(A_FILA, tom), notas(SOLO_DA_FILA, tom)
-    m.soltar('golpes', MARCHA, som.impacto(), 1.0)
-    m.tocar('solo', _em(MARCHA), solo)
-    m.tocar('enxame', _em(MARCHA), solo, tom=-12)
-    m.tocar('orgao', _em(MARCHA), base(trechos(c, 0, 2), 50, 4, 'X--.'), solta=0.90)
-    m.tocar('orgao', _em(MARCHA) + 2, base(trechos(a_partir(c, 2), 0, 2), 50, 4, 'X.x.'), solta=0.90)
-    m.tocar('robos', _em(MARCHA), base(c, 56, 4), solta=0.95)
-    for faixa in ('baixo', 'grave', 'fala'):
-        m.tocar(faixa, _em(MARCHA), baixo(trechos(c, 0, 2), 'X--.', 32), solta=0.90)
-        m.tocar(faixa, _em(MARCHA) + 2, baixo(trechos(a_partir(c, 2), 0, 2), 'X.x.', 32), solta=0.90)
-    m.tocar('dados', _em(MARCHA) + 2, arpejo(trechos(a_partir(c, 2), 0, 2), '0213', 62))
-    m.bater('bateria', _em(MARCHA), dict(K='X...X...X...X...', S='....o.......X...', M='x...x...x...x...',
-                                         H='..x...x...x...x.',
-                                         Z='......o.......o.'), pecas, 2)
-    m.bater('bateria', _em(MARCHA) + 2, dict(K='X.x.X.x.X.x.X.x.', S='....X.......X..x', M='x.x.x.x.x.x.x.x.',
-                                             H='xxxxxxxxxxxxxxxx',
-                                             C='X...............'), pecas)
-    m.bater('bateria', _em(MARCHA) + 3, dict(K='X.x.X.x.X.x.X.x.', S='....X...X.x.xxXX', M='x.x.x.x.x.x.x.x.',
-                                             H='xxxxxxxxxxxxxxxx',
-                                             X='........x...x...', Y='..........x...x.'), pecas)
-    fim = MARCHA + 64
-    _golpe(m, fim, cifra('Dm', tom)[0][2])
-    m.tocar('baixo', _em(fim), [(0, 2, 38 + tom, 1.0, False)])
-    m.soltar('efeitos', fim + 5, som.ao_contrario(0.38), 1.0, ate=True)
+    # A procissao, quatro vezes: so o coro; o solo; as copias que respondem; e a ultima correndo, com o passo dobrado.
+    dobrada = dict(K='X.x.X.x.X.x.X.x.', S='....X.......X..x', M='x.x.x.x.x.x.x.x.', H='xxxxxxxxxxxxxxxx',
+                   C='X...............')
+    for vez, solo in enumerate(SOLOS_DA_FILA):
+        aqui, acima = _em(MARCHA + 32 * vez), tom + 3 * vez
+        c, coro = cifra(PROCISSAO, acima), notas(CORO_DA_FILA, acima)
+        corre = vez == 3
+        m.soltar('golpes', MARCHA + 32 * vez, som.impacto(), 1.0 if vez in (0, 3) else 0.7)
+        m.tocar('enxame', aqui, coro, tom=-12, solta=0.90)
+        m.tocar('robos', aqui, base(c, 56 if vez < 2 else 50, 4), solta=0.95)
+        m.tocar('orgao', aqui, base(c, 50 if vez < 2 else 44, 4, 'X.x.' if corre else 'X--.'), solta=0.90)
+        for faixa in ('baixo', 'grave', 'fala'):
+            m.tocar(faixa, aqui, baixo(c, 'X.x.' if corre else 'X--.', 32), solta=0.90)
+        if solo:
+            m.tocar('solo', aqui, notas(solo, acima), solta=0.95)
+        if vez == 2:
+            # As copias repetem o coro meio tempo depois, uma de cada lado.
+            for faixa, atraso in (('copia', 2), ('copia2', 3)):
+                m.tocar(faixa, _em(MARCHA + 32 * vez + atraso), _ate(coro, 32 - atraso), solta=0.40)
+        if vez:
+            m.tocar('dados', aqui, arpejo(c, '0213' if vez > 1 else '0.2.', 62))
+        if corre:
+            m.bater('bateria', aqui, dobrada, pecas)
+            m.bater('bateria', aqui + 1, dict(dobrada, S='....X...X.x.xxXX', X='........x...x...',
+                                              Y='..........x...x.'), pecas)
+        else:
+            m.bater('bateria', aqui, dict(K='X...X...X...X...', S='....o.......X...', M='x...x...x...x...',
+                                          H='..x...x...x...x.' if vez < 2 else 'x.x.x.x.x.x.x.x.',
+                                          Z='......o.......o.', C='X...............' if vez else '................'),
+                    pecas, 2)
+    # Quem ainda esta de pe atira tudo o que tem: o acorde que so descansa no ato seguinte.
+    fim = MARCHA + 128
+    c = _ate(cifra('Dm Bb | C7', tom), 29)
+    m.soltar('golpes', fim, som.impacto(), 1.0)
+    _golpe(m, fim, c[0][2])
+    _golpe(m, fim + 8, c[1][2])
+    escada = (0, 4, 7, 10, 12, 10, 7, 4, 7, 10)
+    corrida = [(16 + k, 1, 72 + tom + a, 0.8 + 0.02 * k, False) for k, a in enumerate(escada)]
+    m.tocar('solo', _em(fim), notas('>D6:3 >A5:3 F5:2 >Bb5:3 >F5:3 D5:2', tom) + corrida, solta=0.92)
+    m.tocar('orgao', _em(fim), base(c, 45, 5), solta=0.95)
+    m.tocar('robos', _em(fim), base(c, 52, 5), solta=0.95)
+    m.tocar('baixo', _em(fim), baixo(c, 'X--x--x-', 32))
+    m.tocar('grave', _em(fim), baixo(c, 'X-------', 32), solta=0.95)
+    m.bater('bateria', _em(fim), dict(K='X..x..x.X..x..x.', S='....X.......X...', H='xxxxxxxxxxxxxxxx',
+                                      C='X.......X.......'), pecas)
+    m.bater('bateria', _em(fim + 16), dict(K='X...x...x.x.x...', S='....x.x.xxxxX...', H='xxxxxxxxxxxxx...',
+                                           C='X...............'), pecas)
+    m.soltar('efeitos', fim + 29, som.ao_contrario(0.60), 1.0, ate=True)
 
     def defeitos(x):
-        # O rife engasga antes das setas; as copias, no fim do segundo e do quarto compasso; e a fila, antes de correr.
+        # O rife engasga antes das setas; as copias, no fim de alguns compassos; e a fila, antes de correr.
         maquina.gaguejar(x, m, 40, 42, 1)
         maquina.gaguejar(x, m, 42, 44, 0.5)
         maquina.fatiar(x, m, IMITAM + 16, '-----------b89ab')
         maquina.fatiar(x, m, IMITAM + 32, '------------cc.c')
         maquina.gaguejar(x, m, IMITAM + 60, IMITAM + 64, 0.5)
-        maquina.fatiar(x, m, MARCHA + 16, '------------ccde', '..............<.')
+        maquina.fatiar(x, m, MAIS_COPIAS + 32, '-----------b89ab')
+        maquina.fatiar(x, m, MARCHA + 80, '------------ccde', '..............<.')
     return m, -10.6, defeitos
 
 
 # ---- 11. atualizar(dt) ----
 
 # Os passos do motor (MotorDoJogo.h: EntrePassos, kPicos, kTravado): nada na tela anda entre um e o outro, e a musica
-# tambem nao. Cada passo e uma colcheia, e eles vao de 79 a 128 batidas por minuto.
-PASSO_LENTO, PASSO_RAPIDO, PICOS, TRAVADO, DURA_O_ATO = 0.38, 0.235, (8.0, 15.5, 22.0), 1.05, 27.0
+# tambem nao. Cada passo e uma colcheia, e eles vao de 79 a 120 batidas por minuto.
+PASSO_LENTO, PASSO_RAPIDO, PICOS, TRAVADO, DURA_O_ATO = 0.38, 0.25, (6.5, 18.0, 29.5), 1.05, 42.0
 PRIMEIRO_PASSO = 0.5
 ENTRA_O_PROFESSOR = 0.9   # TruquesDoMotor::kEntraOProfessor: arrastado, desde o pico
 SI_MENOR = -3
@@ -357,54 +427,78 @@ def passos_do_motor():
     return trechos_dele
 
 
+def _com_a_trava(instantes):
+    """Quantos compassos leva um trecho, dois passos por tempo: o pico corta o ultimo, e o que falta dele e a trava."""
+    return 2 * len(instantes) // PASSOS + 1
+
+
 def _semicolcheias(trechos_dele):
-    """
-    A duracao de cada semicolcheia do ato: duas por passo. Cada trecho entre dois picos sao dois compassos e um
-    terceiro, que o pico corta ao meio; o que falta dele e a trava.
-    """
+    """A duracao de cada semicolcheia do ato: duas por passo, e as da trava."""
     saida = [PRIMEIRO_PASSO / PASSOS] * PASSOS
     fins = list(PICOS) + [DURA_O_ATO]
     for k, instantes in enumerate(trechos_dele):
         for de, ate in zip(instantes, instantes[1:] + [fins[k]]):
             saida += [(ate - de) / 2.0] * 2
         if k < len(PICOS):
-            faltam = 3 * PASSOS - 2 * len(instantes)
+            faltam = PASSOS * _com_a_trava(instantes) - 2 * len(instantes)
             saida += [TRAVADO / faltam] * faltam
     return saida
 
 
-# A maquina diz o tema corrompido, um passo de cada vez; o professor que o mouse traz canta o de sempre; e no fim os
-# dois.
+# (os acordes, o que canta quem chega, o que canta a maquina), de pico a pico. No primeiro so ha a maquina, e ela so
+# sabe contar: um pendulo de duas notas. Cada professor que o mouse traz chega com uma frase dele: o primeiro canta
+# sozinho, o segundo pergunta e a maquina responde, e o terceiro segura as notas longas em cima da corrida dela.
 EM_PASSOS = (
-    ('Dm Dm Fm/Ab Eb | Cm Bdim7 | Dm Dm Fm/Ab Eb', '''
->D4:2 D4:2 >A4:2 A4:2 >Ab4:2 F4:2 >Ab4:2 Eb4:2 |
->C4:2 C4:2 >F4:2 F4:2 >Eb4:2 D4:2 >D4:2 D4:2 |
->D4:2 D4:2 >A4:2 A4:2 >Ab4:2 r:6 |
+    ('Dm Dm Fm/Ab Eb | Cm Bdim7 | Dm', '', '''
+>D4:2 F4:2 >D4:2 F4:2 >F4:2 Ab4:2 >Eb4:2 G4:2 |
+>C4:2 Eb4:2 >C4:2 Eb4:2 >B3:2 D4:2 >F4:2 Ab4:2 |
+>D5:2 r:14 |
 '''),
-    ('Dm C#dim7 | Dm/C Bm7b5 | Bb A7', '''
->D5:2 D5:2 >A5:2 A5:2 >G5:2 F5:2 >G5:2 E5:2 |
->C5:2 C5:2 >F5:2 F5:2 >E5:2 D5:2 >D5:2 D5:2 |
->F5:2 F5:2 >C6:2 C6:2 >Bb5:2 r:6 |
+    ('Dm C#dim7 | Dm/C Bm7b5 | Bb Gm | A7sus4 A7', '''
+>A5:4 >F5:2 D5:2 >E5:4 >G5:2 E5:2 |
+>F5:4 >E5:2 F5:2 >D5:6 A4:2 |
+>D5:2 F5:2 >Bb5:4 >G5:2 Bb5:2 >D6:4 |
+>D6:4 >E6:2 D6:2 >C#6:4 >A5:2 r:2 |
+''', ''),
+    ('Fm Bbm/Db | Ebm Edim7 | Fm/Ab Abm/Eb | Bbm C7 | Fm', '''
+>F5:2 G5:2 >Ab5:4 r:8 |
+>Gb5:2 Ab5:2 >Bb5:4 r:8 |
+>Ab5:2 Bb5:2 >C6:4 r:8 |
+>Db6:2 C6:2 >Ab5:4 r:8 |
+>F5:6 r:10 |
+''', '''
+r:8 >Ab5:2 F5:2 >Db5:4 |
+r:8 >Bb5:2 G5:2 >E5:4 |
+r:8 >B5:2 Ab5:2 >Eb5:4 |
+r:8 >C6:2 Bb5:2 >G5:2 E5:2 |
+>F5:6 r:10 |
 '''),
-    ('Fm Fm Abm/B Gb | Ebm Bdim7 | Abm', '''
->F5:2 F5:2 >C6:2 C6:2 >B5:2 Ab5:2 >B5:2 Gb5:2 |
->Eb5:2 Eb5:2 >Ab5:2 Ab5:2 >Gb5:2 F5:2 >F5:2 F5:2 |
->Ab5:2 Ab5:2 >Eb6:2 Eb6:2 r:8 |
-'''),
-    ('Dm Bbm | Gm A7', '''
->D5:2 D5:2 >A5:2 A5:2 >Bb5:2 F5:2 >Db6:2 Bb5:2 |
->D6:2 Bb5:2 >G5:2 Bb5:2 >C#6:2 A5:2 >E6:2 C#6:2 |
+    ('Dm Bbm | Gm A7 | Dm/F Abdim7 | Gm/Bb A7 | Bb Bdim7 | Eb7', '''
+>D6:8 >Db6:8 |
+>Bb5:8 >A5:8 |
+>A5:8 >Ab5:8 |
+>G5:8 >C#6:8 |
+>D6:8 >D6:4 >F6:4 |
+>Eb6:16 |
+''', '''
+>D4:2 F4:2 >A4:2 F4:2 >Bb4:2 F4:2 >Db5:2 Bb4:2 |
+>D5:2 Bb4:2 >G4:2 Bb4:2 >C#5:2 A4:2 >E4:2 A4:2 |
+>F4:2 A4:2 >D5:2 A4:2 >B4:2 Ab4:2 >F4:2 Ab4:2 |
+>G4:2 Bb4:2 >D5:2 Bb4:2 >C#5:2 E5:2 >C#5:2 A4:2 |
+>F4:2 Bb4:2 >D5:2 Bb4:2 >F5:2 D5:2 >B4:2 Ab4:2 |
+>Bb4:2 Db5:2 >Eb5:2 r:10 |
 '''))
 
 
 def atualizacao():
     trechos_dele, tom = passos_do_motor(), SI_MENOR
-    m = Musica([(12, _semicolcheias(trechos_dele))])
+    semis = _semicolcheias(trechos_dele)
+    m = Musica([(len(semis) / PASSOS, semis)])
     pecas = _fabrica()
     m.faixa('passos', None, -20.0, sala=0.10)
     m.faixa('chip', som.solo_pulso, -15.5, eco=0.10, corte=(150.0, 0.0))
     m.faixa('solo', maquina.sincrono, -15.0, eco=0.12, sala=0.10, corte=(150.0, 0.0))
-    m.faixa('professor', som.solo_fm, -14.2, eco=0.15, sala=0.15, corte=(150.0, 0.0))
+    m.faixa('professor', som.solo_fm, -13.8, eco=0.15, sala=0.15, corte=(150.0, 0.0))
     m.faixa('enxame', maquina.enxame, -18.5, sala=0.20, corte=(100.0, 4600.0))
     m.faixa('baixo', maquina.mordida(7.0), -15.5, cede=0.20)
     m.faixa('grave', remix.grave, -17.5, cede=0.30)
@@ -419,12 +513,15 @@ def atualizacao():
     m.soltar('golpes', 0, som.impacto(), 1.0)
     m.tocar('grave', 0, [(0, 14, 38 + tom, 1.0, False)], solta=0.9)
     ponteiro = {'t': (som.relogio(1450.0), 1.0, -0.15), 'u': (som.relogio(1080.0), 1.0, 0.15)}
-    for k, (acordes, texto) in enumerate(EM_PASSOS):
-        parte, quantos = 1 + 3 * k, 2 * len(trechos_dele[k])
+    partes = [1]
+    for instantes in trechos_dele:
+        partes.append(partes[-1] + _com_a_trava(instantes))
+    for k, (acordes, de_quem_chega, da_maquina) in enumerate(EM_PASSOS):
+        parte, quantos = partes[k], 2 * len(trechos_dele[k])
         # So ate a trava: o que ela corta nao soa.
-        inteiro, solo = cifra(acordes, tom), _ate(notas(texto, tom), quantos)
+        inteiro = cifra(acordes, tom)
         c = _ate(inteiro, quantos)
-        segunda = segunda_voz(solo, inteiro)
+        chega, conta = (_ate(notas(texto, tom), quantos) if texto else [] for texto in (de_quem_chega, da_maquina))
 
         def bate(faixa, desenho, amostras):
             m.bater(faixa, parte, _casas(desenho, quantos), amostras)
@@ -434,36 +531,37 @@ def atualizacao():
         bate('bateria', dict(K='X...X...X...X...', M='o.o.o.o.o.o.o.o.'), pecas)
         m.tocar('baixo', parte, baixo(c, 'X.o.X.o.X.o.X.o.', 31), solta=0.70)
         if k == 0:
-            m.tocar('chip', parte, solo, solta=0.55)
-            m.tocar('enxame', parte, solo, tom=-12, solta=0.55)
+            m.tocar('chip', parte, conta, solta=0.55)
+            m.tocar('enxame', parte, conta, tom=-12, solta=0.55)
             m.tocar('grave', parte, baixo(c, 'X---X---X---X---', 31), solta=0.60)
             m.tocar('robos', parte, base(c, 50, 4, 'x...x...x...x...'), solta=0.45, forca=0.8)
             continue
         m.tocar('grave', parte, baixo(c, 'X-------X-------', 31), solta=0.95)
         m.tocar('orgao', parte, base(c, 50, 4, 'X.x.X.x.X.x.X.x.'), solta=0.70)
-        m.tocar('enxame', parte, segunda, solta=0.60)
+        m.tocar('professor', parte, chega, solta=0.80)
         if k == 1:
-            m.tocar('professor', parte, solo, solta=0.62)
-            m.tocar('chip', parte, solo, tom=-12, solta=0.55)
+            m.tocar('enxame', parte, segunda_voz(chega, inteiro), solta=0.65)
+            m.tocar('chip', parte, arpejo(c, '0.1.0.1.0.2.1.2.', 57), solta=0.45, forca=0.7)
             bate('bateria', dict(S='....X.......X...', H='..x...x...x...x.'), pecas)
         if k >= 2:
-            m.tocar('solo', parte, solo, solta=0.66)
-            m.tocar('chip', parte, solo, tom=-12, solta=0.55)
+            m.tocar('solo', parte, conta, solta=0.66)
+            m.tocar('chip', parte, conta, tom=-12 if k == 2 else 12, solta=0.55, forca=1.0 if k == 2 else 0.6)
+            m.tocar('enxame', parte, sorted(segunda_voz(chega, inteiro) + (conta if k == 2 else [])), solta=0.65)
             m.tocar('robos', parte, base(c, 53, 4), solta=0.95)
             m.tocar('dados', parte, arpejo(c, '0213243524354657', 58), solta=0.85)
             bate('bateria', dict(S='....X.......X...', H='x.x.x.x.x.x.x.x.', N='......x.......x.'), pecas)
         if k == 3:
-            m.tocar('professor', parte, solo, tom=-12, solta=0.70)
-            m.bater('bateria', parte + 1, dict(S='........x.x.xxXX', X='........x...x...', Y='..........x...x.'), pecas)
+            m.bater('bateria', parte + 4, dict(S='........x.x.xxXX', X='........x...x...', Y='..........x...x.'), pecas)
         # O passo que vale tres: a pancada de quando o jogo destrava, com o professor ja no campo.
         m.soltar('golpes', parte * 16, som.impacto(), 1.0)
         _golpe(m, parte * 16, c[0][2])
-        m.bater('bateria', parte, dict(C='X...............'), pecas)
+        for compasso in range(0, _com_a_trava(trechos_dele[k]), 2):
+            m.bater('bateria', parte + compasso, dict(C='X...............'), pecas)
 
     # O mouse arrasta o professor para dentro, e o solta.
     for k, pico in enumerate(PICOS):
-        trava = 1 + 3 * k + _em(2 * len(trechos_dele[k]))
-        cabem = 3 * PASSOS - 2 * len(trechos_dele[k])
+        trava = partes[k] + _em(2 * len(trechos_dele[k]))
+        cabem = PASSOS * (partes[k + 1] - partes[k]) - 2 * len(trechos_dele[k])
         chega = trava * PASSOS + cabem * ENTRA_O_PROFESSOR / TRAVADO
         m.soltar('efeitos', chega, maquina.arrasta(ENTRA_O_PROFESSOR, 24, 380.0, 2100.0), 1.1, ate=True)
         m.soltar('efeitos', chega, maquina.tranca(900.0), 1.5)
@@ -486,27 +584,41 @@ def atualizacao():
 
 # ---- 12. desenhar() ----
 
-# (passos, ate que segundo). No escuro, um compasso por varredura da tela (kVarredura, 2,3 s); a tela tomba dos 7,4 aos
-# 8,5, e dai vem uma parede de cubos a cada 1,25 s, meio compasso; ela se levanta dos 15,5 aos 16,6; ele a pega, e a
-# inclina para um lado ate os 18,3, para o outro ate os 20,4, e da a volta inteira dos 21,7 aos 25; e a devolve ate os
-# 26,4.
+# (passos, ate que segundo). No escuro, um compasso por varredura da tela (kVarredura, 2,3 s); aos 9,2 a luz volta, e o
+# campo fica vazio; a tela tomba dos 10,0 aos 11,1, e dai vem uma parede de cubos a cada 1,25 s, meio compasso; aos 17,0
+# a camera desce, e na parede seguinte o tema entra; a tela se levanta dos 24,0 aos 25,1; ele a pega aos 25,0, e a
+# inclina dos 26,3, dos 29,6 e dos 32,4 em diante; a volta inteira vai dos 35,2 aos 39,4, com a tela de lado aos 36,6,
+# de cabeca para baixo aos 37,35 e do outro lado aos 38,0; e ele a devolve dos 40,4 aos 41,2 (TruquesDoMotor.h).
 VARREDURA = 2.3
-DO_DESENHO = ((48, 3 * VARREDURA), (16, 8.5), (32, 13.5), (12, 15.5), (8, 16.6), (6, 17.4), (8, 18.3), (8, 19.3),
-              (9, 20.4),
-              (8, 21.4), (3, 21.7), (28, 25.0), (5, 25.6), (7, 26.4), (5, 27.0))
-TOMBA, CUBOS, ULTIMOS, LEVANTA, NAS_MAOS, UM_LADO, OUTRO_LADO, RESPIRA, GIRA, PARA, DEVOLVE, SOLTA = (
-    48, 64, 96, 108, 116, 122, 138, 155, 158, 186, 191, 198)
+DO_DESENHO = ((64, 4 * VARREDURA), (6, 10.0), (12, 11.1), (80, 23.6), (3, 24.0), (10, 25.0), (7, 25.9), (4, 26.3),
+              (24, 29.6), (24, 32.4), (24, 35.2), (14, 36.6), (8, 37.35), (7, 38.0), (14, 39.4), (10, 40.4), (8, 41.2),
+              (8, 42.0))
+TOMBA, CUBOS, CRESCEM, SEGURA, LEVANTA, NAS_MAOS, ESPERA, INCLINA, GIRA, PARA, DEVOLVE, SOLTA = (
+    70, 82, 122, 162, 165, 175, 182, 186, 258, 301, 311, 319)
 FA_MENOR = 3
+DO_ESCURO = 'Dm C#dim7 | Dm/C Bm7b5 | Bb Gm | A7sus4 A7'
+SINOS_DO_ESCURO = '>F5:8 >E5:8 | >D5:8 >F5:8 | >D5:8 >Bb4:8 | >E5:8 >C#5:8 |'
+# As paredes: o baixo parado no re, os acordes subindo, e o solo que responde a cada uma, sempre mais alto. Quando a
+# camera desce, o la chama o tema.
+DAS_PAREDES = 'Dm Eb/D | Gm/D C#dim7/D | A7'
+RESPOSTA_AS_PAREDES = '''
+r:3 >F5:1 >E5:2 >F5:2 r:3 >G5:1 >F5:2 >G5:2 |
+r:3 >Bb5:1 >A5:2 >Bb5:2 r:3 >C#6:1 >Bb5:2 >C#6:2 |
+>E6:2 >C#6:2 >A5:1 G5:1 E5:1 C#5:1 r:8 |
+'''
+FIM_DAS_PAREDES = '>F5:3 >D5:1 >E5:2 >C#5:2'
+# O que o gigante diz com a tela nas maos, a cada lado para que ela pende.
+NAS_MAOS_DELE = (('Dm', '>D3:4 >Eb3:2 >D3:6'), ('Bbm', '>Bb2:4 >B2:2 >Bb2:6'), ('F#m', '>F#3:4 >G3:2 >F#3:6'))
 
 
 def desenho():
     m, tom = _musica(DO_DESENHO), FA_MENOR
     pecas = _fabrica()
     m.faixa('fio', None, -26.0, sala=0.4)
-    m.faixa('longe', som.sino, -17.0, eco=0.45, sala=0.6)
-    m.faixa('varre', None, -24.0, sala=0.3)
-    m.faixa('fundo', maquina.tubos, -21.0, sala=0.5, corte=(60.0, 1400.0))
-    m.faixa('solo', maquina.sincrono, -16.8, eco=0.15, sala=0.25, corte=(150.0, 0.0))
+    m.faixa('longe', som.sino, -17.5, eco=0.45, sala=0.6)
+    m.faixa('varre', None, -23.0, sala=0.3)
+    m.faixa('fundo', maquina.tubos, -20.0, sala=0.5, corte=(60.0, 1400.0))
+    m.faixa('solo', maquina.sincrono, -16.2, eco=0.15, sala=0.25, corte=(150.0, 0.0))
     m.faixa('enxame', maquina.enxame, -15.0, sala=0.30, corte=(100.0, 4600.0))
     m.faixa('orgao', maquina.tubos, -16.5, sala=0.40, cede=0.20, corte=(80.0, 5200.0))
     m.faixa('toca', maquina.tubos, -18.5, lado=-0.25, sala=0.35, cede=0.20, corte=(200.0, 5200.0))
@@ -517,142 +629,177 @@ def desenho():
     m.faixa('gigante', maquina.fala('uoau', 0.14), -15.0, sala=0.20, corte=(45.0, 0.0))
     m.faixa('jogo', som.solo_pulso, -17.0, corte=(420.0, 3600.0))
     m.faixa('jogo2', som.arpejo(0.25), -20.0, corte=(420.0, 3600.0))
+    m.faixa('dados', maquina.dado, -22.0, lado=0.40, eco=0.30, sala=0.30, corte=(300.0, 0.0))
     m.faixa('golpes', None, -14.5, sala=0.35)
     m.faixa('bateria', None, -14.5, sala=0.20)
     m.faixa('percussao', None, -19.0, sala=0.35)
     m.faixa('efeitos', None, -20.0, sala=0.3)
 
-    # A tela por desenhar: o tema no sino, o baixo que desce, e a varredura que passa, uma por compasso.
-    c, tema = cifra(DO_LAMENTO, tom), notas(secreta.TEMA, tom)
+    # A tela por desenhar: uns sinos longe, o baixo que desce, e a varredura que passa, uma por compasso.
+    c = cifra(DO_ESCURO, tom)
     m.soltar('golpes', 0, som.impacto(), 0.9)
     m.soltar('efeitos', 0, som.desligar(0.8), 0.5)
-    m.soltar('fio', 0, maquina.zumbido(float(som.hertz(41)), 7.2))
+    m.soltar('fio', 0, maquina.zumbido(float(som.hertz(41)), 9.2))
     desce = som.subida(2.0, 400.0, 6000.0)[::-1]
-    for compasso in range(3):
+    for compasso in range(4):
         m.soltar('varre', compasso * 16, desce, 0.8 + 0.1 * compasso)
-    m.tocar('longe', 0, tema)
-    m.tocar('longe', 2, notas(FIM_DO_LAMENTO, tom))
+    m.tocar('longe', 0, notas(SINOS_DO_ESCURO, tom))
     m.tocar('fundo', 0, base(c, 46, 3), solta=1.0)
     m.tocar('grave', 0, baixo(c, 'X-------X-------', 29), solta=0.95)
-    m.crescer('fundo', 0, 3, -7.0, 0.0)
-    m.tocar('gigante', 2, baixo(trechos(a_partir(c, 2), 0, 1), 'X-------X-------', 41), solta=0.95)
-    m.bater('percussao', 0, dict(T='X..x............'), {'T': (som.timpano(43.65), 1.0, 0.0)}, 3)
+    m.crescer('fundo', 0, 4, -7.0, 0.0)
+    m.tocar('gigante', 1, baixo(trechos(a_partir(c, 1), 0, 3), 'X-------........', 41), solta=0.95)
+    m.tocar('dados', 1, arpejo(trechos(a_partir(c, 1), 0, 3), '..7...5.....6...', 62), forca=0.8)
+    m.bater('percussao', 0, dict(T='X..x............'), {'T': (som.timpano(43.65), 1.0, 0.0)}, 4)
+    # A luz volta, e nao ha nada no campo: so o que vem vindo.
+    m.soltar('efeitos', TOMBA, som.ao_contrario(0.75), 1.0, ate=True)
 
     # Ela tomba: a nota de cima, e tudo escorrega para o fundo.
     a7 = cifra('C#dim7/A', tom)
-    m.tocar('robos', _em(TOMBA), base(a7, 52, 5), solta=1.0)
-    m.tocar('orgao', _em(TOMBA), base(a7, 50, 4), solta=1.0)
-    m.tocar('solo', _em(TOMBA), notas('>A5:16', tom), solta=1.0)
-    m.tocar('gigante', _em(TOMBA), baixo(a7, 'X---------------', 41), solta=1.0)
-    m.bater('percussao', _em(TOMBA), dict(T='X...x...x.x.xxXX'), pecas)
-    m.bater('bateria', _em(TOMBA), dict(Z='....x...........', Y='.......x........', X='..........x..x..'), pecas)
-    m.soltar('efeitos', CUBOS, som.ao_contrario(1.0), 0.9, ate=True)
+    m.soltar('golpes', TOMBA, som.impacto(), 0.8)
+    for faixa, linha in (('robos', base(a7, 52, 5)), ('orgao', base(a7, 50, 4)), ('solo', notas('>A5:16', tom)),
+                         ('gigante', baixo(a7, 'X---------------', 41))):
+        m.tocar(faixa, _em(TOMBA), _ate(linha, CUBOS - TOMBA), solta=1.0)
+    m.bater('percussao', _em(TOMBA), dict(T='X..x..x.xxXX....'), pecas)
+    m.bater('bateria', _em(TOMBA), dict(Z='...x............', Y='......x.........', X='.........x......'), pecas)
+    m.soltar('efeitos', CUBOS, som.ao_contrario(0.8), 0.9, ate=True)
 
-    # As paredes de cubos: o tema inteiro, no orgao e na maquina, um passo de gigante a cada parede.
-    dois, corrido = trechos(c, 0, 2), '0123432101234321'
-    m.tocar('solo', _em(CUBOS), notas(secreta.TEMA, tom), solta=0.95)
-    m.tocar('enxame', _em(CUBOS), notas(secreta.TEMA, tom), tom=-12, solta=0.95)
-    m.tocar('orgao', _em(CUBOS), base(dois, 45, 5), solta=0.98)
-    m.tocar('robos', _em(CUBOS), base(dois, 52, 5), solta=0.98)
-    m.tocar('toca', _em(CUBOS), alargar(arpejo([(2 * p, 2 * d, a) for p, d, a in dois], corrido, 62), 0.5), solta=0.85)
-    m.tocar('baixo', _em(CUBOS), baixo(dois, 'X--x--x-X--x--x-', 29))
-    m.tocar('grave', _em(CUBOS), baixo(dois, 'X-------X-------', 29), solta=0.95)
-    for k, (_, _, acorde) in enumerate(dois):
-        _golpe(m, CUBOS + 8 * k, acorde)
-    m.bater('bateria', _em(CUBOS), dict(K='X..x..x.X.x...x.', S='....X.......X...', H='xxxxxxxxxxxxxxxx',
-                                        C='X...............',
+    # As paredes de cubos, uma pancada para cada uma. Ate a quinta, o acorde sobe em cima do mesmo baixo.
+    corrido = '0123432101234321'
+
+    def paredes(passo, linha, toque):
+        for faixa, chao, quantas in (('orgao', 45, 5), ('robos', 52, 5)):
+            m.tocar(faixa, _em(passo), base(linha, chao, quantas), solta=0.98)
+        dobro = [(2 * p, 2 * d, a) for p, d, a in linha]
+        m.tocar('toca', _em(passo), alargar(arpejo(dobro, corrido, 62), 0.5), solta=0.85)
+        m.tocar('baixo', _em(passo), baixo(linha, toque, 29))
+        m.tocar('grave', _em(passo), baixo(linha, 'X-------X-------', 29), solta=0.95)
+
+    sobem = _ate(cifra(DAS_PAREDES, tom), CRESCEM - CUBOS)
+    paredes(CUBOS, sobem, 'X--x--x-X--x--x-')
+    resposta = notas(RESPOSTA_AS_PAREDES, tom)
+    m.tocar('solo', _em(CUBOS), resposta, solta=0.90)
+    m.tocar('enxame', _em(CUBOS), resposta, tom=-12, solta=0.90)
+    for k, (passo, _, acorde) in enumerate(sobem):
+        _golpe(m, CUBOS + passo, acorde, forca=0.85 + 0.05 * k)
+    m.bater('bateria', _em(CUBOS), dict(K='X.....x.X.....x.', S='....X.......X...', H='x.x.x.x.x.x.x.x.',
                                         M='x.......x.......'), pecas, 2)
-    fim = [(6 * k, 6, a) for k, (_, _, a) in enumerate(cifra('Bb A7', tom))]
-    m.tocar('solo', _em(ULTIMOS), notas('>F5:3 >C6:3 >Bb5:2 A5:2 >G5:2', tom, 12), solta=0.95)
-    m.tocar('enxame', _em(ULTIMOS), notas('>F5:3 >C6:3 >Bb5:2 A5:2 >G5:2', tom, 12), tom=-12, solta=0.95)
-    m.tocar('orgao', _em(ULTIMOS), base(fim, 45, 5), solta=0.98)
-    m.tocar('robos', _em(ULTIMOS), base(fim, 52, 5), solta=0.98)
-    m.tocar('baixo', _em(ULTIMOS), baixo(fim, 'X--x--', 29))
-    m.tocar('grave', _em(ULTIMOS), baixo(fim, 'X-----', 29), solta=0.95)
-    _golpe(m, ULTIMOS, fim[0][2])
-    m.bater('bateria', _em(ULTIMOS), dict(K='X..x..X..x......', S='....X.....xxx...', H='xxxxxxxxxxxx....'), pecas)
+    m.bater('bateria', _em(CUBOS + 32), dict(K='X.x.X.xx........', S='....X.xX........', H='xxxxxxxx........'), pecas)
+    m.soltar('efeitos', CRESCEM, som.ao_contrario(0.9), 1.0, ate=True)
+
+    # A camera desce, os cubos crescem: e aqui que o tema volta inteiro, com o baixo que desce de meio em meio tom.
+    c, tema = trechos(cifra(DO_LAMENTO, tom), 0, 2), notas(secreta.TEMA, tom)
+    c += [(32 + 4 * k, 4, a) for k, (_, _, a) in enumerate(cifra('Bb A7', tom))]
+    tema += [(32 + p, d, *resto) for p, d, *resto in notas(FIM_DAS_PAREDES, tom, 8)]
+    paredes(CRESCEM, c, 'X--x--x-X--x--x-')
+    m.tocar('solo', _em(CRESCEM), tema, solta=0.95)
+    m.tocar('enxame', _em(CRESCEM), tema, tom=-12, solta=0.95)
+    m.tocar('longe', _em(CRESCEM), tema, tom=12, forca=0.6)
+    for k in range(5):
+        _golpe(m, CRESCEM + 8 * k, c[min(k, len(c) - 1)][2])
+    m.bater('bateria', _em(CRESCEM), dict(K='X..x..x.X.x...x.', S='....X.......X...', H='xxxxxxxxxxxxxxxx',
+                                          C='X...............', M='x.......x.......'), pecas, 2)
+    m.bater('bateria', _em(CRESCEM + 32), dict(K='X..xX.x.........', S='....X.xx........', H='xxxxxxxx........',
+                                               C='X...............'), pecas)
+    _golpe(m, SEGURA, a7[0][2])
 
     # Ela se levanta: o som volta para cima junto. E ele a pega: tudo o que tocava cabe numa caixinha.
-    sobe = _ate(cifra('C#dim7/A', tom), 14)
+    sobe = _ate(a7 + [(16, 1, a7[0][2])], ESPERA - LEVANTA)
     m.tocar('orgao', _em(LEVANTA), base(sobe, 45, 5), solta=1.0)
     m.tocar('robos', _em(LEVANTA), base(sobe, 52, 5), solta=1.0)
-    m.tocar('solo', _em(LEVANTA), notas('>E4:2 >G4:2 >Bb4:2 >C#5:2 >E5:6', tom, 14), solta=0.95)
-    m.tocar('baixo', _em(LEVANTA), baixo(_ate(sobe, 8), 'X.x.X.xx', 29))
-    m.bater('bateria', _em(LEVANTA), dict(K='X...X...........', S='x.x.xxXX........', C='........X.......'), pecas)
-    m.soltar('efeitos', NAS_MAOS, som.subida(1.0), 0.6, ate=True)
+    m.tocar('solo', _em(LEVANTA), notas('>E4:2 >G4:2 >Bb4:2 >C#5:2 >E5:2 >G5:7', tom, 17), solta=0.95)
+    m.tocar('baixo', _em(LEVANTA), baixo(_ate(sobe, 10), 'X.x.X.x.xx', 29))
+    m.bater('bateria', _em(LEVANTA), dict(K='X...X...x.......', S='x.x.x.xxXX......', C='..........X.....'), pecas)
+    m.soltar('efeitos', NAS_MAOS, som.subida(0.95), 0.6, ate=True)
+    m.bater('bateria', _em(ESPERA), dict(s='x.xx............'), pecas)
 
-    # Nas maos dele: o jogo, pequeno, escorre para o lado de baixo, e o gigante diz o tema dele.
-    dm, bbm = cifra('Dm', tom)[0][2], cifra('Bbm', tom)[0][2]
-    for passo, quantos, acorde, diz in ((UM_LADO, 16, dm, '>D3:3 >A3:3 >Ab3:2 r:8'),
-                                        (OUTRO_LADO, 17, bbm, '>Bb2:3 >F3:3 >E3:2 r:8')):
+    # Nas maos dele: o jogo, pequeno, escorre para o lado de baixo, e o gigante fala. Tres vezes, cada uma em outro tom.
+    for vez, (nome, diz) in enumerate(NAS_MAOS_DELE):
+        passo, (_, _, acorde) = INCLINA + 24 * vez, cifra(nome, tom)[0]
         cai = acorde.do_chao(56, 9)[::-1]
-        m.tocar('jogo', _em(passo), [(k, 1, cai[k % 8], 0.95 if k % 8 == 0 else 0.75, False) for k in range(quantos)],
-                solta=0.75)
-        m.tocar('jogo2', _em(passo), [(k, 1, cai[(k + 2) % 8] + 12, 0.7, False) for k in range(quantos)], solta=0.75)
-        m.tocar('gigante', _em(passo), notas(diz, tom), solta=0.95)
-        m.tocar('grave', _em(passo), [(0, 7, acorde.grave(29), 1.0, False), (8, 7, acorde.grave(29), 0.9, False)])
-        _golpe(m, passo, acorde, forca=0.8)
-        m.bater('bateria', _em(passo), dict(K='X.......X..x....', S='........X.......', H='..x...x...x...x.',
-                                            N='....x.......x...'), pecas)
-        m.bater('percussao', _em(passo), dict(T='X.....x.X.......'), pecas)
-    m.bater('bateria', _em(RESPIRA), dict(s='xxx.............'), pecas)
-    # A volta inteira: ele cai sem nunca chegar ao chao - a escada desce, e uma oitava entra em cima enquanto outra
-    # some.
-    for volta, nome in enumerate(('C#dim7', 'Cdim7', 'Bdim7', 'C#dim7/A')):
-        (_, _, acorde), passo = cifra(nome, tom)[0], GIRA + 7 * volta
-        for oitava, forca in ((24, 0.25 + 0.20 * volta), (12, 0.95), (0, 0.90 - 0.20 * volta)):
-            cai = [n for n in acorde.do_chao(49, 24) if n < 49 + 24][::-1][:7]
-            m.tocar('jogo', _em(passo), [(k, 1, n + oitava - 6, forca, False) for k, n in enumerate(cai)], solta=0.80)
-        m.tocar('robos', _em(passo), [(0, 7, n, 1.0, False) for n in acorde.do_chao(52, 4)], solta=0.98)
-        m.tocar('gigante', _em(passo), [(0, 7, acorde.grave(41), 1.0, False)], solta=0.98)
-        m.tocar('grave', _em(passo), [(0, 7, acorde.grave(29), 1.0, False)], solta=0.95)
-        m.bater('bateria', _em(passo), dict(K='X..x............', S='....x...........', H='xxxxxxx.........',
-                                            C='X...............'), pecas)
-        m.soltar('golpes', passo, som.impacto(), 0.6)
+        m.tocar('jogo', _em(passo), [(k, 1, cai[k % 8], 0.75 if k % 8 else 0.95, False) for k in range(24)], solta=0.75)
+        m.tocar('jogo2', _em(passo), [(k, 1, cai[(k + 2) % 8] + 12, 0.7, False) for k in range(24)], solta=0.75)
+        m.tocar('gigante', _em(passo), notas(diz, tom, 12), solta=0.95)
+        m.tocar('grave', _em(passo), [(8 * k, 7, acorde.grave(29), 1.0 - 0.1 * (k % 2), False) for k in range(3)])
+        _golpe(m, passo, acorde, forca=0.8 + 0.1 * vez)
+        m.bater('bateria', _em(passo), _casas(dict(K='X.......X..x....', S='........X.......', H='..x...x...x...x.',
+                                                   N='....x.......x...'), 24), pecas)
+        m.bater('percussao', _em(passo), _casas(dict(T='X.....x.X.......'), 24), pecas)
+        if vez == 2:
+            m.tocar('robos', _em(passo), [(0, 24, n, 0.9, False) for n in acorde.do_chao(52, 4)], solta=0.98)
+            m.bater('bateria', _em(passo + 16), dict(S='....x.xx........', M='x.x.x.x.........'), pecas)
+
+    # A volta inteira, um acorde para cada quarto dela: ele cai sem nunca chegar ao chao - a escada desce, e uma oitava
+    # entra em cima enquanto outra some.
+    passo = GIRA
+    for quarto, (nome, dura) in enumerate((('C#dim7', 14), ('Cdim7', 8), ('Bdim7', 7), ('C#dim7/A', 14))):
+        (_, _, acorde), some = cifra(nome, tom)[0], passo - GIRA
+        cai = [n for n in acorde.do_chao(49, 24) if n < 49 + 24][::-1]
+        for oitava, forca in ((24, 0.25 + 0.20 * quarto), (12, 0.95), (0, 0.90 - 0.20 * quarto)):
+            escada = [(k, 1, cai[k % 7] + oitava - 6, forca, False) for k in range(dura)]
+            m.tocar('jogo', _em(passo), escada, solta=0.80)
+        m.tocar('robos', _em(passo), [(0, dura, n, 1.0, False) for n in acorde.do_chao(52, 4)], solta=0.98)
+        m.tocar('gigante', _em(passo), [(0, dura, acorde.grave(41), 1.0, False)], solta=0.98)
+        m.tocar('grave', _em(passo), [(0, dura, acorde.grave(29), 1.0, False)], solta=0.95)
+        m.bater('bateria', _em(passo), _casas(dict(K='X..x............', S='....x..x...x....', H='xxxxxxxxxxxxxxxx',
+                                                   C='X...............'), dura), pecas)
+        m.soltar('golpes', passo, som.impacto(), 0.6 + 0.1 * (some > 0))
+        passo += dura
     # Ele para, devolve a tela, e o silencio de antes do laco. O acorde fica; o baixo e que vai buscar o tom do motor.
     _golpe(m, PARA, a7[0][2])
-    m.tocar('gigante', _em(PARA), [(0, 5, 45 + tom, 1.0, False), (5, 7, 45 + DO_MOTOR, 1.0, False)], solta=0.98)
-    m.tocar('grave', _em(DEVOLVE), [(0, 7, 33 + DO_MOTOR, 1.0, False)], solta=0.95)
-    m.tocar('robos', _em(PARA), base(_ate(a7, 12), 52, 5), solta=1.0)
-    m.tocar('orgao', _em(DEVOLVE), base(_ate(a7, 7), 45, 5), solta=1.0)
-    m.bater('bateria', _em(DEVOLVE), dict(K='X.x.xxx.........', S='x.xxxXX.........'), pecas)
+    m.tocar('gigante', _em(PARA), [(0, 10, 45 + tom, 1.0, False), (10, 8, 45 + DO_MOTOR, 1.0, False)], solta=0.98)
+    m.tocar('grave', _em(DEVOLVE), [(0, 8, 33 + DO_MOTOR, 1.0, False)], solta=0.95)
+    m.tocar('robos', _em(PARA), base(a7 + [(16, 2, a7[0][2])], 52, 5), solta=1.0)
+    m.tocar('orgao', _em(DEVOLVE), base(_ate(a7, 8), 45, 5), solta=1.0)
+    m.bater('bateria', _em(DEVOLVE), dict(K='X.x.x.xx........', S='x.x.xxXX........'), pecas)
     m.soltar('efeitos', DEVOLVE, maquina.ligar(0.8), 0.8)
     _golpe(m, SOLTA, a7[0][2])
-    m.tocar('grave', _em(SOLTA), [(0, 2, 33 + DO_MOTOR, 1.0, False)])
-    m.soltar('efeitos', SOLTA + 5, som.ao_contrario(0.45), 1.0, ate=True)
+    m.tocar('grave', _em(SOLTA), [(0, 3, 33 + DO_MOTOR, 1.0, False)])
+    m.soltar('efeitos', SOLTA + 8, som.ao_contrario(0.60), 1.0, ate=True)
 
     def defeitos(x):
-        maquina.gaguejar(x, m, CUBOS + 30, CUBOS + 32, 0.5)
-        maquina.derrubar(x, 7.4, 8.48, 11.0)
-        maquina.levantar(x, 15.5, 16.55, 9.0)
-        maquina.na_caixinha(x, 16.6, 17.4, 0.45, 0.05)
-        maquina.pender(x, ((17.4, 0.0), (18.3, -0.85), (19.3, -0.85), (20.4, 0.9), (21.4, 0.9), (21.7, 0.3),
-                           (22.4, 0.95),
-                           (23.35, 0.0), (24.3, -0.95), (25.0, 0.0)))
+        maquina.gaguejar(x, m, CRESCEM - 2, CRESCEM, 0.5)
+        maquina.derrubar(x, 10.0, 11.08, 11.0)
+        maquina.levantar(x, 24.0, 24.95, 9.0)
+        maquina.na_caixinha(x, 25.0, 25.9, 0.45, 0.05)
+        maquina.pender(x, ((26.3, 0.0), (27.3, -0.85), (29.6, -0.85), (30.9, 0.90), (32.4, 0.90), (33.6, -1.0),
+                           (34.6, -1.0), (35.2, -0.40), (35.6, 0.0), (36.6, 0.95), (37.35, 0.0), (38.0, -0.95),
+                           (39.4, 0.0)))
     return m, -11.8, defeitos
 
 
 # ---- 13. while (jogando) ----
 
-# As voltas (MotorDoJogo::kVoltas): cada uma reparte o tempo entre as tres funcoes, e cada uma perde um tempo da
-# anterior. No atualizar(dt), quatro casas para cada passo do motor. Aos 22,4 a variavel do laco fica ao alcance de quem
-# joga, e o break vem quando ela vira "false": dos 23,8 aos 25,6. Quem ainda nao tem a nota ouve ate o fim.
-VOLTAS = ((8.6, (32, 37, 32), -6), (7.4, (28, 36, 28), -4), (6.4, (24, 36, 24), -2))
-DURA_O_LACO, NO_FIM = 28.0, 56
-NA_VOLTA = '>D5:4 D5:4 >A5:4 A5:4 | >G5:4 F5:4 >G5:4 E5:4 | >D5:4 r:12 |'
-ACORDES_NA_VOLTA = 'Dm | C#dim7 | Dm'
-DESENHA_NA_VOLTA = '''
->C5:3 >F5:3 E5:2 >D5:8 |
->F5:8 >F#5:4 >A5:4 |
+# As voltas (MotorDoJogo::kVoltas): cada uma reparte o tempo entre as tres funcoes, e perde um tempo de cada uma. No
+# atualizar(dt) o primeiro passo do motor vem meio segundo depois, e dai em diante sao quatro casas para cada um. Aos
+# 32,4 a variavel do laco fica ao alcance de quem joga, e o break vem quando ela vira "false", ate os 37,6. Quem ainda
+# nao tem a nota ouve ate o fim.
+VOLTAS = ((12.6, (44, 48, 44), -6), (10.8, (40, 45, 40), -4), (9.0, (36, 42, 36), -2))
+MEIO_SEGUNDO, DURA_O_LACO, NO_FIM = 6, 40.0, 80
+CANTO_NA_VOLTA = CANTO + '>Ab5:2 G5:1 Ab5:1 r:1 >F5:3 >D5:4 r:4 |'
+RIFE_NA_VOLTA = RIFE + '>D2:3 >D2:3 >Ab2:2 >D3:2 >Ab2:2 r:4 |'
+# O pendulo do segundo ato, que abre cada vez mais.
+PENDULO_NA_VOLTA = '>D5:4 F5:4 >D5:4 A5:4 | >E5:4 G5:4 >C#5:4 Bb5:4 | >F5:4 D5:4 >F5:4 >C6:4 |'
+ACORDES_NA_VOLTA = 'Dm | C#dim7 | Dm/C'
+# O que ele desenha: o acorde do fim chama o tom da volta seguinte, e e quem perde tempo.
+DESENHO_NA_VOLTA = (('Dm/C', 8), ('Bm7b5', 8), ('Bb', 8), ('Gm', 8), ('B7', 12))
+SOLO_NA_VOLTA = '>F5:6 E5:2 >D5:8 | >D5:6 F5:2 >Bb5:8 | >A5:4 >F#5:4 >D#5:4 r:4 |'
+# O tema se escreve de novo, uma nota a mais a cada tentativa. Ele so sai inteiro no break.
+TENTATIVAS = '''
+>D5:3 r:13 |
+>D5:3 >A5:3 r:10 |
+>D5:3 >A5:3 G5:2 r:8 |
+>D5:3 >A5:3 G5:2 F5:2 r:6 |
+>D5:3 >A5:3 G5:2 F5:2 G5:2 r:4 |
 '''
 
 
 def _do_laco():
     marcas, agora = [], 0.0
-    for dura, casas, _ in VOLTAS:
-        for passos in casas:
-            agora += dura / 3.0
-            marcas.append((passos, agora))
+    for dura, (entra, anda, desenha), _ in VOLTAS:
+        cada = dura / 3.0
+        marcas += [(entra, agora + cada), (MEIO_SEGUNDO, agora + cada + 0.5), (anda, agora + 2.0 * cada),
+                   (desenha, agora + 3.0 * cada)]
+        agora += dura
     return marcas + [(NO_FIM, DURA_O_LACO)]
 
 
@@ -670,53 +817,58 @@ def laco():
     m.faixa('robos', maquina.robo('oao', 0.18), -18.0, sala=0.30, cede=0.30, corte=(140.0, 0.0))
     m.faixa('estala', maquina.robo('a'), -18.0, sala=0.25, corte=(120.0, 0.0))
     m.faixa('dados', maquina.dado, -20.5, lado=-0.40, eco=0.15, cede=0.20, corte=(300.0, 0.0))
-    m.faixa('longe', som.sino, -21.0, eco=0.30, sala=0.45)
+    m.faixa('longe', som.sino, -20.0, eco=0.30, sala=0.45)
     m.faixa('golpes', None, -15.5, sala=0.25)
     m.faixa('bateria', None, -13.8, sala=0.08)
     m.faixa('efeitos', None, -20.0, sala=0.25)
 
-    passo, giros = 0, []
-    for volta, (_, (entra, anda, desenha), tom) in enumerate(VOLTAS):
-        # processarEntrada(): o rife do motor e o tema corrompido.
-        c = _ate(cifra(DO_CORROMPIDO, tom), entra)
-        rife, tema = _ate(notas(RIFE, tom), entra), _ate(notas(TEMA_CORROMPIDO, tom), entra)
+    passo, giros, engasgos = 0, [], []
+    for volta, (dura, (entra, anda, desenha), tom) in enumerate(VOLTAS):
+        # processarEntrada(): o rife e o canto da maquina; e o mouse solta uma selecao a mais em cada volta.
+        cada = dura / 3.0 / entra
+        c = _ate(cifra(DO_CORROMPIDO + ' | Dm', tom), entra)
+        rife, canto = _ate(notas(RIFE_NA_VOLTA, tom), entra), _ate(notas(CANTO_NA_VOLTA, tom), entra)
         aqui = _em(passo)
         m.soltar('golpes', passo, som.impacto(), 1.0)
         _golpe(m, passo, c[0][2])
         for faixa in ('baixo', 'grave', 'fala'):
             m.tocar(faixa, aqui, rife)
-        m.tocar('solo', aqui, tema)
-        m.tocar('enxame', aqui, tema, tom=-12)
+        m.tocar('solo', aqui, canto)
+        m.tocar('enxame', aqui, canto, tom=-12)
         m.tocar('robos', aqui, base(c, 52, 4, 'x-----x---x-x---'), solta=0.90)
         m.bater('bateria', aqui, _casas(dict(CORRE, C='X...............' '................'), entra), pecas)
+        for k in range(volta + 1):
+            m.soltar('efeitos', passo + (0.95 + 0.42 * k) / cada, maquina.tranca(1200.0 + 200.0 * k), 1.3)
         if volta:
             m.tocar('dados', aqui, arpejo(c, '0213243524354657', 58))
+        engasgos.append((passo + entra - 2, passo + entra))
+        passo += entra
 
-        # atualizar(dt): uma prensada por passo do motor, e o professor com o tema de sempre.
-        aqui = _em(passo + entra)
-        c, tema = cifra(ACORDES_NA_VOLTA, tom), notas(NA_VOLTA, tom)
-        c = _ate(c, 36)
-        _golpe(m, passo + entra, c[0][2], forca=0.8)
-        repete = [(p + q, 2, a, f, False) for p, _, a, f, _ in tema for q in (0, 2)]
+        # atualizar(dt): o mouse traz um professor; uma prensada por passo do motor, e o pendulo na voz de quem chegou.
+        m.soltar('golpes', passo, som.impacto(), 0.8)
+        m.soltar('efeitos', passo + MEIO_SEGUNDO, maquina.arrasta(0.5, 14, 380.0, 2100.0), 1.0, ate=True)
+        m.tocar('grave', _em(passo), [(0, 5, 38 + tom, 1.0, False)], solta=0.9)
+        m.bater('bateria', _em(passo), dict(S='x.xxxX..........', K='x..x............'), pecas)
+        passo += MEIO_SEGUNDO
+        aqui = _em(passo)
+        c, pendulo = _ate(cifra(ACORDES_NA_VOLTA, tom), anda), _ate(notas(PENDULO_NA_VOLTA, tom), anda)
+        _golpe(m, passo, c[0][2], forca=0.8)
+        repete = _ate([(p + q, 2, a, f, False) for p, _, a, f, _ in pendulo for q in (0, 2)], anda)
         m.tocar('professor', aqui, repete, solta=0.70)
         m.tocar('chip', aqui, repete, tom=-12, solta=0.60)
         m.tocar('orgao', aqui, base(c, 50, 4, 'X.x.'), solta=0.70)
         m.tocar('baixo', aqui, baixo(c, 'X.o.', 32), solta=0.75)
         m.tocar('grave', aqui, baixo(c, 'X---', 32), solta=0.80)
-        m.bater('bateria', aqui, _casas(dict(K='X...', A='..x.', M='x...', S='....X...'), 36), pecas)
+        m.bater('bateria', aqui, _casas(dict(K='X...', A='..x.', M='x...', S='....X...'), anda), pecas)
+        passo += anda
 
-        # desenhar(): o tema no fim do baixo que desce, com o orgao inteiro, ate o tom de cima.
-        aqui = _em(passo + entra + anda)
-        c = _ate(cifra('Dm/C Bm7b5 | Bb B7', tom), desenha)
-        solo = _ate(notas(DESENHA_NA_VOLTA, tom), desenha)
-        if desenha == 28:      # a volta mais curta perde o meio, e nunca a dominante do tom de cima
-            c = cifra('Dm/C Bm7b5', tom) + [(16, 4, cifra('Bb', tom)[0][2]), (20, 8, cifra('B7', tom)[0][2])]
-            solo = notas('>C5:3 >F5:3 E5:2 >D5:8', tom) + [(16, 4, 77 + tom, 1.0, False), (20, 4, 78 + tom, 1.0, False),
-                                                          (24, 4, 81 + tom, 1.0, False)]
-        if desenha == 24:
-            c = cifra('Dm/C Bm7b5', tom) + [(16, 8, cifra('B7', tom)[0][2])]
-            solo = notas('>C5:3 >F5:3 E5:2 >D5:8', tom) + [(16, 4, 78 + tom, 1.0, False), (20, 4, 81 + tom, 1.0, False)]
-        _golpe(m, passo + entra + anda, c[0][2])
+        # desenhar(): as notas longas, com o orgao inteiro, ate o tom de cima.
+        aqui, c, onde = _em(passo), [], 0
+        for nome, quanto in DESENHO_NA_VOLTA:
+            c.append((onde, quanto, cifra(nome, tom)[0][2]))
+            onde += quanto
+        c, solo = _ate(c, desenha), _ate(notas(SOLO_NA_VOLTA, tom), desenha)
+        _golpe(m, passo, c[0][2])
         m.tocar('solo', aqui, solo, solta=0.95)
         m.tocar('enxame', aqui, solo, tom=-12, solta=0.95)
         m.tocar('orgao', aqui, base(c, 45, 5), solta=0.98)
@@ -725,40 +877,39 @@ def laco():
         m.tocar('grave', aqui, baixo(c, 'X-------', 32), solta=0.95)
         m.tocar('dados', aqui, arpejo(c, '7654321076543210', 60))
         m.bater('bateria', aqui, _casas(dict(K='X.....x...x.....', S='........X.......', H='x.x.x.x.x.x.x.x.',
-                                             C='X...............',
-                                             X='x...............'), desenha), pecas)
-        passo += entra + anda + desenha
+                                             C='X...............', X='x...............'), desenha), pecas)
+        giros.append((m.segundos(passo), dura / 3.0))
+        passo += desenha
         m.bater('bateria', _em(passo - 4), dict(S='x.xX............', K='x.x.............'), pecas)
         m.soltar('efeitos', passo, som.ao_contrario(0.5), 0.9, ate=True)
-        giros.append(passo - desenha)
 
-    # bool jogando = true: tudo some, e fica um coracao, cada vez mais depressa, e o tema aos pedacos.
+    # bool jogando = true: tudo some, e fica um coracao, cada vez mais depressa, e o tema que tenta se escrever.
     aqui = _em(passo)
     m.soltar('golpes', passo, som.impacto(), 1.0)
     m.soltar('efeitos', passo, som.desligar(0.5), 0.6)
-    for quando in (0, 8, 16, 20, 24, 28, 32, 36, 40, 42, 44, 46, 48, 49, 50, 51, 52, 53, 54, 55):
-        m.soltar('golpes', passo + quando, maquina.martelo(), 0.55 + 0.007 * quando)
-    m.tocar('grave', aqui, [(p, 7 if p < 16 else 4, 38, 0.9, False) for p in (0, 8, *range(16, 56, 4))], solta=0.80)
-    m.tocar('baixo', aqui, [(24 + p, 4, 38, 0.8, False) for p in range(0, 32, 4)], solta=0.90)
-    pedacos = notas('>D5:4 r:4 >A5:4 r:4 | >Ab5:4 r:2 F5:2 >Ab5:4 >Eb5:4 | '
-                    '>D5:2 r:2 >A5:2 r:2 >Ab5:2 F5:2 >Ab5:2 >Eb5:2 |')
-    m.tocar('longe', aqui, pedacos)
-    m.tocar('chip', aqui, pedacos, tom=-12, solta=0.50, forca=0.7)
-    m.tocar('robos', aqui, base(cifra('Dm | Fm/Ab | Eb'), 50, 4), solta=0.98)
-    m.tocar('orgao', aqui + 2, base(_ate(cifra('Eb | C#dim7/A'), 24), 45, 5), solta=0.98)
-    m.bater('bateria', aqui + 2.5, dict(S='x.x.x.x.xxxxXXXX'), pecas)
-    m.soltar('efeitos', passo + NO_FIM, som.subida(5.0), 0.9, ate=True)
+    for quando in (*range(0, 32, 8), *range(32, 64, 4), *range(64, 72, 2), *range(72, 80)):
+        m.soltar('golpes', passo + quando, maquina.martelo(), 0.55 + 0.005 * quando)
+    m.tocar('grave', aqui, [(p, 7 if p < 32 else 4, 38, 0.9, False) for p in (*range(0, 32, 8), *range(32, 80, 4))],
+            solta=0.80)
+    m.tocar('baixo', aqui, [(p, 4, 38, 0.8, False) for p in range(32, 80, 4)], solta=0.90)
+    tentativas = notas(TENTATIVAS)
+    m.tocar('longe', aqui, tentativas)
+    m.tocar('chip', aqui, tentativas, tom=-12, solta=0.70, forca=0.8)
+    m.tocar('robos', aqui, base(cifra('Dm | Dm | Gm/D | Bb/D | C#dim7/D'), 50, 4), solta=0.98)
+    m.tocar('orgao', aqui + 2, base(cifra('Gm/D | Bb/D | C#dim7/D'), 45, 5), solta=0.98)
+    m.tocar('dados', aqui + 1, arpejo(cifra('Dm | Gm/D | Bb/D | C#dim7/D'), '0.1.2.3.4.3.2.1.', 62))
+    m.bater('bateria', aqui + 2, dict(H='..x...x...x...x.'), pecas, 2)
+    m.bater('bateria', aqui + 4, dict(S='x.x.x.x.xxxxXXXX'), pecas)
+    m.soltar('efeitos', passo + NO_FIM, som.subida(7.0), 0.9, ate=True)
 
     def defeitos(x):
-        # A segunda volta inclina a tela para os dois lados; a terceira da a volta inteira.
-        for volta, lados in ((1, (0.0, 0.8, 0.0, -0.8, 0.0)), (2, (0.0, 0.9, 0.0, -0.9, 0.0))):
-            a, dura = m.segundos(giros[volta]), VOLTAS[volta][0] / 3.0
-            maquina.pender(x, [(a + dura * (0.1 + 0.8 * k / 4.0), lado) for k, lado in enumerate(lados)])
+        # A segunda volta inclina a tela para um lado e para o outro; a terceira da a volta inteira.
+        for (a, dura), curva in zip(giros[1:], (((0.0, 0.0), (0.25, 0.8), (0.5, 0.0), (0.75, -0.8), (1.0, 0.0)),
+                                                ((0.0, 0.0), (0.33, 0.9), (0.5, 0.0), (0.67, -0.9), (1.0, 0.0)))):
+            maquina.pender(x, [(a + 0.3 + (dura - 0.8) * u, lado) for u, lado in curva])
         # E cada volta engasga onde perde o tempo dela.
-        comeco = 0
-        for _, (entra, anda, desenha), _ in VOLTAS:
-            maquina.gaguejar(x, m, comeco + entra - 2, comeco + entra, 0.5)
-            comeco += entra + anda + desenha
+        for de, ate in engasgos:
+            maquina.gaguejar(x, m, de, ate, 0.5)
     return m, -10.4, defeitos
 
 

@@ -19,15 +19,15 @@ musica inteira, com o andamento, as faixas e o volume dele.
     170,5   os creditos, em re maior, que vao se corrompendo ate a linha dos bugs
     194,5   a Fase Final, que so tem a maquina (musicas/motor_do_jogo.py). A queda: o som trava com o jogo, o terminal
             escreve, e o motor se monta, em sol sustenido menor, e diz o tema corrompido
-    202,5   processarEntrada(): o rife do motor; as paredes do direcional; o Ctrl+C e cada Ctrl+V, uma terca menor
-            acima do outro; as copias atras da melodia; e a fila que marcha, com o tema inteiro
-    229,5   atualizar(dt): cada passo do motor e uma colcheia, e os dois aceleram juntos, em si menor. Nos picos de dt
-            o som trava, e no do meio a fita volta
-    256,5   desenhar(): no escuro, em fa menor, um compasso por varredura; o som cai com a tela; um golpe por parede de
-            cubos; e o jogo, pequeno, escorre para o lado de baixo nas maos dele
-    283,5   while (jogando): as tres funcoes em cada volta, um tom acima e um tempo mais curta que a anterior; e o
-            coracao de quando a variavel do laco fica ao alcance de quem joga
-    311,5   o break: a maquina racha, estoura, diz o tema uma vez so e se apaga. O jogo pula para ca na hora em que o
+    202,5   processarEntrada(): o rife e o canto da maquina; as paredes do direcional; o Ctrl+C e cada Ctrl+V, uma terca
+            menor acima do outro; as copias atras da melodia; e a fila, que marcha como uma procissao
+    244,5   atualizar(dt): cada passo do motor e uma colcheia, e os dois aceleram juntos, em si menor. Nos picos de dt
+            o som trava, e no do meio a fita volta; e cada professor que chega traz uma frase dele
+    286,5   desenhar(): no escuro, em fa menor, um compasso por varredura; o som cai com a tela; um golpe por parede de
+            cubos, e o tema inteiro quando eles crescem; e o jogo, pequeno, escorre para o lado de baixo nas maos dele
+    328,5   while (jogando): as tres funcoes em cada volta, um tom acima e um tempo mais curta que a anterior; e o
+            coracao de quando a variavel do laco fica ao alcance de quem joga, com o tema que tenta se escrever
+    368,5   o break: a maquina racha, estoura, diz o tema uma vez so e se apaga. O jogo pula para ca na hora em que o
             motor racha
 """
 
