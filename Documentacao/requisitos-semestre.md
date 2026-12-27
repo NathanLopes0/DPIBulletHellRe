@@ -1113,9 +1113,15 @@ todo jogo tem, com a linha da vez acesa no fundo:
   acaba antes de 60% dele. No laço ela só conta quanto falta para o `break`.
 - **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) é o remix da música da INF 216: as melodias dela, na
   ordem das provas, com outra batida e outros sons (`Ferramentas/musicas/remix.py`). Tem uma parte para cada fase, e dentro
-  de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade, engasga com o
-  FPS, trava na queda e nos picos de `dt`, dá uma nota por passo do motor, sobe um tom a cada volta do laço e vai para o fim
-  dela, em ré maior, quando o motor racha. Quem muda um desses tempos muda o trecho dele e gera a música de novo.
+  de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade e engasga com o
+  FPS. Quem muda um desses tempos muda o trecho dele e gera a música de novo.
+- **A música da Fase Final** (`Ferramentas/musicas/motor_do_jogo.py`, com os sons de `maquina.py`) é só a máquina: um baixo
+  que fala, um coro de robôs que canta as vogais do nome de cada função, chapas e raios, e o tema da INF 216 corrompido.
+  Cada ato tem o tom dele, sempre menor, e a música segue os truques: cada `Ctrl+V` cola o mesmo trecho uma terça acima; a
+  fila de cópias marcha com o tema; cada passo do motor dá uma nota; os picos de `dt` travam o som, e no do meio a fita
+  volta; ele cai junto com a tela e escorrega para o lado de baixo nas mãos do motor; e cada volta do laço sobe um tom e
+  perde um tempo. Quando o motor racha, o jogo pula para o fim dela, em que a máquina se apaga. A primeira versão
+  (27/12/2026) guardava o tema em ré maior para esse fim, e soou alegre demais para um chefe final (#160).
 - **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
 
 **O que foi medido** (27/12/2026, piloto `segue`, `--imortal`, com todas as melhorias e o caderno do piloto que monta
