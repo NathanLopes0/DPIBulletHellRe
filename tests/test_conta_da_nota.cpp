@@ -75,6 +75,34 @@ TEST_CASE("Conta: o teto cai com os acertos sofridos") {
     CHECK_FALSE(Nota::ECheia(conta.Valor()));
 }
 
+TEST_CASE("Conta: o acerto perdoado pelo Atestado nao tira nota nem o 100, mas conta como sofrido") {
+    Nota::Conta conta(80.0f);
+    for (int i = 0; i < Nota::kAcertosQuePerdemACheia; ++i) conta.Perdoar();
+    CHECK(conta.Valor() == doctest::Approx(80.0f));
+    CHECK(conta.AcertosSofridos() == Nota::kAcertosQuePerdemACheia);
+    CHECK(conta.AcertosQueContam() == 0);
+
+    // Com os perdoados e um a menos que o limite, o 100 ainda vem; o seguinte o tira.
+    for (int i = 0; i < Nota::kAcertosQuePerdemACheia - 1; ++i) conta.Descer();
+    Nota::Conta ferida = conta;
+    for (int i = 0; i < 1000; ++i) conta.Subir(1.0f);
+    CHECK(Nota::ECheia(conta.Valor()));
+    ferida.Descer();
+    for (int i = 0; i < 1000; ++i) ferida.Subir(1.0f);
+    CHECK_FALSE(Nota::ECheia(ferida.Valor()));
+}
+
+TEST_CASE("Conta: o ROLLBACK desfaz tambem os perdoados desde a marca") {
+    Nota::Conta conta(60.0f);
+    conta.Perdoar();
+    const Nota::Conta::Marca marca = conta.Marcar();
+    conta.Perdoar();
+    conta.Descer();
+    CHECK(conta.Desfazer(marca));
+    CHECK(conta.AcertosSofridos() == 1);
+    CHECK(conta.AcertosQueContam() == 0);
+}
+
 TEST_CASE("Conta: o Ponto Extra vale os acertos da sobrecarga, repartidos") {
     for (const std::size_t jogadores : {std::size_t{1}, std::size_t{2}}) {
         CAPTURE(jogadores);
