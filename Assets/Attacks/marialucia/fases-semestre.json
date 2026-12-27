@@ -9,7 +9,7 @@
   // tiros que iriam nela: e a escolha de todo time.
   "StateFour": {
     "duracao": 20,
-    "anuncio": "Dívida técnica: pague antes dos juros",
+    "anuncio": "Dívida técnica: os juros",
     "etapas": [
       { "nome": "Simples",   "duracao": 6, "anuncio": "juros simples" },
       { "nome": "Compostos", "duracao": 7, "anuncio": "juros compostos" },
