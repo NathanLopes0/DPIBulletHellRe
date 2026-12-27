@@ -219,7 +219,6 @@ namespace MotorDoJogo {
         int dc = 0;
         int dl = 1;
     };
-    Casa Depois(const Andante& a, int passos = 1);
     bool NoCampo(Casa k, const Campo& c, int folga = 1);
 
     /// O intervalo ate o proximo passo, em 'te' de um ato de 'duracao': de kPassoLento a kPassoRapido.

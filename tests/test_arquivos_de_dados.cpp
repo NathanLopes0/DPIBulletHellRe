@@ -78,6 +78,7 @@
 #include "../Source/Attacks/Simplex.h"
 #include "../Source/Attacks/Tipos.h"
 #include "../Source/Attacks/JogosDigitais.h"
+#include "../Source/Attacks/AulasDaFinal.h"
 #include "../Source/Attacks/MotorDoJogo.h"
 #include <regex>
 #include "../Source/Attacks/PastaDoChefe.h"
@@ -415,6 +416,19 @@ TEST_CASE("Dados: as fases da prova final do semestre - as sete provas de sempre
         const auto& animacoes = tipos.at(tipo).animacoes;
         CHECK(std::any_of(animacoes.begin(), animacoes.end(), [&](const auto& a) { return a.nome == cara; }));
     }
+}
+
+TEST_CASE("Dados: todo professor que pode cair numa prova do semestre tem o que fazer na Fase Final") {
+    const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
+    int quantas = 0;
+    for (const Materias::Materia& m : materias.materias) {
+        // A optativa secreta e a propria prova final; o TCC e o tutorial nao caem no semestre.
+        if (m.chefe.empty() || m.orientacao || m.tutorial || m.secreta) continue;
+        CAPTURE(m.codigo);
+        CHECK(AulasDaFinal::TemAula(m.chefe));
+        ++quantas;
+    }
+    CHECK(quantas == static_cast<int>(AulasDaFinal::Quem().size()));
 }
 
 TEST_CASE("Dados: a musica por fase do semestre serve a toda materia que pode cair na prova dela") {
