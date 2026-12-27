@@ -339,10 +339,6 @@ void Game::AcertarACadencia() {
     mCadencia.DefinirMonitor(sabe ? monitor.refresh_rate : 0, espera);
 }
 
-namespace {
-    bool SelectAbreAsOpcoes(Scene::SceneType atual);   // com a tabela da ociosidade, mais abaixo
-}
-
 void Game::ProcessInput()
 {
     SDL_Event event;
@@ -392,15 +388,25 @@ void Game::ProcessInput()
     // outra troca no meio desta.
     if (mTransicao.Cobrindo()) return;
 
-    // O SELECT de qualquer jogador abre as opcoes - nas opcoes, quem volta e a propria tela.
-    if (mBordaDoSelect.Bateu(Painel::AlgumApertado(state, Painel::Sistema::Select)) && mScene &&
-        !mPendingSceneChange && SelectAbreAsOpcoes(GetCurrSceneType())) {
+    // Com as opcoes abertas, os botoes sao delas - o SELECT tambem, que as fecha.
+    const bool select = mBordaDoSelect.Bateu(Painel::AlgumApertado(state, Painel::Sistema::Select));
+    if (mOpcoes) {
+        mOpcoes->ProcessInput(state);
+        if (mOpcoes->Fechou()) {
+            mPresasDasOpcoes.Prender(state, quantasTeclas);
+            FecharOpcoes();
+        }
+        return;
+    }
+
+    // O SELECT de qualquer jogador abre as opcoes, em qualquer tela.
+    if (select && mScene && !mPendingSceneChange && !mScene->CuidaDoSelect()) {
         AbrirOpcoes();
         return;
     }
 
     if (mScene) {
-        mScene->ProcessInput(state);
+        mScene->ProcessInput(mPresasDasOpcoes.Filtrar(state, quantasTeclas));
     }
 }
 
@@ -408,8 +414,11 @@ void Game::UpdateGame()
 {
     const float deltaTime = mPasso;
 
-    // A cena velha fica parada enquanto a tela cobre (Transicao.h).
-    if (mScene && !mTransicao.Cobrindo()) {
+    // A cena velha fica parada enquanto a tela cobre (Transicao.h), e a de baixo das opcoes tambem.
+    if (mOpcoes) {
+        mOpcoes->Update(deltaTime);
+    }
+    else if (mScene && !mTransicao.Cobrindo()) {
         mScene->Update(deltaTime);
     }
     // Os canais de som que terminaram voltam a ficar livres.
@@ -440,24 +449,6 @@ namespace {
 
     /// Para onde a ociosidade leva, conforme a tela em que ela acontece. None quer dizer "fica onde
     /// esta".
-    /// De onde o SELECT abre as opcoes: das telas de menu, que se refazem iguais na volta. Nao da
-    /// batalha (la ele abre as opcoes na propria pausa, PausaDaBatalha), nem do meio de uma escolha - a matricula sendo digitada, a
-    /// personagem sendo montada, o orientador sendo votado -, que se perderia.
-    bool SelectAbreAsOpcoes(const Scene::SceneType atual) {
-        switch (atual) {
-            case Scene::SceneType::MainMenu:
-            case Scene::SceneType::StageSelect:
-            case Scene::SceneType::EscolhaDaDificuldade:
-            case Scene::SceneType::Boletim:
-            case Scene::SceneType::ComoJogar:
-            case Scene::SceneType::Melhorias:
-            case Scene::SceneType::Cosmeticos:
-                return true;
-            default:
-                return false;
-        }
-    }
-
     Scene::SceneType ParaOndeAOciosidadeLeva(const Scene::SceneType atual, const bool pausada, const bool arcade) {
         switch (atual) {
             // A luta em andamento nao e interrompida; a pausada que ninguem retomou, sim.
@@ -482,6 +473,12 @@ void Game::AtualizarGabinete(const float deltaTime)
     }
 
     if (!mOciosidade.Ligada() || !mScene) return;
+
+    // As opcoes esquecidas abertas so fecham: a tela de baixo volta a andar, e a ociosidade passa a ser a dela.
+    if (mOpcoes) {
+        if (mOciosidade.Passou(deltaTime, !mHouveEntrada)) FecharOpcoes();
+        return;
+    }
 
     const Scene::SceneType destino = ParaOndeAOciosidadeLeva(GetCurrSceneType(), mScene->Pausada(), mGabinete.arcade);
 
@@ -518,6 +515,9 @@ void Game::GenerateOutput()
         for (const auto drawable : drawables) {
             drawable->Draw(mRenderer);
         }
+    }
+    if (mOpcoes) {
+        for (const auto drawable : mOpcoes->GetDrawables()) drawable->Draw(mRenderer);
     }
     DesenharTransicao();
 
@@ -772,6 +772,7 @@ void Game::Shutdown()
 {
     // ---- 1. limpeza dos recursos do jogo ----
 
+    mOpcoes.reset();
     mScene.reset();
     mManches.Fechar();
 
@@ -815,9 +816,6 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
             break;
         case Scene::SceneType::CriacaoDePersonagem:
             mScene = std::make_unique<CriacaoDePersonagem>(this);
-            break;
-        case Scene::SceneType::Opcoes:
-            mScene = std::make_unique<Opcoes>(this);
             break;
         case Scene::SceneType::Ranking:
             mScene = std::make_unique<TelaDeRanking>(this);
@@ -914,13 +912,18 @@ void Game::RequestSceneChange(const Scene::SceneType nextScene) {
 }
 
 void Game::AbrirOpcoes() {
-    mVoltarDasOpcoes = mScene ? GetCurrSceneType() : Scene::SceneType::MainMenu;
-    if (mVoltarDasOpcoes == Scene::SceneType::Opcoes) mVoltarDasOpcoes = Scene::SceneType::MainMenu;
-    RequestSceneChange(Scene::SceneType::Opcoes);
+    if (mOpcoes) return;
+    mOpcoes = std::make_unique<Opcoes>(this);
+    mOpcoes->Load();
 }
 
-void Game::VoltarDasOpcoes() {
-    RequestSceneChange(mVoltarDasOpcoes);
+void Game::FecharOpcoes() {
+    mOpcoes.reset();
+    // O daltonismo mudou: o menu principal se refaz na hora, ja com as imagens corrigidas. As outras telas esperam
+    // a proxima troca, para nao perder o que se fazia nelas.
+    if (mRecarregarTexturas && mScene && GetCurrSceneType() == Scene::SceneType::MainMenu) {
+        RequestSceneChange(Scene::SceneType::MainMenu);
+    }
 }
 
 bool Game::IsStageUnlocked(const int subject) {

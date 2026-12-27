@@ -24,6 +24,7 @@
 #include "../Entrada/Painel.h"
 #include "../Entrada/Manches.h"
 #include "../Entrada/Borda.h"
+#include "../Entrada/TeclasPresas.h"
 #include "../Aluno/Sessao.h"
 #include "Configuracao.h"
 #include "../Regras/Dificuldade.h"
@@ -35,6 +36,7 @@ class Atualizador;
 class IBossFactory;
 class MusicaDasTelas;
 class Actor;
+class Opcoes;
 
 class Game {
 public:
@@ -105,10 +107,10 @@ public:
     [[nodiscard]] Scene* GetScene() const { return mScene.get(); }
     void RequestSceneChange(Scene::SceneType nextScene);
 
-    /// Abre as opcoes lembrando de onde veio: e para la que VoltarDasOpcoes leva. O SELECT do painel
-    /// abre por aqui, e o menu principal tambem.
+    /// Abre as opcoes por cima da cena de agora, que fica parada e segue de onde estava quando elas fecham:
+    /// nada do que se fazia nela se perde. O SELECT do painel abre por aqui, de qualquer tela (menos da luta
+    /// valendo: Scene::CuidaDoSelect), e o menu principal tambem.
     void AbrirOpcoes();
-    void VoltarDasOpcoes();
 
     [[nodiscard]] Scene::SceneType GetCurrSceneType() const;
 
@@ -627,9 +629,12 @@ private:
     /// O encoder do painel quando ele e joystick (Manches.h), e o teclado com o que ele aperta.
     Manches mManches;
     std::vector<Uint8> mTecladoComManche;
-    /// O SELECT do painel (Painel::Sistema::Select), e a tela para onde as opcoes voltam.
+    /// O SELECT do painel (Painel::Sistema::Select), as opcoes abertas por cima da cena (nulo sem elas) e os
+    /// botoes que as fecharam.
     Borda mBordaDoSelect;
-    Scene::SceneType mVoltarDasOpcoes = Scene::SceneType::MainMenu;
+    std::unique_ptr<Opcoes> mOpcoes;
+    TeclasPresas mPresasDasOpcoes;
+    void FecharOpcoes();
 
     // ---- A simulacao (Simulacao.h) ----
     Simulacao::Configuracao mSimulacao;

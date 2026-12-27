@@ -1,5 +1,5 @@
 //
-// As linhas das opcoes: a tela de Opcoes e a pausa da batalha as mostram.
+// As linhas das opcoes: as Opcoes de qualquer tela e a pausa da batalha as mostram.
 //
 
 #pragma once
@@ -22,8 +22,8 @@ class Scene;
 /// quem a abriu decide o que fazer quando o jogador volta.
 class PainelDeOpcoes {
 public:
-    /// Onde as opcoes aparecem: numa tela so delas, ou por cima da batalha pausada - com o veu e a
-    /// placa atras, e escondidas ate Mostrar(true).
+    /// Onde as opcoes aparecem, sempre com o veu e a placa atras: por cima de uma tela (Opcoes), ja a
+    /// vista, ou da batalha pausada, escondidas ate Mostrar(true).
     enum class Lugar { Tela, Pausa };
 
     /// 'ordem': a de desenho do que fica mais atras; o resto vai ate ordem + 3.
