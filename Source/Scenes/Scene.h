@@ -23,7 +23,7 @@ public:
         Identificacao,
         CriacaoDePersonagem,
         EscolhaDoComeco,
-        Opcoes,
+        Opcoes,     ///< por cima de qualquer outra, sem troca de cena (Game::AbrirOpcoes)
         Ranking,
         Boletim,
         ComoJogar,
@@ -69,6 +69,10 @@ public:
     /// Se a cena esta parada num menu de pausa. No gabinete, uma batalha pausada pode voltar ao
     /// menu sozinha, como as outras telas (Game::AtualizarGabinete).
     [[nodiscard]] virtual bool Pausada() const { return false; }
+
+    /// Se a cena cuida ela mesma do SELECT agora: a luta valendo, que pausa antes de abrir as opcoes
+    /// (Battle). Nas outras, o Game abre as opcoes por cima.
+    [[nodiscard]] virtual bool CuidaDoSelect() const { return false; }
 
     /// A ociosidade do gabinete vai tirar o jogo desta cena: o que ela precisa fechar antes.
     virtual void AoSairPorOciosidade() {}

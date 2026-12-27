@@ -28,7 +28,7 @@ namespace {
     constexpr float kPrimeiraLinha = 0.30f;   ///< em fracao da altura
     constexpr float kEntreLinhas = 0.085f;
 
-    // A placa atras das linhas, por cima da batalha.
+    // A placa atras das linhas.
     constexpr int kLarguraDaPlaca = 820;
     constexpr float kAlturaDaPlaca = 0.88f;   ///< em fracao da altura
 
@@ -61,13 +61,11 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
         return desenho;
     };
 
-    // Por cima da batalha, o mesmo veu e a mesma placa do menu da pausa (PainelDeMenu).
-    if (mLugar == Lugar::Pausa) {
-        caixa(altura / 2.0f, static_cast<int>(largura), static_cast<int>(altura), SDL_Color{0, 0, 0, 0},
-              SDL_Color{6, 8, 16, 165}, 0, 0);
-        caixa(altura / 2.0f, kLarguraDaPlaca, static_cast<int>(altura * kAlturaDaPlaca), SDL_Color{120, 140, 180, 230},
-              SDL_Color{12, 13, 17, 235}, 3, 1);
-    }
+    // O mesmo veu e a mesma placa do menu da pausa (PainelDeMenu).
+    caixa(altura / 2.0f, static_cast<int>(largura), static_cast<int>(altura), SDL_Color{0, 0, 0, 0},
+          SDL_Color{6, 8, 16, 165}, 0, 0);
+    caixa(altura / 2.0f, kLarguraDaPlaca, static_cast<int>(altura * kAlturaDaPlaca), SDL_Color{120, 140, 180, 230},
+          SDL_Color{12, 13, 17, 235}, 3, 1);
 
     Texto("OPÇÕES", meio, altura * 0.15f, 52, 760);
 
@@ -84,17 +82,14 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
     mDescricao = Texto("", meio, altura * 0.76f, 22, 760)->GetComponent<DrawTextComponent>();
     Escrever();
 
-    // O botao 1 tambem troca, sem aparecer no rodape, como o enter. Por cima da batalha, a faixa e a do pe
-    // da placa.
+    // O botao 1 tambem troca, sem aparecer no rodape, como o enter. A faixa e a do pe da placa.
     std::vector<Painel::Acao> acoes{Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo),
                                     Painel::Manche(Painel::Jogador::Um, "trocar", Painel::kParaOsLados),
                                     {Painel::Jogador::Um, Painel::Botao::Dois, "voltar"},
                                     Painel::BotaoDeSistema(Painel::Jogador::Um, Painel::Sistema::Select, "voltar")};
     DrawRodapeComponent* rodape =
-        mLugar == Lugar::Pausa
-            ? CriarRodapeDaPlaca(mCena, mFonte, std::move(acoes), Vector2(meio, altura * (0.5f + kAlturaDaPlaca / 2.0f)),
-                                 kLarguraDaPlaca, 3, mOrdem + 3)
-            : CriarRodape(mCena, mFonte, std::move(acoes), mOrdem + 3);
+        CriarRodapeDaPlaca(mCena, mFonte, std::move(acoes), Vector2(meio, altura * (0.5f + kAlturaDaPlaca / 2.0f)),
+                           kLarguraDaPlaca, 3, mOrdem + 3);
     mAtores.push_back(rodape->GetOwner());
 
     if (mLugar == Lugar::Pausa) Mostrar(false);
@@ -150,7 +145,7 @@ void PainelDeOpcoes::Escrever() {
                 ? "Ajusta as cores do jogo para cada tipo de daltonismo."
                 : std::string("Cores ajustadas para ") + Daltonismo::Nome(mGame->ModoDeDaltonismo()) +
                   (mLugar == Lugar::Pausa ? ". As imagens mudam ao sair da batalha."
-                                          : ". As imagens mudam ao sair desta tela."));
+                                          : ". As imagens mudam na próxima tela."));
             break;
     }
 }

@@ -130,7 +130,7 @@ lá, e é por isso que nenhuma tela pode exigir outra tecla.
 | **Botão 2** | `B` | `E` | voltar, apagar, sobrecarga |
 | **Botão 3** | `N` | `H` | o extra de cada tela (hoje, o ranking da matéria) |
 | **Start** | `P` | `T` | pausa a batalha (abaixo) |
-| **Select** | `O` | `R` | abre as opções, das telas de menu e da batalha (abaixo) |
+| **Select** | `O` | `R` | abre as opções, de qualquer tela (abaixo) |
 | **Foco** | `Shift` esquerdo | `Q` | segurado, o aluno anda devagar e vê a hitbox |
 
 São essas as teclas que o encoder do painel manda quando ele se apresenta como
@@ -197,13 +197,13 @@ computador — continuar, opções, recomeçar a fase, sair dela —, o rodapé 
 o START com "continuar", e apertá-lo de novo também continua, com a contagem 3, 2, 1.
 No computador o `ESC` faz o mesmo, sem aparecer escrito.
 
-**O Select abre as opções**, de qualquer jogador, nas telas de menu — o menu
-principal, a seleção de fases, a dificuldade, o boletim, o Como Jogar e as horas
-complementares do Modo Semestre —, e voltar delas (o Botão 2, ou o Select de novo) leva à mesma tela de
-onde se veio (`Game::AbrirOpcoes`). Na batalha ele pausa a luta e abre
-as mesmas opções por cima dela; voltar leva ao menu da pausa, e continuar conta
-3, 2, 1. Ele não faz nada no meio de uma escolha — a matrícula sendo digitada, a personagem sendo
-montada, o orientador sendo votado —, que se perderia. No gabinete as opções
+**O Select abre as opções**, de qualquer jogador e em qualquer tela. Elas abrem por
+cima (`Game::AbrirOpcoes`): a tela de baixo fica parada, com a música tocando, e
+voltar (o Botão 2, ou o Select de novo) segue dela como estava, até no meio de uma
+escolha — a matrícula sendo digitada, a personagem sendo montada, o orientador
+sendo votado. Na luta ele pausa antes de abrir; voltar leva ao menu da pausa, e
+continuar conta 3, 2, 1. Esquecidas abertas, as opções fecham sozinhas depois do tempo
+de `--ociosidade`, e a tela de baixo volta a contar o dela. No gabinete as opções
 não têm a linha da tela cheia: o jogo está sempre em tela cheia.
 
 Uma batalha congelada no corredor seria uma tela morta para quem chega depois,
