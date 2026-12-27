@@ -845,6 +845,7 @@ void Ferreira::AtualizarOBreak(const float te, const float deltaTime) {
         m.raios.clear();
         m.andantes.clear();
         Anunciar("break;", kRacha);
+        RegistrarEtapas(mFase, {{kDuracaoDoLaco, "return 0;"}});
         mGlitch = JogosDigitais::kGlitch;
         mClarao = 0.25f;
         mCorDoClarao = SDL_Color{255, 255, 255, 255};
