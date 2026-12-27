@@ -11,8 +11,8 @@ ombro ate onde a pose pede. Assim cada comando tem o gesto dele, o objeto na mao
     python3 Ferramentas/desenhar_ferreira.py --ver  # e uma prancha de conferencia, no scratchpad
 
 O desenho: o cabelo castanho-escuro e baguncado, com a franja para um lado; a barba cheia e escura,
-rente ao queixo; o fone branco na
-orelha; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
+rente ao queixo; o headset claro,
+com microfone; a jaqueta acolchoada azul-marinho, aberta, com o forro azul na gola; a camiseta grafite com
 um controle de videogame e o texto em cima; o jeans escuro.
 
 A FOLHA (Assets/Teachers/DPIBHFerreiraAnimado.png/.json) tem quadros de 128x128, 8 por linha. Os 16
@@ -67,6 +67,8 @@ JEANS, JEANS_SOMBRA = (46, 56, 80, 255), (32, 38, 58, 255)
 TENIS, TENIS_LUZ = (34, 34, 40, 255), (200, 200, 206, 255)
 BRANCO = (246, 246, 242, 255)
 VERMELHO = (226, 58, 66, 255)
+# O headset: o arco claro, para aparecer no cabelo escuro, e as conchas com o azul do forro.
+ARCO, ARCO_SOMBRA, CONCHA = (226, 230, 238, 255), (150, 158, 176, 255), (28, 32, 46, 255)
 
 # As cores do confete dos creditos: vermelha a rosa.
 CONFETE = [(235, 70, 70, 255), (245, 140, 50, 255), (240, 210, 60, 255), (100, 210, 110, 255),
@@ -87,7 +89,7 @@ CABECA_ATE = 32     # as linhas da cabeca (com a barba e o pescoco): o que acena
 MECHAS = {
     #    0123456789012345678901234567890123
     3:  "............HH.....HH.............",
-    4:  "........HH.HHHHHH.HHHHH.HH........",
+    4:  "........HHHHHHHHHHHHHHHHHH........",
     5:  ".........HHHGGHHGGHHHGHHH.........",
     6:  ".......HHHGLGHHGGLGHHHGLGHHH......",
     7:  "......HHGGLGHHGGLGGHHHHGLGHHH.....",
@@ -122,9 +124,6 @@ def _rosto(g):
     desenho = {
         12: dr.linha((8, "bbbb"), (21, "bbbb"), fundo="."),
         13: dr.linha((7, "bbbbbb"), (20, "bbbbbb"), fundo="."),
-        # o fone na orelha esquerda dele (a direita da imagem)
-        18: dr.linha((30, "w"), fundo="."),
-        19: dr.linha((30, "e"), fundo="."),
     }
     # a barba cheia, das costeletas ao queixo em ponta
     dr.junta(desenho, {y: [(5, "D"), (28, "D")] for y in range(14, 19)})
@@ -147,8 +146,38 @@ def _rosto(g):
     _de_frente(g)
     # o rosto mais fino que o do molde
     dr.afina(g, (22, 31, 32, 43), range(0, 32))
-    # o fone, depois do espelho
-    g[18][dr.COLUNA + 28], g[19][dr.COLUNA + 28] = BRANCO, (170, 170, 176, 255)
+
+
+def _headset(g):
+    """O headset: o arco por cima do cabelo, as duas conchas nas orelhas e o microfone, que sai da
+    concha da direita da imagem e chega perto da boca. Simetrico em volta de MEIO, menos o microfone."""
+    for x in range(20, 32):
+        # de coluna em coluna o arco desce; a altura inteira do degrau e pintada, para nao abrir buraco
+        def alto(c):
+            return 2.0 + 11.0 * (1.0 - math.sqrt(max(0.0, 1.0 - ((31.5 - c) / 12.0) ** 2)))
+        de, ate = int(round(alto(x))), int(round(alto(x - 1))) if x > 20 else 14
+        for y in range(de, max(de + 1, ate) + 1):
+            for lado in (x, 2 * MEIO - 1 - x):
+                g[y][lado] = ARCO if y == de else ARCO_SOMBRA
+    concha = [
+        ".kk.",
+        "kCCk",
+        "kCck",
+        "kcck",
+        "kcck",
+        "kcck",
+        "kCck",
+        ".kk.",
+    ]
+    cores = dict(k=CONCHA, C=ARCO, c=FORRO)
+    for dy, linha in enumerate(concha):
+        for dx, ch in enumerate(linha):
+            if ch != ".":
+                g[14 + dy][18 + dx] = g[14 + dy][2 * MEIO - 1 - 18 - dx] = cores[ch]
+    for x, y in ((43, 22), (42, 23), (41, 24), (40, 25), (39, 25)):
+        g[y][x] = ARCO_SOMBRA
+    for x, y in ((37, 25), (38, 25), (37, 26), (38, 26)):
+        g[y][x] = CONCHA if y == 26 else ARCO
 
 
 def _de_frente(g):
@@ -219,6 +248,7 @@ def corpo():
     # A cabeca do molde fica uma coluna a direita do meio do corpo.
     for y in range(0, 32):
         g[y] = g[y][1:] + [VAZIO]
+    _headset(g)
     _roupa(g)
     return {(x, y): g[y][x] for y in range(64) for x in range(64) if g[y][x][3]}
 
@@ -473,7 +503,7 @@ def animacoes(b):
     ]
     # Perguntado: a mao no queixo, pensando, e os tres pontinhos do balao do lado.
     pontos = lambda n: {(48 + 2 * i, 20): BRANCO for i in range(n)}
-    queixo = dict(maoD=(36.0, 33.0), cotoveloD=(45.0, 44.0))
+    queixo = dict(maoD=(35.0, 30.0), cotoveloD=(45.0, 44.0))
     A["Perguntado"] = [
         b.pose(cabeca=(0, 1), frente=[pontos(1)], **queixo),
         b.pose(frente=[pontos(2)], **queixo),
