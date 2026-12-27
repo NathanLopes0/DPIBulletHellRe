@@ -944,7 +944,7 @@ void Ferreira::AtualizarOBreak(const float te, const float deltaTime) {
         mClarao = 0.25f;
         mCorDoClarao = SDL_Color{255, 255, 255, 255};
         TocarSom("gamer_quebra3.wav");
-        // A musica para com ele, e volta em re maior quando ele estoura (Ferramentas/musicas/fase_final.py).
+        // A musica para com ele, diz o tema inteiro quando ele estoura, e se apaga (Ferramentas/musicas/motor_do_jogo.py).
         if (b) b->AdiantarOFimDaMusica();
     }
     if (ha < kRacha) {
