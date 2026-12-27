@@ -19,32 +19,13 @@
 #include "../../Motor/CaminhosArquivo.h"
 #include "../../Motor/Game.h"
 #include "../../Regras/Nota.h"
+#include "../QuadroGamer.h"
 #include "../Scene.h"
 #include "../TextoDeCena.h"
 
 namespace {
-    /// O neon que corre pelo magenta, o ciano e o amarelo.
-    SDL_Color Neon(const float t, const Uint8 alfa) {
-        static const SDL_Color cores[3] = {{255, 60, 230, 255}, {60, 230, 255, 255}, {255, 220, 80, 255}};
-        const float u = std::fmod(std::max(0.0f, t), 3.0f);
-        const int k = static_cast<int>(u);
-        const float f = u - static_cast<float>(k);
-        const SDL_Color& a = cores[k % 3];
-        const SDL_Color& b = cores[(k + 1) % 3];
-        const auto mistura = [&](const Uint8 x, const Uint8 y) {
-            return static_cast<Uint8>(static_cast<float>(x) + (static_cast<float>(y) - static_cast<float>(x)) * f);
-        };
-        return SDL_Color{mistura(a.r, b.r), mistura(a.g, b.g), mistura(a.b, b.b), alfa};
-    }
-
     void MostrarTexto(const Actor* a, const bool sim) {
         if (auto* dc = a ? a->GetComponent<DrawTextComponent>() : nullptr) dc->SetIsVisible(sim);
-    }
-
-    /// Um numero de 0 a 1 que so depende de 'k': cada faisca, cada fatia do glitch.
-    float Sorte(const float k) {
-        const float x = std::sin(k * 12.9898f) * 43758.5453f;
-        return x - std::floor(x);
     }
 }
 
@@ -88,8 +69,8 @@ void CartaoDaMateria::CriarONeon() {
         dc->SetIsVisible(false);
         return dc->GetOwner();
     };
-    mSombraVermelha = sombra(-3.0f, Vector3(1.0f, 0.15f, 0.35f));
-    mSombraCiano = sombra(3.0f, Vector3(0.2f, 0.95f, 1.0f));
+    mSombraVermelha = sombra(-3.0f, QuadroGamer::kSombraVermelha);
+    mSombraCiano = sombra(3.0f, QuadroGamer::kSombraCiano);
     auto* selo = CriarTexto(mCena, mFonte, "FASE SECRETA", Vector2(kX + 128.f, kY - 104.f), 15, 140, 22);
     selo->SetColor(Vector3(1.0f, 0.3f, 0.9f));
     selo->SetIsVisible(false);
@@ -255,7 +236,7 @@ void CartaoDaMateria::Atualizar(const float deltaTime, const bool escondido) {
     // As letras em neon, trocando de cor dez vezes por segundo (cada troca refaz a letra).
     static constexpr float kTrocas = 0.1f;
     if (std::fmod(t, kTrocas) < deltaTime || t < deltaTime * 1.5f) {
-        if (auto* dc = mNomeAtor ? mNomeAtor->GetComponent<DrawTextComponent>() : nullptr) dc->SetColor(ParaVector3(Neon(t * 0.6f + 1.0f, 255)));
+        if (auto* dc = mNomeAtor ? mNomeAtor->GetComponent<DrawTextComponent>() : nullptr) dc->SetColor(ParaVector3(QuadroGamer::Neon(t * 0.6f + 1.0f, 255)));
         if (auto* dc = mEstadoAtor ? mEstadoAtor->GetComponent<DrawTextComponent>() : nullptr) {
             const float nota = mGame->GetMelhorNotaNoNivel(mMateria);
             if (nota <= 0.0f) dc->SetColor(std::fmod(t, 0.5f) < 0.25f ? Vector3(1.0f, 0.85f, 0.3f) : Vector3(1.0f, 0.3f, 0.9f));
@@ -268,71 +249,21 @@ void CartaoDaMateria::DesenharONeon(const float t) {
     const float meiaL = kLargura / 2.0f, meiaA = kAltura / 2.0f;
     const Vector2 de(kX - meiaL, kY - meiaA), ate(kX + meiaL, kY + meiaA);
 
-    // A moldura em neon, e o brilho em volta: tres contornos que se apagam para fora.
-    const SDL_Color neon = Neon(t * 0.6f, 255);
     if (mMoldura) {
-        mMoldura->SetMoldura(neon);
-        mMoldura->SetFundo(SDL_Color{18, 6, 32, 232});
+        mMoldura->SetMoldura(QuadroGamer::DaMoldura(t, 255));
+        mMoldura->SetFundo(QuadroGamer::kFundo);
     }
-    const auto contorno = [&](const Vector2& a, const Vector2& b, const SDL_Color c) {
-        mNeon->Acrescentar(a, Vector2(b.x, a.y), c);
-        mNeon->Acrescentar(Vector2(b.x, a.y), b, c);
-        mNeon->Acrescentar(b, Vector2(a.x, b.y), c);
-        mNeon->Acrescentar(Vector2(a.x, b.y), a, c);
-    };
-    for (int k = 1; k <= 3; ++k) {
-        const Vector2 folga(3.0f * static_cast<float>(k), 3.0f * static_cast<float>(k));
-        contorno(de - folga, ate + folga, Neon(t * 0.6f, static_cast<Uint8>(150 / k)));
-    }
-    // Os cantos de mira, grossos.
-    const float braco = 28.0f;
-    for (const Vector2& canto : {de, Vector2(ate.x, de.y), ate, Vector2(de.x, ate.y)}) {
-        const float sx = canto.x < kX ? 1.0f : -1.0f, sy = canto.y < kY ? 1.0f : -1.0f;
-        const Vector2 c = canto + Vector2(-sx * 8.0f, -sy * 8.0f);
-        mNeon->Preencher(c, c + Vector2(sx * braco, sy * 4.0f), SDL_Color{255, 255, 255, 230});
-        mNeon->Preencher(c, c + Vector2(sx * 4.0f, sy * braco), SDL_Color{255, 255, 255, 230});
-    }
-
-    // A tela de tubo: as linhas de varredura, e a barra clara que desce.
-    for (float y = de.y + 2.0f; y < ate.y; y += 4.0f) {
-        mNeon->Acrescentar(Vector2(de.x + 2.0f, y), Vector2(ate.x - 2.0f, y), SDL_Color{0, 0, 0, 70});
-    }
-    const float barra = de.y + std::fmod(t, 2.4f) / 2.4f * kAltura;
-    mNeon->Preencher(Vector2(de.x + 2.0f, barra), Vector2(ate.x - 2.0f, std::min(ate.y, barra + 3.0f)),
-                     SDL_Color{neon.r, neon.g, neon.b, 46});
-
-    // O glitch: de vez em quando, umas fatias do cartao escorregam para o lado, em magenta e ciano.
-    const bool glitch = std::fmod(t, 2.2f) < 0.14f;
-    if (glitch) {
-        const float vez = std::floor(t / 2.2f);
-        for (int k = 0; k < 3; ++k) {
-            const float y = de.y + 10.0f + Sorte(vez * 7.0f + static_cast<float>(k)) * (kAltura - 30.0f);
-            const float h = 4.0f + 8.0f * Sorte(vez * 11.0f + static_cast<float>(k));
-            const float dx = (Sorte(vez * 13.0f + static_cast<float>(k)) - 0.5f) * 28.0f;
-            const SDL_Color c = k % 2 == 0 ? SDL_Color{255, 40, 200, 90} : SDL_Color{40, 230, 255, 90};
-            mNeon->Preencher(Vector2(de.x + 4.0f + dx, y), Vector2(ate.x - 4.0f + dx, y + h), c);
-        }
-    }
-    // O titulo com aberracao cromatica: as sombras se afastam no glitch.
-    if (mSombraVermelha) mSombraVermelha->SetPosition(Vector2(kX - (glitch ? 7.0f : 3.0f), kY - 86.f));
-    if (mSombraCiano) mSombraCiano->SetPosition(Vector2(kX + (glitch ? 7.0f : 3.0f), kY - 86.f));
+    // O brilho da moldura, os cantos de mira, a tela de tubo e o glitch; e o titulo com aberracao cromatica.
+    QuadroGamer::Brilho(*mNeon, de, ate, t);
+    QuadroGamer::Mira(*mNeon, de, ate, 28.0f);
+    QuadroGamer::Varredura(*mNeon, de, ate, t);
+    QuadroGamer::Fatias(*mNeon, de, ate, t);
+    const float aberracao = QuadroGamer::Aberracao(t);
+    if (mSombraVermelha) mSombraVermelha->SetPosition(Vector2(kX - aberracao, kY - 86.f));
+    if (mSombraCiano) mSombraCiano->SetPosition(Vector2(kX + aberracao, kY - 86.f));
     MostrarTexto(mSombraVermelha, true);
     MostrarTexto(mSombraCiano, true);
     MostrarTexto(mSeloSecreto, std::fmod(t, 0.9f) < 0.6f);
 
-    // As faiscas de pixel, correndo pela beira do cartao.
-    const float perimetro = 2.0f * (kLargura + kAltura);
-    for (int k = 0; k < 12; ++k) {
-        float s = std::fmod(Sorte(static_cast<float>(k) + 1.0f) * perimetro + t * 60.0f, perimetro);
-        Vector2 p;
-        const float fora = 16.0f;
-        if (s < kLargura) p = Vector2(de.x + s, de.y - fora);
-        else if ((s -= kLargura) < kAltura) p = Vector2(ate.x + fora, de.y + s);
-        else if ((s -= kAltura) < kLargura) p = Vector2(ate.x - s, ate.y + fora);
-        else p = Vector2(de.x - fora, ate.y - (s - kLargura));
-        const float brilho = 0.5f + 0.5f * std::sin(t * 6.0f + static_cast<float>(k) * 1.7f);
-        const float lado = 2.0f + 3.0f * brilho;
-        mNeon->Preencher(p - Vector2(lado, lado) * 0.5f, p + Vector2(lado, lado) * 0.5f,
-                         Neon(t * 0.6f + static_cast<float>(k) * 0.25f, static_cast<Uint8>(120 + 135 * brilho)));
-    }
+    QuadroGamer::Faiscas(*mNeon, de, ate, t, 12);
 }
