@@ -214,9 +214,11 @@ namespace TruquesDoMotor {
 
     // ---- A perspectiva ----
 
-    TelaInclinada::Pose PoseTombada(const float u, const Campo& c) {
+    float TomboEm(const float te) { return kGrausDoTombo + (kGrausNoChao - kGrausDoTombo) * Suave((te - kCameraDesce) / kLevaParaDescer); }
+
+    TelaInclinada::Pose PoseTombada(const float u, const Campo& c, const float graus) {
         TelaInclinada::Pose p;
-        p.tomba = kGrausDoTombo * Suave(u);
+        p.tomba = graus * Suave(u);
         p.pivo = Vector2(c.x + c.w / 2.0f, c.y + c.h);
         return p;
     }
@@ -245,8 +247,8 @@ namespace TruquesDoMotor {
         struct Quadro {
             float em, graus;
         };
-        constexpr std::array<Quadro, 8> kGiros = {{{17.4f, 0.0f}, {18.3f, -20.0f}, {19.3f, -20.0f}, {20.4f, 24.0f},
-                                                   {21.4f, 24.0f}, {21.7f, 12.0f}, {25.0f, 360.0f}, {27.0f, 360.0f}}};
+        constexpr std::array<Quadro, 10> kGiros = {{{26.3f, 0.0f}, {27.3f, -22.0f}, {29.6f, -22.0f}, {30.9f, 26.0f}, {32.4f, 26.0f},
+                                                    {33.6f, -30.0f}, {34.6f, -30.0f}, {35.2f, -12.0f}, {39.4f, 360.0f}, {42.0f, 360.0f}}};
         if (te <= kGiros.front().em) return kGiros.front().graus;
         for (std::size_t k = 1; k < kGiros.size(); ++k) {
             if (te >= kGiros[k].em) continue;

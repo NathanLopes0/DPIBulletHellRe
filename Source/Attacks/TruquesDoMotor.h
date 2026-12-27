@@ -45,13 +45,13 @@ namespace TruquesDoMotor {
         float quando;
         float atraso;
     };
-    constexpr std::array<Colada, 3> kColadas = {{{11.0f, 0.85f}, {11.35f, 1.45f}, {11.7f, 2.05f}}};
+    constexpr std::array<Colada, 5> kColadas = {{{11.0f, 0.85f}, {11.35f, 1.45f}, {11.7f, 2.05f}, {18.6f, 2.65f}, {18.95f, 3.25f}}};
     constexpr float kMaterializa = 0.7f;
-    constexpr float kApagaAsCopias = 18.2f;
+    constexpr float kApagaAsCopias = 24.4f;
 
     /// "Ctrl+V" sem parar: uma copia a cada kEntreColas, que tambem so machuca depois de kMaterializa. Prontas, elas
     /// andam em fila: de lado, um passo por vez, descem na borda e viram.
-    constexpr float kMontaAFila = 18.6f;
+    constexpr float kMontaAFila = 24.8f;
     constexpr float kEntreColas = 0.07f;
     constexpr int kColunasDaFila = 6;
     constexpr int kLinhasDaFila = 2;
@@ -115,13 +115,19 @@ namespace TruquesDoMotor {
 
     // ---- A perspectiva ----
 
-    constexpr float kEscuroAte = 7.0f;       ///< ate aqui a tela esta por desenhar, como antes
-    constexpr float kTombaEm = 7.4f;
+    constexpr float kEscuroAte = 9.5f;       ///< ate aqui a tela esta por desenhar, como antes
+    constexpr float kTombaEm = 10.0f;
     constexpr float kLevaParaTombar = 1.1f;
-    constexpr float kDestombaEm = 15.5f;
+    constexpr float kDestombaEm = 24.0f;
     constexpr float kGrausDoTombo = 46.0f;
+    /// Aos kCameraDesce a camera chega mais perto do chao: os cubos crescem, e o horizonte sobe para o meio da tela.
+    constexpr float kCameraDesce = 17.0f;
+    constexpr float kLevaParaDescer = 1.6f;
+    constexpr float kGrausNoChao = 57.0f;
+    /// Os graus do tombo em 'te' do ato 3.
+    float TomboEm(float te);
     /// O campo tombado por 'u' (0 a 1) do caminho: o rodape fica no lugar, e o alto vai para longe.
-    TelaInclinada::Pose PoseTombada(float u, const Campo& c);
+    TelaInclinada::Pose PoseTombada(float u, const Campo& c, float graus = kGrausDoTombo);
     /// A parede de cubos: uma fileira que atravessa o campo, com um vao. O seguinte fica ao alcance de quem esta no
     /// anterior: ate kDesvioDoVao px.
     constexpr float kCubo = 48.0f;
@@ -136,9 +142,9 @@ namespace TruquesDoMotor {
 
     // ---- Nas maos dele ----
 
-    constexpr float kPegaEm = 16.4f;
+    constexpr float kPegaEm = 25.0f;
     constexpr float kLevaParaPegar = 0.9f;
-    constexpr float kDevolveEm = 25.6f;
+    constexpr float kDevolveEm = 40.4f;
     constexpr float kLevaParaDevolver = 0.8f;
     constexpr float kEscalaNasMaos = 0.62f;
     constexpr float kMolduraNasMaos = 26.0f;
@@ -160,8 +166,8 @@ namespace TruquesDoMotor {
 
     /// Depois da ultima volta a variavel do laco fica no meio da tela, e cada pergunta estraga uma letra dela: quando se
     /// le "false", o laco acaba. Quem nao a quebra ate kMaisTardar ve o laco acabar do mesmo jeito.
-    constexpr float kVidaDoJogando = 26.0f;
-    constexpr float kMaisTardar = 25.6f;
+    constexpr float kVidaDoJogando = 40.0f;
+    constexpr float kMaisTardar = 37.6f;
     constexpr float kMeiaLarguraDoJogando = 300.0f;
     constexpr float kMeiaAlturaDoJogando = 40.0f;
     /// O valor dela depois de 'levou' (0 a 1) da vida.
