@@ -8,9 +8,12 @@
 #include <cmath>
 
 #include "Recortando.h"
+#include "../../Actors/Actor.h"
 #include "../../Interface/Destaque.h"
 #include "../../Interface/EnfeitesDaTela.h"
 #include "../../Motor/Daltonizar.h"
+#include "../../Motor/Game.h"
+#include "../../Scenes/Scene.h"
 
 using namespace EnfeitesDaTela;
 
@@ -37,8 +40,9 @@ void DrawMolduraEnfeitadaComponent::Draw(SDL_Renderer* renderer) {
         DesenharRodape(renderer, {c.x + largura, c.y + (kAlturaDoLado - de) * kEscala - alturaDoRodape, c.w - 2 * largura, alturaDoRodape});
         return;
     }
-    int w = 0, h = 0;
-    SDL_RenderGetLogicalSize(renderer, &w, &h);
+    // O tamanho do jogo, e nao o logico do SDL, que e zero quando a tela inteira vai para uma textura (a tela inclinada).
+    const Game* jogo = mOwner->GetScene()->GetGame();
+    const int w = jogo->GetWindowWidth(), h = jogo->GetWindowHeight();
     if (w <= 0 || h <= 0) return;
     constexpr int trilho = kTrilho * kEscala;
     DesenharLado(renderer, 0, {kFora, 0, kTrilho, kAlturaDoLado}, 0.0f, 0.0f);

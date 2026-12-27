@@ -29,6 +29,8 @@ namespace {
     /// O meio do motor, abaixo do alto do campo, e o raio em que as perguntas o acertam.
     constexpr float kAlturaDoMotor = 158.0f;
     constexpr float kRaioDoMotor = 92.0f;
+    constexpr float kCubosNoLaco = TruquesDoMotor::kVelocidadeDosCubos * 1.35f;
+    constexpr float kForaDaTela = 4.0f;   ///< a altura dele quando a tela esta nas maos dele
     /// De onde saem os tiros: a boca dele.
     const Vector2 kBocaDoMotor(0.0f, 26.0f);
     /// A ponta da seta do mouse, no desenho dele.
@@ -104,6 +106,7 @@ void Ferreira::CriarOMotor() {
     auto palco = std::make_unique<Actor>(mScene);
     mCenarioDoMotor = palco->AddComponent<DrawMotorDoJogoComponent>(Campo(), kOrdemDoCenario);
     mLinhasDoMotor = palco->AddComponent<DrawLinhasComponent>(kOrdemDoContador + 1);
+    CriarOsTruques(*palco);
     mScene->AddActor(std::move(palco));
 }
 
@@ -127,7 +130,8 @@ float Ferreira::FolgaDoRelogio() const {
 }
 
 bool Ferreira::Esbarra() const {
-    return !mSuprema || (mFase != MotorDoJogo::kFaseDaQueda && mMotor.racha < 0.0f);
+    // Com a tela tombada, ou nas maos dele, ele esta fora dela: no campo nao ha em quem esbarrar.
+    return !mSuprema || (mFase != MotorDoJogo::kFaseDaQueda && mMotor.racha < 0.0f && mTruques.tombada <= 0.0f && mTruques.pega <= 0.0f);
 }
 
 void Ferreira::DesmontarOMotor() {
@@ -140,6 +144,7 @@ void Ferreira::DesmontarOMotor() {
     Esconder(mTerminal);
     Esconder(mTitulo);
     if (mLinhasDoMotor) mLinhasDoMotor->Limpar();
+    DesmontarOsTruques();
     MostrarOCodigo(false);
     mTituloAte = -1.0f;
 }
@@ -179,6 +184,10 @@ void Ferreira::PosarOMotor(const float te, const float deltaTime) {
         const float ha = te - s.aperta;
         if (ha > MotorDoJogo::kArrasta + MotorDoJogo::kSolta) continue;
         mouse = MotorDoJogo::Arrastada(s.caixa, ha).ate - kPontaDoMouse;
+        aperta = true;
+    }
+    if (mTruques.mouse) {
+        mouse = *mTruques.mouse - kPontaDoMouse;
         aperta = true;
     }
     if (m.ondeOMouse.Length() < 1.0f) m.ondeOMouse = GetPosition();
@@ -361,14 +370,16 @@ void Ferreira::AtualizarOMotor(const float te, const float deltaTime) {
     }
 
     if (m.racha < 0.0f) {
-        // Ele balanca devagar, no alto; no passo, so anda quando o passo anda.
-        const float largo = ato == Ato::Atualizacao ? 0.0f : 150.0f;
-        mAlvo = Vector2(c.x + c.w / 2.0f + largo * Math::Sin(te * 0.55f), c.y + kAlturaDoMotor);
+        // Ele balanca devagar, no alto; no passo, so anda quando o passo anda. Segurando a tela, ele esta fora dela, e o
+        // que as perguntas acertam e a beirada do alto.
+        const float largo = ato == Ato::Atualizacao ? 0.0f : 150.0f * (1.0f - mTruques.pega);
+        mAlvo = Vector2(c.x + c.w / 2.0f + largo * Math::Sin(te * 0.55f), c.y + kAlturaDoMotor + (kForaDaTela - kAlturaDoMotor) * mTruques.pega);
+        AtualizarOsTruques(te, deltaTime);
         switch (ato) {
-            case Ato::Entrada:     AtualizarAEntrada(te); break;
+            case Ato::Entrada:     AtualizarAEntrada(te, deltaTime); break;
             case Ato::Atualizacao: AtualizarOPasso(te, EntrePassos(te, DuracaoDa(mFase)), true); break;
-            case Ato::Desenho:     AtualizarODesenho(te, DuracaoDa(mFase)); break;
-            case Ato::Laco:        AtualizarOLaco(te); break;
+            case Ato::Desenho:     AtualizarODesenho(te, DuracaoDa(mFase), deltaTime); break;
+            case Ato::Laco:        AtualizarOLaco(te, deltaTime); break;
             case Ato::Nenhum:      break;
         }
     } else {
@@ -377,6 +388,7 @@ void Ferreira::AtualizarOMotor(const float te, const float deltaTime) {
     const float corre = m.travado ? 0.0f : ato == Ato::Atualizacao ? 0.2f + 3.0f * m.batida : ato == Ato::Laco ? 2.2f : 1.0f;
     if (mCenarioDoMotor) mCenarioDoMotor->Mostrar(mMontadoAgora, ato, mRelogio, m.batida, corre, deltaTime);
     PosarOMotor(te, deltaTime);
+    AtualizarATela(deltaTime);
     MostrarOCodigo(mMontadoAgora >= 1.0f);
     if (mVestido) DesenharAIntegridade();
 
@@ -384,6 +396,8 @@ void Ferreira::AtualizarOMotor(const float te, const float deltaTime) {
     if (ato == Ato::Laco || m.pisouNoFim) return;
     const float cheia = 1.0f - m.levados / std::max(1.0f, IntegridadeDo(ato, Jogadores().size()));
     if (std::max(cheia, PisoEm(te, DuracaoDa(mFase))) > 0.0f) return;
+    // Com a tela nas maos dele, ou tombada, o ato espera ela voltar para o lugar.
+    if (mTruques.pega > 0.0f || mTruques.tombada > 0.0f) return;
     m.pisouNoFim = true;
     if (Battle* b = Batalha()) {
         b->Conquistar(kPremioDoAto);
@@ -510,7 +524,7 @@ void Ferreira::PassarASequencia(const float te) {
     if (ha > QuandoAperta(quantas - 1, quantas) + 1.9f) m.sequencia.reset();
 }
 
-void Ferreira::AtualizarAEntrada(const float te) {
+void Ferreira::AtualizarAEntrada(const float te, const float deltaTime) {
     using namespace MotorDoJogo;
     EstadoDoMotor& m = mMotor;
     while (m.evento < kEventos.size() && te >= kEventos[m.evento].quando) {
@@ -523,8 +537,18 @@ void Ferreira::AtualizarAEntrada(const float te) {
     }
     PassarAsSelecoes(te);
     PassarASequencia(te);
+    // Ctrl+C em quem joga, e Ctrl+V tres vezes; no fim, sem parar (TruquesDoMotor.h).
+    MarcarACopia(te);
+    while (mTruques.coladas < TruquesDoMotor::kColadas.size() && te >= TruquesDoMotor::kColadas[mTruques.coladas].quando) {
+        const TruquesDoMotor::Colada& k = TruquesDoMotor::kColadas[mTruques.coladas++];
+        ColarUmaCopia(te, k.atraso, TruquesDoMotor::kApagaAsCopias);
+    }
+    if (te >= TruquesDoMotor::kMontaAFila) {
+        AtualizarAFila(te, deltaTime);
+        return;
+    }
     // Fora da sequencia, em que se le o direcional, ele cospe o lixo da memoria em quem joga.
-    if (!m.sequencia && te >= mProximoLeque) {
+    if (!m.sequencia && mTruques.copias.empty() && te >= mProximoLeque) {
         mProximoLeque = te + kEntreLeques;
         Leque(kGatilhoDoLixo, kTirosDoLeque, kAberturaDoLeque, kVelocidadeDoLeque, "Lixo");
         m.atacou = 0.35f;
@@ -543,7 +567,7 @@ void Ferreira::SoltarOsAndantes(const float entre) {
             continue;
         }
         Andar(a.p, Vector2(static_cast<float>(a.a.dc), static_cast<float>(a.a.dl)) * (kCasa / std::max(0.1f, entre)));
-        mTiros.push_back(a.p);
+        mTruques.cubos.push_back(a.p);
     }
     mMotor.andantes.clear();
 }
@@ -572,14 +596,24 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
     }
     // O pico de dt: o laco trava, e o contorno ja mostra para onde tudo vai pular.
     if (comPicos && !m.travado && PicosAte(te) > m.picos) {
+        // Enquanto tudo esta parado, o mouse traz um professor.
+        ChamarOProfessor(static_cast<size_t>(m.picos), te);
         ++m.picos;
         m.travado = true;
+        m.casasDoPico = TruquesDoMotor::CasasNoPico(m.picos - 1);
         m.proximoPasso = te + kTravado;
         TocarSom("cadeado.wav");
     }
-    const int casas = m.travado ? kCasasNoPico : 1;
+    const int casas = m.travado ? m.casasDoPico : 1;
+    if (m.travado) {
+        // Logo abaixo do motor, sem esconder nenhum contorno de quem joga.
+        EscreverOTruque(casas < 0 ? "dt = -dt;" : "dt = " + std::to_string(casas) + " * dt;", Vector2(c.x + c.w / 2.0f, c.y + 290.0f),
+                        casas < 0 ? kCiano : kPerigo);
+    } else {
+        Esconder(mEtiquetasDosTruques);
+    }
     const float falta = std::clamp((m.proximoPasso - te) / std::max(0.05f, m.travado ? kTravado : entre), 0.0f, 1.0f);
-    const SDL_Color contorno = m.travado ? (Aceso(te, 0.08f) ? kPerigo : kLaranja) : ComAlfa(kLaranja, 0.35f + 0.6f * (1.0f - falta));
+    const SDL_Color contorno = m.travado ? (Aceso(te, 0.08f) ? (casas < 0 ? kCiano : kPerigo) : kLaranja) : ComAlfa(kLaranja, 0.35f + 0.6f * (1.0f - falta));
     for (const AndanteVivo& a : m.andantes) {
         if (!a.p) continue;
         const Casa para = Depois(a.a, casas);
@@ -588,6 +622,15 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
         const float meio = kCasa / 2.0f - 3.0f;
         Retangulo(centro - Vector2(meio, meio), centro + Vector2(meio, meio), contorno);
         if (m.travado) Tracejada(a.p->GetPosition(), centro, ComAlfa(kPerigo, 0.45f), 6.0f);
+    }
+    // E onde vai nascer o que um professor prepara.
+    for (const ProfessorVivo& p : mTruques.professores) {
+        for (const Andante& a : p.prepara) {
+            if (!NoCampo(a.onde, campo, 0)) continue;
+            const Vector2 centro = CentroDa(a.onde, campo);
+            const float meio = (kCasa / 2.0f - 3.0f) * (1.0f - 0.5f * falta);
+            Retangulo(centro - Vector2(meio, meio), centro + Vector2(meio, meio), kPerigo);
+        }
     }
     if (te < m.proximoPasso) return;
 
@@ -627,11 +670,15 @@ void Ferreira::AtualizarOPasso(const float te, const float entre, const bool com
         if (passo > 0) m.comeco = ProximoComeco(mSorteio, m.comeco);
         por(Fileira(m.comeco, campo));
     }
-    if (passo % kPassosEntreTrens == kPassosEntreTrens - 1) {
+    // Com um professor no campo, e ele quem ataca de lado: os trens e os aneis esperam.
+    const bool sozinho = mTruques.professores.empty();
+    if (sozinho && passo % kPassosEntreTrens == kPassosEntreTrens - 1) {
         const int linha = std::clamp(CasaDe(PosicaoDoAluno(), campo).linha + mSorteio.Inteiro(-1, 1), 7, Linhas(campo) - 1);
         por(Trem(linha, mSorteio.Chance(0.5f), campo));
     }
-    if (passo % kPassosEntreAneis == kPassosEntreAneis - 2) por(AnelNaGrade(CasaDe(GetPosition() + Vector2(0.0f, 90.0f), campo)));
+    // O que eles atacam teve o contorno por um passo, como tudo aqui.
+    if (const std::vector<Andante> deles = PassoDosProfessores(); !deles.empty()) por(deles);
+    if (sozinho && passo % kPassosEntreAneis == kPassosEntreAneis - 2) por(AnelNaGrade(CasaDe(GetPosition() + Vector2(0.0f, 90.0f), campo)));
 }
 
 // ---- Ato 3: desenhar() ----
@@ -759,30 +806,53 @@ void Ferreira::Escurecer(const float quanto, const float te) {
     }
 }
 
-void Ferreira::AtualizarODesenho(const float te, const float duracao) {
+void Ferreira::AtualizarODesenho(const float te, const float duracao, const float deltaTime) {
     using namespace MotorDoJogo;
+    using namespace TruquesDoMotor;
     EstadoDoMotor& m = mMotor;
-    m.escuro = std::clamp(std::min((te - 0.5f) / 0.9f, (duracao - te) / 0.4f), 0.0f, 1.0f);
-    if (te >= mProximoAnel) {
+    // Primeiro a tela por desenhar; depois ela desenhada demais: tombada, e nas maos dele (TruquesDoMotor.h).
+    m.escuro = std::clamp(std::min((te - 0.5f) / 0.9f, (kEscuroAte - te) / 0.4f), 0.0f, 1.0f);
+    if (te >= mProximoAnel && te < kEscuroAte - 1.0f) {
         mProximoAnel = te + kEntreAneis;
         AnelDeFotons(kTirosDoAnel);
     }
-    if (te >= m.proximoRaio && te < duracao - kTraca - kAcesos) {
+    if (te >= m.proximoRaio && te < kEscuroAte - kTraca) {
         m.proximoRaio = te + EntreRaiosEm(te, duracao);
-        TracarRaios(te, te < duracao * 0.4f ? 3 : 5);
+        TracarRaios(te, te < kEscuroAte * 0.5f ? 3 : 5);
     }
     Escurecer(m.escuro, te);
     PassarOsRaios(te);
+
+    const auto anuncia = [&](const float em, const char* texto) {
+        if (te >= em && te - deltaTime < em) {
+            Anunciar(texto, 1.2f);
+            TocarSom("gamer_racha.wav");
+            mGlitch = JogosDigitais::kGlitch;
+        }
+    };
+    anuncia(kTombaEm, "camera.projecao = PERSPECTIVA;");
+    anuncia(kPegaEm, "this->segurar(tela);");
+    mTruques.querTombar = te >= kTombaEm && te < kDestombaEm;
+    AtualizarOsCubos(te, te >= kTombaEm + kLevaParaTombar && te < kDestombaEm - 1.9f, kVelocidadeDosCubos, kEntreCubos);
+    mTruques.querPegar = te >= kPegaEm && te < kDevolveEm;
+    mTruques.gira = GiroEm(te);
+    if (te >= kPegaEm) AtualizarAGravidade(te, deltaTime, te >= kPegaEm + kLevaParaPegar && te < kDevolveEm - 0.4f);
 }
 
 // ---- Ato 4: while (jogando) ----
 
-void Ferreira::AtualizarOLaco(const float te) {
+void Ferreira::AtualizarOLaco(const float te, const float deltaTime) {
     using namespace MotorDoJogo;
     EstadoDoMotor& m = mMotor;
     if (te >= kFimDoLaco && te < kDuracaoDoLaco - kRacha - 0.6f && Nota() >= Nota::kNotaAprovacao) {
-        m.racha = te;
+        // A variavel do laco fica ao alcance das perguntas; quando ela e false, vem o break.
+        if (AtualizarOJogando(te, deltaTime)) m.racha = te;
         return;
+    }
+    if (mTruques.jogando) {
+        // A nota caiu no meio do caminho: o laco segue.
+        mTruques.jogando = false;
+        Esconder(mEtiquetaDoJogando);
     }
     // O que os blocos soltos deixam para tras: eles somem na borda do campo.
     for (BossProjectile*& p : mTiros) {
@@ -793,37 +863,56 @@ void Ferreira::AtualizarOLaco(const float te) {
     const int trecho = (agora.volta + (te < kFimDoLaco ? 0 : 1)) * 3 + static_cast<int>(agora.ato) - static_cast<int>(Ato::Entrada);
     const float entre = 0.31f - 0.035f * static_cast<float>(agora.volta);
     if (trecho != m.trecho) {
-        // A funcao anterior acabou: o que ela deixou no campo segue andando.
-        SoltarOsAndantes(entre);
+        // A funcao anterior acabou: o que ela deixou no campo segue andando. Na tela tombada, na velocidade dos cubos:
+        // uma fileira que alcanca a outra fecharia os dois vaos.
+        const bool tomba = agora.ato == Ato::Desenho && agora.volta == 0;
+        SoltarOsAndantes(tomba ? kCasa / kCubosNoLaco : entre);
         m.trecho = trecho;
         m.proximoPasso = -1.0f;
         m.travado = false;
         m.batida = 1.0f;
         mProximoLeque = te + 1.05f;
         mProximoAnel = te + 0.35f;
+        mTruques.querTombar = mTruques.querPegar = false;
+        DispensarOsProfessores();
         if (agora.ato == Ato::Entrada) {
             // Cada volta comeca com a tela limpa: as fileiras da anterior nao se somam as selecoes.
             MatarTodos(mTiros);
             mTiros.clear();
-            for (int k = 0; k <= agora.volta + 1; ++k) m.selecoesPorVir.push_back(te + 0.05f + kEntreSelecoes * static_cast<float>(k));
+            MatarTodos(mTruques.cubos);
+            for (int k = 0; k <= agora.volta; ++k) m.selecoesPorVir.push_back(te + 0.05f + kEntreSelecoes * static_cast<float>(k));
+            // E uma copia a mais em cada volta.
+            for (int k = 0; k <= agora.volta; ++k) {
+                ColarUmaCopia(te, TruquesDoMotor::kColadas[static_cast<size_t>(k)].atraso, te + agora.dura);
+            }
         }
-        if (agora.ato == Ato::Desenho) TracarRaios(te + 0.15f, 3 + agora.volta);
+        if (agora.ato == Ato::Atualizacao) ChamarOProfessor(static_cast<size_t>(agora.volta) + 1, te);
+        if (agora.ato == Ato::Desenho) {
+            // A primeira volta tomba a tela; a segunda e a terceira a pegam, e a ultima a vira inteira.
+            mTruques.querTombar = tomba;
+            mTruques.querPegar = agora.volta > 0;
+            mTruques.vao = -1.0f;
+            mTruques.proximoCubo = te + 0.9f;   // o tempo de chegar ao vao deles, vindo de uma fileira
+            TocarSom("gamer_racha.wav");
+        }
     }
-    m.escuro = 0.0f;
     if (agora.ato == Ato::Entrada && te >= mProximoLeque) {
         mProximoLeque = te + 1.0f;
         Leque(kGatilhoDoLixo, kTirosDoLeque, kAberturaDoLeque, kVelocidadeDoLeque, "Lixo");
         m.atacou = 0.3f;
     }
     if (agora.ato == Ato::Atualizacao) AtualizarOPasso(te, entre, false);
-    if (agora.ato == Ato::Desenho) {
-        m.escuro = 0.9f * std::clamp(std::min(agora.ha / 0.35f, (agora.dura - agora.ha) / 0.3f), 0.0f, 1.0f);
-        if (te >= mProximoAnel) {
-            mProximoAnel = te + 1.1f;
-            AnelDeFotons(kTirosDoAnel - 4);
-        }
+    const bool desenha = agora.ato == Ato::Desenho;
+    AtualizarOsCubos(te, desenha && agora.volta == 0, kCubosNoLaco, TruquesDoMotor::kEntreCubos);
+    if (desenha && agora.volta > 0) {
+        const float u = std::clamp((agora.ha - 0.3f) / std::max(0.1f, agora.dura - 0.8f), 0.0f, 1.0f);
+        mTruques.gira = agora.volta == 1 ? 26.0f * Math::Sin(u * Math::TwoPi) : 360.0f * u * u * (3.0f - 2.0f * u);
+        AtualizarAGravidade(te, deltaTime, agora.ha > 0.5f);
+        if (agora.ha > agora.dura - 0.35f) mTruques.querPegar = false;
+    } else {
+        mTruques.gira = 0.0f;
+        AtualizarAGravidade(te, deltaTime, false);
     }
-    Escurecer(m.escuro, te);
     PassarAsSelecoes(te);
     PassarOsRaios(te);
 }
@@ -837,8 +926,13 @@ void Ferreira::AtualizarOBreak(const float te, const float deltaTime) {
     const float ha = te - m.racha;
     mSemLevarTiro = true;
     if (!m.pisouNoFim) {
-        // O break: tudo para. Nada mais machuca.
+        // O break: tudo para. Nada mais machuca, e o jogo volta para o lugar.
         m.pisouNoFim = true;
+        mTruques.querTombar = mTruques.querPegar = false;
+        mTruques.gira = 0.0f;
+        for (CopiaViva& k : mTruques.copias) Matar(k.p);
+        DispensarOsProfessores();
+        Esconder(mEtiquetaDoJogando);
         LimparOCampo();
         m.selecoes.clear();
         m.selecoesPorVir.clear();
@@ -849,7 +943,7 @@ void Ferreira::AtualizarOBreak(const float te, const float deltaTime) {
         mGlitch = JogosDigitais::kGlitch;
         mClarao = 0.25f;
         mCorDoClarao = SDL_Color{255, 255, 255, 255};
-        TocarSom("dano.wav");
+        TocarSom("gamer_quebra3.wav");
         // A musica para com ele, e volta em re maior quando ele estoura (Ferramentas/musicas/fase_final.py).
         if (b) b->AdiantarOFimDaMusica();
     }
@@ -901,6 +995,25 @@ std::optional<Vector2> Ferreira::LugarNoMotor(const Vector2 aluno) const {
         if (te - s.aperta < kArrasta + kSolta && Dentro(s.caixa, aluno, 16.0f)) return Saida(s.caixa, aluno, campo, 34.0f);
     }
     if (mMotor.sequencia) return mMotor.sequencia->s.seguro;
+    // O vao da parede de cubos mais perto de chegar.
+    if (!mTruques.cubos.empty() && mTruques.vao > 0.0f) {
+        const float chao = campo.y + campo.h - 110.0f;
+        const BossProjectile* perto = nullptr;
+        for (const BossProjectile* p : mTruques.cubos) {
+            if (p && p->GetPosition().y < aluno.y + 40.0f && (!perto || p->GetPosition().y > perto->GetPosition().y)) perto = p;
+        }
+        if (perto) {
+            // O vao dela: o buraco entre os cubos da mesma fileira.
+            std::vector<float> xs;
+            for (const BossProjectile* p : mTruques.cubos) {
+                if (p && std::fabs(p->GetPosition().y - perto->GetPosition().y) < 4.0f) xs.push_back(p->GetPosition().x);
+            }
+            std::sort(xs.begin(), xs.end());
+            for (size_t k = 1; k < xs.size(); ++k) {
+                if (xs[k] - xs[k - 1] > TruquesDoMotor::kCubo * 1.5f) return Vector2((xs[k] + xs[k - 1]) / 2.0f, chao);
+            }
+        }
+    }
     // O raio: para o lado dele em que ja se esta.
     for (const RaiosVivos& r : mMotor.raios) {
         for (const float graus : r.graus) {

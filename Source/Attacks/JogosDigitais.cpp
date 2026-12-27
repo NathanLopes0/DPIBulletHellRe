@@ -1126,11 +1126,11 @@ namespace RegrasTrocadas {
 
     Degrau DegrauDaFinal() {
         Degrau d = DegrauDo(Dificuldade::Nivel::Dificil);
-        d.velocidade = 250.0f;
-        d.entreTiros = 0.68f;
-        d.tirosDoLeque = 9;
+        d.velocidade = 230.0f;
+        d.entreTiros = 0.95f;
+        d.tirosDoLeque = 7;
         d.cobras = 3;
-        d.passoDaCobra = 0.1f;
+        d.passoDaCobra = 0.112f;
         d.comprimentoDaCobra = 11;
         d.crescer = 1.4f;
         d.maximoDaCobra = 19;
@@ -1146,13 +1146,6 @@ namespace RegrasTrocadas {
         d.entreParedes = 1.62f;
         d.velocidadeAzul = 268.0f;
         return d;
-    }
-
-    Vector2 RumoDoRetorno(const Vector2 de, const Vector2 aluno) {
-        // Sempre para cima; so inclina, e nunca mais que kMiraDoRetorno.
-        const float graus = Math::ToDegrees(std::atan2(aluno.x - de.x, std::max(1.0f, de.y - aluno.y)));
-        const float a = Math::ToRadians(std::clamp(graus, -kMiraDoRetorno, kMiraDoRetorno));
-        return Vector2(Math::Sin(a), -Math::Cos(a));
     }
 
     namespace {

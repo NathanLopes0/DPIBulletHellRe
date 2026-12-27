@@ -76,7 +76,8 @@
     ]
   },
 
-  // Prova 4 - o fogo amigo (fases.json). A mais, aqui: o tiro do aluno volta mirando nele, e sao tres cobras.
+  // Prova 4 - o fogo amigo (fases.json). Aqui ele vale para todo mundo: sao tres cobras, e a que bate a cabeca noutra
+  // explode em macas. Quem joga tambem as come, e ganha um rabo - em que elas tambem batem (CobrasDaFinal.h).
   "StateFour": {
     "duracao": 22,
     "proximo": "StateFive",
@@ -174,7 +175,8 @@
   // Fase Final, ato 1 - processarEntrada() | gesto: o motor balanca no alto, entre o mouse e o direcional. O
   // mouse arrasta uma selecao em cima de quem joga - saia dela antes de ele soltar; as alcas voam. O direcional
   // mostra uma sequencia de setas e depois a aperta: cada seta e uma parede de pixels para aquele lado, com um
-  // corredor. No meio, leques de lixo da memoria.
+  // corredor. Depois ele copia quem joga e cola: as copias refazem o caminho dele com atraso, e, no fim, coladas
+  // em fila, marcham de um lado para o outro e atiram (TruquesDoMotor.h).
   "StateTen": {
     "duracao": 27,
     "proximo": "StateEleven",
@@ -186,13 +188,17 @@
       { "som": false, "gatilho": "alca", "estrategia": "WaveAttack", "projetil": "Motor",
         "projeteis": 1, "velocidade": 190, "angulo": 0, "intervalo": 0, "fio": 4 },
       { "som": false, "gatilho": "lixo", "estrategia": "WaveAttack", "projetil": "Motor",
-        "projeteis": 5, "velocidade": 225, "angulo": 62, "intervalo": 0, "fio": 2 }
+        "projeteis": 5, "velocidade": 225, "angulo": 62, "intervalo": 0, "fio": 2 },
+      // O corpo de cada copia: um colisor sem cara, embaixo do desenho de quem joga.
+      { "som": false, "gatilho": "copia", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   },
 
   // Fase Final, ato 2 - atualizar(dt) | gesto: o motor para no meio do alto. Nada anda entre um passo do laco e
   // o outro: no passo, todos os blocos pulam uma casa da grade para onde o contorno ja mostrava. Fileiras com
-  // vaos, aneis e trens; e, tres vezes, um pico de dt: tudo trava e depois pula tres casas.
+  // vaos, aneis e trens; e, tres vezes, um pico de dt: tudo trava e depois pula tres casas - no do meio, para
+  // tras -, e o mouse traz um professor de uma prova deste semestre, que anda e ataca como uma peca de xadrez.
   "StateEleven": {
     "duracao": 27,
     "proximo": "StateTwelve",
@@ -200,13 +206,17 @@
     "movimento": { "tipo": "Conduzido", "a": 260 },
     "ataques": [
       { "som": false, "gatilho": "quadro", "estrategia": "WaveAttack", "projetil": "Quadro",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 6 }
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 6 },
+      { "som": false, "gatilho": "professor", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   },
 
   // Fase Final, ato 3 - desenhar() | gesto: o motor balanca no alto, aceso. A tela nao foi desenhada: so se ve
   // em volta de cada aluno e onde a linha de varredura passa. Aneis de fotons no escuro, e os raios que ele
-  // traca - primeiro so o traco, depois o raio.
+  // traca - primeiro so o traco, depois o raio. Depois a camera vira perspectiva: a tela tomba, e paredes de
+  // cubos vem do horizonte. E no fim ele pega a tela inteira nas maos e a inclina, e o que esta dentro cai para o
+  // lado de baixo.
   "StateTwelve": {
     "duracao": 27,
     "proximo": "StateFinal",
@@ -214,13 +224,16 @@
     "movimento": { "tipo": "Conduzido", "a": 260 },
     "ataques": [
       { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
-        "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 }
+        "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 },
+      { "som": false, "gatilho": "cubo", "estrategia": "WaveAttack", "projetil": "Quadro",
+        "projeteis": 1, "velocidade": 235, "angulo": 0, "intervalo": 0, "fio": 6 }
     ]
   },
 
   // Fase Final, ato 4 - while (jogando) | gesto: o motor balanca depressa. As tres funcoes em sequencia, tres
-  // voltas, cada uma mais curta; as fileiras de uma funcao seguem andando na seguinte, e cada volta comeca com
-  // a tela limpa. Com a nota de passar, o break: o motor racha, estoura, e o professor volta.
+  // voltas, cada uma mais curta, e os truques de cada uma; as fileiras de uma funcao seguem andando na seguinte, e
+  // cada volta comeca com a tela limpa. Com a nota de passar, a variavel do laco fica no meio da tela, ao alcance
+  // das perguntas: quando ela vira false, o break - o motor racha, estoura, e o professor volta.
   "StateFinal": {
     "duracao": 28,
     "proximo": "StateOne",
@@ -234,7 +247,13 @@
       { "som": false, "gatilho": "quadro", "estrategia": "WaveAttack", "projetil": "Quadro",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0, "fio": 6 },
       { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
-        "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 }
+        "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 },
+      { "som": false, "gatilho": "copia", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "professor", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "cubo", "estrategia": "WaveAttack", "projetil": "Quadro",
+        "projeteis": 1, "velocidade": 235, "angulo": 0, "intervalo": 0, "fio": 6 }
     ]
   }
 }
