@@ -173,6 +173,8 @@ PORTAS = {
     'Source/Actors/Teachers/Bosses/Ferreira.h': 'o metodo PoderesDoAluno e so o nome; a prova final do semestre'
                                                 ' (mSuprema) so vale com Battle::EhAProvaFinal()',
     'Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp': 'so o nome do metodo Ferreira::PoderesDoAluno',
+    'Source/Actors/Teachers/Bosses/FerreiraTruques.cpp': 'le as notas do andamento so na Fase Final, que so existe com'
+                                                         ' mSuprema, e so com SemestreEmCurso() cheio',
     # O placar (passo 14): o recorde do semestre e dado da ficha; nenhum destes chama o semestre na luta.
     'Source/Aluno/RecordeDoSemestre.h': 'a marca e as mencoes do semestre: dado puro, nao chama o semestre',
     'Source/Aluno/RecordeDoSemestre.cpp': 'as contas da marca (o melhor, as mencoes): puras',

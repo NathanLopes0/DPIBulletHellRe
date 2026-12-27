@@ -397,8 +397,11 @@ TEST_CASE("Dados: as fases da prova final do semestre - as sete provas de sempre
     }
 
     // O motor: o que cada ato puxa esta na fase dele, e nada mais; e cada cara que ele poe existe.
-    const std::multiset<std::string> pixel{"pixel/Motor", "alca/Motor", "lixo/Motor"}, quadro{"quadro/Quadro"}, foton{"foton/Motor"},
-        laco{"alca/Motor", "lixo/Motor", "quadro/Quadro", "foton/Motor"};
+    // Os dois corpos do que ele poe em campo (a copia e o professor) sao colisores sem cara: a da barra.
+    const std::multiset<std::string> pixel{"pixel/Motor", "alca/Motor", "lixo/Motor", "copia/Barra"},
+        quadro{"quadro/Quadro", "professor/Barra"}, foton{"foton/Motor", "cubo/Quadro"},
+        laco{"alca/Motor", "lixo/Motor", "quadro/Quadro", "foton/Motor", "copia/Barra",
+             "professor/Barra", "cubo/Quadro"};
     CHECK(gatilhos(fases[kFaseDaEntrada]) == pixel);
     CHECK(gatilhos(fases[kFaseDaAtualizacao]) == quadro);
     CHECK(gatilhos(fases[kFaseDoDesenho]) == foton);
