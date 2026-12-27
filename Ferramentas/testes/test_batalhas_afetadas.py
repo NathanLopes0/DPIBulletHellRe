@@ -200,6 +200,13 @@ class OQueSoOSemestreExecuta(RepositorioDeMentira):
         self.assertEqual(s['semestre_inteiro'], 'true')
         self.assertIn('semestre   Assets/Attacks/salles/fases-semestre.json', rel)
 
+    def test_as_fases_da_prova_final_nao_rodam_batalha_tradicional_nenhuma_alem_da_fumaca(self):
+        self.escrever('Assets/Attacks/ferreira/fases-final.json', '{}\n')
+        s, rel = self.escolha()
+        self.assertSoAFumacaTradicional(s)
+        self.assertEqual(s['semestre_inteiro'], 'true')
+        self.assertIn('semestre   Assets/Attacks/ferreira/fases-final.json', rel)
+
     def test_uma_tela_do_semestre_roda_o_semestre_inteiro_e_a_fumaca(self):
         self.acrescentar('Source/Scenes/TelaDoSemestre.cpp')
         s, rel = self.escolha()
