@@ -44,6 +44,7 @@
 #include "../Scenes/TelaDoSemestre.h"
 #include "../Scenes/TelaDosPoderes.h"
 #include "../Scenes/EscolhaDoAprendizado.h"
+#include "../Scenes/EscolhaLivre.h"
 #include "../Curso/Aprendizados/Cartas.h"
 #include "../Curso/SemestreArquivo.h"
 #include "../Curso/SemestreGuardadoArquivo.h"
@@ -455,6 +456,7 @@ namespace {
             case Scene::SceneType::Battle:   return pausada ? Scene::SceneType::MainMenu : Scene::SceneType::None;
             case Scene::SceneType::Atracao:  return Scene::SceneType::None;
             // No gabinete a escolha da carta tem o tempo dela, e segue sozinha para a tela do semestre.
+            case Scene::SceneType::EscolhaLivre:
             case Scene::SceneType::Aprendizado: return arcade ? Scene::SceneType::None : Scene::SceneType::MainMenu;
             case Scene::SceneType::MainMenu: return Scene::SceneType::Atracao;
             default:                         return Scene::SceneType::MainMenu;
@@ -495,7 +497,11 @@ void Game::AtualizarGabinete(const float deltaTime)
         mScene->AoSairPorOciosidade();
         // O semestre largado no meio acaba aqui, e vai para a ficha como trancado (D13) - antes de soltar o
         // aluno: o proximo comeca do zero. O que parou entre as provas esta guardado, e espera por ele.
-        if (mSemestre && !mSemestre->Acabou() && !mSemestreGuardado) TrancarSemestre();
+        // Fora da luta, largar a prova final e so nao a fazer.
+        if (mSemestre && !mSemestre->Acabou() && !mSemestreGuardado) {
+            if (mSemestre->NaFinal() && GetCurrSceneType() != Scene::SceneType::Battle) RecusarAFinal();
+            else TrancarSemestre();
+        }
         SairDoSemestre();
         JogarComoVisitante();
         RequestSceneChange(destino);
@@ -797,7 +803,7 @@ void Game::Shutdown()
 }
 void Game::ChangeScene(const Scene::SceneType sceneType)
 {
-    mMusicaDasTelas->TrocarDeCena(sceneType);
+    mMusicaDasTelas->TrocarDeCena(sceneType, mSemestre && mSemestre->NaFinal() && !mAbrirAFinal);
 
     // O daltonismo mudou: a tela de agora sai primeiro (ninguem mais usa as texturas dela), e a
     // proxima le as imagens de novo, corrigidas.
@@ -854,6 +860,9 @@ void Game::ChangeScene(const Scene::SceneType sceneType)
             break;
         case Scene::SceneType::Aprendizado:
             mScene = std::make_unique<EscolhaDoAprendizado>(this);
+            break;
+        case Scene::SceneType::EscolhaLivre:
+            mScene = std::make_unique<EscolhaLivre>(this);
             break;
         case Scene::SceneType::Poderes:
             mScene = std::make_unique<TelaDosPoderes>(this);
@@ -1418,8 +1427,7 @@ bool Game::ComecarSemestre(const std::uint32_t semente) {
         for (size_t quem = 0; quem < mSemestre->Alunos(); ++quem) mSemestre->PularEscolha(quem);
     }
     if (etapa > regulares && mSemestre->AbrirAFinal(Semestre::DaFinal(regras))) {
-        mFimDoSemestreRegistrado = true;
-        for (size_t quem = 0; quem < mSemestre->Alunos(); ++quem) mSemestre->PularEscolha(quem);
+        mAbrirAFinal = true;
     }
 
     std::string plano;
@@ -1457,12 +1465,12 @@ void Game::PorEmJogo(Semestre::Andamento a, const std::uint32_t semente, const i
     mSequenciaDoSemestre = sequencia;
     mSemestreGuardado = false;
     mNotaSubstituida.reset();
-    // Com a prova final por fazer, o semestre ja acabou e ja foi para a ficha.
-    mFimDoSemestreRegistrado = mSemestre->NaFinal();
-    mAceitouAFinal = false;
+    mFimDoSemestreRegistrado = false;
     mFrasesDoFimDoSemestre.clear();
-    mHorasDoFimDoSemestre = mFimDoSemestreRegistrado
-                                ? HorasDoSemestre::DoSemestre(Semestre::Carregadas().horas, mSemestre->Notas()) : 0;
+    mHorasDoFimDoSemestre = 0;
+    mHorasPerdidas = 0;
+    // O guardado com ela por fazer: quem volta a ve chegar de novo.
+    mAbrirAFinal = mSemestre->NaFinal();
 }
 
 std::vector<std::string> Game::MatriculasEmJogo() const {
@@ -1547,14 +1555,12 @@ int Game::RegistrarNotaDoSemestre(const float nota, const std::vector<int>& estr
     const int horas = HorasDoSemestre::DaProva(Semestre::Carregadas().horas, prova - 1, nota);
     CreditarHoras(horas);
     if (feita) mDiario.TirouNota(*feita, prova, nota, true, horas, Materias::Carregadas());
-    if (feita && feita->aFinal) {
-        RegistrarAFinal(horas);
-    } else {
-        RegistrarFimDoSemestre();
-        OferecerAFinal();
-    }
+    if (mSemestre->PassouNaFinal()) RegistrarAFinal();
+    // Antes do fim: com a prova final aberta, o semestre ainda nao acabou.
+    OferecerAFinal();
+    RegistrarFimDoSemestre();
     SairSeOSemestreAcabou();
-    return horas;
+    return horas - mHorasPerdidas;
 }
 
 void Game::OferecerAFinal() {
@@ -1564,26 +1570,30 @@ void Game::OferecerAFinal() {
         abre = abre || Semestre::AbreAFinal(regras, mSessoes[quem].progresso, mSemestre->Melhorias(quem));
     }
     if (!abre || !mSemestre->AbrirAFinal(Semestre::DaFinal(regras))) return;
-    mAceitouAFinal = false;
+    mAbrirAFinal = true;
     SDL_Log("SEMESTRE: a prova final abriu: %s", Materias::Carregadas().CodigoDe(regras.aFinal.materia).c_str());
 }
 
 void Game::AceitarAFinal() {
-    mAceitouAFinal = true;
-    if (mSemestre && mSemestre->EscolhaPendente()) RequestSceneChange(CenaDoSemestre());
+    if (mSemestre && mSemestre->EscolhaPendente()) RequestSceneChange(Scene::SceneType::EscolhaLivre);
     else IrParaAProvaDoSemestre();
 }
+
+void Game::CalarAMusicaDasTelas() { mMusicaDasTelas->Calar(); }
+
+void Game::TocarAProvaGamer() { mMusicaDasTelas->TocarAProvaGamer(); }
 
 void Game::RecusarAFinal() {
     if (!mSemestre || !mSemestre->NaFinal()) return;
     EsquecerSemestreGuardado();
     mSemestre->RecusarAFinal();
     SDL_Log("SEMESTRE: a prova final ficou para outro semestre.");
+    RegistrarFimDoSemestre();
+    SairSeOSemestreAcabou();
 }
 
-void Game::RegistrarAFinal(const int horas) {
-    mHorasDoFimDoSemestre += horas;
-    if (!mSemestre->PassouNaFinal() || mSimulacao.Ativa()) return;
+void Game::RegistrarAFinal() {
+    if (mSimulacao.Ativa()) return;
     for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
         if (!mSessoes[quem].progresso.RegistrarAtividade(Semestre::kChaveDaFinal) || !ProgressoEGravado(quem)) continue;
         if (!GravarFicha(quem)) {
@@ -1593,10 +1603,10 @@ void Game::RegistrarAFinal(const int horas) {
 }
 
 void Game::CreditarHoras(const int horas) {
-    if (horas <= 0) return;
+    if (horas == 0) return;
     for (size_t quem = 0; quem < mSessoes.size(); ++quem) {
         HorasDoSemestre::Carteira carteira = HorasDe(quem);
-        carteira.horas += horas;
+        carteira.horas = std::max(0, carteira.horas + horas);
         mSessoes[quem].progresso.RestaurarCarteiraDoSemestre(carteira);
         if (mSimulacao.Ativa() || !ProgressoEGravado(quem)) continue;
         if (!GravarFicha(quem)) {
@@ -1664,8 +1674,8 @@ void Game::RecusarNoSemestre(const std::vector<Aprendizados::Id>& naMesa, const 
 }
 
 Scene::SceneType Game::CenaDoSemestre() {
-    // Antes da escolha que leva a prova final, a tela que pergunta se ela vai acontecer.
-    if (mSemestre && mSemestre->NaFinal() && !mAceitouAFinal) return Scene::SceneType::Semestre;
+    // A escolha de antes da prova final e outra, e so vem depois de aceita (AceitarAFinal).
+    if (mSemestre && mSemestre->NaFinal()) return Scene::SceneType::Semestre;
     bool escolhe = false;
     for (size_t quem = 0; mSemestre && quem < mSemestre->Alunos(); ++quem) {
         if (!mSemestre->EscolhaPendente(quem)) continue;
@@ -1697,13 +1707,17 @@ void Game::RegistrarFimDoSemestre() {
     // O semestre trancado antes da primeira prova nao e um semestre.
     if (mSemestre->Feitas() == 0) return;
 
-    // As horas ja entraram, uma prova de cada vez (RegistrarNotaDoSemestre): aqui, so a soma, para a tela do fim.
-    mHorasDoFimDoSemestre = HorasDoSemestre::DoSemestre(Semestre::Carregadas().horas, mSemestre->Notas());
+    // As horas ja entraram, uma prova de cada vez (RegistrarNotaDoSemestre): aqui, so a soma, para a tela do fim - e as
+    // que a derrota na prova final leva.
+    const HorasDoSemestre::Tabela& horas = Semestre::Carregadas().horas;
+    mHorasPerdidas = mSemestre->PerdeuNaFinal() ? HorasDoSemestre::Perdidas(horas, mSemestre->Notas()) : 0;
+    mHorasDoFimDoSemestre = HorasDoSemestre::DoSemestre(horas, mSemestre->Notas()) - mHorasPerdidas;
+    CreditarHoras(-mHorasPerdidas);
     // So vai para a ficha de quem tem uma, e nunca da simulacao: o placar e de gente jogando.
     if (mSimulacao.Ativa()) return;
 
     RecordeDoSemestre::Marca marca;
-    marca.provas = mSemestre->Feitas();
+    marca.provas = std::min(mSemestre->Feitas(), mSemestre->Regulares());
     marca.aprovadas = mSemestre->Aprovadas();
     marca.cr = mSemestre->CR();
     marca.concluido = mSemestre->Concluido();

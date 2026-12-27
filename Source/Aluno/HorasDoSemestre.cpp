@@ -56,8 +56,7 @@ Nivel Tabela::De(const Melhoria m, const int nivel) const {
 
 int DaProva(const Tabela& tabela, const int prova, const float nota) {
     if (!tabela.Vazia() && prova == static_cast<int>(tabela.porProva.size())) {
-        if (nota <= Nota::kNotaMinima) return 0;
-        return nota >= Nota::kNotaAprovacao ? tabela.daFinal.aprovada : tabela.daFinal.reprovada;
+        return nota >= Nota::kNotaAprovacao ? tabela.daFinal : 0;
     }
     if (prova < 0 || prova >= static_cast<int>(tabela.porProva.size()) || nota <= Nota::kNotaMinima) return 0;
     if (nota < Nota::kNotaAprovacao) return tabela.reprovada;
@@ -74,6 +73,8 @@ int DoSemestre(const Tabela& tabela, const std::vector<float>& notas) {
     for (std::size_t k = 0; k < notas.size(); ++k) horas += DaProva(tabela, static_cast<int>(k), notas[k]);
     return horas;
 }
+
+int Perdidas(const Tabela& tabela, const std::vector<float>& notas) { return DoSemestre(tabela, notas) / 2; }
 
 int Preco(const Tabela& tabela, const Niveis& niveis, const Melhoria m) {
     return tabela.De(m, niveis.De(m) + 1).preco;

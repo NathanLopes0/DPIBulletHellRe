@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../Source/Aluno/HorasDoSemestre.h"
@@ -33,7 +34,7 @@ namespace {
     }
 
     constexpr const char* kFinal = R"({ "materia": "SEC", "nivel": "dificil", "aperto": 3, "apertoDaDupla": 1,
-        "musica": "fim.ogg", "musicaPorFase": true, "horas": { "aprovada": 50, "reprovada": 4 } })";
+        "musica": "fim.ogg", "musicaPorFase": true, "horas": { "aprovada": 50 } })";
     constexpr const char* kHoras = R"({ "porProva": [2, 3], "reprovada": 1 })";
     constexpr const char* kMelhorias = R"({
         "monitoria":    [ { "preco": 5, "trocas": 1 }, { "preco": 10, "trocas": 2 }, { "preco": 20, "trocas": 3 } ],
@@ -113,9 +114,8 @@ TEST_CASE("Prova final: a materia que nao se joga sozinha, a etapa errada e as h
     CHECK(Menciona(Regras(Trocando(kFinal, "SEC", "TCC")).problemas, "a \"final\" cita \"TCC\""));
     CHECK(Menciona(Regras(Trocando(kFinal, "SEC", "ZZ")).problemas, "nao existe em materias.json"));
     CHECK(Menciona(Regras(Trocando(kFinal, "dificil", "impossivel")).problemas, "a \"final\": o \"nivel\""));
-    CHECK(Menciona(Regras(Trocando(kFinal, "\"aprovada\": 50, ", "")).problemas, "\"horas\""));
-    // A reprovada nao rende tanto quanto a aprovada.
-    CHECK(Menciona(Regras(Trocando(kFinal, "\"reprovada\": 4", "\"reprovada\": 50")).problemas, "reprovada"));
+    CHECK(Menciona(Regras(Trocando(kFinal, "\"aprovada\": 50", "")).problemas, "\"horas\""));
+    CHECK(Menciona(Regras(Trocando(kFinal, "\"aprovada\": 50", "\"aprovada\": 0")).problemas, "\"horas\""));
     CHECK(Menciona(Regras("[]").problemas, "deveria ser um objeto"));
     // Sem as melhorias no arquivo, ninguem a abriria.
     CHECK(Menciona(Regras(kFinal, false).problemas, "\"melhorias\""));
@@ -172,33 +172,72 @@ TEST_CASE("Prova final: com ela o semestre concluido volta a andar, com a escolh
     CHECK(a.CR() == doctest::Approx(85.0f));
 }
 
-TEST_CASE("Prova final: reprovar, recusar ou sair no meio dela nao desfaz o semestre concluido") {
+TEST_CASE("Prova final: reprovar ou desistir nela acaba o semestre em derrota, e recusar nao muda nada") {
     const Semestre::Prova aFinal = Semestre::DaFinal(Regras());
 
     Semestre::Andamento reprovou = Concluido();
     REQUIRE(reprovou.AbrirAFinal(aFinal));
+    CHECK_FALSE(reprovou.PerdeuNaFinal());
     CHECK(reprovou.Registrar(12.0f));
     CHECK(reprovou.Acabou());
-    CHECK(reprovou.Concluido());
+    CHECK(reprovou.PerdeuNaFinal());
+    CHECK_FALSE(reprovou.Concluido());
     CHECK_FALSE(reprovou.PassouNaFinal());
+    // As oito de antes ficam com o que foram: o CR e as aprovacoes sao delas.
     CHECK(reprovou.CR() == doctest::Approx(85.0f));
+    CHECK(reprovou.Aprovadas() == 2);
+
+    Semestre::Andamento trancou = Concluido();
+    REQUIRE(trancou.AbrirAFinal(aFinal));
+    trancou.Trancar();
+    CHECK(trancou.Acabou());
+    CHECK(trancou.PerdeuNaFinal());
+    CHECK_FALSE(trancou.Concluido());
 
     Semestre::Andamento recusou = Concluido();
     REQUIRE(recusou.AbrirAFinal(aFinal));
     recusou.RecusarAFinal();
     CHECK(recusou.Acabou());
     CHECK(recusou.Concluido());
+    CHECK_FALSE(recusou.PerdeuNaFinal());
     CHECK_FALSE(recusou.TemAFinal());
     CHECK(recusou.Provas().size() == 2);
     // So a que ainda nao foi feita se recusa.
     reprovou.RecusarAFinal();
     CHECK(reprovou.TemAFinal());
 
-    Semestre::Andamento trancou = Concluido();
-    REQUIRE(trancou.AbrirAFinal(aFinal));
-    trancou.Trancar();
-    CHECK(trancou.Acabou());
-    CHECK(trancou.Concluido());
+    // Quem passou nas oito e reprovou antes dela nao perdeu nela: ela nem abriu.
+    Semestre::Andamento antes({{0, Dificuldade::Nivel::Normal}, {1, Dificuldade::Nivel::Normal}});
+    antes.Registrar(10.0f);
+    CHECK_FALSE(antes.PerdeuNaFinal());
+}
+
+TEST_CASE("Prova final: antes dela, um aprendizado qualquer, sem carta sorteada nem troca") {
+    Semestre::Andamento a({{0, Dificuldade::Nivel::Normal}, {1, Dificuldade::Nivel::Normal}},
+                          std::vector<Aprendizados::Caderno>(2), {Com("monitoria:3"), Com("")});
+    a.Registrar(80.0f);
+    // A de entre duas provas e a de sempre, com as trocas dela.
+    REQUIRE(a.EscolhaPendente(0));
+    CHECK_FALSE(a.EscolhaLivre(0));
+    CHECK(a.Trocas(0) > 0);
+    const int trocas = a.Trocas(0);
+    a.PularEscolha(0);
+    a.PularEscolha(1);
+    a.Registrar(90.0f);
+    REQUIRE(a.AbrirAFinal(Semestre::DaFinal(Regras())));
+    for (const std::size_t quem : {std::size_t{0}, std::size_t{1}}) {
+        CAPTURE(quem);
+        CHECK(a.EscolhaLivre(quem));
+        CHECK(a.Trocas(quem) == 0);
+    }
+    // Cada um tem a sua, uma vez so.
+    a.Escolher(Aprendizados::Id::Rollback, 0);
+    CHECK(a.Caderno(0).Tem(Aprendizados::Id::Rollback));
+    CHECK_FALSE(a.EscolhaLivre(0));
+    CHECK(a.EscolhaLivre(1));
+    a.PularEscolha(1);
+    CHECK_FALSE(a.EscolhaPendente());
+    CHECK(trocas > 0);
 }
 
 TEST_CASE("Prova final: so se abre com o semestre concluido") {
@@ -222,9 +261,20 @@ TEST_CASE("Prova final: a Prova Substitutiva que alcanca a ultima prova alcanca 
     CHECK_FALSE(a.Registrar(20.0f));
     CHECK(a.NaSubstitutiva());
     CHECK(a.NaFinal());
+    // Uma escolha so: a substitutiva nao da outra.
+    CHECK(a.EscolhaPendente());
+    a.PularEscolha();
+    CHECK_FALSE(a.EscolhaPendente());
+    Semestre::Andamento desistiu = a;
     CHECK(a.Registrar(20.0f));
     CHECK(a.Acabou());
-    CHECK(a.Concluido());
+    CHECK(a.PerdeuNaFinal());
+
+    // Quem ja reprovou nela uma vez nao a recusa mais: larga-la e perder.
+    desistiu.RecusarAFinal();
+    CHECK(desistiu.Acabou());
+    CHECK(desistiu.PerdeuNaFinal());
+    CHECK_FALSE(desistiu.Concluido());
 
     // A que so alcanca a primeira, nao.
     Semestre::Andamento b = Concluido("substitutiva:1");
@@ -232,14 +282,19 @@ TEST_CASE("Prova final: a Prova Substitutiva que alcanca a ultima prova alcanca 
     CHECK_FALSE(b.TemSubstitutiva());
 }
 
-TEST_CASE("Prova final: ela rende as horas dela, e a zerada, nada") {
+TEST_CASE("Prova final: ela rende as horas dela so para quem passa, e perder leva metade das outras") {
     const HorasDoSemestre::Tabela t = Regras().horas;
     CHECK(HorasDoSemestre::DaProva(t, 2, 60.0f) == 50);
     CHECK(HorasDoSemestre::DaProva(t, 2, 100.0f) == 50);
-    CHECK(HorasDoSemestre::DaProva(t, 2, 59.9f) == 4);
+    CHECK(HorasDoSemestre::DaProva(t, 2, 59.9f) == 0);
     CHECK(HorasDoSemestre::DaProva(t, 2, 0.0f) == 0);
     // As outras seguem com as delas.
     CHECK(HorasDoSemestre::DaProva(t, 1, 100.0f) < 50);
+
+    // Duas e tres, cinco: a hora que nao se divide fica com quem joga.
+    REQUIRE(HorasDoSemestre::DoSemestre(t, {60.0f, 60.0f}) == 5);
+    CHECK(HorasDoSemestre::Perdidas(t, {60.0f, 60.0f}) == 2);
+    CHECK(HorasDoSemestre::Perdidas(t, {}) == 0);
 }
 
 // ---- Guardado e na tela ----
@@ -263,23 +318,34 @@ TEST_CASE("Prova final: o semestre guardado volta com ela por fazer, e so a ulti
     CHECK(SemestreGuardado::Serializar({7u, 1, {"300"}, Concluido().Tirar()}, curso).find("final") == std::string::npos);
 }
 
-TEST_CASE("Prova final: as telas a chamam pelo nome, e dizem que o semestre ja esta concluido") {
+TEST_CASE("Prova final: as telas a chamam pelo nome, dizem o que ela vale e o que ela custa") {
     const Materias::Lista curso = Curso();
-    Semestre::Andamento a = Concluido();
+    Semestre::Andamento a = Concluido("substitutiva:3");
     CHECK(QuadroDoSemestre::Titulo(a) == "SEMESTRE CONCLUÍDO");
     REQUIRE(a.AbrirAFinal(Semestre::DaFinal(Regras())));
     CHECK(QuadroDoSemestre::Titulo(a) == "SEMESTRE CONCLUÍDO");
     CHECK(QuadroDoSemestre::Subtitulo(a, curso) == "2 de 2, com CR 85.00.");
     CHECK(QuadroDoSemestre::EstadoDa(a, 2) == QuadroDoSemestre::Estado::DaVez);
     CHECK(QuadroDoSemestre::DaFaixa(3, 3, true) == "CONTINUAR O SEMESTRE: PROVA FINAL");
-    CHECK(QuadroDoSemestre::Convite(50).find("50 h") != std::string::npos);
-    CHECK(QuadroDoSemestre::Convite(50).find("opcional") != std::string::npos);
-    CHECK(QuadroDoSemestre::DaEscolha(a, curso, {"B"}).find("a prova final?") != std::string::npos);
+    CHECK(QuadroDoSemestre::Convite(a, 50) ==
+          std::pair<std::string, std::string>("A Prova Gamer abriu, é opcional e a mais difícil do jogo.",
+                                              "Passar nela rende 50h, mas reprovar encerra o semestre em derrota e tira metade das "
+                                              "horas ganhas nele."));
 
+    // A substitutiva dela so diz o que ainda custa: as horas o quadro ja mostra.
     Semestre::Andamento reprovou = a;
+    REQUIRE_FALSE(reprovou.Registrar(30.0f));
+    CHECK(QuadroDoSemestre::Convite(reprovou, 50).first.find("Substitutiva") != std::string::npos);
+    CHECK(QuadroDoSemestre::Convite(reprovou, 50).second.find("metade das horas") != std::string::npos);
+    Semestre::Andamento desistiu = reprovou;
     reprovou.Registrar(30.0f);
-    CHECK(QuadroDoSemestre::Titulo(reprovou) == "SEMESTRE CONCLUÍDO");
-    CHECK(QuadroDoSemestre::Subtitulo(reprovou, curso) == "2 de 2, com CR 85.00, e 30.00 na prova final.");
+    CHECK(QuadroDoSemestre::Titulo(reprovou) == "GAME OVER");
+    CHECK(QuadroDoSemestre::Subtitulo(reprovou, curso) ==
+          "30.00 na prova final: o semestre acabou em derrota, com 2 aprovações e CR 85.00.");
+    desistiu.RecusarAFinal();
+    CHECK(QuadroDoSemestre::Titulo(desistiu) == "GAME OVER");
+    CHECK(QuadroDoSemestre::Subtitulo(desistiu, curso) ==
+          "Desistência na prova final: o semestre acabou em derrota, com 2 aprovações e CR 85.00.");
     a.Registrar(70.0f);
     CHECK(QuadroDoSemestre::Titulo(a) == "SEMESTRE 100% CONCLUÍDO");
 }

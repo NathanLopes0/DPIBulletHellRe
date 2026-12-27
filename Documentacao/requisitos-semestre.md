@@ -83,7 +83,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D18 | A classe Raspão | **Decidido** (23/12/2026): os efeitos que acontecem quando o aluno passa de raspão em tantos tiros viram uma classe, com uma *build* só deles, **no lugar da de movimento** (4.9). Se a primeira carta de cada classe libera algo, como a do Ponto Extra libera, fica para depois (a da classe Foco libera; D20) |
 | D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre não paga três melhorias, passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
 | D20 | O Modo Foco no semestre | **Decidido** (25/12/2026): o aluno começa o semestre **sem** o Modo Foco, e ele é uma **classe de poderes**, com um em cada matéria que dá carta, como a do Ponto Extra (D16). O primeiro dela o libera, e a carta diz isso. Cada um faz alguma coisa enquanto o aluno segura o foco, ou quando ele solta, e três fecham um combo (4.10). Como o foco deixa o aluno mais lento, a recompensa tem de valer a lentidão, e a classe tem de ter como se defender dentro dele. **Depois de o Nathan jogar**, no mesmo dia: os poderes continuam fortes, mas os da classe juntos não podem proteger mais que uma *build* de defesa, e a hitbox nunca fica com menos de 3 px (4.10, 7.14). **Proposta**: os treze poderes, as onze conexões, o combo e os números |
-| D21 | A prova final | **Decidido** (26/12/2026): depois da oitava prova, uma nona, que se pode recusar: a INF 216 refeita para ser a luta mais difícil do jogo. Abre para quem já passou na INF 216 do curso e concluiu o semestre com **todas** as melhorias no último nível, rende muitas horas, e termina numa **Fase Final** com outra arte, outro cenário e outros ataques (S15). **Proposta**: o semestre já está concluído quando ela é oferecida, e reprovar nela não o desfaz; ela não entra no CR nem no recorde; na dupla, basta um dos dois cumprir as duas condições; as 120 h; e cada peça das provas |
+| D21 | A prova final | **Decidido** (26/12/2026): depois da oitava prova, uma nona, que se pode recusar: a INF 216 refeita para ser a luta mais difícil do jogo. Abre para quem já passou na INF 216 do curso e concluiu o semestre com **todas** as melhorias no último nível, rende muitas horas, e termina numa **Fase Final** com outra arte, outro cenário e outros ataques (S15). **Decidido** (27/12/2026): recusá-la não muda nada, mas reprovar nela, ou desistir no meio, encerra o semestre em derrota e tira metade das horas que ele rendeu; antes dela, quem joga escolhe um aprendizado qualquer de todos os que faltam. **Proposta**: ela não entra no CR; na dupla, basta um dos dois cumprir as duas condições; as 120 h; e cada peça das provas |
 
 ## 3. Os sistemas
 
@@ -1042,19 +1042,40 @@ melhoria muda a chance de passar em cada prova.
 ### S15. A prova final — *feito em 27/12/2026*
 
 A nona prova (D21; #140). O molde é a INF 216, com a essência de cada uma das sete provas, e um fim que ela não
-tinha. Na branch `feat/batalha-secreta-do-semestre`, até o Nathan jogar.
+tinha. A abertura, a escolha livre e a derrota são da #153.
 
 **Quem a vê.** Na hora em que a oitava é aprovada, `Semestre::AbreAFinal` olha a ficha (passou na INF 216 do curso, em
 qualquer nível) e as melhorias com que o semestre foi jogado (todas no nível 3). Se vale, `Andamento::AbrirAFinal`
-põe mais uma prova no fim, e a tela do semestre a mostra num cartão magenta, com o convite e as opções **Enfrentar a
-prova final** e **Encerrar o semestre**. Só aceitar abre a escolha do poder da oitava prova.
+põe mais uma prova no fim, e a tela do semestre a abre com a animação, o convite e o botão **Enfrentar a prova final**. O
+Botão 2, duas vezes, encerra o semestre sem ela.
 
-- **O semestre já está concluído.** O recorde e as horas dele são gravados antes da oferta. Recusar, sair no meio ou reprovar
-  não desfaz nada (`Andamento::Concluido`), e a nota dela fica fora do CR. Dá para guardar o semestre com ela por
-  fazer.
-- **Quanto rende**: 120 h para quem passa, 10 h para quem reprova sem zerar (`"final"` no `semestre.json`). Um semestre
-  de 90 em tudo rende 31 h.
-- **A Prova Substitutiva** do nível 3, se ainda não foi gasta, vale nela também.
+- **Recusar não custa nada**: o semestre fica concluído, como tinha acabado (`Andamento::RecusarAFinal`).
+- **Perder custa o semestre.** Reprovar, ou desistir no meio, o encerra em derrota (`Andamento::PerdeuNaFinal`): a tela diz
+  GAME OVER, ele não conta como concluído, e metade das horas que ele rendeu sai da carteira (`HorasDoSemestre::Perdidas`,
+  arredondada a favor de quem joga; a carteira não fica negativa). As oito aprovações e o CR ficam, e no recorde ele perde o
+  empate para quem concluiu.
+- **O recorde, as menções e o ranking** só são gravados quando ela se decide: recusada, aprovada ou perdida. Dá para guardar
+  o semestre com ela por fazer. Fechar a janela no meio dela é como fechar em qualquer prova: não registra nada.
+- **Quanto rende**: 120 h para quem passa (`"final"` no `semestre.json`), e nada para quem reprova. Um semestre de 90 em tudo
+  rende 31 h.
+- **A Prova Substitutiva** do nível 3, se ainda não foi gasta, vale nela também: o convite volta como CONTINUE?, com a
+  última vida, e largá-la aí é perder.
+
+**A abertura** (`Interface/ProvaGamerAbre.h`, puro, e `Scenes/AberturaDaProvaFinal`): o semestre acaba como sempre; a tela
+falha, e o título ganha uma interrogação; os oito cartões racham e quebram, de fora para dentro e cada vez mais depressa; no
+escuro, um terminal escreve "8 de 8... faltou uma fase."; os cacos sobem e são engolidos pelo meio da tela; e o quadro da
+INF 216 abre, grande, com a moldura de neon e as falhas do quadro dela na seleção de fases (`Scenes/QuadroGamer`, que os dois
+usam), o professor em silhueta, que acende, e nove estrelas de dificuldade, que não cabem no quadro. Dura 10,4 s, e dois
+toques no Botão 1 a pulam.
+
+- **Os sons**: os `gamer_*.wav` (`Ferramentas/gerar_sons.py`), a `abertura_gamer.ogg`, em que cada nota é uma coisa que chega
+  no quadro, e a `convite_gamer.ogg`, que fica na tela até a prova (`Ferramentas/musicas/`). O impacto em diante anda nas
+  semicolcheias dela, 0,12 s: quem muda um tempo do `ProvaGamerAbre.h` muda a partitura.
+
+**A escolha livre** (`Scenes/EscolhaLivre`, `QuadroDosPoderes::Livres`): antes dela, no lugar das três cartas, a lista
+inteira do que cada aluno ainda não tem, de todas as matérias. O que fecha um combo vem na frente, depois o que ativa uma
+conexão (com o parceiro também), e o resto por classe; os lados pulam de uma parte para a outra. Não há trocas, e dá para ir sem
+nenhum. No gabinete, a contagem da escolha leva o que estiver no cursor.
 
 **As sete provas** têm as fases, os tiros e as durações de sempre (`fases-final.json`), no Difícil, com o aperto 3, os
 graus mais altos (`JogosDigitais::DegrauDaFinal`) e uma peça a mais em cada uma:

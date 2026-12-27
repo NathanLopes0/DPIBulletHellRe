@@ -241,7 +241,7 @@ eram 84; o trabalho inteiro das Batalhas, com a compilação e o piloto parado,
 |---|---|---|
 | documentação, `tests/`, os scripts em Python, a configuração do Claude Code | nada | nada |
 | o que só o Modo Semestre executa: `Curso/Aprendizados/`, `Curso/Semestre*`, `PoderesDoAluno/`, `AprendizadosEmCampo`, `semestre.json` | a fumaça (`b0_N_1`) | as 47 lutas e o semestre inteiro |
-| as telas e o desenho do semestre: `TelaDoSemestre`, `EscolhaDoAprendizado`, `QuadroDoSemestre`, `GradeDoSemestre` | a fumaça | uma luta (`s1_e2_com`) e o semestre inteiro, que passa pelas telas |
+| as telas e o desenho do semestre: `TelaDoSemestre`, `EscolhaDoAprendizado`, `EscolhaLivre`, `AberturaDaProvaFinal`, `QuadroDoSemestre`, `GradeDoSemestre` | a fumaça | uma luta (`s1_e2_com`) e o semestre inteiro, que passa pelas telas |
 | a criação de personagem, as telas fora da batalha, a interface, imagens e sons, o próprio workflow | a fumaça | uma luta (`s1_e2_com`) |
 | um professor: `Assets/Attacks/<chefe>/`, `Assets/Teachers/DPIBH<Chefe>…`, a classe dele em `Bosses/`, um ataque de `Source/Attacks/` que só ele inclui | as quatro da matéria dele e o TCC com ele (o Hugo: as dele e todo o TCC); o piloto parado, se for um dos dez do portão | as lutas em que a matéria dele cai (a linha `ETAPA` da gravada diz qual) e as sem gravada |
 | uma gravada, ou o script de uma linha de base | ela, ou a linha de base toda | idem |

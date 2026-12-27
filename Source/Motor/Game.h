@@ -195,14 +195,17 @@ public:
     [[nodiscard]] std::string FraseDoFimDoSemestre(const size_t quem = 0) const {
         return quem < mFrasesDoFimDoSemestre.size() ? mFrasesDoFimDoSemestre[quem] : "";
     }
-    /// Quantas horas complementares o semestre que acabou rendeu a cada aluno; zero antes do fim.
+    /// Quantas horas complementares o semestre que acabou rendeu a cada aluno, sem as perdidas; zero antes do fim.
     [[nodiscard]] int HorasDoFimDoSemestre() const { return mHorasDoFimDoSemestre; }
+    /// Quantas a derrota na prova final levou de cada um (HorasDoSemestre::Perdidas).
+    [[nodiscard]] int HorasPerdidasNoSemestre() const { return mHorasPerdidas; }
     /// A batalha da prova da vez, no nivel dela; com o semestre acabado, a tela dele.
     void IrParaAProvaDoSemestre();
     /// A nota da prova da vez: a batalha do semestre chama isto no lugar de RegistrarNota, e nada vai
     /// para a ficha (D11). 'estrelas': as do Ponto Extra que sobraram no bolso de cada aluno. A prova que
     /// a Prova Substitutiva refaz (Semestre::Andamento::Registrar) nao deixa nota, e comeca de novo com as
-    /// estrelas de antes dela. Devolve quantas horas complementares a prova rendeu a cada aluno.
+    /// estrelas de antes dela. Devolve quantas horas complementares a prova rendeu a cada aluno; negativo, quantas ela
+    /// levou.
     int RegistrarNotaDoSemestre(float nota, const std::vector<int>& estrelas);
     /// As cartas da escolha pendente do aluno 'quem' (Aprendizados::Cartas): tres sorteadas entre os
     /// aprendizados da materia em que ele acabou de passar, com a semente do semestre e a dele
@@ -236,11 +239,17 @@ public:
     void SeguirNoSemestre();
     /// O aluno desistiu no meio (Semestre::Andamento::Trancar).
     void TrancarSemestre();
-    /// Quem joga aceitou a prova final (Semestre::Andamento::NaFinal): primeiro a escolha que a ultima prova deu, se
-    /// ainda ha uma por fazer, e depois a prova.
+    /// A prova final deste semestre ainda nao apareceu na tela dele (AberturaDaProvaFinal). Uma vez so: a tela pergunta
+    /// quando abre.
+    [[nodiscard]] bool TirarAberturaDaFinal() { return std::exchange(mAbrirAFinal, false); }
+    /// Quem joga aceitou a prova final (Semestre::Andamento::NaFinal): primeiro a escolha livre, se ainda ha uma por
+    /// fazer (Semestre::Andamento::EscolhaLivre), e depois a prova.
     void AceitarAFinal();
     /// Ou nao a quis: o semestre acaba como acabaria sem ela.
     void RecusarAFinal();
+    /// A musica das telas para (MusicaDasTelas::Calar), e a da prova final comeca: os dois lados da abertura dela.
+    void CalarAMusicaDasTelas();
+    void TocarAProvaGamer();
     /// Sai do semestre, acabado ou nao: o nivel de antes volta.
     void SairDoSemestre();
     /// Para a tela de dificuldade, com o cursor no Modo Semestre: a volta do fim de um semestre e da loja
@@ -580,17 +589,19 @@ private:
     void PorEmJogo(Semestre::Andamento a, std::uint32_t semente, int sequencia);
     /// A simulacao com --sair-no-fim, no semestre que acabou (numa nota ou trancado): a linha SEMESTRE, e sai.
     void SairSeOSemestreAcabou() const;
-    /// O semestre que acabou vai para a ficha de cada aluno, uma vez (S9): o recorde e as mencoes dele.
+    /// O semestre que acabou vai para a ficha de cada aluno, uma vez (S9): o recorde e as mencoes dele. Com a prova
+    /// final por fazer, ele ainda nao acabou.
     void RegistrarFimDoSemestre();
     /// O semestre concluido por quem pode abre a prova final (Semestre::AbreAFinal). Na dupla basta um dos dois.
     void OferecerAFinal();
-    /// O fim dela: as horas entram na soma da tela do fim, e quem passou fica com a marca na ficha.
-    void RegistrarAFinal(int horas);
-    /// Quem joga ja a aceitou: a escolha da ultima prova pode aparecer (CenaDoSemestre).
-    bool mAceitouAFinal = false;
+    /// Ela se abriu, e a tela do semestre ainda nao a mostrou chegando.
+    bool mAbrirAFinal = false;
+    /// Quem passou nela fica com a marca na ficha.
+    void RegistrarAFinal();
     bool mFimDoSemestreRegistrado = false;
     std::vector<std::string> mFrasesDoFimDoSemestre;
     int mHorasDoFimDoSemestre = 0;
+    int mHorasPerdidas = 0;
     bool mVoltandoAoModoSemestre = false;
     /// A cena para onde o semestre segue (SeguirNoSemestre).
     [[nodiscard]] Scene::SceneType CenaDoSemestre();
@@ -598,7 +609,7 @@ private:
     [[nodiscard]] std::optional<Scene::SceneType> EntrarNoSemestreDoParametro();
     /// O que as melhorias de cada aluno em jogo valem num semestre.
     [[nodiscard]] std::vector<HorasDoSemestre::Efeitos> MelhoriasEmJogo() const;
-    /// Da 'horas' a cada aluno, e grava: iguais para os dois da dupla, que as provas sao dos dois. As do
+    /// Da 'horas' a cada aluno - ou tira, ate zerar -, e grava: iguais para os dois da dupla, que as provas sao dos dois. As do
     /// visitante duram enquanto ele joga.
     void CreditarHoras(int horas);
     /// Na simulacao, as --horas, as --melhorias e os --cosmeticos de cada aluno.

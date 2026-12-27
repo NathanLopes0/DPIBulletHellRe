@@ -43,8 +43,8 @@ PausaDaBatalha::PausaDaBatalha(Scene& cena, Font* fonte, const SDL_FRect& campo,
     // No semestre, a prova nao se refaz: continuar, mexer nas opcoes ou trancar o semestre.
     if (noSemestre) {
         mOpcoes = {Pausa::Opcao::Continuar, Pausa::Opcao::Opcoes, Pausa::Opcao::Sair};
-        // Na prova final o semestre ja esta concluido: quem sai so perde ela.
-        mTextoDoSair = naFinal ? "Desistir da prova final" : "Trancar o semestre";
+        // Na prova final, sair no meio e perder nela (Semestre::Andamento::PerdeuNaFinal).
+        mTextoDoSair = naFinal ? "Desistir e perder a prova" : "Trancar o semestre";
     } else {
         mOpcoes.assign(std::begin(Pausa::kOpcoes), std::end(Pausa::kOpcoes));
     }

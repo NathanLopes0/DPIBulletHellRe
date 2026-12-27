@@ -174,6 +174,7 @@ std::string Aprovacoes(const int n) {
 
 std::string Titulo(const Semestre::Andamento& a) {
     if (a.PassouNaFinal()) return "SEMESTRE 100% CONCLUÍDO";
+    if (a.PerdeuNaFinal()) return "GAME OVER";
     if (a.Concluido()) return "SEMESTRE CONCLUÍDO";
     if (!a.Acabou()) return "SEMESTRE";
     if (a.Trancado()) return "SEMESTRE TRANCADO";
@@ -200,6 +201,10 @@ std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& mater
         const std::string completo = NomeCompletoDa(a, materias, k);
         return NomeDa(a, materias, k) + (completo.empty() ? "" : " - " + completo);
     }
+    if (a.PerdeuNaFinal()) {
+        const std::string como = a.Trancado() ? "Desistência na prova final" : Boletim::Nota(a.Notas().back()) + " na prova final";
+        return como + ": o semestre acabou em derrota, com " + Aprovacoes(a.Aprovadas()) + " e " + cr + ".";
+    }
     if (a.Trancado()) {
         if (a.Feitas() == 0) return "Trancado antes da primeira prova.";
         return "Trancado depois de " + std::to_string(a.Feitas()) + (a.Feitas() == 1 ? " prova" : " provas") +
@@ -210,9 +215,11 @@ std::string Subtitulo(const Semestre::Andamento& a, const Materias::Lista& mater
            ": " + Aprovacoes(a.Aprovadas()) + ", " + cr + ".";
 }
 
-std::string Convite(const int horas) {
-    return "Você jogou com todas as melhorias, e a prova final abriu: ela é opcional, e é a mais difícil do jogo.\n"
-           "Passar nela rende " + HorasDoSemestre::EmHoras(horas) + ", e reprovar não desfaz o semestre.";
+std::pair<std::string, std::string> Convite(const Semestre::Andamento& a, const int horas) {
+    const std::string custa = "encerra o semestre em derrota e tira metade das horas ganhas nele.";
+    if (a.NaSubstitutiva()) return {"É a Prova Substitutiva da Prova Gamer: a última tentativa.", "Reprovar de novo, ou desistir, " + custa};
+    return {"A Prova Gamer abriu, é opcional e a mais difícil do jogo.",
+            "Passar nela rende " + std::to_string(horas) + "h, mas reprovar " + custa};
 }
 
 std::string Regra(const Semestre::Andamento& a) {
@@ -251,9 +258,8 @@ std::string DaEscolha(const Semestre::Andamento& a, const Materias::Lista& lista
     if (const Semestre::Prova* prova = a.ProvaDaEscolha()) {
         const Materias::Materia* m = lista.Por(prova->materia);
         const std::string qual = m ? NomeInteiro(*m) : "?";
-        const std::string paraOnde = a.NaFinal() ? "a prova final?" : "as próximas provas?";
-        return emDupla ? "Aprovades em " + qual + ": o que cada pessoa leva para " + paraOnde
-                       : "Aprovade em " + qual + ": o que você leva para " + paraOnde;
+        return emDupla ? "Aprovades em " + qual + ": o que cada pessoa leva para as próximas provas?"
+                       : "Aprovade em " + qual + ": o que você leva para as próximas provas?";
     }
 
     // Os que escolhem agora: na dupla, so um dos dois pode ter o Veterano, ou mais de um poder dele.

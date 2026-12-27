@@ -513,6 +513,8 @@ TEST_CASE("Horas do semestre: o saldo no botao, na prova e no fim do semestre") 
     CHECK(QuadroDasMelhorias::DaProva(0).empty());
     CHECK(QuadroDasMelhorias::DaProva(1) == "+1 h complementar.");
     CHECK(QuadroDasMelhorias::DaProva(3) == "+3 h complementares.");
+    // Na prova final, perder tira.
+    CHECK(QuadroDasMelhorias::DaProva(-12) == "-12 h complementares: metade das que o semestre rendeu.");
     CHECK(QuadroDasMelhorias::Substitutiva(false) == "Prova Substitutiva: você faz esta prova de novo.");
     CHECK(QuadroDasMelhorias::Substitutiva(true) == "Prova Substitutiva: vocês fazem esta prova de novo.");
     CHECK(QuadroDasMelhorias::DoSemestre(0, {20}).empty());
@@ -520,6 +522,8 @@ TEST_CASE("Horas do semestre: o saldo no botao, na prova e no fim do semestre") 
     CHECK(QuadroDasMelhorias::DoSemestre(1, {1}) == "O semestre rendeu 1 h complementar: agora você tem 1 h.");
     CHECK(QuadroDasMelhorias::DoSemestre(12, {20, 12}) ==
           "O semestre rendeu 12 h complementares para cada pessoa: agora, J1 20 h, J2 12 h.");
+    CHECK(QuadroDasMelhorias::DoSemestre(13, {20}, 12) ==
+          "A derrota levou 12 h, e o semestre rendeu só 13 h complementares: agora você tem 20 h.");
 }
 
 TEST_CASE("Horas do semestre: a tela entre as provas conta com a substitutiva") {

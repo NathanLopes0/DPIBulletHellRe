@@ -37,6 +37,11 @@ Gera os sons sinteticos do jogo, no formato dos outros (mono, 22050 Hz, 16 bits)
   tema de Pompa e Circunstancia (Elgar, 1901, em dominio publico), no dobro da pressa e em 8 bits, com a
   caixa da marcha, uma nota por palavra que acende, a do capelo e, no fim, o acorde e as palmas. As batidas
   sao as da cena: quem muda a BATIDA_DA_MARCHA muda a kBatida de la.
+- Assets/Sounds/gamer_*.wav: a prova final do semestre abrindo (Source/Interface/ProvaGamerAbre.h), que tem a
+  musica dela (Ferramentas/musicas/abertura_gamer.py). gamer_falha: a tela falha, um pedaco de dado corrompido
+  que gagueja e despenca. gamer_racha: o cartao de uma prova trinca, com uma faisca. gamer_quebra1 a 3: ele
+  quebra, um baque e os cacos caindo, cada um mais agudo que o anterior. gamer_tecla: uma letra no terminal.
+  gamer_start: a prova aceita, o "PRESS START" de um fliperama.
 
 Uso:  python3 Ferramentas/gerar_sons.py [pasta de destino]
 """
@@ -496,6 +501,144 @@ def amostras_do_powerup():
     return saida
 
 
+# ---- A prova final do semestre abrindo ----
+
+DURACAO_DA_FALHA = 0.42
+VOLUME_DA_FALHA = 0.42
+ALTURAS_DA_FALHA = [82.4, 164.8, 349.2, 698.5, 1108.7, 1975.5, 3136.0]
+PEDACO_DA_FALHA = 0.014          # quanto dura cada pedaco do dado, em s
+
+DURACAO_DA_RACHADURA = 0.24      # ProvaGamerAbre::kAntesDeQuebrar: quando ela acaba, ele quebra
+VOLUME_DA_RACHADURA = 0.62
+TRINCOS = [(0.000, 1.0), (0.021, 0.5), (0.034, 0.7), (0.090, 0.6), (0.101, 0.9), (0.160, 0.7), (0.171, 0.5), (0.196, 1.0)]
+
+DURACAO_DA_QUEBRA = 0.62
+VOLUME_DA_QUEBRA = 0.62
+TONS_DA_QUEBRA = [1.00, 1.19, 1.41]   # uma terca menor de um para o outro
+CACOS_DA_QUEBRA = 11
+
+DURACAO_DA_TECLA = 0.035
+VOLUME_DA_TECLA = 0.15
+
+PRESS_START = [                  # re, la, re, fa, la e o re de cima, que fica
+    (587.3, 0.00, 0.06),
+    (880.0, 0.05, 0.06),
+    (1174.7, 0.10, 0.06),
+    (1396.9, 0.15, 0.06),
+    (1760.0, 0.20, 0.06),
+    (2349.3, 0.25, 0.50),
+]
+START_EMBAIXO = [
+    (293.7, 0.00, 0.12),
+    (440.0, 0.10, 0.12),
+    (587.3, 0.25, 0.50),
+]
+ECO_DO_START = 0.12
+DURACAO_DO_START = 0.95
+VOLUME_DO_START = 0.15
+
+
+def em_degraus(v, niveis):
+    """O som em poucos bits, com o grao de um chip."""
+    return round(v * niveis) / niveis
+
+
+def amostras_da_falha():
+    sorteio = random.Random(20261227)
+    n = int(TAXA * DURACAO_DA_FALHA)
+    cada = int(TAXA * PEDACO_DA_FALHA)
+    saida = []
+    fase = 0.0
+    chiado = 0.0
+    for i in range(n):
+        t = i / TAXA
+        if i % cada == 0:
+            # Um pedaco novo: um tom, um chiado grosso ou um buraco. No fim, tudo despenca.
+            tipo = sorteio.choices(('tom', 'chiado', 'nada'), (0.6, 0.25, 0.15))[0]
+            freq = sorteio.choice(ALTURAS_DA_FALHA) * (1.0 if t < 0.25 else 2.0 ** (-(t - 0.25) * 14.0))
+        if i % 5 == 0:
+            chiado = sorteio.uniform(-1.0, 1.0)
+        fase = (fase + freq / TAXA) % 1.0
+        valor = {'tom': 1.0 if fase < 0.5 else -1.0, 'chiado': chiado, 'nada': 0.0}[tipo]
+        zumbido = 1.0 if (55.0 * t) % 1.0 < 0.25 else -0.33
+        fim = min(1.0, (n - i) / (0.03 * TAXA)) * (1.0 - 0.5 * t / DURACAO_DA_FALHA)
+        saida.append(em_degraus(0.65 * valor + 0.35 * zumbido, 6) * min(1.0, t / 0.001) * fim * VOLUME_DA_FALHA)
+    return saida
+
+
+def amostras_da_rachadura():
+    sorteio = random.Random(20261228)
+    n = int(TAXA * DURACAO_DA_RACHADURA)
+    saida = [0.0] * n
+    for inicio, forca in TRINCOS:
+        # Cada trinco: um estalo seco, e o vidro que responde numa altura so dele.
+        vidro = sorteio.uniform(2300.0, 4600.0)
+        for i in range(int(inicio * TAXA), n):
+            u = i / TAXA - inicio
+            estalo = sorteio.uniform(-1.0, 1.0) * math.exp(-u * 700.0)
+            saida[i] += forca * (0.8 * estalo + 0.35 * math.sin(2 * math.pi * vidro * u) * math.exp(-u * 160.0))
+    for i in range(n):
+        t = i / TAXA
+        # A faisca que corre pela trinca: um zumbido que sobe e abre.
+        freq = 90.0 + 500.0 * (t / DURACAO_DA_RACHADURA) ** 2
+        faisca = (1.0 if (freq * t) % 1.0 < 0.2 else -0.25) * sorteio.uniform(0.2, 1.0) * t / DURACAO_DA_RACHADURA
+        saida[i] = (saida[i] + 0.35 * faisca) * min(1.0, (n - i) / (0.004 * TAXA)) * VOLUME_DA_RACHADURA
+    return saida
+
+
+def amostras_da_quebra(vez):
+    sorteio = random.Random(20261229 + vez)
+    tom = TONS_DA_QUEBRA[vez]
+    n = int(TAXA * DURACAO_DA_QUEBRA)
+    # Os cacos: cada um bate no chao na hora dele, um pulso curto e agudo.
+    cacos = [(sorteio.uniform(0.05, 0.46), tom * sorteio.choice((1046.5, 1396.9, 1760.0, 2093.0, 2793.8)),
+              sorteio.uniform(0.3, 1.0)) for _ in range(CACOS_DA_QUEBRA)]
+    saida = []
+    fase = 0.0
+    ruido = 0.0
+    for i in range(n):
+        t = i / TAXA
+        # O baque: um tom que despenca, com um harmonico para se ouvir em alto-falante pequeno.
+        fase += tom * (58.0 + 260.0 * math.exp(-t * 34.0)) / TAXA
+        baque = (math.sin(2 * math.pi * fase) + 0.4 * math.sin(4 * math.pi * fase)) * math.exp(-t * 13.0) / 1.4
+        # O estilhaco: o chiado de um chip, com cada valor durando mais conforme ele morre.
+        if i % (2 + int(t * 22.0)) == 0:
+            ruido = sorteio.uniform(-1.0, 1.0)
+        estilhaco = ruido * (0.75 * math.exp(-t * 26.0) + 0.25 * math.exp(-t * 7.0))
+        tinir = 0.0
+        for inicio, freq, forca in cacos:
+            u = t - inicio
+            if 0.0 <= u < 0.05:
+                tinir += forca * (1.0 if (freq * u) % 1.0 < 0.25 else -0.33) * math.exp(-u * 90.0)
+        fim = min(1.0, (n - i) / (0.04 * TAXA))
+        saida.append((0.75 * baque + 0.60 * estilhaco + 0.27 * tinir) * min(1.0, t / 0.001) * fim * VOLUME_DA_QUEBRA)
+    return saida
+
+
+def amostras_da_tecla():
+    sorteio = random.Random(20261230)
+    n = int(TAXA * DURACAO_DA_TECLA)
+    return [(0.6 * (1.0 if (1318.5 * i / TAXA) % 1.0 < 0.5 else -1.0) + 0.6 * sorteio.uniform(-1.0, 1.0) * math.exp(-i / TAXA * 500.0))
+            * math.exp(-i / TAXA * 75.0) * min(1.0, (n - i) / (0.005 * TAXA)) * VOLUME_DA_TECLA for i in range(n)]
+
+
+def amostras_do_start():
+    sorteio = random.Random(20261231)
+    n = int(TAXA * DURACAO_DO_START)
+    seco = []
+    fase = 0.0
+    for i in range(n):
+        t = i / TAXA
+        # A pancada de quem aceitou, e um brilho que sobe por tras das notas.
+        fase += (65.0 + 180.0 * math.exp(-t * 30.0)) / TAXA
+        pancada = math.sin(2 * math.pi * fase) * math.exp(-t * 11.0)
+        brilho = sorteio.uniform(-1.0, 1.0) * max(0.0, 1.0 - abs(t - 0.25) / 0.25) ** 2
+        seco.append(amostra_quadrada(t, PRESS_START, VOLUME_DO_START) + 0.8 * amostra_triangular(t, START_EMBAIXO, VOLUME_DO_START)
+                    + 0.38 * pancada + 0.06 * brilho)
+    atraso = int(TAXA * ECO_DO_START)
+    return [(v + (0.32 * seco[i - atraso] if i >= atraso else 0.0)) * min(1.0, (n - i) / (0.12 * TAXA)) for i, v in enumerate(seco)]
+
+
 def gravar(destino, amostras):
     quadros = bytearray()
     for v in amostras:
@@ -546,6 +689,12 @@ def main(pasta):
     fanfarra = [amostra_da_fanfarra(i / TAXA) for i in range(int(TAXA * DURACAO_DA_FANFARRA))]
     gravar(os.path.join(pasta, 'semestre.wav'), fanfarra)
     gravar(os.path.join(pasta, 'formatura.wav'), amostras_da_marcha())
+    gravar(os.path.join(pasta, 'gamer_falha.wav'), amostras_da_falha())
+    gravar(os.path.join(pasta, 'gamer_racha.wav'), amostras_da_rachadura())
+    for vez in range(len(TONS_DA_QUEBRA)):
+        gravar(os.path.join(pasta, f'gamer_quebra{vez + 1}.wav'), amostras_da_quebra(vez))
+    gravar(os.path.join(pasta, 'gamer_tecla.wav'), amostras_da_tecla())
+    gravar(os.path.join(pasta, 'gamer_start.wav'), amostras_do_start())
 
 
 if __name__ == '__main__':
