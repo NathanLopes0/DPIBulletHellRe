@@ -86,9 +86,9 @@ namespace MotorDoJogo {
     float IntegridadeDo(const Ato a, const std::size_t alunos) {
         float sozinho = 0.0f;
         switch (a) {
-            case Ato::Entrada:     sozinho = 300.0f; break;
-            case Ato::Atualizacao: sozinho = 300.0f; break;
-            case Ato::Desenho:     sozinho = 300.0f; break;
+            case Ato::Entrada:     sozinho = 450.0f; break;
+            case Ato::Atualizacao: sozinho = 450.0f; break;
+            case Ato::Desenho:     sozinho = 450.0f; break;
             case Ato::Laco:
             case Ato::Nenhum:      break;
         }
@@ -228,10 +228,6 @@ namespace MotorDoJogo {
     Casa CasaDe(const Vector2 p, const Campo& c) {
         return Casa{std::clamp(static_cast<int>(std::floor((p.x - c.x) / kCasa)), 0, Colunas(c) - 1),
                     std::clamp(static_cast<int>(std::floor((p.y - c.y) / kCasa)), 0, Linhas(c) - 1)};
-    }
-
-    Casa Depois(const Andante& a, const int passos) {
-        return Casa{a.onde.coluna + a.dc * passos, a.onde.linha + a.dl * passos};
     }
 
     bool NoCampo(const Casa k, const Campo& c, const int folga) {

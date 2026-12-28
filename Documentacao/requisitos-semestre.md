@@ -1117,10 +1117,41 @@ todo jogo tem, com a linha da vez acesa no fundo:
 
 | Ato | O que faz | O truque: ele mexe no próprio jogo |
 |---|---|---|
-| `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor | ele seleciona quem joga, **Ctrl+C**, e **Ctrl+V** três vezes: as cópias refazem o caminho de quem joga, 0,85, 1,45 e 2,05 s atrás, e encostar nelas machuca. No fim, doze **Ctrl+V** seguidos: as cópias em fila marcham, descem na borda e atiram |
-| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | em cada pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`): os das provas de menor nota, o mais difícil por último. Eles andam e atacam na grade como peças de xadrez (torre, bispo, cavalo), com o contorno do ataque um passo antes, e levam perguntas até cair. No segundo pico o `dt` é negativo: **tudo volta** |
-| `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender | `camera.projecao = PERSPECTIVA`: **a tela tomba**, o motor aparece enorme no horizonte, e vêm de lá paredes de cubos. Depois `this->segurar(tela)`: **ele pega o jogo inteiro nas mãos**, HUD e tudo, e o inclina; o que está dentro cai para o lado de baixo, e quem joga escorrega. No fim, a volta inteira |
+| `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor | ele seleciona quem joga, **Ctrl+C**, e **Ctrl+V** três vezes: as cópias refazem o caminho de quem joga, 0,85, 1,45 e 2,05 s atrás, e encostar nelas machuca. Sete segundos depois, mais dois. No fim, doze **Ctrl+V** seguidos: as cópias em fila marcham, descem na borda e atiram; quem apaga a fila inteira ganha outra |
+| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | em cada pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`): os das provas de menor nota, o mais difícil por último. E ele **sobrescreve a função** (`Thiago::atualizar(dt)`): o que o motor tinha posto se desfaz, e quem põe os blocos na grade passa a ser ele, com um padrão da matéria dele (abaixo), até cair ou até o pico seguinte. No segundo pico o `dt` é negativo: **tudo volta** |
+| `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender | `camera.projecao = PERSPECTIVA`: **a tela tomba**, o motor aparece enorme no horizonte, e vêm de lá paredes de cubos; na metade, a câmera desce até quase o chão. Depois `this->segurar(tela)`: **ele pega o jogo inteiro nas mãos**, HUD e tudo, e o inclina; o que está dentro cai para o lado de baixo, e quem joga escorrega. No fim, a volta inteira |
 | `while (jogando)` | os três, três voltas, cada uma mais curta | os truques em cada volta. Depois, com 60, `bool jogando = true;` fica no meio da tela, e cada pergunta estraga uma letra: quando se lê `false`, o `break` — o motor racha, estoura, e o professor volta |
+
+Cada ato dura 42 s, e o laço, 40.
+
+**As aulas dos professores** (`AulasDaFinal.h`, puro): na linguagem do ato, em que tudo pula de casa em casa e todo bloco
+aparece em contorno, pelo menos um passo antes de valer. Elas não são ataques trazidos da prova deles, e sim o que cada
+matéria faria com o `atualizar(dt)`:
+
+| Matéria | O que ele faz com os blocos |
+|---|---|
+| INF 110, André | `for (int i = 0; i <= n; i++)`: o `i` corre o chão, e de cada casa por onde passa sobe um par |
+| INF 213, Salles | a árvore binária nasce nível por nível, com as arestas, e cai inteira |
+| INF 250, Ricardo | registradores: palavras de bits que descem deslocando, uma para cada lado |
+| INF 220, Thiago | o `SELECT` marca as colunas em que quem joga está, e outras cinco; depois, as linhas |
+| INF 340, Luizinho | `while true do gira`: quatro braços em espiral, saindo dele |
+| INF 331, Vladimir | a máquina de Turing escreve na fita: o 1 cai reto, e o 0 persegue |
+| INF 420, Júlio | o próximo token: ele chuta onde quem joga vai estar, e manda para lá o mais provável |
+| INF 221, Maria Lúcia | a cascata: as etapas descem em degraus, e sempre falta uma |
+| INF 321, Lucas | `display: grid`: caixas iguais no campo inteiro, e a grade seguinte noutro lugar |
+| INF 310, Vitor | as *threads* esperam na barreira, e o `V(s)` solta todas de uma vez |
+| INF 332, Arroyo | dividir para conquistar: a barra se parte no meio, e cada metade de novo |
+| INF 451, Goulart | Round Robin: as colunas são os processos, e o da vez despenca |
+| INF 425, Daniel | k-médias: os pontos andam para o centroide, e um dos centroides é quem joga |
+| INF 429, Michel | o *kernel* de 3 × 3 varre a imagem de três em três, de lado e de cima para baixo |
+| INF 491, Sabrina | três duplas hélices descem torcendo, com as bases ligando as fitas |
+| INF 281, Mauro | as restrições enchem a linha inteira, menos a região viável, que anda |
+
+- Onde um bloco está sai só da idade dele, em passos. Por isso o `dt` negativo o desfaz, e o de três passos o adianta.
+- **Sempre há saída**: um teste faz, para cada professor e doze sementes, a busca de todos os caminhos de quem anda metade
+  do que o aluno anda. Outro confere que quem fica parado leva.
+- Ele aguenta 60 perguntas, e não cai antes de 13 passos de aula (6 no laço): o padrão se vê inteiro.
+- Na primeira versão (#159) eles andavam e atacavam como peças de xadrez, qualquer que fosse a matéria.
 
 - **Os truques** têm as contas em `TruquesDoMotor.h` (puro), a trilha das cópias em `Trilha.h`, e a tela que se inclina em
   `TelaInclinada.h`; quem os põe em campo é o `FerreiraTruques.cpp`, e quem desenha a tela tombada é o
@@ -1128,25 +1159,39 @@ todo jogo tem, com a linha da vez acesa no fundo:
   tombou**: as posições, as colisões e a mira são as de sempre, e só onde cada ponto aparece muda.
 - **A integridade**, a barra do alto: quem a zera passa para o ato seguinte antes do tempo, e ganha 3 pontos. Nenhum ato
   acaba antes de 90% dele, para todo mundo ver o truque dele. As cópias em fila e os professores também a gastam. No laço ela
-  só conta quanto falta para o `break`; e quem não quebra o `jogando` até os 25,6 s vê o laço acabar do mesmo jeito.
+  só conta quanto falta para o `break`; e quem não quebra o `jogando` até os 37,6 s vê o laço acabar do mesmo jeito.
 - **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) é o remix da música da INF 216: as melodias dela, na
   ordem das provas, com outra batida e outros sons (`Ferramentas/musicas/remix.py`). Tem uma parte para cada fase, e dentro
-  de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade, engasga com o
-  FPS, trava na queda e nos picos de `dt`, dá uma nota por passo do motor, sobe um tom a cada volta do laço e vai para o fim
-  dela, em ré maior, quando o motor racha. Quem muda um desses tempos muda o trecho dele e gera a música de novo.
+  de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade e engasga com o
+  FPS. Quem muda um desses tempos muda o trecho dele e gera a música de novo.
+- **A música da Fase Final** (`Ferramentas/musicas/motor_do_jogo.py`, com os sons de `maquina.py`) é só a máquina: um baixo
+  que fala, um coro de robôs que canta as vogais do nome de cada função, chapas e raios. Cada ato tem o tom dele, sempre
+  menor, e a música segue os truques: cada `Ctrl+V` cola o mesmo trecho uma terça acima; as cópias cantam em cânone, e a
+  fila marcha como uma procissão; cada passo do motor dá uma nota; os picos de `dt` travam o som, e no do meio a fita
+  volta; cada professor que chega traz uma frase dele; tudo cai junto com a tela e escorrega para o lado de baixo nas
+  mãos do motor; e cada volta do laço sobe um tom e perde um tempo. Quando o motor racha, o jogo pula para o fim dela, em
+  que a máquina se apaga.
+- **O tema da INF 216 só aparece ali nos pontos-chave**: corrompido, quando o motor diz quem é; no pedaço que o `Ctrl+C`
+  copia; inteiro, quando a câmera desce e os cubos crescem; nota por nota, no `bool jogando`; e inteiro outra vez no
+  `break`. Na primeira versão (27/12/2026) ele vinha em ré maior e soou alegre demais para um chefe final; na segunda,
+  tocava quase o tempo todo, e cansou (#160). O lugar dele é do canto da máquina.
 - **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
 
 **O que foi medido** (27/12/2026, piloto `esquiva`, `--imortal`, todas as melhorias, o caderno do piloto que monta *build*,
-sementes 7, 11 e 23, cada fase sozinha, começando com 40 de nota). Acertos sofridos, antes e depois dos truques e da prova da
-cobra refeita:
+sementes 7, 11 e 23, cada fase sozinha, começando com 40 de nota). Acertos sofridos: antes dos truques e da prova da
+cobra refeita, com eles (#159), e com os atos mais longos e as aulas (#162):
 
-| Fase | Antes | Agora |
-|---|---|---|
-| A prova da cobra (`StateFour`) | 30, 34 e 33 | 10, 12 e 14 |
-| Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 |
-| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 7, 8 e 11 |
-| Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 |
-| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 3, 5 e 7 |
+| Fase | Antes | #159 | #162 |
+|---|---|---|---|
+| A prova da cobra (`StateFour`) | 30, 34 e 33 | 10, 12 e 14 | a mesma |
+| Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 | 6, 7 e 8 |
+| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 7, 8 e 11 | 11, 13 e 17 |
+| Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 | 0, 0 e 0 |
+| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 3, 5 e 7 | 4, 3 e 7 |
+
+No ato 2 o `esquiva` não lê os contornos: para ele um bloco é uma coisa parada, que de repente está noutro lugar. O `segue`,
+que ali vai para a casa que os contornos deixam livre, levou de 0 a 3 acertos no ato com cada um dos dezesseis professores
+(os três picos com o mesmo, semente 3), e de 0 a 4 em seis sementes com os sorteados.
 
 O piloto não é medida do que uma pessoa consegue: ele enxerga no escuro, e a tela inclinada não o confunde (para ele o campo
 segue reto). Os primeiros botões são o `aperto` no `semestre.json`, os degraus de `DegrauDaFinal` e as constantes do

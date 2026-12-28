@@ -17,6 +17,7 @@
 #include <SDL_pixels.h>
 
 #include "../Boss.h"
+#include "../../../Attacks/AulasDaFinal.h"
 #include "../../../Attacks/CobrasDaFinal.h"
 #include "../../../Attacks/JogosDigitais.h"
 #include "../../../Attacks/MotorDoJogo.h"
@@ -625,8 +626,11 @@ private:
     void AbrirSelecao(float te);
     void PassarAsSelecoes(float te);
     void PassarASequencia(float te);
-    /// Os blocos do passo que sobram quando o ato acaba seguem andando, sem grade.
-    void SoltarOsAndantes(float entre);
+    /// Os blocos do passo se desfazem: o ato acabou, ou o atualizar(dt) passou a ser de outro.
+    void DissolverOsBlocos();
+    void PorOsBlocos(const std::vector<AulasDaFinal::Bloco>& novos);
+    /// O contorno de onde cada bloco vai estar no passo seguinte, e o do que ainda vai nascer.
+    void DesenharOsBlocos(float falta, int casas, SDL_Color contorno);
     void AnelDeFotons(int quantos);
     void TracarRaios(float te, int quantos);
     void PassarOsRaios(float te);
@@ -651,9 +655,11 @@ private:
         float comeco = 0.0f;
         size_t apertadas = 0;
     };
-    struct AndanteVivo {
-        BossProjectile* p = nullptr;
-        MotorDoJogo::Andante a;
+    struct BlocoVivo {
+        AulasDaFinal::Bloco b;
+        int idade = 0;                ///< em passos do laco: onde ele esta sai so dela
+        BossProjectile* p = nullptr;  ///< so enquanto vale
+        bool nasceu = false;          ///< ja teve corpo: se ele morreu, o bloco acabou
     };
     struct RaiosVivos {
         Vector2 de;
@@ -688,7 +694,7 @@ private:
         std::vector<SelecaoViva> selecoes;
         size_t selecoesFeitas = 0;
         std::optional<SequenciaViva> sequencia;
-        std::vector<AndanteVivo> andantes;
+        std::vector<BlocoVivo> blocos;
         float proximoPasso = -1.0f;
         int passos = 0;
         int comeco = 0;               ///< onde comeca a ultima fileira
@@ -711,12 +717,10 @@ private:
 
     // ---- Os truques do motor: ele mexe no proprio jogo (TruquesDoMotor, FerreiraTruques.cpp) ----
 
-    struct ProfessorVivo;
-
     /// Os corpos do gigante e das maos dele, que so existem fora da tela, e a tela que se inclina.
     void CriarOsTruques(Actor& palco);
     void DesmontarOsTruques();
-    /// O que todo quadro da Fase Final faz antes do ato: a trilha de quem joga, as copias e os professores.
+    /// O que todo quadro da Fase Final faz antes do ato: a trilha de quem joga, as copias e o professor.
     void AtualizarOsTruques(float te, float deltaTime);
 
     /// As copias: 'atraso' segundos atras de quem joga, desde 'quando' ate 'ate'.
@@ -727,16 +731,15 @@ private:
     /// O corpo da copia 'k', com a cara de quem joga; na dupla, um de cada, alternados. Um ator que se reusa.
     Actor* CorpoDaCopia(size_t k);
 
-    /// new Thiago(): o professor da prova 'k' da lista de QuemVolta entra, arrastado pelo mouse.
-    void ChamarOProfessor(size_t k, float te);
-    void DispensarOsProfessores();
-    void AtualizarOsProfessores(float te, float deltaTime);
-    /// Onde eles estao, menos 'menos'.
-    [[nodiscard]] TruquesDoMotor::Casas CasasDosProfessores(const ProfessorVivo* menos) const;
-    /// Onde esta quem joga: primeiro o que a peca persegue, e depois todos.
-    [[nodiscard]] TruquesDoMotor::Casas CasasDosAlunos() const;
-    /// No passo do laco: cada um anda e ataca como a peca dele.
-    std::vector<MotorDoJogo::Andante> PassoDosProfessores();
+    /// new Thiago(): o professor da prova 'k' da lista de QuemVolta entra, arrastado pelo mouse em 'entra' segundos, e
+    /// fica ate cair, 'minimo' passos pelo menos. Um por vez: o de antes sai.
+    void ChamarOProfessor(size_t k, float te, float entra, int minimo);
+    void DispensarOProfessor();
+    void AtualizarOProfessor(float te, float deltaTime);
+    /// No passo do laco, a aula dele: Thiago::atualizar(dt). Devolve se e ele quem poe os blocos, e nao o motor.
+    bool PassoDoProfessor(float te);
+    /// Onde esta cada um dos que jogam; sempre ha um.
+    [[nodiscard]] std::vector<MotorDoJogo::Casa> CasasDosAlunos() const;
 
     /// A tela tombada, com as paredes de cubos; e nas maos dele, com o que cai la dentro.
     void AtualizarOsCubos(float te, bool nascem, float velocidade, float entre);
@@ -759,16 +762,20 @@ private:
     };
     struct ProfessorVivo {
         Actor* corpo = nullptr;
-        std::string nome;                 ///< como a variavel se chama: thiago
-        TruquesDoMotor::Peca peca = TruquesDoMotor::Peca::Torre;
+        std::string chefe;                ///< de quem e a aula (AulasDaFinal::NoPasso)
+        std::string nome;                 ///< como a classe se chama: Thiago
         MotorDoJogo::Casa casa;
+        int rumo = 0;
         Vector2 onde;                     ///< onde ele aparece, a caminho da casa
         float entrou = 0.0f;
+        float entra = 0.0f;               ///< quanto o mouse leva para o trazer
         float vida = 0.0f;
-        float total = 0.0f;
+        float levou = 0.0f;
         float apanhou = 0.0f;
-        int lances = 0;
-        std::vector<MotorDoJogo::Andante> prepara;   ///< o ataque do proximo passo, ja com o contorno na tela
+        int minimo = 0;
+        int passos = 0;                   ///< os da aula; negativo, antes dela
+        float comecou = -1.0f;
+        AulasDaFinal::Memoria memoria;
         BossProjectile* p = nullptr;
     };
     /// Os atores duram a luta inteira; o resto e do ato em curso (DesmontarOsTruques).
@@ -778,7 +785,7 @@ private:
     std::vector<Actor*> mCorposDasCopias;
     std::map<int, Actor*> mCorposDosProfessores;
     std::vector<EtiquetaDeCodigo*> mEtiquetasDosTruques;
-    std::vector<EtiquetaDeCodigo*> mEtiquetasDosProfessores;
+    std::vector<EtiquetaDeCodigo*> mEtiquetaDoProfessor;
     std::vector<EtiquetaDeCodigo*> mEtiquetaDoJogando;
     std::array<Trilha, 2> mTrilhas;
     static constexpr int kOrdemDaTela = -1000;        ///< antes de tudo o que a luta desenha
@@ -789,12 +796,12 @@ private:
         size_t coladas = 0;
         std::optional<TruquesDoMotor::Fila> fila;
         float filaDesde = 0.0f;
+        float filaAcabou = -1.0f;         ///< quando a ultima copia dela se apagou
         float proximoPassoDaFila = 0.0f;
         float proximoTiroDaFila = 0.0f;
         std::array<BossProjectile*, TruquesDoMotor::kNaFila> naFila{};
         std::array<float, TruquesDoMotor::kNaFila> apanhou{};
-        std::vector<ProfessorVivo> professores;
-        size_t chamados = 0;
+        std::optional<ProfessorVivo> professor;
         /// A tela: para onde ela vai (0 ou 1), onde esta, e o giro dela nas maos dele.
         bool querTombar = false;
         bool querPegar = false;
