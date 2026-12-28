@@ -184,6 +184,17 @@ void DrawTelaInclinadaComponent::Solidos(SDL_Renderer* renderer) const {
     std::sort(ordem.begin(), ordem.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
     constexpr float kTransparente = 0.28f;
     constexpr float kMeioCorpo = 15.0f;   // de quem esta a vista, para cada lado
+    constexpr float kMeioFio = 0.5f;
+    // As faces e os fios, na ordem deles, numa ordem de desenho so: ha quadros com centenas de cada.
+    static std::vector<SDL_Vertex> v;
+    static std::vector<int> indices;
+    v.clear();
+    indices.clear();
+    const auto por = [&](const std::array<Vector2, 4>& cantos, const SDL_Color cor) {
+        const int i = static_cast<int>(v.size());
+        for (const Vector2& p : cantos) v.push_back(SDL_Vertex{{p.x, p.y}, cor, {0, 0}});
+        for (const int k : {0, 1, 2, 0, 2, 3}) indices.push_back(i + k);
+    };
     for (const auto& par : ordem) {
         const float longe = par.first;
         const Solido* s = par.second;
@@ -202,13 +213,19 @@ void DrawTelaInclinadaComponent::Solidos(SDL_Renderer* renderer) const {
         SDL_Color cor = s->cor, fio = Daltonizar::NaTela(s->fio);
         if (esconde) cor.a = static_cast<Uint8>(static_cast<float>(cor.a) * kTransparente);
         for (const Malhas::Face& f : faces) {
-            Quadrilatero(renderer, f.cantos[0], f.cantos[1], f.cantos[2], f.cantos[3], Luz(cor, f.luz * luz));
-            SDL_SetRenderDrawColor(renderer, fio.r, fio.g, fio.b, static_cast<Uint8>(static_cast<float>(fio.a) * luz * (0.25f + 0.75f * f.luz)));
-            std::array<SDL_FPoint, 5> volta{};
-            for (std::size_t k = 0; k < volta.size(); ++k) volta[k] = SDL_FPoint{f.cantos[k % 4].x, f.cantos[k % 4].y};
-            SDL_RenderDrawLinesF(renderer, volta.data(), static_cast<int>(volta.size()));
+            por(f.cantos, Daltonizar::NaTela(Luz(cor, f.luz * luz)));
+            SDL_Color doFio = fio;
+            doFio.a = static_cast<Uint8>(static_cast<float>(fio.a) * luz * (0.25f + 0.75f * f.luz));
+            for (std::size_t k = 0; k < f.cantos.size(); ++k) {
+                const Vector2 a = f.cantos[k], b = f.cantos[(k + 1) % f.cantos.size()], d = b - a;
+                const float longo = d.Length();
+                if (longo < 0.5f) continue;
+                const Vector2 lado = Vector2(-d.y, d.x) * (kMeioFio / longo);
+                por({a - lado, b - lado, b + lado, a + lado}, doFio);
+            }
         }
     }
+    if (!v.empty()) SDL_RenderGeometry(renderer, nullptr, v.data(), static_cast<int>(v.size()), indices.data(), static_cast<int>(indices.size()));
 }
 
 DrawFimDaTelaInclinadaComponent::DrawFimDaTelaInclinadaComponent(Actor* owner, DrawTelaInclinadaComponent* tela, const bool daArea,
