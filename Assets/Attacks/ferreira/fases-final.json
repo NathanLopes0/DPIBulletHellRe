@@ -176,7 +176,9 @@
   // mouse arrasta uma selecao em cima de quem joga - saia dela antes de ele soltar; as alcas voam. O direcional
   // mostra uma sequencia de setas e depois a aperta: cada seta e uma parede de pixels para aquele lado, com um
   // corredor. Depois ele copia quem joga e cola: as copias refazem o caminho dele com atraso, e, no fim, coladas
-  // em fila, marcham de um lado para o outro e atiram (TruquesDoMotor.h).
+  // em duas linhas, marcham uma para cada lado (TruquesDoMotor.h). Elas sairam com defeito, e levaram o que ele
+  // aprendeu: na vez dela, cada uma da um golpe que lembra o aprendizado que copiou - Duvidas que se dividem, que
+  // perseguem ou que esperam, um escudo, uma mira, uma estrela, o bote, o chao sem textura (CopiasDaFinal.h).
   "StateTen": {
     "duracao": 42,
     "proximo": "StateEleven",
@@ -191,15 +193,23 @@
         "projeteis": 5, "velocidade": 225, "angulo": 62, "intervalo": 0, "fio": 2 },
       // O corpo de cada copia: um colisor sem cara, embaixo do desenho de quem joga.
       { "som": false, "gatilho": "copia", "estrategia": "WaveAttack", "projetil": "Barra",
-        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // As copias na vez delas: a Duvida que volta, a estrela, e os tiros em que ela estoura.
+      { "som": false, "gatilho": "duvida", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 265, "angulo": 30, "intervalo": 0, "fio": 3 },
+      { "som": false, "gatilho": "estrela", "estrategia": "WaveAttack", "projetil": "Poder",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
+        "projeteis": 15, "velocidade": 142, "angulo": 336, "intervalo": 0, "fio": 4 }
     ]
   },
 
   // Fase Final, ato 2 - atualizar(dt) | gesto: o motor para no meio do alto. Nada anda entre um passo do laco e
   // o outro: no passo, todos os blocos pulam uma casa da grade para onde o contorno ja mostrava. Fileiras com
   // vaos, aneis e trens; e, tres vezes, um pico de dt: tudo trava e depois pula tres casas - no do meio, para
-  // tras -, e o mouse traz um professor de uma prova deste semestre, que passa a por os blocos ele mesmo, com um
-  // padrao da materia dele (AulasDaFinal.h).
+  // tras. Em cada pico, e depois de oito em oito passos, o mouse traz um professor de uma prova deste semestre, ate
+  // tres ao mesmo tempo: sao eles que passam a por os blocos, cada um da cor dele e com um padrao da materia dele, e
+  // sempre com por onde sair (AulasDaFinal.h). As perguntas os derrubam, e os blocos de cada um vao junto.
   "StateEleven": {
     "duracao": 42,
     "proximo": "StateTwelve",
@@ -236,10 +246,11 @@
   },
 
   // Fase Final, ato 4 - while (jogando) | gesto: o motor balanca depressa. As tres funcoes em sequencia, duas
-  // voltas, a segunda mais curta, e cada trecho com o que atirar: a fila de copias, com selecoes; um professor atras do
-  // outro; a perspectiva, com naves e torres. Depois as copias atras de quem joga, um professor com um pico de dt, e a
-  // tela nas maos dele, a volta inteira, com caixas soltas. Com a nota de passar, a variavel do laco fica no meio da
-  // tela, ao alcance das perguntas: quando ela vira false, o break - o motor racha, estoura, e o professor volta.
+  // voltas, a segunda mais curta, e cada trecho com o que atirar: a fila de copias, com selecoes; os professores, que
+  // aguentam menos e chegam mais depressa, ate tres de uma vez; a perspectiva, com naves e torres. Depois as copias atras
+  // de quem joga, os professores com um pico de dt, e a tela nas maos dele, a volta inteira, com caixas soltas. Com a nota
+  // de passar, a variavel do laco fica no meio da tela, ao alcance das perguntas: quando ela vira false, o break - o motor
+  // racha, estoura, e o professor volta.
   "StateFinal": {
     "duracao": 56.5,
     "proximo": "StateOne",
@@ -255,6 +266,11 @@
       { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
         "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 },
       { "som": false, "gatilho": "copia", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
+      // As copias na vez delas: a Duvida que volta, a estrela, e os tiros em que ela estoura.
+      { "som": false, "gatilho": "duvida", "estrategia": "WaveAttack", "projetil": "Tiro",
+        "projeteis": 3, "velocidade": 265, "angulo": 30, "intervalo": 0, "fio": 3 },
+      { "som": false, "gatilho": "estrela", "estrategia": "WaveAttack", "projetil": "Poder",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "professor", "estrategia": "WaveAttack", "projetil": "Barra",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },

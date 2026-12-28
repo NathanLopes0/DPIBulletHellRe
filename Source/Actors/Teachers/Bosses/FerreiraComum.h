@@ -5,10 +5,14 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <string>
 
+#include <SDL_pixels.h>
+
 #include "../../../Attacks/JogosDigitais.h"
+#include "../../../Motor/Math.h"
 
 namespace FerreiraComum {
 
@@ -37,6 +41,27 @@ namespace FerreiraComum {
     /// O mesmo, so de 'k': sempre o mesmo numero para o mesmo 'k'.
     inline float Sorte(const int k) {
         return Ruido(k, 0.0f);
+    }
+
+    /// A cor com 'alfa' (0 a 1) da opacidade dela.
+    inline SDL_Color ComAlfa(SDL_Color cor, const float alfa) {
+        cor.a = static_cast<Uint8>(std::clamp(static_cast<float>(cor.a) * alfa, 0.0f, 255.0f));
+        return cor;
+    }
+
+    inline Vector2 RumoDe(const float graus) {
+        const float a = Math::ToRadians(graus);
+        return Vector2(Math::Cos(a), Math::Sin(a));
+    }
+
+    /// Onde a reta que sai de 'de' no rumo 'rumo' deixa o campo.
+    inline Vector2 AteABorda(const Vector2 de, const Vector2 rumo, const JogosDigitais::Campo& c) {
+        float t = 4000.0f;
+        if (rumo.x > 1e-4f) t = std::min(t, (c.x + c.w - de.x) / rumo.x);
+        if (rumo.x < -1e-4f) t = std::min(t, (c.x - de.x) / rumo.x);
+        if (rumo.y > 1e-4f) t = std::min(t, (c.y + c.h - de.y) / rumo.y);
+        if (rumo.y < -1e-4f) t = std::min(t, (c.y - de.y) / rumo.y);
+        return de + rumo * std::max(0.0f, t);
     }
 
     /// O que o placar diz num lado: para onde a gravidade puxa.

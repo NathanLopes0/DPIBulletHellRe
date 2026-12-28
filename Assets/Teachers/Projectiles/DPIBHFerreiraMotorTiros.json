@@ -109,6 +109,50 @@
     "h": 22
    },
    "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorTiros 5.png",
+   "frame": {
+    "x": 110,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 100
+  },
+  {
+   "filename": "DPIBHFerreiraMotorTiros 6.png",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 22
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 22
+   },
+   "duration": 100
   }
  ],
  "meta": {
@@ -117,7 +161,7 @@
   "image": "DPIBHFerreiraMotorTiros.png",
   "format": "RGBA8888",
   "size": {
-   "w": 110,
+   "w": 154,
    "h": 22
   },
   "scale": "1",
@@ -150,6 +194,18 @@
     "name": "Lixo",
     "from": 4,
     "to": 4,
+    "direction": "forward"
+   },
+   {
+    "name": "QuadroAzul",
+    "from": 5,
+    "to": 5,
+    "direction": "forward"
+   },
+   {
+    "name": "QuadroRosa",
+    "from": 6,
+    "to": 6,
     "direction": "forward"
    }
   ]

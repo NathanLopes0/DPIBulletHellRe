@@ -126,21 +126,47 @@ TEST_CASE("Truques do motor: a fila anda de lado, desce na borda, vira, e nunca 
     }
 }
 
+TEST_CASE("Truques do motor: a linha de baixo da fila e o espelho da de cima, e vai para o outro lado") {
+    using namespace TruquesDoMotor;
+    Fila f = FilaNova(kCampo, 1.0f);
+    const float meio = kCampo.x + kCampo.w / 2.0f;
+    for (int passo = 0; passo < 60; ++passo) {
+        const float cima = OndeNaFila(f, 0).x, baixo = OndeNaFila(f, kColunasDaFila).x;
+        const float sentido = f.sentido;
+        for (int c = 0; c < kColunasDaFila; ++c) {
+            const Vector2 a = OndeNaFila(f, c), b = OndeNaFila(f, kColunasDaFila + c);
+            CHECK(a.x + b.x == doctest::Approx(2.0f * meio));
+            CHECK(b.y - a.y == doctest::Approx(kEntreLinhas));
+        }
+        Marchar(f, kCampo);
+        if (f.sentido == sentido) CHECK((OndeNaFila(f, 0).x - cima) * (OndeNaFila(f, kColunasDaFila).x - baixo) < 0.0f);
+    }
+}
+
 TEST_CASE("Truques do motor: a fila corre quando restam poucas, e so atira quem nao tem ninguem embaixo") {
     using namespace TruquesDoMotor;
     // Na dupla cada uma aguenta mais.
     CHECK(FilaNova(kCampo, 1.0f, 10).vidas.front() == 10);
     Fila f = FilaNova(kCampo, 1.0f);
     const float cheia = EntrePassosDaFila(f);
+    // Ao nascer as duas linhas estao alinhadas, com a de baixo ao contrario: embaixo da coluna c, a ultima menos c.
+    const auto embaixoDa = [](const int c) { return kColunasDaFila + kColunasDaFila - 1 - c; };
+    CHECK(OndeNaFila(f, 1).x == doctest::Approx(OndeNaFila(f, embaixoDa(1)).x));
     // Apagada a coluna 0 inteira, e a de baixo da coluna 1.
     f.vidas[0] = 0;
-    f.vidas[kColunasDaFila] = 0;
-    f.vidas[kColunasDaFila + 1] = 0;
+    f.vidas[static_cast<std::size_t>(embaixoDa(0))] = 0;
+    f.vidas[static_cast<std::size_t>(embaixoDa(1))] = 0;
     CHECK(EntrePassosDaFila(f) < cheia);
     Variacao::Sorteio s(7);
-    std::set<int> quem;
-    for (int k = 0; k < 400; ++k) quem.insert(QuemAtiraNaFila(f, s));
-    CHECK(quem == std::set<int>{1, kColunasDaFila + 2, kColunasDaFila + 3, kColunasDaFila + 4, kColunasDaFila + 5});
+    const auto quemAtira = [&s](const Fila& fila) {
+        std::set<int> quem;
+        for (int k = 0; k < 400; ++k) quem.insert(QuemAtiraNaFila(fila, s));
+        return quem;
+    };
+    CHECK(quemAtira(f) == std::set<int>{1, embaixoDa(2), embaixoDa(3), embaixoDa(4), embaixoDa(5)});
+    // Meia coluna adiante, uma nao tapa mais a outra: atiram todas as que sobraram.
+    f.canto.x += kEntreColunas / 4.0f;
+    CHECK(quemAtira(f).size() == static_cast<std::size_t>(Restam(f)));
     f.vidas.fill(0);
     CHECK(QuemAtiraNaFila(f, s) == -1);
 }
@@ -360,7 +386,6 @@ TEST_CASE("Truques do motor: no laco, cada selecao solta na grade da musica, den
     CHECK(kEntreCopiasNoLaco * static_cast<float>(kCopiasNoLaco) + kMaterializa < kSelecoesComAsCopias[1]);
     // O pico trava e solta com tempo de se ver o que ele fez.
     CHECK(kPicoNoLaco + kTravaNoLaco + 2.0f < segunda);
-    CHECK(kOutroProfessor < primeira);
 }
 
 TEST_CASE("Truques do motor: no laco a tela da a volta inteira, sem pressa, e volta direita para o lugar") {

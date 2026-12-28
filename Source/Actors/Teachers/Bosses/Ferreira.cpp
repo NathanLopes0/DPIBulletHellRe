@@ -178,7 +178,15 @@ void Ferreira::Sanear() {
     for (BossProjectile*& p : mTruques.naFila) {
         if (!Vivo(p)) p = nullptr;
     }
-    if (mTruques.professor && !Vivo(mTruques.professor->p)) mTruques.professor->p = nullptr;
+    for (EstrelaNoAr& e : mTruques.estrelas) {
+        if (!Vivo(e.p)) e.p = nullptr;
+    }
+    for (DuvidaNoAr& d : mTruques.duvidas) {
+        if (!Vivo(d.p)) d.p = nullptr;
+    }
+    for (ProfessorVivo& p : mTruques.professores) {
+        if (!Vivo(p.p)) p.p = nullptr;
+    }
     Sanear(mTruques.cubos, true);
     Sanear(mTruques.gotas, true);
     auto& ouro = mTruques.palco.ouro;

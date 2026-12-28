@@ -81,7 +81,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
 | D17 | Oito provas | **Decidido** (23/12/2026): oito matérias, e não seis, para caber mais de uma *build*. **Proposta**: três fáceis, duas médias, duas difíceis e uma optativa, com os extras da D4 subindo aos poucos e um **aperto** nas quatro últimas (1, 2, 2 e 3): cada grau põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota, porque quem chega lá tem até sete aprendizados (4.8, 7.9) |
 | D18 | A classe Raspão | **Decidido** (23/12/2026): os efeitos que acontecem quando o aluno passa de raspão em tantos tiros viram uma classe, com uma *build* só deles, **no lugar da de movimento** (4.9). Se a primeira carta de cada classe libera algo, como a do Ponto Extra libera, fica para depois (a da classe Foco libera; D20) |
-| D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre não paga três melhorias, passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
+| D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre inteiro com notas de 70 a 89 paga três melhorias, e não quatro (até 28/12/2026, nem três), passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
 | D20 | O Modo Foco no semestre | **Decidido** (25/12/2026): o aluno começa o semestre **sem** o Modo Foco, e ele é uma **classe de poderes**, com um em cada matéria que dá carta, como a do Ponto Extra (D16). O primeiro dela o libera, e a carta diz isso. Cada um faz alguma coisa enquanto o aluno segura o foco, ou quando ele solta, e três fecham um combo (4.10). Como o foco deixa o aluno mais lento, a recompensa tem de valer a lentidão, e a classe tem de ter como se defender dentro dele. **Depois de o Nathan jogar**, no mesmo dia: os poderes continuam fortes, mas os da classe juntos não podem proteger mais que uma *build* de defesa, e a hitbox nunca fica com menos de 3 px (4.10, 7.14). **Proposta**: os treze poderes, as onze conexões, o combo e os números |
 | D21 | A prova final | **Decidido** (26/12/2026): depois da oitava prova, uma nona, que se pode recusar: a INF 216 refeita para ser a luta mais difícil do jogo. Abre para quem já passou na INF 216 do curso e concluiu o semestre com **todas** as melhorias no último nível, rende muitas horas, e termina numa **Fase Final** com outra arte, outro cenário e outros ataques (S15). **Decidido** (27/12/2026): recusá-la não muda nada, mas reprovar nela, ou desistir no meio, encerra o semestre em derrota e tira metade das horas que ele rendeu; antes dela, quem joga escolhe um aprendizado qualquer de todos os que faltam. **Proposta**: ela não entra no CR; na dupla, basta um dos dois cumprir as duas condições; as 120 h; e cada peça das provas |
 
@@ -933,21 +933,22 @@ O que fica de um semestre para o outro, como nos *roguelikes* que o Nathan citou
 Vampire Survivors): reprovar na segunda prova também é ter avançado. As regras são puras
 (`Aluno/HorasDoSemestre.h`), e os números, do `semestre.json` (`arquivos-de-dados.md`).
 
-**Quanto rende.** Cada prova, na hora, conforme a nota (pedido do Nathan, 25/12/2026):
+**Quanto rende.** Cada prova, na hora, conforme a nota (pedido do Nathan, 25/12/2026; da 2ª à
+8ª, 1 h a mais desde 28/12/2026, também a pedido dele, para comprar mais depressa sem mexer nos preços):
 
 | Nota | Da 2ª à 8ª | A 1ª, a única no Normal |
 |---|---|---|
-| 90 ou mais | 4 h | 3 h |
-| 70 a 89 | 3 h | 2 h |
-| 60 a 69 | 2 h | 2 h |
+| 90 ou mais | 5 h | 3 h |
+| 70 a 89 | 4 h | 2 h |
+| 60 a 69 | 3 h | 2 h |
 | reprovada | 1 h | 1 h |
 | zerada | nada | nada |
 
-O semestre inteiro rende 16 h raspando, 23 h com notas de 70 a 89 (o que todo semestre rendia
-antes) e 31 h com 90 em tudo. O resultado da prova diz só quanto ela rendeu.
+O semestre inteiro rende 23 h raspando, 30 h com notas de 70 a 89 e 38 h com 90 em tudo (antes, 16,
+23 e 31 h). O resultado da prova diz só quanto ela rendeu.
 
 **O que se compra.** Cinco melhorias de três níveis; o número é o que o nível dá no total.
-Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
+Tudo junto custa 280 h, pouco mais de 9 semestres inteiros.
 
 | Melhoria | O que faz | Nível 1 (8 h) | Nível 2 (16 h) | Nível 3 (32 h) |
 |---|---|---|---|---|
@@ -958,9 +959,11 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 | Veterano | escolhe poder antes da primeira prova | 1, entre 2 cartas | 1, entre 3 | 2, entre 3 |
 
 - **O ritmo** é do Nathan (24/12/2026), em duas rodadas. Na primeira versão ele comprou três
-  melhorias num semestre só: agora **nenhum paga três**, e passar nas três primeiras provas já
-  paga uma. Com as horas pela nota, isso vale com 70 ou mais: raspando, são quatro provas, e só
-  um semestre quase todo de 90 para cima paga três. Na segunda, todo semestre rendia 10 h, e dava para **perder de propósito** na
+  melhorias num semestre só, e a conta baixou para **nenhum pagar três**, com três provas pagando
+  uma. Em 28/12/2026 ele quis o ritmo mais rápido: um semestre inteiro com notas de 70 a 89 **paga três do
+  nível 1, e não quatro** (quatro, só com duas notas de 90 ou mais), e passar nas três primeiras provas, até raspando,
+  paga uma. A 1ª prova não subiu: é a mais curta, e com 1 h a mais repeti-la com 90 renderia mais por
+  minuto que seguir. Na segunda rodada, todo semestre rendia 10 h, e dava para **perder de propósito** na
   primeira prova, o que leva uns 40 s, e ganhar por minuto umas sete vezes o que rende jogar.
 - **Por isso a zerada não rende**: zerar é o único jeito de uma prova acabar antes do tempo. E
   as horas acompanham o tempo de prova, para largar o semestre cedo e recomeçar não compensar.
@@ -1011,7 +1014,7 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   para voltar. São 98, catorze por lugar (cabeça, mascote, dúvida, rastro, fala, moldura e
   barra), numa grade que rola com o cursor e deixa um pedaço da linha vizinha à mostra. Cada
   coluna vai do mais barato ao mais caro, de 1 a 50 h: uma run curta já paga algum, e os de
-  luxo pedem mais que um semestre inteiro com 70 em tudo, que rende 23 h. As piadas são com
+  luxo pedem mais que um semestre inteiro com 70 em tudo, que rende 30 h. As piadas são com
   lugares, comidas e costumes da UFV e de Viçosa, e nunca com pessoas: o jogo fica anos num
   gabinete da universidade. Falam com quem ainda está na graduação, e não desfazem de uma comida que todo
   mundo ama. Em cada lugar há um de doce de leite (`lata`, `vaca`, `colher`, `pingos`,
@@ -1062,7 +1065,7 @@ Botão 2, duas vezes, encerra o semestre sem ela.
   recorde. Então ele fica no disco durante a luta, marcado (`SemestreGuardado::Dados::naLuta`), a faixa do modo diz VER O FIM
   DO SEMESTRE, e quem volta vê a derrota registrada (`Game::ContinuarSemestre`).
 - **Quanto rende**: 120 h para quem passa (`"final"` no `semestre.json`), e nada para quem reprova. Um semestre de 90 em tudo
-  rende 31 h.
+  rende 38 h.
 - **A Prova Substitutiva** do nível 3, se ainda não foi gasta, vale nela também: o convite volta como CONTINUE?, com a
   última vida, e largá-la aí é perder.
 
@@ -1117,12 +1120,45 @@ todo jogo tem, com a linha da vez acesa no fundo:
 
 | Ato | O que faz | O truque: ele mexe no próprio jogo |
 |---|---|---|
-| `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor | ele seleciona quem joga, **Ctrl+C**, e **Ctrl+V** três vezes: as cópias refazem o caminho de quem joga, 0,85, 1,45 e 2,05 s atrás, e encostar nelas machuca. Sete segundos depois, mais dois. No fim, doze **Ctrl+V** seguidos: as cópias em fila marcham, descem na borda e atiram; quem apaga a fila inteira ganha outra |
-| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | em cada pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`): os das provas de menor nota, o mais difícil por último. E ele **sobrescreve a função** (`Thiago::atualizar(dt)`): o que o motor tinha posto se desfaz, e quem põe os blocos na grade passa a ser ele, com um padrão da matéria dele (abaixo), até cair ou até o pico seguinte. No segundo pico o `dt` é negativo: **tudo volta** |
+| `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor | ele seleciona quem joga, **Ctrl+C**, e **Ctrl+V** três vezes: as cópias refazem o caminho de quem joga, 0,85, 1,45 e 2,05 s atrás, e encostar nelas machuca. Sete segundos depois, mais dois. No fim, doze **Ctrl+V** seguidos, em duas linhas que marcham uma para cada lado e descem na borda; quem apaga todas ganha outras. Todas levaram o que quem joga aprendeu, e na vez de cada uma ela dá **um golpe** que lembra isso (as cópias, abaixo) |
+| `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | no primeiro pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`), e ele **sobrescreve a função** (`Thiago::atualizar(dt)`): o que o motor tinha posto se desfaz, e quem põe os blocos na grade passa a ser ele, com um padrão da matéria dele (abaixo), até cair. Dali em diante **vem outro a cada oito passos**, de 3 s no começo a 2 s no fim, e mais um em cada pico: os das oito provas do semestre, da maior nota para a menor, e de novo do começo. Cabem três de uma vez, cada um com os blocos de uma cor. No segundo pico o `dt` é negativo: **tudo volta** |
 | `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender | `camera.projecao = PERSPECTIVA`: **a tela tomba**, o motor aparece enorme no horizonte, e o que ele põe em cena ganha altura (o palco em 3D, abaixo). Depois `this->segurar(tela)`: **ele pega o jogo inteiro nas mãos**, HUD e tudo, e o inclina; o que está dentro cai para o lado de baixo, quem joga escorrega, as caixas soltas se quebram a tiro, e a mão do mouse clica no meio da tela, um anel por clique. No fim, a volta inteira |
-| `while (jogando)` | os três, duas voltas, com cerca de oito segundos para cada função | na primeira, a fila de cópias com o mouse por cima, um professor, e a tela em perspectiva; na segunda, três cópias atrás de quem joga com o mouse e o leque, outro professor com um pico de `dt`, e a tela nas mãos dele, a volta inteira. Quem ainda não tem 60 recomeça a segunda, até o tempo acabar. Depois, com 60, `bool jogando = true;` fica no meio da tela, e cada pergunta estraga uma letra: quando se lê `false`, o `break` — o motor racha, estoura, e o professor volta |
+| `while (jogando)` | os três, duas voltas, com cerca de oito segundos para cada função | na primeira, a fila de cópias com o mouse por cima, os professores, e a tela em perspectiva; na segunda, três cópias atrás de quem joga com o mouse e o leque, os professores com um pico de `dt`, e a tela nas mãos dele, a volta inteira. As cópias agem mais depressa, e os professores aguentam menos e chegam a cada seis passos, e na segunda volta a cada quatro; sem nenhum em campo, na hora. Quem ainda não tem 60 recomeça a segunda, até o tempo acabar. Depois, com 60, `bool jogando = true;` fica no meio da tela, e cada pergunta estraga uma letra: quando se lê `false`, o `break` — o motor racha, estoura, e o professor volta |
 
 Os dois primeiros atos duram 42 s; o da tela, 62; e o laço, 56,5.
+
+**As cópias** (`CopiasDaFinal.h`, puro, e `FerreiraCopias.cpp`): saíram erradas da área de transferência, e se desenham
+assim: faixas fora do lugar, o ciano e o magenta separados, pedaços no xadrez de quem perdeu a textura, e o nome em cima
+com letras trocadas (`Defeito.h`, puro, e `DrawCopiaComponent`). Cada uma levou um aprendizado do caderno, na ordem em que
+ele foi aprendido; na dupla, uma de cada aluno. E na vez dela, ela dá o golpe que lembra o que ele fazia:
+
+| O golpe | Os aprendizados que o dão, por exemplo |
+|---|---|
+| três levas de Dúvidas, miradas | o *pipeline*, o CSS responsivo; e, de quem não aprendeu nada, só este |
+| Dúvidas que viram duas, e depois quatro | `fork()`, a recursão, a divisão e conquista |
+| Dúvidas que fazem a curva atrás de quem joga | o ponteiro, a árvore de busca, o guloso |
+| Dúvidas que param em volta dela, e disparam uma a uma | a *Promise*, o *breakpoint*, a avaliação preguiçosa |
+| Dúvidas que passam por quem joga, freiam e voltam | o `return`, o *rollback*, a retropropagação |
+| Dúvidas para onde quem joga vai estar | a predição, a regressão |
+| Dúvidas enormes | a bala de prata, a compilação, o *event bubbling* |
+| um olho, que atira cada vez que quem joga muda de rumo | o *observer*, o neurônio |
+| 1, 1, 2, 3, 5 e 8 Dúvidas | o gerador, o *polling* |
+| Dúvidas que aparecem em volta de quem joga, e fecham | o fecho convexo, as k-médias |
+| uma mira, que segue quem joga, trava e dispara | o `JOIN`, a busca binária, o `sleep()` |
+| a coluna do campo em que quem joga está, e outra ao lado | o `SELECT`, o `ORDER BY`, a partição |
+| o pedaço do chão em que ele está perde a textura | o `DISTINCT`, o `LIMIT`, o coletor de lixo |
+| uma estrela, que para no ar e estoura em quinze tiros | a sobrecarga, o acumulador, o *overflow* |
+| ela mesma, por cima dele, e volta como um contorno | o *overclock*, a AVL, o *off-by-one* |
+| um escudo, que come as perguntas e devolve uma em cada quatro | os *guardrails*, o ECC, o *try/catch* |
+| Dúvidas que giram em volta dela, e depois atacam | a lista, as n-rainhas, o `while` |
+
+- **Tudo avisa**, por 0,45 s ou mais: ela falha inteira, o nome do que copiou aparece, e o que vai machucar já se desenha.
+  O bote e a mira travam antes de sair, e quem anda para o lado escapa; quem se esconde atrás de tiro só as apaga.
+- **Uma de cada vez**, a cada 0,62 s na fila e a cada 1,55 s atrás de quem joga; todas uma vez antes de alguma repetir, e
+  nunca o mesmo golpe duas vezes seguidas. Quem está a menos de 150 px de quem joga não age.
+- As que seguem quem joga agora também se apagam a tiro, com 14 perguntas; outra é colada no lugar 2,5 s depois.
+- Até 28/12/2026 as da fila só marchavam na frente do motor e atiravam para baixo. Quem jogou achou que elas ficavam ali
+  como uma barreira, sem muita coisa para fazer nem do que desviar (#175).
 
 **O palco em 3D** (`PalcoEm3D.h`, puro, e `FerreiraPalco.cpp`): com a tela tombada, cada coisa tem corpo, sombra e um
 jeito de se escapar dela. Tudo entra na grade da música, meio compasso (1,25 s) por vez, e o que cai no chão cai em cima
@@ -1170,12 +1206,21 @@ matéria faria com o `atualizar(dt)`:
 - Onde um bloco está sai só da idade dele, em passos. Por isso o `dt` negativo o desfaz, e o de três passos o adianta.
 - **Sempre há saída**: um teste faz, para cada professor e doze sementes, a busca de todos os caminhos de quem anda metade
   do que o aluno anda. Outro confere que quem fica parado leva.
-- Ele aguenta 60 perguntas, e não cai antes de 13 passos de aula: o padrão se vê inteiro. No laço são 34, e 6 passos; e
-  quem o derruba cedo vê outro chegar.
-- Na primeira versão (#159) eles andavam e atacavam como peças de xadrez, qualquer que fosse a matéria.
+- **E com três ao mesmo tempo também**: cada aula deixa por onde passar, mas duas juntas podem fechar o caminho. Antes de
+  os blocos de um entrarem, `ComSaida` procura o caminho de quem joga pelos 22 passos seguintes, por entre tudo o que está
+  na grade, e deixa de fora só os que ficariam no meio dele, na média menos de 1%. Um teste põe três aulas de uma vez e
+  segue esse caminho: nenhum acerto; sem a garantia, ele se fecha. No pico, em que tudo pula de uma vez, o caminho de
+  antes pode não valer mais — em um de cada oitenta, medindo em treze mil —, e aí `QuemFecha` desfaz o que o fecharia.
+- Quem os derruba manda no que há em campo: com o professor vão embora os blocos dele. Ele aguenta 45 perguntas, e não cai
+  antes de 13 passos de aula: o padrão se vê inteiro. No laço são 34, e 6 passos.
+- Eles passeiam na mesma linha, dão meia-volta antes de se esbarrar, e as etiquetas ficam em alturas alternadas, sempre
+  acima deles: embaixo, esconderiam os blocos de quem joga.
+- Na primeira versão (#159) eles andavam e atacavam como peças de xadrez, qualquer que fosse a matéria. Na #162 vinha um em
+  cada pico, com 60 de vida, e quem jogou achou fácil (#175).
 
 - **Os truques** têm as contas em `TruquesDoMotor.h` (puro), a trilha das cópias em `Trilha.h`, e a tela que se inclina em
-  `TelaInclinada.h`; quem os põe em campo é o `FerreiraTruques.cpp`, e quem desenha a tela tombada é o
+  `TelaInclinada.h`; quem os põe em campo são o `FerreiraCopias.cpp`, o `FerreiraProfessores.cpp` e o
+  `FerreiraTruques.cpp`, e quem desenha a tela tombada é o
   `DrawTelaInclinadaComponent`, que captura a cena numa textura entre duas ordens de desenho. **A luta não sabe que a tela
   tombou**: as posições, as colisões e a mira são as de sempre, e só onde cada ponto aparece muda.
 - **A integridade**, a barra do alto: quem a zera passa para o ato seguinte antes do tempo, e ganha 3 pontos. Nenhum ato
@@ -1201,23 +1246,24 @@ matéria faria com o `atualizar(dt)`:
 
 **O que foi medido** (27 e 28/12/2026, piloto `esquiva`, `--imortal`, todas as melhorias, o caderno do piloto que monta
 *build*, sementes 7, 11 e 23, cada fase sozinha, começando com 40 de nota). Acertos sofridos: antes dos truques e da prova
-da cobra refeita, com eles (#159), com os atos mais longos e as aulas (#162), e com o palco em 3D e o laço em duas voltas
-(#164):
+da cobra refeita, com eles (#159), com os atos mais longos e as aulas (#162), com o palco em 3D e o laço em duas voltas
+(#164), e com as cópias que agem e até três professores (#175):
 
-| Fase | Antes | #159 | #162 | #164 |
-|---|---|---|---|---|
-| A prova da cobra (`StateFour`) | 30, 34 e 33 | 10, 12 e 14 | a mesma | a mesma |
-| Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 | 6, 7 e 8 | 4, 5 e 6 |
-| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 7, 8 e 11 | 11, 13 e 17 | 12, 13 e 19 |
-| Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 | 0, 0 e 0 | 0, 3 e 2 |
-| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 3, 5 e 7 | 4, 3 e 7 | 6, 7 e 12 |
+| Fase | Antes | #159 | #162 | #164 | #175 |
+|---|---|---|---|---|---|
+| A prova da cobra (`StateFour`) | 30, 34 e 33 | 10, 12 e 14 | a mesma | a mesma | a mesma |
+| Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 | 6, 7 e 8 | 4, 5 e 6 | 8, 8 e 8 |
+| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 7, 8 e 11 | 11, 13 e 17 | 12, 13 e 19 | 10, 12 e 10 |
+| Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 | 0, 0 e 0 | 0, 3 e 2 | a mesma |
+| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 3, 5 e 7 | 4, 3 e 7 | 6, 7 e 12 | 10, 10 e 14 |
 
 Na #164 o piloto também passou a ver o chão que o motor acende (`Ferreira::ZonasDoPiloto`): as seleções do mouse, as
 torres, os cubos que caem e o que rola. Sem isso ele ficava parado embaixo de uma torre, e a medida não dizia nada.
 
-No ato 2 o `esquiva` não lê os contornos: para ele um bloco é uma coisa parada, que de repente está noutro lugar. O `segue`,
-que ali vai para a casa que os contornos deixam livre, levou de 0 a 3 acertos no ato com cada um dos dezesseis professores
-(os três picos com o mesmo, semente 3), e de 0 a 4 em seis sementes com os sorteados.
+No ato 2 e no laço a #175 não se compara com as de antes, porque o piloto também mudou: ele segue o caminho dos contornos
+(`AulasDaFinal::Caminho`) e vai para baixo do professor mais perto, como faz quem quer derrubá-lo. O mesmo piloto, com um
+professor por vez, como era, leva 1, 3 e 10 acertos no ato 2, e 5, 7 e 7 no laço. O `segue`, que ali não faz mais nada
+além de seguir o caminho, leva 0, 0 e 3 com um professor por vez, e 3, 2 e 7 com até três.
 
 O piloto não é medida do que uma pessoa consegue: ele enxerga no escuro, e a tela inclinada não o confunde (para ele o campo
 segue reto). Os primeiros botões são o `aperto` no `semestre.json`, os degraus de `DegrauDaFinal` e as constantes do

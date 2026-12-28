@@ -113,6 +113,9 @@ SEMESTRE = [
      'as fases extras de um professor: so entram na luta se a prova do semestre as pede (IBossFactory)'),
     (r'^Assets/Attacks/[^/]+/fases-final\.json$',
      'as fases da prova final do semestre: so a Prova::aFinal as pede (IBossFactory)'),
+    (r'^Source/Attacks/CopiasDaFinal\.(cpp|h)$',
+     'o que as copias de quem joga fazem com os aprendizados na Fase Final da prova final do semestre: so o'
+     ' Ferreira as chama, com mSuprema (FerreiraCopias.cpp)'),
 ]
 SEMESTRE_TELAS = [
     (r'^Source/Scenes/(TelaDoSemestre|TelaDosPoderes|PainelDosPoderes|PreviaDoPoder|EscolhaDoAprendizado|EscolhaLivre|MesaDeCartas)\.(cpp|h)$',
@@ -135,6 +138,8 @@ SEMESTRE_TELAS = [
      'a grade da luta do semestre: a Battle so a cria com EmSemestre()'),
     (r'^Source/Components/DrawComponents/DrawGradeDoSemestreComponent\.(cpp|h)$',
      'o desenho da grade do semestre'),
+    (r'^Source/Components/DrawComponents/DrawCopiaComponent\.(cpp|h)$',
+     'o desenho das copias de quem joga na Fase Final da prova final do semestre: so o Ferreira o cria, com mSuprema'),
     (r'^Source/Components/DrawComponents/DrawTrilhaDoSemestreComponent\.(cpp|h)$',
      'a trilha da faixa do modo na tela de dificuldade, que so a cria com Game::SemestreLiberado()'),
     (r'^Source/Components/DrawComponents/(DrawSimboloDaClasseComponent|DrawSimboloDaTrocaComponent|DrawIconeDoPoderComponent|SimboloDaClasse)\.(cpp|h)$',
@@ -173,8 +178,9 @@ PORTAS = {
     'Source/Actors/Teachers/Bosses/Ferreira.h': 'o metodo PoderesDoAluno e so o nome; a prova final do semestre'
                                                 ' (mSuprema) so vale com Battle::EhAProvaFinal()',
     'Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp': 'so o nome do metodo Ferreira::PoderesDoAluno',
-    'Source/Actors/Teachers/Bosses/FerreiraTruques.cpp': 'le as notas do andamento so na Fase Final, que so existe com'
-                                                         ' mSuprema, e so com SemestreEmCurso() cheio',
+    'Source/Actors/Teachers/Bosses/FerreiraCopias.cpp': 'le os cadernos do andamento so na Fase Final, que so existe com'
+                                                        ' mSuprema, e so com SemestreEmCurso() cheio',
+    'Source/Actors/Teachers/Bosses/FerreiraProfessores.cpp': 'le as notas do andamento, idem',
     # O placar (passo 14): o recorde do semestre e dado da ficha; nenhum destes chama o semestre na luta.
     'Source/Aluno/RecordeDoSemestre.h': 'a marca e as mencoes do semestre: dado puro, nao chama o semestre',
     'Source/Aluno/RecordeDoSemestre.cpp': 'as contas da marca (o melhor, as mencoes): puras',

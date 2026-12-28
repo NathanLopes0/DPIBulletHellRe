@@ -366,6 +366,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Defeito.cpp
+        Source/Interface/Defeito.h
         Source/Interface/Destaque.cpp
         Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
@@ -524,6 +526,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Buttons/StageSelectButton.h
         Source/Components/DrawComponents/DrawAnimatedComponent.cpp
         Source/Components/DrawComponents/DrawAnimatedComponent.h
+        Source/Components/DrawComponents/DrawCopiaComponent.cpp
+        Source/Components/DrawComponents/DrawCopiaComponent.h
         Source/Scenes/Battle/Battle.cpp
         Source/Scenes/Battle/OuvinteDaBatalha.h
         Source/Scenes/Battle/RegistroDaTentativa.cpp
@@ -910,6 +914,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/CobrasDaFinal.h
         Source/Attacks/Trilha.cpp
         Source/Attacks/Trilha.h
+        Source/Attacks/CopiasDaFinal.cpp
+        Source/Attacks/CopiasDaFinal.h
         Source/Attacks/AulasDaFinal.cpp
         Source/Attacks/AulasDaFinal.h
         Source/Attacks/TruquesDoMotor.cpp
@@ -1002,6 +1008,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/FerreiraInterface.cpp
         Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp
         Source/Actors/Teachers/Bosses/FerreiraMotor.cpp
+        Source/Actors/Teachers/Bosses/FerreiraCopias.cpp
+        Source/Actors/Teachers/Bosses/FerreiraProfessores.cpp
         Source/Actors/Teachers/Bosses/FerreiraTruques.cpp
         Source/Actors/Teachers/Bosses/FerreiraPalco.cpp
         Source/Actors/Teachers/Bosses/FerreiraCobras.cpp
@@ -1114,6 +1122,8 @@ add_executable(dpi_tests
         tests/test_ferreira.cpp
         tests/test_motor_do_jogo.cpp
         tests/test_aulas_da_final.cpp
+        tests/test_copias_da_final.cpp
+        tests/test_defeito.cpp
         tests/test_truques_do_motor.cpp
         tests/test_palco_em_3d.cpp
         tests/test_festa_da_matricula.cpp
@@ -1449,6 +1459,8 @@ add_executable(dpi_tests
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
         Source/Interface/Titulo.cpp
+        Source/Interface/Defeito.cpp
+        Source/Interface/Defeito.h
         Source/Interface/Destaque.cpp
         Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
@@ -1672,6 +1684,8 @@ add_executable(dpi_tests
         Source/Attacks/CobrasDaFinal.h
         Source/Attacks/Trilha.cpp
         Source/Attacks/Trilha.h
+        Source/Attacks/CopiasDaFinal.cpp
+        Source/Attacks/CopiasDaFinal.h
         Source/Attacks/AulasDaFinal.cpp
         Source/Attacks/AulasDaFinal.h
         Source/Attacks/TruquesDoMotor.cpp

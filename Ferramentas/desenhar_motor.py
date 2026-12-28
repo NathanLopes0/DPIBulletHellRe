@@ -19,7 +19,8 @@ desfaz em pixels. As maos sao os dois controles do jogo: o ponteiro do mouse e o
       Mouse, MouseAperta, Direcional, Cima, Baixo, Esquerda, Direita
   Teachers/Projectiles/DPIBHFerreiraMotorTiros  22x22
       Pixel (a parede do direcional), Alca (a da selecao), Quadro (a casa do passo), Foton (o anel do
-      desenhar) e Lixo (o tiro de sempre, corrompido)
+      desenhar), Lixo (o tiro de sempre, corrompido), e QuadroAzul e QuadroRosa (a casa do passo do
+      segundo e do terceiro professor em campo)
 
 Os nomes das animacoes sao os que FerreiraMotor.cpp usa; um teste confere os dos tiros.
 """
@@ -340,6 +341,9 @@ def dos_tiros():
                   ".kggmmmwmk.", "..kkmmwwmk.", "...kkmmmk..", ".....kkk..."],
                  {"m": MAGENTA, "w": BRANCO, "g": (70, 220, 240, 255)}),
     }
+    casa = mapas["Quadro"][0]
+    mapas["QuadroAzul"] = (casa, {"a": (190, 232, 255, 255), "o": (48, 132, 240, 255), "y": (110, 196, 255, 255), "s": (22, 58, 150, 255)})
+    mapas["QuadroRosa"] = (casa, {"a": (255, 200, 236, 255), "o": (226, 62, 164, 255), "y": (255, 132, 208, 255), "s": (124, 22, 92, 255)})
     saida = {}
     for nome, (mapa, cores) in mapas.items():
         im = Image.new("RGBA", (22, 22), (0, 0, 0, 0))
@@ -380,4 +384,4 @@ def grava(nome, animacoes, colunas):
 if __name__ == "__main__":
     grava("DPIBHFerreiraMotor", do_motor(), 6)
     grava("DPIBHFerreiraMotorMaos", das_maos(), 7)
-    grava(os.path.join("Projectiles", "DPIBHFerreiraMotorTiros"), dos_tiros(), 5)
+    grava(os.path.join("Projectiles", "DPIBHFerreiraMotorTiros"), dos_tiros(), 7)
