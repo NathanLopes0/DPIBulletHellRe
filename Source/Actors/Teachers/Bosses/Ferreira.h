@@ -21,15 +21,16 @@
 #include "../../../Attacks/CobrasDaFinal.h"
 #include "../../../Attacks/JogosDigitais.h"
 #include "../../../Attacks/MotorDoJogo.h"
+#include "../../../Attacks/PalcoEm3D.h"
 #include "../../../Attacks/Trilha.h"
 #include "../../../Attacks/TruquesDoMotor.h"
+#include "../../../Components/DrawComponents/DrawTelaInclinadaComponent.h"
 #include "../../../Regras/PoseDoFerreira.h"
 #include "../../../Scenes/Battle/ExtrasDaPausa.h"
 
 class BossProjectile;
 class DrawLinhasComponent;
 class DrawMotorDoJogoComponent;
-class DrawTelaInclinadaComponent;
 class EtiquetaDeCodigo;
 class FaixaDaNota;
 class PainelDeMenu;
@@ -87,6 +88,15 @@ public:
     /// Para onde o piloto vai (no x e no y): na escolha dos poderes, a capsula mais perto que ainda
     /// espera um dono. Sem nada, o de sempre.
     [[nodiscard]] std::optional<Vector2> LugarDoPiloto(Vector2 aluno) const;
+    /// O chao que machuca, ou vai machucar, na Fase Final da prova final do semestre: para o piloto que desvia
+    /// (Simulacao::ZonaVista). Ha 'ha' segundos a vista, e vale de 'vale' a 'some' segundos daqui.
+    struct ZonaDoPiloto {
+        MotorDoJogo::Caixa area;
+        float ha = 0.0f;
+        float vale = 0.0f;
+        float some = 0.0f;
+    };
+    [[nodiscard]] std::vector<ZonaDoPiloto> ZonasDoPiloto() const;
     /// Se o manche move a camera ao contrario agora, nos dois eixos: o piloto da simulacao
     /// (PilotoDoAluno) inverte o que pede, como quem ja se acostumou - a medida do 'esquiva' e o teto
     /// de quem so desvia. Ele nunca pausa: os graus dele sao sempre os do professor.
@@ -617,9 +627,12 @@ private:
     void AtualizarAQueda(float te, float deltaTime);
     void AtualizarOMotor(float te, float deltaTime);
     void AtualizarAEntrada(float te, float deltaTime);
-    void AtualizarOPasso(float te, float entre, bool comPicos);
-    void AtualizarODesenho(float te, float duracao, float deltaTime);
+    /// 'picos': quantos picos de dt ja deviam ter vindo; o que falta trava tudo por 'trava' segundos.
+    void AtualizarOPasso(float te, float entre, int picos, float trava, bool trazProfessor);
+    void AtualizarODesenho(float te, float deltaTime);
     void AtualizarOLaco(float te, float deltaTime);
+    /// O laco passa para a funcao 'ato' da volta 'volta', que comecou em 'desde'.
+    void TrocarDeTrecho(MotorDoJogo::Ato ato, int volta, float desde);
     /// O break: o motor para, racha, estoura, e o professor volta.
     void AtualizarOBreak(float te, float deltaTime);
 
@@ -696,6 +709,8 @@ private:
         std::optional<SequenciaViva> sequencia;
         std::vector<BlocoVivo> blocos;
         float proximoPasso = -1.0f;
+        float primeiroPasso = 0.5f;   ///< quanto o primeiro espera
+        float trava = 0.0f;           ///< quanto dura o pico de agora
         int passos = 0;
         int comeco = 0;               ///< onde comeca a ultima fileira
         int picos = 0;
@@ -727,7 +742,9 @@ private:
     void ColarUmaCopia(float quando, float atraso, float ate);
     void AtualizarAsCopias(float te);
     void MarcarACopia(float te);
-    void AtualizarAFila(float te, float deltaTime);
+    /// A fila marcha, e, apagada, vem outra, se couber ate 'acaba'.
+    void AtualizarAFila(float te, float deltaTime, float acaba);
+    void DissolverAFila();
     /// O corpo da copia 'k', com a cara de quem joga; na dupla, um de cada, alternados. Um ator que se reusa.
     Actor* CorpoDaCopia(size_t k);
 
@@ -741,9 +758,35 @@ private:
     /// Onde esta cada um dos que jogam; sempre ha um.
     [[nodiscard]] std::vector<MotorDoJogo::Casa> CasasDosAlunos() const;
 
-    /// A tela tombada, com as paredes de cubos; e nas maos dele, com o que cai la dentro.
-    void AtualizarOsCubos(float te, bool nascem, float velocidade, float entre);
-    void AtualizarAGravidade(float te, float deltaTime, bool nascem);
+    /// A tela nas maos dele, com o que cai la dentro: nasce de 'comeca' a 'acaba', e o que ja caia segue caindo.
+    void AtualizarAGravidade(float te, float deltaTime, float comeca, float acaba);
+    /// O mouse mira um ponto do campo e clica nele: um anel.
+    void AtualizarOClique(float te, float comeca, float acaba);
+
+    // ---- A tela em perspectiva (PalcoEm3D, FerreiraPalco.cpp) ----
+
+    /// As chamadas de 'de' a 'ate', com 'ha' segundos do roteiro; em 'acaba' o que ainda esta em campo se desfaz.
+    void SeguirORoteiro(const PalcoEm3D::Chamada* de, const PalcoEm3D::Chamada* ate, float ha, float acaba, float te);
+    void Chamar(const PalcoEm3D::Chamada& c, float te);
+    /// Tudo o que ja foi chamado, e os cacos.
+    void AtualizarOPalco(float te, float deltaTime);
+    void DissolverOPalco();
+    void NascerAParede();
+    void AtualizarOsCubos(float deltaTime);
+    void AtualizarOChao(float deltaTime);
+    void AtualizarAsNaves(float te, float deltaTime);
+    void AtualizarAsTorres(float te);
+    void AtualizarOsQueCaem(float te);
+    void NascerORolo(float x, float te);
+    void AtualizarORolo(float te, float deltaTime);
+    /// Os cacos que voam de 'onde', a 'altura' do chao: so desenho.
+    void Estilhacar(Vector2 onde, float altura, SDL_Color cor, int quantos);
+    /// Quem esta no pedaco de chao que um solido ocupa leva o golpe.
+    void Pisotear(const MotorDoJogo::Caixa& chao, const std::string& causa);
+    void PorOsSolidos(std::vector<DrawTelaInclinadaComponent::Solido>& s, float te) const;
+    /// Para o piloto da simulacao: o ponto fora de todas as ZonasDoPiloto mais perto de 'aluno' - o dele mesmo, se ja
+    /// serve. Sem zona nenhuma, nada.
+    [[nodiscard]] std::optional<Vector2> LugarLivre(Vector2 aluno) const;
     /// A tela vai para onde 'mTruques' a quer, e o gigante com ela.
     void AtualizarATela(float deltaTime);
     /// bool jogando = true: enquanto nao se le "false", o laco segue. Devolve se acabou.
@@ -778,6 +821,77 @@ private:
         AulasDaFinal::Memoria memoria;
         BossProjectile* p = nullptr;
     };
+    struct CuboDeOuro {
+        BossProjectile* p = nullptr;      ///< um dos de 'cubos'
+        int vida = 0;
+        float apanhou = 0.0f;
+    };
+    struct CaixaSolta {
+        BossProjectile* p = nullptr;
+        int vida = 0;
+    };
+    struct NaveViva {
+        int vida = 0;
+        Vector2 onde;
+        float inclina = 0.0f;
+        float apanhou = 0.0f;
+        BossProjectile* p = nullptr;
+    };
+    struct FormacaoViva {
+        PalcoEm3D::Coisa forma = PalcoEm3D::Coisa::Cunha;
+        float desde = 0.0f;
+        float eixo = 0.0f;
+        float proximoTiro = 0.0f;
+        std::vector<NaveViva> naves;
+    };
+    struct TorreViva {
+        PalcoEm3D::Torre t;
+        float desde = 0.0f;
+        bool caiu = false;
+    };
+    struct CuboQueCai {
+        Vector2 onde;
+        float desde = 0.0f;
+        float gira = 0.0f;
+        bool caiu = false;
+    };
+    struct RoloVivo {
+        PalcoEm3D::Rolo r;
+        float passo = 0.0f;               ///< quando o passo de agora comecou
+        float vida = PalcoEm3D::kVidaDoRolo;
+        float levou = 0.0f;
+        float apanhou = 0.0f;
+        bool bateu = false;
+    };
+    struct Lasca {
+        Vector2 p;
+        float h = 0.0f;
+        Vector2 v;
+        float sobe = 0.0f;
+        float lado = 0.0f;
+        float gira = 0.0f;
+        float vida = 0.0f;
+        SDL_Color cor{};
+    };
+    struct EstadoDoPalco {
+        size_t chamadas = 0;              ///< quantas do roteiro ja vieram
+        bool fechou = false;
+        PalcoEm3D::Coisa cena = PalcoEm3D::Coisa::Parede;   ///< a ultima chamada
+        std::vector<CuboDeOuro> ouro;
+        std::vector<FormacaoViva> formacoes;
+        std::vector<TorreViva> torres;
+        std::vector<CuboQueCai> quedas;
+        std::optional<RoloVivo> rolo;
+        int rolos = 0;                    ///< quantos ja vieram: Cubo (1), Cubo (2)
+        float outroRolo = -1.0f;          ///< quando vem o proximo
+        float acaba = 0.0f;               ///< e quando a tela volta para o lugar
+        std::vector<Lasca> cacos;
+        size_t cacosFeitos = 0;
+        float proximoAnel = 0.0f;
+        float velocidade = TruquesDoMotor::kVelocidadeDosCubos;   ///< a do chao, e quanto ele ja correu
+        float correu = 0.0f;
+        float tremor = 0.0f;
+    };
     /// Os atores duram a luta inteira; o resto e do ato em curso (DesmontarOsTruques).
     DrawTelaInclinadaComponent* mTela = nullptr;
     Actor* mGigante = nullptr;
@@ -809,10 +923,18 @@ private:
         float pega = 0.0f;
         float gira = 0.0f;
         std::vector<BossProjectile*> cubos;
-        float proximoCubo = -1.0f;
         float vao = -1.0f;
+        EstadoDoPalco palco;
         std::vector<BossProjectile*> gotas;
         float proximaGota = 0.0f;
+        std::vector<CaixaSolta> caixas;
+        float proximaCaixa = 0.0f;
+        std::optional<Vector2> clique;    ///< onde o mouse mira, no campo
+        float proximoClique = TruquesDoMotor::kPegaEm + TruquesDoMotor::kPrimeiroClique;
+        float clicou = 0.0f;
+        float mira = 0.0f;                ///< quanto a mao ja foi ate la, e onde e isso na tela
+        Vector2 ondeClica;
+        int professoresNoTrecho = 0;      ///< no laco, quantos ja vieram neste
         bool jogando = false;
         float levou = 0.0f;
         float tremeu = 0.0f;

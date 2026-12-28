@@ -181,6 +181,15 @@ void Ferreira::Sanear() {
     if (mTruques.professor && !Vivo(mTruques.professor->p)) mTruques.professor->p = nullptr;
     Sanear(mTruques.cubos, true);
     Sanear(mTruques.gotas, true);
+    auto& ouro = mTruques.palco.ouro;
+    ouro.erase(std::remove_if(ouro.begin(), ouro.end(), [](const CuboDeOuro& c) { return !Vivo(c.p); }), ouro.end());
+    auto& caixas = mTruques.caixas;
+    caixas.erase(std::remove_if(caixas.begin(), caixas.end(), [](const CaixaSolta& c) { return !Vivo(c.p); }), caixas.end());
+    for (FormacaoViva& f : mTruques.palco.formacoes) {
+        for (NaveViva& n : f.naves) {
+            if (!Vivo(n.p)) n.p = nullptr;
+        }
+    }
     for (PilhaViva& p : mPilhas) Sanear(p.caixas, false);
     for (LancaViva& l : mLancas) {
         if (!Vivo(l.p)) l.p = nullptr;

@@ -59,6 +59,12 @@ namespace {
     /// da posicao do aluno: quem elas olham e o centro do colisor.
     std::vector<Simulacao::ZonaVista> ZonasAVista(const Player& aluno, const Battle* batalha) {
         std::vector<Simulacao::ZonaVista> vistas;
+        // Na Fase Final da prova final, as do motor do jogo: elas olham a posicao de quem joga.
+        if (const auto* ferreira = batalha ? dynamic_cast<const Ferreira*>(batalha->Chefe()) : nullptr) {
+            for (const Ferreira::ZonaDoPiloto& z : ferreira->ZonasDoPiloto()) {
+                if (z.ha >= Simulacao::kReacaoAZona) vistas.push_back({z.area.de.x, z.area.de.y, z.area.ate.x, z.area.ate.y, std::max(0.0f, z.vale), z.some});
+            }
+        }
         const ZonasEmCampo* zonas = batalha ? batalha->Zonas() : nullptr;
         if (!zonas) return vistas;
         const auto* colisor = aluno.GetComponent<CircleColliderComponent>();

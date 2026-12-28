@@ -74,6 +74,7 @@ namespace AulasDaFinal {
     /// Quanto resta dele, de 1 a 0, depois de levar 'levou' de 'vida' perguntas. Antes de 'minimo' passos de aula ele nao
     /// cai: da para ver o padrao inteiro. No laco, mais curto, menos.
     constexpr float kVidaDoProfessor = 60.0f;
+    constexpr float kVidaNoLaco = 34.0f;
     constexpr int kMinimoDaAula = 13;
     constexpr int kMinimoNoLaco = 6;
     float RestaDele(float levou, float vida, int passos, int minimo);

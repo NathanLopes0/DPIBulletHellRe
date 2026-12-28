@@ -10,6 +10,7 @@
 #include <SDL.h>
 
 #include "DrawComponent.h"
+#include "../../Interface/Malhas.h"
 #include "../../Interface/TelaInclinada.h"
 
 /// A luta desenhada numa textura, e a textura na tela com a perspectiva de TelaInclinada: e assim que o motor do jogo
@@ -18,12 +19,13 @@
 /// sem textura de destino, nada muda.
 class DrawTelaInclinadaComponent : public DrawComponent {
 public:
-    /// Um solido em pe sobre o plano: um cubo da grade.
+    /// Um solido em pe sobre o plano, de uma cor so: a luz de cada face vem da conta dele.
     struct Solido {
-        Vector2 centro;
-        float meio = 20.0f;
-        float altura = 30.0f;
+        Malhas::Malha malha;
         SDL_Color cor{255, 255, 255, 255};
+        SDL_Color fio{255, 240, 220, 200};
+        /// Quanto da neblina do plano pega nele, de 0 a 1.
+        float neblina = 1.0f;
     };
     /// Como a tela aparece neste quadro.
     struct Quadro {
@@ -31,6 +33,8 @@ public:
         /// So esta parte da tela tomba, e o resto fica no lugar; sem ela, tudo.
         std::optional<SDL_FRect> area;
         std::vector<Solido> solidos;
+        /// Os pontos do plano que nenhum solido esconde - quem joga: o que ficar na frente deles sai quase transparente.
+        std::vector<Vector2> aVista;
         /// O ceu atras do plano: a cor junto do horizonte. Sem 'area', o escuro de fora do jogo.
         SDL_Color horizonte{40, 20, 60, 255};
         /// Quanto o fundo do plano se apaga na distancia, de 0 a 1.

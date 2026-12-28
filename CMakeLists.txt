@@ -914,6 +914,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Attacks/AulasDaFinal.h
         Source/Attacks/TruquesDoMotor.cpp
         Source/Attacks/TruquesDoMotor.h
+        Source/Attacks/PalcoEm3D.cpp
+        Source/Attacks/PalcoEm3D.h
+        Source/Interface/Malhas.cpp
+        Source/Interface/Malhas.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp
@@ -999,6 +1003,7 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Actors/Teachers/Bosses/FerreiraPoderes.cpp
         Source/Actors/Teachers/Bosses/FerreiraMotor.cpp
         Source/Actors/Teachers/Bosses/FerreiraTruques.cpp
+        Source/Actors/Teachers/Bosses/FerreiraPalco.cpp
         Source/Actors/Teachers/Bosses/FerreiraCobras.cpp
         Source/Actors/Teachers/Bosses/FerreiraFisica.cpp
         Source/Actors/Teachers/Bosses/FerreiraRegras.cpp
@@ -1110,6 +1115,7 @@ add_executable(dpi_tests
         tests/test_motor_do_jogo.cpp
         tests/test_aulas_da_final.cpp
         tests/test_truques_do_motor.cpp
+        tests/test_palco_em_3d.cpp
         tests/test_festa_da_matricula.cpp
         tests/test_cadencia.cpp
         tests/test_limite_de_som.cpp
@@ -1670,6 +1676,10 @@ add_executable(dpi_tests
         Source/Attacks/AulasDaFinal.h
         Source/Attacks/TruquesDoMotor.cpp
         Source/Attacks/TruquesDoMotor.h
+        Source/Attacks/PalcoEm3D.cpp
+        Source/Attacks/PalcoEm3D.h
+        Source/Interface/Malhas.cpp
+        Source/Interface/Malhas.h
         Source/Attacks/Virtualizacao.cpp
         Source/Attacks/Virtualizacao.h
         Source/Attacks/Excecao.cpp

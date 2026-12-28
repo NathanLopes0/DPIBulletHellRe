@@ -5,7 +5,9 @@
 #include "DrawTelaInclinadaComponent.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <utility>
 
 #include "../../Actors/Actor.h"
 #include "../../Motor/Daltonizar.h"
@@ -162,7 +164,7 @@ void DrawTelaInclinadaComponent::Plano(SDL_Renderer* renderer, const SDL_FRect& 
         for (int c = 0; c <= kColunas; ++c) {
             const Vector2 p(area.x + area.w * static_cast<float>(c) / kColunas, area.y + area.h * static_cast<float>(l) / kLinhas);
             const TelaInclinada::Ponto t = TelaInclinada::NaTela(p, q.pose);
-            const float luz = std::clamp(1.0f - q.neblina * (1.0f - t.perto) * 2.0f, 0.0f, 1.0f);
+            const float luz = std::clamp(1.0f - q.neblina * (1.0f - t.perto) * 1.6f, 0.0f, 1.0f);
             const auto b = static_cast<Uint8>(255.0f * luz);
             v.push_back(SDL_Vertex{{t.onde.x, t.onde.y}, {b, b, b, 255}, {p.x / mTelaW, p.y / mTelaH}});
             if (l == kLinhas || c == kColunas) continue;
@@ -175,30 +177,55 @@ void DrawTelaInclinadaComponent::Plano(SDL_Renderer* renderer, const SDL_FRect& 
 
 void DrawTelaInclinadaComponent::Solidos(SDL_Renderer* renderer) const {
     const Quadro& q = *mQuadro;
-    std::vector<Solido> s = q.solidos;
-    // Do fundo para a frente, e, na mesma fileira, das pontas para o meio: o de perto cobre o de longe.
-    std::sort(s.begin(), s.end(), [&](const Solido& a, const Solido& b) {
-        const long ya = std::lround(a.centro.y / 4.0f), yb = std::lround(b.centro.y / 4.0f);
-        return ya != yb ? ya < yb : std::fabs(a.centro.x - q.pose.pivo.x) > std::fabs(b.centro.x - q.pose.pivo.x);
-    });
-    for (const Solido& c : s) {
-        const auto canto = [&](const float dx, const float dy, const float h) {
-            return TelaInclinada::NaTela(c.centro + Vector2(dx * c.meio, dy * c.meio), q.pose, h).onde;
-        };
-        const float perto = TelaInclinada::NaTela(c.centro, q.pose).perto;
-        const float luz = std::clamp(1.0f - q.neblina * (1.0f - perto) * 1.4f, 0.0f, 1.0f);
-        const Vector2 a0 = canto(-1, 1, 0), b0 = canto(1, 1, 0), a1 = canto(-1, 1, c.altura), b1 = canto(1, 1, c.altura);
-        const Vector2 c1 = canto(1, -1, c.altura), d1 = canto(-1, -1, c.altura), c0 = canto(1, -1, 0), d0 = canto(-1, -1, 0);
-        // Os lados que se ve dependem de que lado do olho ele esta.
-        if (c.centro.x < q.pose.pivo.x) Quadrilatero(renderer, b0, c0, c1, b1, Luz(c.cor, 0.38f * luz));
-        else Quadrilatero(renderer, a0, d0, d1, a1, Luz(c.cor, 0.38f * luz));
-        Quadrilatero(renderer, a0, b0, b1, a1, Luz(c.cor, 0.62f * luz));
-        Quadrilatero(renderer, a1, b1, c1, d1, Luz(c.cor, luz));
-        const SDL_Color fio = Daltonizar::NaTela(SDL_Color{255, 240, 220, static_cast<Uint8>(200.0f * luz)});
-        SDL_SetRenderDrawColor(renderer, fio.r, fio.g, fio.b, fio.a);
-        const SDL_FPoint topo[5] = {{a1.x, a1.y}, {b1.x, b1.y}, {c1.x, c1.y}, {d1.x, d1.y}, {a1.x, a1.y}};
-        SDL_RenderDrawLinesF(renderer, topo, 5);
+    // Do fundo para a frente: o de perto cobre o de longe.
+    std::vector<std::pair<float, const Solido*>> ordem;
+    ordem.reserve(q.solidos.size());
+    for (const Solido& s : q.solidos) ordem.emplace_back(Malhas::Longe(s.malha, q.pose), &s);
+    std::sort(ordem.begin(), ordem.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    constexpr float kTransparente = 0.28f;
+    constexpr float kMeioCorpo = 15.0f;   // de quem esta a vista, para cada lado
+    constexpr float kMeioFio = 0.5f;
+    // As faces e os fios, na ordem deles, numa ordem de desenho so: ha quadros com centenas de cada.
+    static std::vector<SDL_Vertex> v;
+    static std::vector<int> indices;
+    v.clear();
+    indices.clear();
+    const auto por = [&](const std::array<Vector2, 4>& cantos, const SDL_Color cor) {
+        const int i = static_cast<int>(v.size());
+        for (const Vector2& p : cantos) v.push_back(SDL_Vertex{{p.x, p.y}, cor, {0, 0}});
+        for (const int k : {0, 1, 2, 0, 2, 3}) indices.push_back(i + k);
+    };
+    for (const auto& par : ordem) {
+        const float longe = par.first;
+        const Solido* s = par.second;
+        const float perto = TelaInclinada::NaTela(s->malha.Centro().p, q.pose).perto;
+        const float luz = std::clamp(1.0f - s->neblina * q.neblina * (1.0f - perto) * 1.4f, 0.0f, 1.0f);
+        const std::vector<Malhas::Face> faces = Malhas::Visiveis(s->malha, q.pose);
+        const bool esconde = std::any_of(q.aVista.begin(), q.aVista.end(), [&](const Vector2 p) {
+            if (longe > Malhas::Longe(Malhas::Ponto3{p, 0.0f}, q.pose)) return false;
+            const TelaInclinada::Ponto t = TelaInclinada::NaTela(p, q.pose);
+            const float meio = kMeioCorpo * t.perto;
+            for (const Vector2 d : {Vector2(0.0f, 0.0f), Vector2(-meio, 0.0f), Vector2(meio, 0.0f), Vector2(0.0f, -meio)}) {
+                if (Malhas::Cobre(faces, t.onde + d)) return true;
+            }
+            return false;
+        });
+        SDL_Color cor = s->cor, fio = Daltonizar::NaTela(s->fio);
+        if (esconde) cor.a = static_cast<Uint8>(static_cast<float>(cor.a) * kTransparente);
+        for (const Malhas::Face& f : faces) {
+            por(f.cantos, Daltonizar::NaTela(Luz(cor, f.luz * luz)));
+            SDL_Color doFio = fio;
+            doFio.a = static_cast<Uint8>(static_cast<float>(fio.a) * luz * (0.25f + 0.75f * f.luz));
+            for (std::size_t k = 0; k < f.cantos.size(); ++k) {
+                const Vector2 a = f.cantos[k], b = f.cantos[(k + 1) % f.cantos.size()], d = b - a;
+                const float longo = d.Length();
+                if (longo < 0.5f) continue;
+                const Vector2 lado = Vector2(-d.y, d.x) * (kMeioFio / longo);
+                por({a - lado, b - lado, b + lado, a + lado}, doFio);
+            }
+        }
     }
+    if (!v.empty()) SDL_RenderGeometry(renderer, nullptr, v.data(), static_cast<int>(v.size()), indices.data(), static_cast<int>(indices.size()));
 }
 
 DrawFimDaTelaInclinadaComponent::DrawFimDaTelaInclinadaComponent(Actor* owner, DrawTelaInclinadaComponent* tela, const bool daArea,
