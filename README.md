@@ -611,13 +611,15 @@ persegue o aluno, blindado, e as promessas que batem nele só o fazem crescer.
 
 <img src="Documentacao/imagens/prof-lucas.png" width="480" alt="A prova do Lucas: a div com as regras de JavaScript acumuladas">
 
-Programação Web, e tudo gira em torno de uma `<div>` que nunca some. No **CSS**, ele
+Programação Web, e tudo gira em torno de uma `<div>` que nunca some. Ela começa no
+meio, indo e voltando devagar numa linha reta. No **CSS**, ele
 joga regras no campo, e cada uma que chega na `<div>` a muda para pior (`width:
 200%`, `display: grid`, `border-radius`, `z-index`...). Cada regra é derrubável:
 deixá-la passar, derrubá-la ou atirar no professor é escolha do aluno. No
 **JavaScript** é a **mesma** `<div>`, com tudo o que o CSS fez, e as regras mudam o
-comportamento dela: o `setInterval` a faz atirar, o `mousemove` a faz seguir o
-aluno, o `Math.random()` a teletransporta, o `cloneNode` a duplica. O **Elixir** é
+comportamento dela: o `setInterval` a faz atirar, o `requestAnimationFrame` a tira da
+linha reta, o `mousemove` a faz seguir o aluno, o `Math.random()` a teletransporta, o
+`cloneNode` a duplica. O **Elixir** é
 uma sala de masmorra ("É perigoso ir sem ajuda!"): o aluno derrota as gosmas, pega a
 chave e abre o baú antes do professor, que precisa acender as tochas primeiro (o
 tiro as apaga). Com o Elixir, as Dúvidas saem de duas em duas. O exame é o

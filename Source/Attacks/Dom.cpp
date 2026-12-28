@@ -37,6 +37,14 @@ namespace Dom {
             d.velocidade = d.velocidade * (std::min(kMaiorRapidez, rapidez * fator) / rapidez);
         }
 
+        /// Sai da linha reta: em diagonal para baixo, para o lado em que ja ia, com a mesma rapidez.
+        void Soltar(Div& d) {
+            if (d.solta) return;
+            d.solta = true;
+            const float rapidez = d.velocidade.Length(), a = Math::ToRadians(kGrausSolta);
+            d.velocidade = Vector2(d.velocidade.x < 0.0f ? -Math::Cos(a) : Math::Cos(a), Math::Sin(a)) * rapidez;
+        }
+
         constexpr float kMenorIntervalo = 1.0f;
         constexpr float kMenorLeque = 1.2f;
         constexpr float kMenorTeleporte = 1.2f;
@@ -44,9 +52,8 @@ namespace Dom {
 
     Div Nova(const Campo& c, const float rapidez, const float entreTransbordos, const float agora, Variacao::Sorteio& s) {
         Div d;
-        d.centro = Vector2(c.x + c.w * s.Real(0.3f, 0.7f), c.y + c.h * 0.25f);
-        const float a = Math::ToRadians(s.Chance(0.5f) ? s.Real(20.0f, 60.0f) : s.Real(120.0f, 160.0f));
-        d.velocidade = Vector2(Math::Cos(a), Math::Sin(a)) * rapidez;
+        d.centro = Vector2(c.x + c.w * 0.5f, c.y + c.h * kLinhaDaDiv);
+        d.velocidade = Vector2(s.Chance(0.5f) ? rapidez : -rapidez, 0.0f);
         d.entreTransbordos = std::max(kMenorTransbordo, entreTransbordos);
         d.proximoTransbordo = agora + d.entreTransbordos;
         return d;
@@ -134,6 +141,8 @@ namespace Dom {
         if (d.saltando && agora >= d.saltaEm) {
             d.saltando = false;
             d.centro = Clamp(d.saltoPara, f, meia.x, meia.y);
+            // A linha vai junto: ela segue reta, da altura em que caiu.
+            d.linha = (d.centro.y - c.y) / std::max(1.0f, c.h);
         }
         const float rapidez = std::max(1.0f, d.velocidade.Length());
         const bool recuando = agora < d.recuoAte;
@@ -150,7 +159,11 @@ namespace Dom {
         }
         // margin: 0 auto: na horizontal, ela vai para cima do aluno (na rapidez dela); na vertical,
         // segue quicando.
+        // Na linha: so vai e volta, e corrige a altura devagar (depois do recuo, ou com o z-index).
+        const bool naLinha = !d.solta && !recuando;
+        if (naLinha) d.velocidade = Vector2(d.velocidade.x < 0.0f ? -d.velocidade.Length() : d.velocidade.Length(), 0.0f);
         Vector2 passo = d.velocidade * dt;
+        if (naLinha) passo.y = std::clamp(c.y + c.h * d.linha - d.centro.y, -rapidez * dt, rapidez * dt);
         if (d.centraliza && !recuando) passo.x = std::clamp(aluno.x - d.centro.x, -rapidez * dt, rapidez * dt);
         d.centro = d.centro + passo;
         // Quica nas bordas da faixa.
@@ -207,8 +220,8 @@ namespace Dom {
             case Efeito::Altura:     return d.altura >= kMaiorAltura - 0.5f;
             case Efeito::Padding:    return d.largura >= kMaiorLargura - 0.5f && d.altura >= kMaiorAltura - 0.5f;
             case Efeito::Redonda:    return d.redonda;
-            case Efeito::Rapida:
-            case Efeito::Acelera:    return rapidez >= kMaiorRapidez - 0.5f;
+            case Efeito::Rapida:     return rapidez >= kMaiorRapidez - 0.5f;
+            case Efeito::Acelera:    return d.solta && rapidez >= kMaiorRapidez - 0.5f;
             case Efeito::Grade:      return d.grade && d.largura >= kMaiorLargura - 0.5f;
             case Efeito::Pulsa:      return d.pulsa;
             case Efeito::Centraliza: return d.centraliza;
@@ -259,7 +272,7 @@ namespace Dom {
                 d.entreTransbordos = std::max(kMenorTransbordo, d.entreTransbordos * 0.75f);
                 d.proximoTransbordo = std::min(d.proximoTransbordo, agora + 0.5f);
                 break;
-            case Efeito::Desce:      d.desce = true; break;
+            case Efeito::Desce:      d.desce = true; d.linha = std::max(d.linha, kLinhaDoZIndex); break;
             case Efeito::Intervalo:
                 // Mais um setInterval: o ritmo aperta.
                 d.intervalo = d.intervalo > 0.0f ? std::max(kMenorIntervalo, d.intervalo * 0.7f) : 1.5f;
@@ -270,7 +283,7 @@ namespace Dom {
                 d.proximoLeque = agora + 0.7f;
                 break;
             case Efeito::Revide:   d.revida = true; break;
-            case Efeito::Segue:    d.segue = true; break;
+            case Efeito::Segue:    d.segue = true; Soltar(d); break;
             case Efeito::Sobre:    d.sobre = true; break;
             case Efeito::Aleatoria:
                 d.teleporteACada = d.teleporteACada > 0.0f ? std::max(kMenorTeleporte, d.teleporteACada * 0.7f) : 2.5f;
@@ -278,7 +291,7 @@ namespace Dom {
                 break;
             case Efeito::Bomba:    if (d.bombaEm < 0.0f) d.bombaEm = agora + kPavio; break;
             case Efeito::Clone:    return true;
-            case Efeito::Acelera:  MudarRapidez(d, 1.35f); break;
+            case Efeito::Acelera:  Soltar(d); MudarRapidez(d, 1.35f); break;
         }
         return false;
     }
@@ -362,10 +375,10 @@ namespace Dom {
         Degrau g;
         if (nivel == Dificuldade::Nivel::Dificil) {
             g.calma = 1.5f;
-            g.entreLances = 2.0f;
+            g.entreLances = 2.4f;
             g.regrasPorLance = 3;
-            g.velocidadeDasRegras = 200.0f;
-            g.rapidezDaDiv = 125.0f;
+            g.velocidadeDasRegras = 165.0f;
+            g.rapidezDaDiv = 90.0f;
             g.entreTransbordos = 2.7f;
             g.velocidadeDasGotas = 130.0f;
             g.tirosDoAnel = 10;

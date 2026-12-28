@@ -23,11 +23,65 @@ namespace {
     }
 }
 
-TEST_CASE("Dom: a div nasce pequena, quica na parte de cima e so desce com o z-index") {
+TEST_CASE("Dom: a div comeca no meio e vai e volta numa linha reta, ate um JavaScript solta-la") {
+    const Vector2 aluno(600.0f, 650.0f);
+    const float linha = kCampo.h * kLinhaDaDiv;
+    Variacao::Sorteio s(7u);
+    Div d = Nova(kCampo, 70.0f, 2.4f, 0.0f, s);
+    CHECK(d.centro.x == doctest::Approx(kCampo.w * 0.5f));
+    // A forma muda, a rota nao: so o JavaScript mexe nela.
+    for (const Efeito e : {Efeito::Largura, Efeito::Altura, Efeito::Grade, Efeito::Pulsa, Efeito::Rapida}) Aplicar(d, e, 0.0f);
+    float esquerda = 1e9f, direita = 0.0f;
+    for (int k = 0; k < 4000; ++k) {
+        Andar(d, 0.016f, k * 0.016f, aluno, kCampo, s);
+        CHECK(d.centro.y == doctest::Approx(linha));
+        esquerda = std::min(esquerda, d.centro.x - d.largura / 2.0f);
+        direita = std::max(direita, d.centro.x + d.largura / 2.0f);
+    }
+    CHECK(esquerda < 120.0f);
+    CHECK(direita > kCampo.w - 120.0f);
+    // Depois de acertar o aluno ela recua, e volta para a linha.
+    Recuar(d, d.centro + Vector2(0.0f, -40.0f), 70.0f);
+    float longe = 0.0f;
+    for (int k = 0; k < 600; ++k) {
+        Andar(d, 0.016f, 70.0f + k * 0.016f, aluno, kCampo, s);
+        longe = std::max(longe, std::fabs(d.centro.y - linha));
+    }
+    CHECK(longe > 5.0f);
+    CHECK(d.centro.y == doctest::Approx(linha));
+    // O z-index baixa a linha, e ela continua reta.
+    Aplicar(d, Efeito::Desce, 80.0f);
+    for (int k = 0; k < 600; ++k) Andar(d, 0.016f, 80.0f + k * 0.016f, aluno, kCampo, s);
+    CHECK(d.centro.y == doctest::Approx(kCampo.h * kLinhaDoZIndex));
+    // O requestAnimationFrame e o mousemove a soltam, sem ela perder a rapidez.
+    for (const Efeito e : {Efeito::Acelera, Efeito::Segue}) {
+        CAPTURE(static_cast<int>(e));
+        Div presa = Nova(kCampo, 70.0f, 2.4f, 0.0f, s);
+        CHECK_FALSE(presa.solta);
+        Aplicar(presa, e, 0.0f);
+        CHECK(presa.solta);
+        CHECK(presa.velocidade.Length() >= 70.0f - 0.01f);
+        float menor = 1e9f, maior = 0.0f;
+        for (int k = 0; k < 600; ++k) {
+            Andar(presa, 0.016f, k * 0.016f, aluno, kCampo, s);
+            menor = std::min(menor, presa.centro.y);
+            maior = std::max(maior, presa.centro.y);
+        }
+        CHECK(maior - menor > 60.0f);
+    }
+    // No teto da rapidez, o requestAnimationFrame ainda serve para solta-la.
+    Div rapida = Nova(kCampo, kMaiorRapidez, 2.4f, 0.0f, s);
+    CHECK_FALSE(Inutil(rapida, Efeito::Acelera));
+    Aplicar(rapida, Efeito::Acelera, 0.0f);
+    CHECK(Inutil(rapida, Efeito::Acelera));
+}
+
+TEST_CASE("Dom: a div nasce pequena e, solta, quica na parte de cima e so desce com o z-index") {
     Variacao::Sorteio s(7u);
     Div d = Nova(kCampo, 110.0f, 2.4f, 0.0f, s);
     CHECK(d.largura == doctest::Approx(kLarguraInicial));
     CHECK(d.velocidade.Length() == doctest::Approx(110.0f));
+    Aplicar(d, Efeito::Acelera, 0.0f);
     float maisBaixo = 0.0f;
     for (int k = 0; k < 4000; ++k) {
         Andar(d, 0.016f, k * 0.016f, Vector2(600.0f, 650.0f), kCampo, s);
