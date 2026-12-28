@@ -74,7 +74,7 @@ namespace TruquesDoMotor {
         return quem.empty() ? -1 : quem[static_cast<std::size_t>(s.Inteiro(0, static_cast<int>(quem.size()) - 1))];
     }
 
-    bool CabeOutraFila(const float te, const float duracao) { return te <= duracao - kFilaCabe; }
+    bool CabeOutraFila(const float te, const float acaba) { return te <= acaba - kFilaCabe; }
 
     // ---- Os professores ----
 
@@ -127,13 +127,15 @@ namespace TruquesDoMotor {
         struct Quadro {
             float em, graus;
         };
-        constexpr std::array<Quadro, 10> kGiros = {{{26.3f, 0.0f}, {27.3f, -22.0f}, {29.6f, -22.0f}, {30.9f, 26.0f}, {32.4f, 26.0f},
-                                                    {33.6f, -30.0f}, {34.6f, -30.0f}, {35.2f, -12.0f}, {39.4f, 360.0f}, {42.0f, 360.0f}}};
-        if (te <= kGiros.front().em) return kGiros.front().graus;
+        // Desde que ele a pega.
+        constexpr std::array<Quadro, 10> kGiros = {{{1.3f, 0.0f}, {2.3f, -22.0f}, {4.6f, -22.0f}, {5.9f, 26.0f}, {7.4f, 26.0f},
+                                                    {8.6f, -30.0f}, {9.6f, -30.0f}, {10.2f, -12.0f}, {14.4f, 360.0f}, {17.0f, 360.0f}}};
+        const float ha = te - kPegaEm;
+        if (ha <= kGiros.front().em) return kGiros.front().graus;
         for (std::size_t k = 1; k < kGiros.size(); ++k) {
-            if (te >= kGiros[k].em) continue;
+            if (ha >= kGiros[k].em) continue;
             const Quadro &a = kGiros[k - 1], &b = kGiros[k];
-            return a.graus + (b.graus - a.graus) * Suave((te - a.em) / (b.em - a.em));
+            return a.graus + (b.graus - a.graus) * Suave((ha - a.em) / (b.em - a.em));
         }
         return kGiros.back().graus;
     }
@@ -163,10 +165,10 @@ namespace TruquesDoMotor {
         return Vector2(std::clamp(p.x, c.x, c.x + c.w), std::clamp(p.y, c.y, c.y + c.h));
     }
 
-    Vector2 CaindoPor(const Vector2 v, const float gira, const float dt) {
+    Vector2 CaindoPor(const Vector2 v, const float gira, const float dt, const float maxima) {
         const Vector2 depois = v + TelaInclinada::ParaBaixo(gira) * (kGravidade * dt);
         const float l = depois.Length();
-        return l > kMaximaDaGota ? depois * (kMaximaDaGota / l) : depois;
+        return l > maxima ? depois * (maxima / l) : depois;
     }
 
     Vector2 Escorregao(const float gira) {
@@ -175,6 +177,30 @@ namespace TruquesDoMotor {
         const float saiu = std::min(1.0f, Vector2(baixo.x, baixo.y - 1.0f).Length() * 1.6f);
         return baixo * (kEscorrega * saiu);
     }
+
+    Vector2 OndeClica(Variacao::Sorteio& s, const std::vector<Vector2>& alunos, const Campo& c) {
+        constexpr float kFolga = 90.0f;
+        Vector2 melhor(c.x + c.w / 2.0f, c.y + c.h / 2.0f);
+        float maisLonge = -1.0f;
+        for (int k = 0; k < 16; ++k) {
+            const Vector2 p(s.Real(c.x + kFolga, c.x + c.w - kFolga), s.Real(c.y + kFolga, c.y + c.h - kFolga));
+            float perto = 4000.0f;
+            for (const Vector2& a : alunos) perto = std::min(perto, (a - p).Length());
+            if (perto >= kLongeDoClique) return p;
+            // Nenhum serve, com os dois alunos espalhados: o que ficou mais longe deles.
+            if (perto > maisLonge) {
+                maisLonge = perto;
+                melhor = p;
+            }
+        }
+        return melhor;
+    }
+
+    bool CabeOClique(const float em, const float acaba) { return em < acaba - 0.01f; }
+
+    // ---- while (jogando) ----
+
+    float GiroNoLaco(const float ha) { return 360.0f * Suave((ha - kComecaAGirar) / (kParaDeGirar - kComecaAGirar)); }
 
     // ---- bool jogando ----
 

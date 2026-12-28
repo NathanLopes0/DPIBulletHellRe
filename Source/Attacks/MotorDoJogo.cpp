@@ -17,6 +17,7 @@ namespace MotorDoJogo {
         if (fase == kFaseDosCreditos) return kDuracaoDosCreditos;
         if (fase == kFaseDaQueda) return kDuracaoDaQueda;
         if (fase == kFaseDoLaco) return kDuracaoDoLaco;
+        if (fase == kFaseDoDesenho) return kDuracaoDoDesenho;
         if (AtoDa(fase) != Ato::Nenhum) return kDuracaoDoAto;
         return JogosDigitais::DuracaoDa(fase);
     }
