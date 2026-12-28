@@ -282,6 +282,40 @@ def racha(dur, estalos, semente=34):
     return s
 
 
+def tombar(dur, de, ate):
+    """A torre que tomba: a altura (de uma nota a outra) quase nao anda no comeco, e despenca no fim, com o vento."""
+    n = int(dur * TAXA)
+    u = tempo(n) / dur
+    deitou = (np.cosh(3.6 * u) - 1.0) / (np.cosh(3.6) - 1.0)
+    voltas = np.cumsum(hertz(ate + (de - ate) * np.cos(0.5 * np.pi * deitou))) / TAXA
+    # Ela range: cada vez mais dentes por segundo, enquanto ganha velocidade.
+    dentes = 0.62 + 0.38 * np.sin(2 * np.pi * np.cumsum(7.0 + 40.0 * u ** 3) / TAXA)
+    s = (np.sin(2 * np.pi * voltas + 0.9 * np.sin(4 * np.pi * voltas)) + 0.4 * np.sin(3 * np.pi * voltas)) * dentes
+    s = s * (0.30 + 0.70 * u) + 0.9 * _ruido(n, 37, 180.0, 1600.0) * u ** 3
+    return np.tanh(1.3 * s) * np.minimum(1.0, u * 25.0) * np.minimum(1.0, (n - np.arange(n)) / 250.0)
+
+
+def pedra():
+    """O bloco que bate no chao: o grave que afunda, a poeira, e ele que ainda se assenta uma vez."""
+    n = int(1.0 * TAXA)
+    t = tempo(n)
+    s = np.zeros(n)
+    for quando, peso in ((0.0, 1.0), (0.085, 0.38)):
+        u = np.maximum(0.0, t - quando)
+        bate = 1.3 * np.sin(2 * np.pi * (36.0 * u + 4.2 * (1.0 - np.exp(-u / 0.045)))) * np.exp(-u / 0.24)
+        bate += 0.75 * _ruido(n, 38, 90.0, 1100.0) * np.exp(-u / 0.075)
+        s += peso * (t >= quando) * bate
+    return np.tanh(1.8 * s) * np.minimum(1.0, (n - np.arange(n)) / 3000.0)
+
+
+def rolar(dur):
+    """O cubo que vira de uma face para a outra: o ronco que cresce ate a pancada seguinte."""
+    n = int(dur * TAXA)
+    u = tempo(n) / dur
+    s = _ruido(n, 39, 45.0, 420.0) * (0.7 + 0.3 * np.sin(2 * np.pi * np.cumsum(9.0 + 22.0 * u) / TAXA))
+    return s * u ** 2.2 * np.minimum(1.0, (n - np.arange(n)) / 300.0)
+
+
 def estouro():
     """O motor que estoura: o grave que despenca, o ruido que se abre, e o prato."""
     n = int(3.0 * TAXA)

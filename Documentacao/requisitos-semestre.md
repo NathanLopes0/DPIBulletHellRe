@@ -1189,11 +1189,12 @@ matéria faria com o `atualizar(dt)`:
   que fala, um coro de robôs que canta as vogais do nome de cada função, chapas e raios. Cada ato tem o tom dele, sempre
   menor, e a música segue os truques: cada `Ctrl+V` cola o mesmo trecho uma terça acima; as cópias cantam em cânone, e a
   fila marcha como uma procissão; cada passo do motor dá uma nota; os picos de `dt` travam o som, e no do meio a fita
-  volta; cada professor que chega traz uma frase dele; tudo cai junto com a tela e escorrega para o lado de baixo nas
-  mãos do motor; e cada volta do laço sobe um tom e perde um tempo. Quando o motor racha, o jogo pula para o fim dela, em
-  que a máquina se apaga.
+  volta; cada professor que chega traz uma frase dele; tudo cai junto com a tela, os acordes dão a volta com as naves em
+  roda, descem um tom a cada torre que bate no chão e sobem uma terça a cada cubo que cai do céu, enquanto o gigante rola
+  uma pancada por tempo; e nas mãos do motor o som escorrega para o lado de baixo. O laço refaz tudo isso em duas voltas,
+  uma terça acima a cada uma. Quando o motor racha, o jogo pula para o fim dela, em que a máquina se apaga.
 - **O tema da INF 216 só aparece ali nos pontos-chave**: corrompido, quando o motor diz quem é; no pedaço que o `Ctrl+C`
-  copia; inteiro, quando a câmera desce e os cubos crescem; nota por nota, no `bool jogando`; e inteiro outra vez no
+  copia; inteiro, quando a câmera desce e as naves chegam; nota por nota, no `bool jogando`; e inteiro outra vez no
   `break`. Na primeira versão (27/12/2026) ele vinha em ré maior e soou alegre demais para um chefe final; na segunda,
   tocava quase o tempo todo, e cansou (#160). O lugar dele é do canto da máquina.
 - **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
