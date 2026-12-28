@@ -175,7 +175,7 @@ void AberturaDaProvaFinal::CriarQuadro(const Pedido& pedido) {
 
     const auto linha = [](const int k) { return Abre::kLinhas + Abre::kEntreLinhas * static_cast<float>(k); };
     NovoTexto(m ? m->nomeCompleto : "", Vector2(kColuna, 350.0f), 27, kLarguraDaColuna, Vector3(0.45f, 0.93f, 1.0f), linha(0));
-    NovoTexto("CHEFE FINAL: " + (m ? m->professor : ""), Vector2(kColuna, 388.0f), 24, kLarguraDaColuna, Color::White, linha(1));
+    NovoTexto("CHEFE SECRETO: " + (m ? m->professor : ""), Vector2(kColuna, 388.0f), 24, kLarguraDaColuna, Color::White, linha(1));
     NovoTexto("DIFICULDADE", Vector2(560.0f, 433.0f), 24, 180.0f, Color::LightYellow, Abre::kEstrelas);
     if (pedido.substitutiva) {
         const std::string nota = pedido.notaDeAntes ? "Na primeira tentativa: " + Boletim::Nota(*pedido.notaDeAntes) : "A Prova Substitutiva dá mais uma tentativa";
