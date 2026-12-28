@@ -488,6 +488,7 @@ public:
 private:
     /// Passam as opcoes de som e de janela para o AudioSystem e o SDL.
     void AplicarVolumes();
+    /// Em tela cheia o cursor do mouse some; na janela, aparece.
     void AplicarTelaCheia();
 
     /// O progresso que o mapa do curso le: o do jogador 1.

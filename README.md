@@ -159,7 +159,7 @@ ao menu. Num gabinete com fila, quem acabou de jogar deixa o próximo entrar na
 hora. Ao voltar de uma batalha, o cursor fica na última matéria escolhida.
 
 **As Opções** (do menu, da pausa da batalha, ou do Select em qualquer tela de menu e na luta) têm o volume da
-música e o dos efeitos, a tela cheia (só no computador) e o
+música e o dos efeitos, a tela cheia (só no computador; nela o cursor do mouse some) e o
 **daltonismo**: deuteranopia, protanopia ou tritanopia. Ligado, o jogo ajusta
 todas as cores — imagens, linhas, caixas e texto — para aquela visão (a simulação
 de Machado, Oliveira e Fernandes e a correção de Fidaner). As opções são da
