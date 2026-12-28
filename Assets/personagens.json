@@ -17,10 +17,10 @@
   // As cores vao em ordem de tom: a pele, da mais clara para a mais escura; as outras, os neutros
   // (do escuro para o claro), os terrosos e depois a roda de cores - vermelho, laranja, amarelo,
   // verde, azul, roxo e rosa, o tom escuro antes do claro. Uma cor nova entra no lugar dela na roda,
-  // e nao no fim; so a de varias cores ("faixas", na diagonal) fica depois da roda. Laranja e rosa
-  // existem em tudo, menos na pele. O "id" e o que vai para o save e NUNCA muda (por isso o "tom7" e
-  // o "Tom 1"): o "nome" e o que aparece. O "padrao" de cada categoria e o de quem nao escolheu (o
-  // visitante, a ficha de antes de a categoria existir) e nao depende da ordem.
+  // e nao no fim; so a de varias cores ("faixas", na diagonal) fica depois da roda. Laranja, rosa e
+  // colorido existem em tudo, menos na pele. O "id" e o que vai para o save e NUNCA muda (por isso o
+  // "tom7" e o "Tom 1"): o "nome" e o que aparece. O "padrao" de cada categoria e o de quem nao
+  // escolheu (o visitante, a ficha de antes de a categoria existir) e nao depende da ordem.
   "categorias": [
 
     // ---- Pele ----
@@ -123,7 +123,9 @@
         { "id": "azul",         "nome": "Azul",         "rgb": "4e76ce" },
         { "id": "azul_claro",   "nome": "Azul claro",   "rgb": "7cb6e8" },
         { "id": "roxo",         "nome": "Roxo",         "rgb": "885cba" },
-        { "id": "rosa",         "nome": "Rosa",         "rgb": "e07aa8" }
+        { "id": "rosa",         "nome": "Rosa",         "rgb": "e07aa8" },
+        { "id": "colorido",     "nome": "Colorido",     "rgb": "4fa8c8",
+          "faixas": [ "e0505a", "e8903c", "e8cc4c", "58b066", "4a86dc", "9a62cc" ] }
       ]
     },
 
@@ -158,7 +160,9 @@
         { "id": "azul",        "nome": "Azul",        "rgb": "4e76ce" },
         { "id": "jeans_claro", "nome": "Jeans claro", "rgb": "7c94c4" },
         { "id": "roxo",        "nome": "Roxo",        "rgb": "885cba" },
-        { "id": "rosa",        "nome": "Rosa",        "rgb": "e07aa8" }
+        { "id": "rosa",        "nome": "Rosa",        "rgb": "e07aa8" },
+        { "id": "colorido",    "nome": "Colorido",    "rgb": "4fa8c8",
+          "faixas": [ "e0505a", "e8903c", "e8cc4c", "58b066", "4a86dc", "9a62cc" ] }
       ]
     },
 
@@ -184,7 +188,9 @@
         { "id": "amarelo",  "nome": "Amarelo",  "rgb": "e6c34a" },
         { "id": "verde",    "nome": "Verde",    "rgb": "56a060" },
         { "id": "azul",     "nome": "Azul",     "rgb": "4e76ce" },
-        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" }
+        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" },
+        { "id": "colorido", "nome": "Colorido", "rgb": "4fa8c8",
+          "faixas": [ "e0505a", "e8903c", "e8cc4c", "58b066", "4a86dc", "9a62cc" ] }
       ]
     },
 
@@ -209,7 +215,9 @@
         { "id": "verde",    "nome": "Verde",    "rgb": "56a060" },
         { "id": "azul",     "nome": "Azul",     "rgb": "4e76ce" },
         { "id": "roxo",     "nome": "Roxo",     "rgb": "885cba" },
-        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" }
+        { "id": "rosa",     "nome": "Rosa",     "rgb": "e07aa8" },
+        { "id": "colorido", "nome": "Colorido", "rgb": "4fa8c8",
+          "faixas": [ "e0505a", "e8903c", "e8cc4c", "58b066", "4a86dc", "9a62cc" ] }
       ]
     }
   ],
