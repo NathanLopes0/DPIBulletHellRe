@@ -470,6 +470,45 @@ TEST_CASE("Personagens: a cor da camada e a cor escolhida") {
     CHECK(camadas[0].b == 0x22);
 }
 
+TEST_CASE("Personagens: a cor de faixas muda na diagonal e recomeca em cada quadro") {
+
+    const Catalogo c = LerCatalogo(R"({ "categorias": [ {
+        "id": "cabelo", "nome": "Cabelo", "ordem": 10,
+        "pecas": [ { "id": "curto", "nome": "Curto", "arte": "arte/curto" } ],
+        "cores": [ { "id": "preto", "nome": "Preto", "rgb": "222222" },
+                   { "id": "colorido", "nome": "Colorido", "rgb": "4fa8c8",
+                     "faixas": [ "ff0000", "torto", "00ff00", 7, "0000ff" ] } ] } ] })");
+
+    // As duas invalidas sao ditas e caem; a cor fica, com as outras tres.
+    CHECK(c.problemas.size() == 2);
+    CHECK(Menciona(c.problemas, "faixa invalida"));
+
+    Aparencia a;
+    a.Definir("cabelo", Escolha{"curto", "colorido"});
+    const std::vector<Camada> camadas = c.Camadas(a);
+    REQUIRE(camadas.size() == 1);
+    const Camada& k = camadas[0];
+    REQUIRE(k.faixas.size() == 3);
+
+    const Rgb vermelho{255, 0, 0}, verde{0, 255, 0}, azul{0, 0, 255};
+    CHECK(k.CorEm(0, 0) == vermelho);
+    CHECK(k.CorEm(kLarguraDaFaixa - 1, 0) == vermelho);
+    CHECK(k.CorEm(kLarguraDaFaixa, 0) == verde);
+    CHECK(k.CorEm(0, kLarguraDaFaixa) == verde);
+    CHECK(k.CorEm(kLarguraDaFaixa, kLarguraDaFaixa) == azul);
+    CHECK(k.CorEm(3 * kLarguraDaFaixa, 0) == vermelho);
+    // O mesmo ponto dos quatro quadros tem a mesma cor.
+    for (const int dx : {0, kLadoDoQuadro}) {
+        for (const int dy : {0, kLadoDoQuadro}) CHECK(k.CorEm(20 + dx, 9 + dy) == k.CorEm(20, 9));
+    }
+
+    // Sem faixas, a cor e a mesma em todo ponto.
+    a.Definir("cabelo", Escolha{"curto", "preto"});
+    const Camada liso = c.Camadas(a).at(0);
+    CHECK(liso.CorEm(0, 0) == Rgb{0x22, 0x22, 0x22});
+    CHECK(liso.CorEm(40, 99) == Rgb{0x22, 0x22, 0x22});
+}
+
 TEST_CASE("Personagens: Camadas conserta sozinha uma aparencia estragada") {
 
     // Quem desenha nao precisa lembrar de chamar Resolver antes.

@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <array>
 #include <map>
 #include <cstdint>
 #include <string>
@@ -13,10 +14,16 @@
 /// uma personagem.
 namespace Personagens {
 
+    /// Vermelho, verde e azul, de 0 a 255.
+    using Rgb = std::array<unsigned char, 3>;
+
     struct Cor {
         std::string id;      ///< A chave estavel, o que vai para o save.
         std::string nome;    ///< o que aparece na tela
         unsigned char r = 255, g = 255, b = 255;
+        /// As cores de quem tem mais de uma (o cabelo colorido), em faixas na diagonal. Vazia, a cor
+        /// e uma so: r, g, b.
+        std::vector<Rgb> faixas;
     };
 
     struct Peca {
@@ -97,6 +104,11 @@ namespace Personagens {
         /// False para as camadas fixas (olho, sapato), que saem na cor em que foram desenhadas.
         bool tingida = false;
         unsigned char r = 255, g = 255, b = 255;
+        std::vector<Rgb> faixas;   ///< As de Cor::faixas.
+
+        /// A cor que tinge o pixel (x, y) da folha: a unica, ou a da faixa em que ele cai. As faixas
+        /// recomecam em cada quadro, para nao andarem pela peca durante a animacao.
+        [[nodiscard]] Rgb CorEm(int x, int y) const;
     };
 
     struct Catalogo {
@@ -122,6 +134,11 @@ namespace Personagens {
         /// As camadas a compor, ja em ordem de desenho. Com 'formado', a camada da formatura vai junto.
         [[nodiscard]] std::vector<Camada> Camadas(const Aparencia& aparencia, bool formado = false) const;
     };
+
+    /// O lado de um quadro da folha das pecas (ha teste travando isso) e a largura de uma faixa, em
+    /// pixels da arte.
+    inline constexpr int kLadoDoQuadro = 64;
+    inline constexpr int kLarguraDaFaixa = 6;
 
     /// Interpreta o texto de personagens.json. Nunca lanca.
     Catalogo LerCatalogo(const std::string& textoJson);

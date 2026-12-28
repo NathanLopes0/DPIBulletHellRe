@@ -272,7 +272,12 @@ void CriacaoDePersonagem::Redesenhar() const {
         }
         if (auto* caixa = mAmostras[i]->GetComponent<DrawCaixaComponent>()) {
             caixa->SetIsVisible(linha.temCor && cor != nullptr);
-            if (cor) caixa->SetFundo(SDL_Color{cor->r, cor->g, cor->b, 255});
+            if (cor) {
+                caixa->SetFundo(SDL_Color{cor->r, cor->g, cor->b, 255});
+                std::vector<SDL_Color> faixas;
+                for (const Personagens::Rgb& f : cor->faixas) faixas.push_back(SDL_Color{f[0], f[1], f[2], 255});
+                caixa->SetFaixas(std::move(faixas));
+            }
         }
     }
 
