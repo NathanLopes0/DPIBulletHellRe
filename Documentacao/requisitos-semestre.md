@@ -81,7 +81,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D16 | O Ponto Extra no semestre | **Decidido** (23/12/2026): o aluno começa o semestre **sem** o Ponto Extra, e ele é uma **classe de poderes**. O primeiro dela, de qualquer matéria, o libera, e cada um muda alguma coisa nele; três fecham um combo em que o professor solta muito mais estrelas (4.8). **Gastar não limpa mais a tela toda no começo**: faz o que os poderes da classe que o aluno pegou mandam, e a limpeza de tela toda vem com o combo |
 | D17 | Oito provas | **Decidido** (23/12/2026): oito matérias, e não seis, para caber mais de uma *build*. **Proposta**: três fáceis, duas médias, duas difíceis e uma optativa, com os extras da D4 subindo aos poucos e um **aperto** nas quatro últimas (1, 2, 2 e 3): cada grau põe 5% na rapidez dos tiros do professor e 15% no que um acerto tira da nota, porque quem chega lá tem até sete aprendizados (4.8, 7.9) |
 | D18 | A classe Raspão | **Decidido** (23/12/2026): os efeitos que acontecem quando o aluno passa de raspão em tantos tiros viram uma classe, com uma *build* só deles, **no lugar da de movimento** (4.9). Se a primeira carta de cada classe libera algo, como a do Ponto Extra libera, fica para depois (a da classe Foco libera; D20) |
-| D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre não paga três melhorias, passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
+| D19 | O que fica de um semestre para o outro | **Decidido** (24/12/2026): as **horas complementares** saem do Normal e do Difícil e passam a ser só deste modo. As provas rendem horas, e elas compram cinco melhorias de três níveis, guardadas na ficha de cada aluno, no gabinete também (S14). As optativas, que se compravam com elas, abrem só com as menções. O **ritmo**, depois de o Nathan jogar: um semestre inteiro com notas de 70 a 89 paga três melhorias, e não quatro (até 28/12/2026, nem três), passar nas três primeiras provas já paga uma, e perder de propósito não rende nada. O ranking **não** marca quem jogou com melhorias: no fim das contas, todos vão comprá-las. **Proposta**: os números que cumprem isso, e os efeitos |
 | D20 | O Modo Foco no semestre | **Decidido** (25/12/2026): o aluno começa o semestre **sem** o Modo Foco, e ele é uma **classe de poderes**, com um em cada matéria que dá carta, como a do Ponto Extra (D16). O primeiro dela o libera, e a carta diz isso. Cada um faz alguma coisa enquanto o aluno segura o foco, ou quando ele solta, e três fecham um combo (4.10). Como o foco deixa o aluno mais lento, a recompensa tem de valer a lentidão, e a classe tem de ter como se defender dentro dele. **Depois de o Nathan jogar**, no mesmo dia: os poderes continuam fortes, mas os da classe juntos não podem proteger mais que uma *build* de defesa, e a hitbox nunca fica com menos de 3 px (4.10, 7.14). **Proposta**: os treze poderes, as onze conexões, o combo e os números |
 | D21 | A prova final | **Decidido** (26/12/2026): depois da oitava prova, uma nona, que se pode recusar: a INF 216 refeita para ser a luta mais difícil do jogo. Abre para quem já passou na INF 216 do curso e concluiu o semestre com **todas** as melhorias no último nível, rende muitas horas, e termina numa **Fase Final** com outra arte, outro cenário e outros ataques (S15). **Decidido** (27/12/2026): recusá-la não muda nada, mas reprovar nela, ou desistir no meio, encerra o semestre em derrota e tira metade das horas que ele rendeu; antes dela, quem joga escolhe um aprendizado qualquer de todos os que faltam. **Proposta**: ela não entra no CR; na dupla, basta um dos dois cumprir as duas condições; as 120 h; e cada peça das provas |
 
@@ -933,21 +933,22 @@ O que fica de um semestre para o outro, como nos *roguelikes* que o Nathan citou
 Vampire Survivors): reprovar na segunda prova também é ter avançado. As regras são puras
 (`Aluno/HorasDoSemestre.h`), e os números, do `semestre.json` (`arquivos-de-dados.md`).
 
-**Quanto rende.** Cada prova, na hora, conforme a nota (pedido do Nathan, 25/12/2026):
+**Quanto rende.** Cada prova, na hora, conforme a nota (pedido do Nathan, 25/12/2026; da 2ª à
+8ª, 1 h a mais desde 28/12/2026, também a pedido dele, para comprar mais depressa sem mexer nos preços):
 
 | Nota | Da 2ª à 8ª | A 1ª, a única no Normal |
 |---|---|---|
-| 90 ou mais | 4 h | 3 h |
-| 70 a 89 | 3 h | 2 h |
-| 60 a 69 | 2 h | 2 h |
+| 90 ou mais | 5 h | 3 h |
+| 70 a 89 | 4 h | 2 h |
+| 60 a 69 | 3 h | 2 h |
 | reprovada | 1 h | 1 h |
 | zerada | nada | nada |
 
-O semestre inteiro rende 16 h raspando, 23 h com notas de 70 a 89 (o que todo semestre rendia
-antes) e 31 h com 90 em tudo. O resultado da prova diz só quanto ela rendeu.
+O semestre inteiro rende 23 h raspando, 30 h com notas de 70 a 89 e 38 h com 90 em tudo (antes, 16,
+23 e 31 h). O resultado da prova diz só quanto ela rendeu.
 
 **O que se compra.** Cinco melhorias de três níveis; o número é o que o nível dá no total.
-Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
+Tudo junto custa 280 h, pouco mais de 9 semestres inteiros.
 
 | Melhoria | O que faz | Nível 1 (8 h) | Nível 2 (16 h) | Nível 3 (32 h) |
 |---|---|---|---|---|
@@ -958,9 +959,11 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
 | Veterano | escolhe poder antes da primeira prova | 1, entre 2 cartas | 1, entre 3 | 2, entre 3 |
 
 - **O ritmo** é do Nathan (24/12/2026), em duas rodadas. Na primeira versão ele comprou três
-  melhorias num semestre só: agora **nenhum paga três**, e passar nas três primeiras provas já
-  paga uma. Com as horas pela nota, isso vale com 70 ou mais: raspando, são quatro provas, e só
-  um semestre quase todo de 90 para cima paga três. Na segunda, todo semestre rendia 10 h, e dava para **perder de propósito** na
+  melhorias num semestre só, e a conta baixou para **nenhum pagar três**, com três provas pagando
+  uma. Em 28/12/2026 ele quis o ritmo mais rápido: um semestre inteiro com notas de 70 a 89 **paga três do
+  nível 1, e não quatro** (quatro, só com duas notas de 90 ou mais), e passar nas três primeiras provas, até raspando,
+  paga uma. A 1ª prova não subiu: é a mais curta, e com 1 h a mais repeti-la com 90 renderia mais por
+  minuto que seguir. Na segunda rodada, todo semestre rendia 10 h, e dava para **perder de propósito** na
   primeira prova, o que leva uns 40 s, e ganhar por minuto umas sete vezes o que rende jogar.
 - **Por isso a zerada não rende**: zerar é o único jeito de uma prova acabar antes do tempo. E
   as horas acompanham o tempo de prova, para largar o semestre cedo e recomeçar não compensar.
@@ -1011,7 +1014,7 @@ Tudo junto custa 280 h, pouco mais de 12 semestres inteiros.
   para voltar. São 98, catorze por lugar (cabeça, mascote, dúvida, rastro, fala, moldura e
   barra), numa grade que rola com o cursor e deixa um pedaço da linha vizinha à mostra. Cada
   coluna vai do mais barato ao mais caro, de 1 a 50 h: uma run curta já paga algum, e os de
-  luxo pedem mais que um semestre inteiro com 70 em tudo, que rende 23 h. As piadas são com
+  luxo pedem mais que um semestre inteiro com 70 em tudo, que rende 30 h. As piadas são com
   lugares, comidas e costumes da UFV e de Viçosa, e nunca com pessoas: o jogo fica anos num
   gabinete da universidade. Falam com quem ainda está na graduação, e não desfazem de uma comida que todo
   mundo ama. Em cada lugar há um de doce de leite (`lata`, `vaca`, `colher`, `pingos`,
@@ -1062,7 +1065,7 @@ Botão 2, duas vezes, encerra o semestre sem ela.
   recorde. Então ele fica no disco durante a luta, marcado (`SemestreGuardado::Dados::naLuta`), a faixa do modo diz VER O FIM
   DO SEMESTRE, e quem volta vê a derrota registrada (`Game::ContinuarSemestre`).
 - **Quanto rende**: 120 h para quem passa (`"final"` no `semestre.json`), e nada para quem reprova. Um semestre de 90 em tudo
-  rende 31 h.
+  rende 38 h.
 - **A Prova Substitutiva** do nível 3, se ainda não foi gasta, vale nela também: o convite volta como CONTINUE?, com a
   última vida, e largá-la aí é perder.
 

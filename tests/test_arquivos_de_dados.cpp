@@ -515,7 +515,7 @@ TEST_CASE("Dados: o projetil que o agravante pede existe na pasta do chefe") {
     }
 }
 
-TEST_CASE("Dados: tres provas pagam uma melhoria do nivel 1, o semestre inteiro nao paga tres, e nenhum preco cai") {
+TEST_CASE("Dados: tres provas pagam uma melhoria do nivel 1, o semestre inteiro paga tres e nao quatro, e nenhum preco cai") {
     const auto materias = Materias::LerMaterias(LerArquivo("materias.json"));
     const auto r = Semestre::LerRegras(LerArquivo("semestre.json"), materias);
     const HorasDoSemestre::Tabela& t = r.horas;
@@ -536,16 +536,17 @@ TEST_CASE("Dados: tres provas pagam uma melhoria do nivel 1, o semestre inteiro 
     const std::size_t provas = r.etapas.size();
     CHECK(t.De(HorasDoSemestre::Melhoria::Substitutiva, HorasDoSemestre::kNiveis).valor == static_cast<int>(provas));
 
-    // Passar bem nas tres primeiras paga o nivel 1 de qualquer uma, mesmo zerando a quarta, e raspando, as
-    // quatro; o semestre inteiro sem nota de destaque nao paga tres deles, e leva muitos para ter tudo.
+    // Passar nas tres primeiras, ate raspando, paga o nivel 1 de qualquer uma, mesmo zerando a quarta, e so duas nao; o
+    // semestre inteiro sem nota de destaque paga tres deles, e nao quatro, e leva muitos para ter tudo.
     std::vector<int> doNivel1;
     for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) doNivel1.push_back(t.De(m, 1).preco);
     std::sort(doNivel1.begin(), doNivel1.end());
     const int inteiro = HorasDoSemestre::DoSemestre(t, std::vector<float>(provas, 89.0f));
-    CHECK(HorasDoSemestre::DoSemestre(t, {70.0f, 70.0f, 70.0f, 0.0f}) >= doNivel1.back());
-    CHECK(HorasDoSemestre::DoSemestre(t, {60.0f, 60.0f, 60.0f, 60.0f}) >= doNivel1.back());
-    CHECK(inteiro < doNivel1[0] + doNivel1[1] + doNivel1[2]);
-    CHECK(tudo > 10 * inteiro);
+    CHECK(HorasDoSemestre::DoSemestre(t, {60.0f, 60.0f, 60.0f, 0.0f}) >= doNivel1.back());
+    CHECK(HorasDoSemestre::DoSemestre(t, {89.0f, 89.0f, 0.0f}) < doNivel1.front());
+    CHECK(HorasDoSemestre::DoSemestre(t, std::vector<float>(provas, 70.0f)) >= doNivel1[2] + doNivel1[3] + doNivel1[4]);
+    CHECK(inteiro < doNivel1[0] + doNivel1[1] + doNivel1[2] + doNivel1[3]);
+    CHECK(tudo > 9 * inteiro);
     // O desempenho conta em toda prova: a de destaque rende mais que a raspando.
     for (int prova = 0; prova < static_cast<int>(provas); ++prova) {
         CAPTURE(prova);
@@ -565,7 +566,7 @@ TEST_CASE("Dados: largar o semestre cedo nao rende mais horas por minuto que ir 
         const int horas = HorasDoSemestre::DoSemestre(r.horas, std::vector<float>(provas, nota));
         return static_cast<float>(horas) / static_cast<float>(tempo[provas - 1]);
     };
-    // Os dois limites do ritmo - tres provas pagam uma melhoria, e oito nao pagam tres - deixam esta folga.
+    // Os dois limites do ritmo - tres provas pagam uma melhoria, e oito nao pagam quatro - deixam esta folga.
     // Vale para cada desempenho, comparado com ele mesmo; raspando, a primeira nao tem o desconto, e a folga e outra.
     const float inteiro = porFase(r.etapas.size(), 70.0f);
     for (const float nota : {70.0f, 90.0f}) {

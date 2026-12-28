@@ -469,9 +469,9 @@ com um aprendizado só ou recusando todas as cartas, em dupla, com três conexõ
 um **broche** no boletim, e o aluno escolhe um para levar ao lado do nome.
 
 **As horas complementares** são o que fica de um semestre para o outro. Cada prova rende
-conforme a nota: 4 h com 90 ou mais, 3 h de 70 a 89 e 2 h de 60 a 69 (a primeira, 3, 2 e 2 h). A
-reprovada rende 1 h, menos com a nota zerada: perder de propósito não rende nada. Três provas com
-70 ou mais já pagam o nível 1 de qualquer melhoria. As horas se
+conforme a nota: 5 h com 90 ou mais, 4 h de 70 a 89 e 3 h de 60 a 69 (a primeira, 3, 2 e 2 h). A
+reprovada rende 1 h, menos com a nota zerada: perder de propósito não rende nada. Três provas
+aprovadas já pagam o nível 1 de qualquer melhoria. As horas se
 gastam embaixo da faixa do Modo Semestre, em cinco melhorias de três níveis, que ficam na
 ficha de cada aluno e só valem ali:
 
