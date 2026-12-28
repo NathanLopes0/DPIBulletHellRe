@@ -24,10 +24,12 @@ musica inteira, com o andamento, as faixas e o volume dele.
     244,5   atualizar(dt): cada passo do motor e uma colcheia, e os dois aceleram juntos, em si menor. Nos picos de dt
             o som trava, e no do meio a fita volta; e cada professor que chega traz uma frase dele
     286,5   desenhar(): no escuro, em fa menor, um compasso por varredura; o som cai com a tela; um golpe por parede de
-            cubos, e o tema inteiro quando eles crescem; e o jogo, pequeno, escorre para o lado de baixo nas maos dele
-    328,5   while (jogando): as tres funcoes em cada volta, um tom acima e um tempo mais curta que a anterior; e o
-            coracao de quando a variavel do laco fica ao alcance de quem joga, com o tema que tenta se escrever
-    368,5   o break: a maquina racha, estoura, diz o tema uma vez so e se apaga. O jogo pula para ca na hora em que o
+            cubos; o tema inteiro com as naves; um acorde por torre que tomba; a fuga do cubo gigante; e o jogo,
+            pequeno, escorre para o lado de baixo nas maos dele
+    348,5   while (jogando): duas voltas, uma terca menor acima a cada uma, com a fila, o pendulo e a perspectiva, e
+            depois as copias, o pico e as maos dele; e o coracao de quando a variavel do laco fica ao alcance de quem
+            joga, com o tema que tenta se escrever
+    405,0   o break: a maquina racha, estoura, diz o tema uma vez so e se apaga. O jogo pula para ca na hora em que o
             motor racha
 """
 
