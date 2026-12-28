@@ -488,6 +488,6 @@
     { "chave": "barra-de-ouro", "lugar": "barra", "preco": 40,
       "ponta": 13, "alem": 4, "quadros": 4, "porSegundo": 5, "metal": ["FFE48A", "A8701A"],
       "nome": "Barra de Ouro",
-      "piada": "Vale mais do que dinheiro, mas não paga o bandejão." }
+      "piada": "Vale mais do que dinheiro, mas não paga o RU." }
   ]
 }

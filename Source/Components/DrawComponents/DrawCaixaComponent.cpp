@@ -32,7 +32,19 @@ void DrawCaixaComponent::Draw(SDL_Renderer* renderer) {
     SDL_GetRenderDrawBlendMode(renderer, &anterior);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
 
-    if (mFundo.a > 0) {
+    if (!mFaixas.empty()) {
+        // Pelo miolo, e nao pela caixa toda: a moldura cobriria parte da primeira e da ultima.
+        const int n = static_cast<int>(mFaixas.size());
+        const int miolo = fora.w - 2 * mEspessura;
+        for (int i = 0; i < n; ++i) {
+            const int x0 = miolo * i / n, x1 = miolo * (i + 1) / n;
+            const SDL_Rect faixa = {fora.x + mEspessura + x0, fora.y, x1 - x0, fora.h};
+            const SDL_Color& cor = mFaixas[static_cast<size_t>(i)];
+            Daltonizar::CorDeDesenho(renderer, cor.r, cor.g, cor.b, cor.a);
+            SDL_RenderFillRect(renderer, &faixa);
+        }
+    }
+    else if (mFundo.a > 0) {
         Daltonizar::CorDeDesenho(renderer, mFundo.r, mFundo.g, mFundo.b, mFundo.a);
         SDL_RenderFillRect(renderer, &fora);
     }

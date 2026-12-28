@@ -57,6 +57,12 @@ unsigned char Multiplicar(const unsigned char valor, const unsigned char cor) {
     return static_cast<unsigned char>((static_cast<int>(valor) * static_cast<int>(cor)) / 255);
 }
 
+Rgb Camada::CorEm(const int x, const int y) const {
+    if (faixas.empty()) return {r, g, b};
+    const int diagonal = x % kLadoDoQuadro + y % kLadoDoQuadro;
+    return faixas[static_cast<size_t>(diagonal / kLarguraDaFaixa) % faixas.size()];
+}
+
 std::string ChaveDaAparencia(const Aparencia& aparencia, const bool formado) {
 
     // O mapa percorre em ordem de chave, entao a mesma aparencia sempre produz o mesmo texto.
@@ -185,6 +191,7 @@ std::vector<Camada> Catalogo::Camadas(const Aparencia& aparencia, const bool for
         camada.r = cor->r;
         camada.g = cor->g;
         camada.b = cor->b;
+        camada.faixas = cor->faixas;
         camadas.push_back(camada);
     }
 
@@ -213,6 +220,26 @@ std::vector<Camada> Catalogo::Camadas(const Aparencia& aparencia, const bool for
 }
 
 namespace {
+
+    /// As "faixas" de uma cor, opcionais. Uma invalida e dita e descartada; as outras ficam.
+    void LerFaixas(const nlohmann::json& jc, Cor& cor, const std::string& onde,
+                   std::vector<std::string>& problemas) {
+        if (!jc.contains("faixas")) return;
+        if (!jc["faixas"].is_array()) {
+            problemas.emplace_back(onde + "as \"faixas\" da cor \"" + cor.id + "\" nao sao uma lista;"
+                                   " ignoradas");
+            return;
+        }
+        for (const auto& jf : jc["faixas"]) {
+            Rgb faixa{};
+            if (!jf.is_string() || !LerCorHex(jf.get<std::string>(), faixa[0], faixa[1], faixa[2])) {
+                problemas.emplace_back(onde + "a cor \"" + cor.id + "\" tem uma faixa invalida"
+                                       " (esperado rrggbb); descartada");
+                continue;
+            }
+            cor.faixas.push_back(faixa);
+        }
+    }
 
     /// Le as cores de uma categoria. Devolve quantas foram descartadas.
     void LerCores(const nlohmann::json& j, Categoria& cat, const std::string& onde,
@@ -250,6 +277,8 @@ namespace {
                                        " (esperado rrggbb); descartada");
                 continue;
             }
+
+            LerFaixas(jc, cor, onde, problemas);
 
             cat.cores.push_back(cor);
         }

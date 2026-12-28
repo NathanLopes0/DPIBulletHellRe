@@ -1094,7 +1094,10 @@ void Game::AplicarVolumes() {
 void Game::AplicarTelaCheia() {
     // No gabinete a janela e sempre cheia.
     if (!mWindow || mGabinete.arcade) return;
-    SDL_SetWindowFullscreen(mWindow, mConfiguracao.telaCheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0u);
+    const bool trocou =
+        SDL_SetWindowFullscreen(mWindow, mConfiguracao.telaCheia ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0u) == 0;
+    // O jogo nao usa o mouse: em tela cheia o cursor some, e na janela ele volta.
+    SDL_ShowCursor(trocou && mConfiguracao.telaCheia ? SDL_DISABLE : SDL_ENABLE);
 }
 
 void Game::DefinirVolumeDaMusica(const int volume) {
