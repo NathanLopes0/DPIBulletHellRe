@@ -25,13 +25,16 @@ namespace TruquesDoMotor {
         Fila f;
         const float largura = kEntreColunas * static_cast<float>(kColunasDaFila - 1);
         f.canto = Vector2(c.x + (c.w - largura) / 2.0f, c.y + kAltoDaFila);
+        f.meio = c.x + c.w / 2.0f;
         f.sentido = sentido < 0.0f ? -1.0f : 1.0f;
         f.vidas.fill(vida);
         return f;
     }
 
     Vector2 OndeNaFila(const Fila& f, const int k) {
-        return f.canto + Vector2(kEntreColunas * static_cast<float>(k % kColunasDaFila), kEntreLinhas * static_cast<float>(k / kColunasDaFila));
+        const int linha = k / kColunasDaFila;
+        const float x = f.canto.x + kEntreColunas * static_cast<float>(k % kColunasDaFila);
+        return Vector2(linha % 2 == 0 ? x : 2.0f * f.meio - x, f.canto.y + kEntreLinhas * static_cast<float>(linha));
     }
 
     int Restam(const Fila& f) {
@@ -44,7 +47,8 @@ namespace TruquesDoMotor {
         bool naBorda = false;
         for (int k = 0; k < kNaFila; ++k) {
             if (f.vidas[static_cast<std::size_t>(k)] <= 0) continue;
-            const float x = OndeNaFila(f, k).x + f.sentido * kPassoDaFila;
+            // A de baixo anda ao contrario, e chega na borda dela no mesmo passo.
+            const float anda = (k / kColunasDaFila) % 2 == 0 ? f.sentido : -f.sentido, x = OndeNaFila(f, k).x + anda * kPassoDaFila;
             naBorda |= x < c.x + kMargemDaFila || x > c.x + c.w - kMargemDaFila;
         }
         if (!naBorda) {
@@ -62,14 +66,18 @@ namespace TruquesDoMotor {
     }
 
     int QuemAtiraNaFila(const Fila& f, Variacao::Sorteio& s) {
+        constexpr float kEmbaixo = 44.0f;
+        const auto viva = [&](const int k) { return f.vidas[static_cast<std::size_t>(k)] > 0; };
         std::vector<int> quem;
-        for (int coluna = 0; coluna < kColunasDaFila; ++coluna) {
-            for (int linha = kLinhasDaFila - 1; linha >= 0; --linha) {
-                const int k = linha * kColunasDaFila + coluna;
-                if (f.vidas[static_cast<std::size_t>(k)] <= 0) continue;
-                quem.push_back(k);
-                break;
+        for (int k = 0; k < kNaFila; ++k) {
+            if (!viva(k)) continue;
+            const Vector2 aqui = OndeNaFila(f, k);
+            bool tapada = false;
+            for (int j = 0; j < kNaFila; ++j) {
+                const Vector2 la = OndeNaFila(f, j);
+                tapada |= viva(j) && la.y > aqui.y && std::fabs(la.x - aqui.x) < kEmbaixo;
             }
+            if (!tapada) quem.push_back(k);
         }
         return quem.empty() ? -1 : quem[static_cast<std::size_t>(s.Inteiro(0, static_cast<int>(quem.size()) - 1))];
     }

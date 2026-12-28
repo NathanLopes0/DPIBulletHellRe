@@ -48,11 +48,6 @@ namespace {
     constexpr SDL_Color kFio = {255, 240, 220, 200};
     constexpr SDL_Color kBranco = {255, 255, 255, 255};
     constexpr SDL_Color kSombra = {8, 4, 20, 150};
-
-    SDL_Color Apagada(SDL_Color cor, const float alfa) {
-        cor.a = static_cast<Uint8>(std::clamp(static_cast<float>(cor.a) * alfa, 0.0f, 255.0f));
-        return cor;
-    }
 }
 
 // ---- As chamadas ----
@@ -260,7 +255,7 @@ void Ferreira::AtualizarOChao(const float deltaTime) {
     p.correu = std::fmod(p.correu + p.velocidade * deltaTime, kLado);
     if (!mLinhasDoChao || mTruques.tombada <= 0.0f) return;
     const JogosDigitais::Campo campo = CampoPuro();
-    const SDL_Color fio = Apagada(kMagenta, 0.75f * mTruques.tombada);
+    const SDL_Color fio = ComAlfa(kMagenta, 0.75f * mTruques.tombada);
     for (float y = campo.y + p.correu; y < campo.y + campo.h; y += kLado) {
         mLinhasDoChao->Preencher(Vector2(campo.x, y - 1.5f), Vector2(campo.x + campo.w, y + 1.5f), fio);
     }
@@ -360,8 +355,8 @@ void Ferreira::AtualizarAsTorres(const float te) {
             const Vector2 tamanho = chao.ate - chao.de;
             const Vector2 de(t.t.rumo.x < 0.0f ? chao.ate.x - tamanho.x * u : chao.de.x, chao.de.y);
             const Vector2 ate(t.t.rumo.x > 0.0f ? chao.de.x + tamanho.x * u : chao.ate.x, t.t.rumo.y > 0.0f ? chao.de.y + tamanho.y * u : chao.ate.y);
-            mLinhasDoChao->Preencher(chao.de, chao.ate, Apagada(kPerigo, Aceso(te, 0.07f) ? 0.32f : 0.22f));
-            mLinhasDoChao->Preencher(de, ate, Apagada(kPerigo, 0.35f));
+            mLinhasDoChao->Preencher(chao.de, chao.ate, ComAlfa(kPerigo, Aceso(te, 0.07f) ? 0.32f : 0.22f));
+            mLinhasDoChao->Preencher(de, ate, ComAlfa(kPerigo, 0.35f));
             Retangulo(chao.de, chao.ate, kPerigo);
         }
         if (!t.caiu && s >= caiEm) {
@@ -387,8 +382,8 @@ void Ferreira::AtualizarOsQueCaem(const float te) {
         const float s = te - q.desde;
         if (s < kCaiEm && mLinhasDoChao) {
             const float u = std::clamp(s / kCaiEm, 0.0f, 1.0f);
-            mLinhasDoChao->Preencher(q.onde - meia * u, q.onde + meia * u, Apagada(kSombra, 0.6f + 1.0f * u));
-            Retangulo(q.onde - meia, q.onde + meia, Aceso(te, 0.08f) ? kPerigo : Apagada(kPerigo, 0.5f));
+            mLinhasDoChao->Preencher(q.onde - meia * u, q.onde + meia * u, ComAlfa(kSombra, 0.6f + 1.0f * u));
+            Retangulo(q.onde - meia, q.onde + meia, Aceso(te, 0.08f) ? kPerigo : ComAlfa(kPerigo, 0.5f));
         }
         if (!q.caiu && s >= kCaiEm) {
             q.caiu = true;
@@ -462,7 +457,7 @@ void Ferreira::AtualizarORolo(const float te, const float deltaTime) {
     const Vector2 onde = OndeORolo(v.r, ha), para = v.r.centro + v.r.rumo * (2.0f * kMeioRolo);
     if (mLinhasDoChao) {
         mLinhasDoChao->Preencher(onde - meia * 1.08f, onde + meia * 1.08f, kSombra);
-        if (ha < kRola) mLinhasDoChao->Preencher(para - meia, para + meia, Apagada(kPerigo, 0.35f));
+        if (ha < kRola) mLinhasDoChao->Preencher(para - meia, para + meia, ComAlfa(kPerigo, 0.35f));
     }
     if (ha < kRola) Retangulo(para - meia, para + meia, kPerigo);
     v.apanhou = std::max(0.0f, v.apanhou - deltaTime);
@@ -552,7 +547,7 @@ void Ferreira::PorOsSolidos(std::vector<DrawTelaInclinadaComponent::Solido>& s, 
     }
     for (const Lasca& c : p.cacos) {
         const float some = std::clamp(c.vida / 0.25f, 0.0f, 1.0f);
-        s.push_back({Malhas::Caixa(c.p, c.lado * some, 2.0f * c.lado * some, c.h, c.gira + 400.0f * c.vida), c.cor, Apagada(kFio, 0.4f)});
+        s.push_back({Malhas::Caixa(c.p, c.lado * some, 2.0f * c.lado * some, c.h, c.gira + 400.0f * c.vida), c.cor, ComAlfa(kFio, 0.4f)});
     }
 }
 
@@ -569,6 +564,19 @@ std::vector<Ferreira::ZonaDoPiloto> Ferreira::ZonasDoPiloto() const {
         if (ha < MotorDoJogo::kArrasta + MotorDoJogo::kSolta) {
             zonas.push_back({s.caixa, ha, MotorDoJogo::kArrasta - ha, MotorDoJogo::kArrasta + MotorDoJogo::kSolta - ha});
         }
+    }
+    // As copias (CopiasDaFinal.h): o chao, e o ponto por onde o bote e a mira travada vao passar.
+    for (const ZonaNoChao& x : mTruques.zonas) {
+        const float ha = te - x.desde;
+        zonas.push_back({x.z.caixa, ha, x.z.avisa - ha, x.z.avisa + x.z.dura - ha});
+    }
+    for (const VezDaCopia& v : mTruques.vezes) {
+        const CopiasDaFinal::Tempos t = CopiasDaFinal::TemposDe(v.papel.golpe);
+        const float ha = te - v.desde;
+        const bool mirada = v.papel.golpe == CopiasDaFinal::Golpe::Bote || v.papel.golpe == CopiasDaFinal::Golpe::Mira;
+        if (!mirada || ha < t.trava || ha > t.faz + 0.4f) continue;
+        const Vector2 meia(40.0f, 40.0f);
+        zonas.push_back({Caixa{v.alvo - meia, v.alvo + meia}, ha - t.trava, t.faz - ha, t.faz + 0.4f - ha});
     }
     const EstadoDoPalco& p = mTruques.palco;
     for (const TorreViva& t : p.torres) {

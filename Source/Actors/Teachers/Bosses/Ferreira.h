@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -19,6 +20,7 @@
 #include "../Boss.h"
 #include "../../../Attacks/AulasDaFinal.h"
 #include "../../../Attacks/CobrasDaFinal.h"
+#include "../../../Attacks/CopiasDaFinal.h"
 #include "../../../Attacks/JogosDigitais.h"
 #include "../../../Attacks/MotorDoJogo.h"
 #include "../../../Attacks/PalcoEm3D.h"
@@ -29,6 +31,7 @@
 #include "../../../Scenes/Battle/ExtrasDaPausa.h"
 
 class BossProjectile;
+class DrawCopiaComponent;
 class DrawLinhasComponent;
 class DrawMotorDoJogoComponent;
 class EtiquetaDeCodigo;
@@ -641,9 +644,14 @@ private:
     void PassarASequencia(float te);
     /// Os blocos do passo se desfazem: o ato acabou, ou o atualizar(dt) passou a ser de outro.
     void DissolverOsBlocos();
-    void PorOsBlocos(const std::vector<AulasDaFinal::Bloco>& novos);
+    /// So os da vaga 'vaga'; AulasDaFinal::kDoMotor, os que ninguem sobrescreveu.
+    void DissolverOsBlocosDe(int vaga);
+    void PorOsBlocos(const std::vector<AulasDaFinal::Bloco>& novos, int vaga = AulasDaFinal::kDoMotor);
+    [[nodiscard]] std::vector<AulasDaFinal::NaGrade> OsBlocosNaGrade() const;
+    /// No pico: o que, depois do pulo, fecharia a saida de quem joga se desfaz (AulasDaFinal::QuemFecha).
+    void AbrirASaida(const AulasDaFinal::Pulo& pulo);
     /// O contorno de onde cada bloco vai estar no passo seguinte, e o do que ainda vai nascer.
-    void DesenharOsBlocos(float falta, int casas, SDL_Color contorno);
+    void DesenharOsBlocos(float te, float falta, int casas);
     void AnelDeFotons(int quantos);
     void TracarRaios(float te, int quantos);
     void PassarOsRaios(float te);
@@ -673,6 +681,7 @@ private:
         int idade = 0;                ///< em passos do laco: onde ele esta sai so dela
         BossProjectile* p = nullptr;  ///< so enquanto vale
         bool nasceu = false;          ///< ja teve corpo: se ele morreu, o bloco acabou
+        int vaga = AulasDaFinal::kDoMotor;   ///< a do professor que o pos
     };
     struct RaiosVivos {
         Vector2 de;
@@ -730,33 +739,72 @@ private:
     };
     EstadoDoMotor mMotor;
 
-    // ---- Os truques do motor: ele mexe no proprio jogo (TruquesDoMotor, FerreiraTruques.cpp) ----
+    // ---- Os truques do motor: ele mexe no proprio jogo (TruquesDoMotor) ----
 
     /// Os corpos do gigante e das maos dele, que so existem fora da tela, e a tela que se inclina.
     void CriarOsTruques(Actor& palco);
     void DesmontarOsTruques();
-    /// O que todo quadro da Fase Final faz antes do ato: a trilha de quem joga, as copias e o professor.
+    /// O que todo quadro da Fase Final faz antes do ato: a trilha de quem joga, as copias e os professores.
     void AtualizarOsTruques(float te, float deltaTime);
 
-    /// As copias: 'atraso' segundos atras de quem joga, desde 'quando' ate 'ate'.
+    // ---- As copias (TruquesDoMotor, CopiasDaFinal, FerreiraCopias.cpp) ----
+
+    struct VezDaCopia;
+    /// As que seguem quem joga: 'atraso' segundos atras dele, desde 'quando' ate 'ate'.
     void ColarUmaCopia(float quando, float atraso, float ate);
-    void AtualizarAsCopias(float te);
+    void AtualizarAsCopias(float te, float deltaTime);
     void MarcarACopia(float te);
     /// A fila marcha, e, apagada, vem outra, se couber ate 'acaba'.
     void AtualizarAFila(float te, float deltaTime, float acaba);
     void DissolverAFila();
     /// O corpo da copia 'k', com a cara de quem joga; na dupla, um de cada, alternados. Um ator que se reusa.
     Actor* CorpoDaCopia(size_t k);
+    DrawCopiaComponent* DesenhoDaCopia(size_t k);
+    /// O aprendizado de cada uma das 'quantas', do 'desde' em diante no caderno, e a ordem das vezes, que comecam em
+    /// 'primeiraVez'.
+    void DistribuirOsPapeis(int quantas, int desde, float primeiraVez);
+    /// O quadro da copia 'k', com o lugar dela em 'casa' e 'u' (0 a 1) dela ja no campo: a vez, o corpo e o desenho.
+    /// Devolve quantas perguntas a acertaram.
+    int AtualizarACopia(size_t k, Vector2 casa, float u, float& apanhou, BossProjectile*& p, float te, float deltaTime);
+    /// Ela sai do campo: 'apagada' pelas perguntas, ou porque o tempo dela acabou.
+    void SumirACopia(size_t k, BossProjectile*& p, bool apagada);
+    /// A vez passa para a proxima da ordem que 'onde' diz que esta em campo, e onde; a seguinte, 'entre' depois.
+    void DarAVez(float te, float entre, const std::function<std::optional<Vector2>(size_t)>& onde);
+    /// O que ela faz com o que copiou; devolve onde ela esta, que no bote nao e a casa dela.
+    Vector2 PassarAVez(VezDaCopia& v, Vector2 casa, float te);
+    /// A Duvida da copia de corpo 'corpo', contra o aluno 'aluno'; a que nao vai so reto entra em 'duvidas'.
+    void SoltarADuvida(const CopiasDaFinal::Duvida& d, size_t corpo, size_t aluno, float te);
+    void AtualizarAsDuvidas(float te, float deltaTime);
+    void PassarOsEscudos(float te);
+    struct ZonaNoChao;
+    void DesenharAZona(const ZonaNoChao& x, float te);
+    void AtualizarAsZonas(float te);
+    void AtualizarAsEstrelas(float te);
+    /// A velocidade de quem joga, em px/s; parado, zero.
+    [[nodiscard]] Vector2 OndeAnda(size_t aluno) const;
+    /// As vezes, o chao e as estrelas saem do campo, e as Duvidas soltas ficam com a velocidade que tinham.
+    void RecolherAsCopias();
 
-    /// new Thiago(): o professor da prova 'k' da lista de QuemVolta entra, arrastado pelo mouse em 'entra' segundos, e
-    /// fica ate cair, 'minimo' passos pelo menos. Um por vez: o de antes sai.
-    void ChamarOProfessor(size_t k, float te, float entra, int minimo);
-    void DispensarOProfessor();
-    void AtualizarOProfessor(float te, float deltaTime);
-    /// No passo do laco, a aula dele: Thiago::atualizar(dt). Devolve se e ele quem poe os blocos, e nao o motor.
-    bool PassoDoProfessor(float te);
+    // ---- Os professores (AulasDaFinal, FerreiraProfessores.cpp) ----
+
+    struct ProfessorVivo;
+    /// new Thiago(): o proximo da lista de QuemVolta que nao esta em campo entra, arrastado pelo mouse em 'entra'
+    /// segundos, e fica ate cair, 'minimo' passos de aula pelo menos. Com o campo cheio, o mais antigo sai. 'anuncia': o
+    /// nome da funcao dele no meio da tela.
+    void ChamarOProfessor(float te, float entra, int minimo, bool anuncia);
+    /// Ele sai do campo, e o que pos na grade se desfaz com ele.
+    void DispensarOProfessor(size_t k);
+    void DispensarOsProfessores();
+    void AtualizarOsProfessores(float te, float deltaTime);
+    /// O quadro de um deles; devolve se ele ainda esta de pe.
+    bool AtualizarOProfessor(ProfessorVivo& p, float te, float deltaTime);
+    /// No passo do laco, a aula de cada um: Thiago::atualizar(dt). Devolve se sao eles que poem os blocos, e nao o motor.
+    bool PassoDosProfessores(float te);
     /// Onde esta cada um dos que jogam; sempre ha um.
     [[nodiscard]] std::vector<MotorDoJogo::Casa> CasasDosAlunos() const;
+    [[nodiscard]] std::vector<MotorDoJogo::Casa> CasasDosProfessores(const ProfessorVivo* menos = nullptr) const;
+    /// A cor da vaga: a dos blocos de quem esta nela, e a do contorno e da etiqueta dele.
+    static SDL_Color CorDaVaga(int vaga);
 
     /// A tela nas maos dele, com o que cai la dentro: nasce de 'comeca' a 'acaba', e o que ja caia segue caindo.
     void AtualizarAGravidade(float te, float deltaTime, float comeca, float acaba);
@@ -793,17 +841,55 @@ private:
     bool AtualizarOJogando(float te, float deltaTime);
     /// O atalho do teclado, ou o que o dt virou.
     void EscreverOTruque(const std::string& texto, Vector2 onde, SDL_Color moldura);
-    /// Gasta as perguntas que chegam ao circulo, e devolve quantas foram.
+    /// Gasta as perguntas que chegam ao circulo, e devolve quantas foram: com PerguntasEm elas valem nota, como as que
+    /// acertam o motor.
+    int GastarPerguntasEm(Vector2 centro, float raio);
     int PerguntasEm(Vector2 centro, float raio);
 
     struct CopiaViva {
         size_t aluno = 0;
-        float quando = 0.0f;
+        float quando = 0.0f;              ///< quando ela aparece; apagada, a proxima no lugar dela
         float atraso = 0.0f;
         float ate = 0.0f;
+        float levou = 0.0f;
+        float apanhou = 0.0f;
+        BossProjectile* p = nullptr;
+    };
+    /// A vez de uma copia (CopiasDaFinal::TemposDe).
+    struct VezDaCopia {
+        size_t corpo = 0;
+        CopiasDaFinal::Papel papel;
+        float desde = 0.0f;
+        size_t aluno = 0;                 ///< em quem ela mira
+        Vector2 alvo;                     ///< onde ele estava quando ela travou
+        CopiasDaFinal::Investida bote;
+        int soltos = 0;                   ///< as levas que ja sairam; no que e uma coisa so, um
+        int comeu = 0;                    ///< as perguntas que pararam no escudo
+        Vector2 rumo;                     ///< o olho: para onde quem joga ia, e quando ele atirou
+        float piscou = -1.0f;
+    };
+    struct DuvidaNoAr {
+        CopiasDaFinal::Duvida d;
+        float desde = 0.0f;
+        size_t corpo = 0;                 ///< a copia que a soltou
+        size_t aluno = 0;
+        BossProjectile* p = nullptr;
+    };
+    struct ZonaNoChao {
+        CopiasDaFinal::Zona z;
+        float desde = 0.0f;
+        bool valeu = false;
+    };
+    struct EstrelaNoAr {
+        Vector2 de;
+        Vector2 alvo;
+        float desde = 0.0f;
         BossProjectile* p = nullptr;
     };
     struct ProfessorVivo {
+        int vaga = 0;                     ///< de 0 a AulasDaFinal::kDeUmaVez - 1: nunca a de outro que esteja em campo
+        int prova = 0;
+        bool anuncia = false;
         Actor* corpo = nullptr;
         std::string chefe;                ///< de quem e a aula (AulasDaFinal::NoPasso)
         std::string nome;                 ///< como a classe se chama: Thiago
@@ -899,7 +985,8 @@ private:
     std::vector<Actor*> mCorposDasCopias;
     std::map<int, Actor*> mCorposDosProfessores;
     std::vector<EtiquetaDeCodigo*> mEtiquetasDosTruques;
-    std::vector<EtiquetaDeCodigo*> mEtiquetaDoProfessor;
+    std::vector<EtiquetaDeCodigo*> mEtiquetasDasCopias;   ///< o nome do que a copia 'k' copiou, na vez dela
+    std::vector<EtiquetaDeCodigo*> mEtiquetasDosProfessores;   ///< uma por vaga
     std::vector<EtiquetaDeCodigo*> mEtiquetaDoJogando;
     std::array<Trilha, 2> mTrilhas;
     static constexpr int kOrdemDaTela = -1000;        ///< antes de tudo o que a luta desenha
@@ -915,7 +1002,19 @@ private:
         float proximoTiroDaFila = 0.0f;
         std::array<BossProjectile*, TruquesDoMotor::kNaFila> naFila{};
         std::array<float, TruquesDoMotor::kNaFila> apanhou{};
-        std::optional<ProfessorVivo> professor;
+        /// O que cada copia em campo copiou, e a vez delas.
+        std::vector<CopiasDaFinal::Papel> papeis;
+        std::vector<int> ordemDasVezes;
+        size_t vezesFeitas = 0;           ///< em que ponto da ordem se esta
+        size_t vezesDadas = 0;            ///< quantas foram no ato: na dupla, uma em cada aluno
+        float proximaVez = 0.0f;
+        std::vector<VezDaCopia> vezes;
+        std::vector<DuvidaNoAr> duvidas;
+        std::vector<ZonaNoChao> zonas;
+        std::vector<EstrelaNoAr> estrelas;
+        std::vector<ProfessorVivo> professores;   ///< o mais antigo primeiro
+        size_t professoresChamados = 0;
+        int passosDesdeOProfessor = 0;            ///< desde que o ultimo foi chamado
         /// A tela: para onde ela vai (0 ou 1), onde esta, e o giro dela nas maos dele.
         bool querTombar = false;
         bool querPegar = false;
@@ -934,7 +1033,6 @@ private:
         float clicou = 0.0f;
         float mira = 0.0f;                ///< quanto a mao ja foi ate la, e onde e isso na tela
         Vector2 ondeClica;
-        int professoresNoTrecho = 0;      ///< no laco, quantos ja vieram neste
         bool jogando = false;
         float levou = 0.0f;
         float tremeu = 0.0f;
