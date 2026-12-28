@@ -878,7 +878,7 @@ camada de arte, e a aparência final é a pilha dessas camadas tingidas.
 | `formatura` | opcional. A camada de quem passou na `materia` (o código dela em `materias.json`): `arte` e `ordem`, em cor final, como as fixas. Sem `materia` ou sem `arte`, é ignorada com aviso |
 | `categorias` | o que o jogador escolhe: uma peça e uma cor por categoria |
 | `ordem` | a ordem de empilhamento; maior fica por cima |
-| `cores` | a paleta daquela categoria, com `rgb` em hexadecimal sem `#` |
+| `cores` | a paleta daquela categoria, com `rgb` em hexadecimal sem `#`. Opcional: `faixas`, uma lista de cores no mesmo formato, que tinge a peça em listras na diagonal no lugar da cor única (o cabelo "Colorido"); o `rgb` continua obrigatório, para quem só mostra uma cor (a versão SNES) |
 | `pecas` | as formas daquela categoria, cada uma com a sua `arte` |
 | `padrao` | opcional: a `peca` e a `cor` de quem não escolheu, cada metade opcional. Sem ele (ou com um id que não existe, que vira aviso), vale o primeiro item da lista |
 | `predefinidas` | combinações prontas, usadas como ponto de partida |
@@ -898,7 +898,8 @@ separado da ordem de propósito: a **ordem das listas é a ordem da tela**, e as
 listas andam em ordem — as peças da menor para a maior, o tom de pele do mais
 claro ao mais escuro, as outras cores dos neutros (do escuro para o claro) aos
 terrosos e depois à roda de cores, vermelho, laranja, amarelo, verde, azul, roxo
-e rosa. Uma peça ou cor nova entra no lugar dela, e não no fim; reordenar não
+e rosa (a cor de `faixas` vem depois da roda). Laranja e rosa existem em toda
+categoria, menos no tom de pele. Uma peça ou cor nova entra no lugar dela, e não no fim; reordenar não
 muda o padrão de ninguém. O `id` nunca muda (por isso o `tom7` se chama "Tom 1"):
 o `nome` é o que aparece. A arte das peças sai de `Ferramentas/gerar_camadas.py`.
 

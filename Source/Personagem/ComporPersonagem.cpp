@@ -12,9 +12,8 @@
 
 namespace {
 
-    /// Multiplica cada pixel pela cor escolhida, preservando o alfa.
-    void Tingir(SDL_Surface* s, const unsigned char r, const unsigned char g,
-                const unsigned char b) {
+    /// Multiplica cada pixel pela cor da camada naquele ponto, preservando o alfa.
+    void Tingir(SDL_Surface* s, const Personagens::Camada& camada) {
 
         if (SDL_MUSTLOCK(s) && SDL_LockSurface(s) != 0) return;
 
@@ -28,10 +27,11 @@ namespace {
                 SDL_GetRGBA(linha[x], s->format, &pr, &pg, &pb, &pa);
                 if (pa == 0) continue;
 
+                const Personagens::Rgb cor = camada.CorEm(x, y);
                 linha[x] = SDL_MapRGBA(s->format,
-                                       Personagens::Multiplicar(pr, r),
-                                       Personagens::Multiplicar(pg, g),
-                                       Personagens::Multiplicar(pb, b),
+                                       Personagens::Multiplicar(pr, cor[0]),
+                                       Personagens::Multiplicar(pg, cor[1]),
+                                       Personagens::Multiplicar(pb, cor[2]),
                                        pa);
             }
         }
@@ -89,7 +89,7 @@ Composta Compor(Game* game, const Catalogo& catalogo, const Aparencia& aparencia
         SDL_Surface* peca = AbrirComo32(Caminhos::Asset(camada.arte + ".png"));
         if (peca == nullptr) continue;   // ja relatado; as outras camadas seguem
 
-        if (camada.tingida) Tingir(peca, camada.r, camada.g, camada.b);
+        if (camada.tingida) Tingir(peca, camada);
 
         if (destino == nullptr) {
             // O tamanho vem da primeira camada que abriu, e nao de um numero fixo aqui.

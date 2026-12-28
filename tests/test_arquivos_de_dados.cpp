@@ -1642,6 +1642,30 @@ TEST_CASE("Dados: o tom de pele vai do mais claro ao mais escuro, sem voltar") {
     }
 }
 
+TEST_CASE("Dados: laranja e rosa existem em tudo o que tem cor, menos na pele") {
+    // Pedido de quem joga: o laranja faltava na calca, no sapato e na mochila.
+    const Personagens::Catalogo c = Personagens::LerCatalogo(LerArquivo("personagens.json"));
+    for (const auto& cat : c.categorias) {
+        if (cat.id == "pele") continue;
+        CAPTURE(cat.id);
+        CHECK(cat.CorPor("laranja") != nullptr);
+        CHECK(cat.CorPor("rosa") != nullptr);
+    }
+}
+
+TEST_CASE("Dados: o cabelo colorido tem varias cores, e o azul claro que ele era tem o nome certo") {
+    const Personagens::Catalogo c = Personagens::LerCatalogo(LerArquivo("personagens.json"));
+    const Personagens::Categoria* cabelo = c.Por("cabelo");
+    REQUIRE(cabelo != nullptr);
+    const Personagens::Cor* colorido = cabelo->CorPor("colorido");
+    REQUIRE(colorido != nullptr);
+    const std::set<Personagens::Rgb> diferentes(colorido->faixas.begin(), colorido->faixas.end());
+    CHECK(diferentes.size() >= 5);
+    const Personagens::Cor* azulClaro = cabelo->CorPor("azul_claro");
+    REQUIRE(azulClaro != nullptr);
+    CHECK(azulClaro->faixas.empty());
+}
+
 TEST_CASE("Dados: ha o que escolher em toda categoria, e o cabelo tem mais que todas") {
     const Personagens::Catalogo c = Personagens::LerCatalogo(LerArquivo("personagens.json"));
     for (const auto& cat : c.categorias) {

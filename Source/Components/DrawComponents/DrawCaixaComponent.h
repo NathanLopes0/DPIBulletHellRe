@@ -4,6 +4,9 @@
 
 #pragma once
 
+#include <utility>
+#include <vector>
+
 #include <SDL_pixels.h>
 
 #include "DrawComponent.h"
@@ -21,6 +24,8 @@ public:
 
     void SetMoldura(const SDL_Color cor) { mMoldura = cor; }
     void SetFundo(const SDL_Color cor) { mFundo = cor; }
+    /// Pinta o fundo em faixas em pe, uma por cor, no lugar da cor unica. Vazia, volta a unica.
+    void SetFaixas(std::vector<SDL_Color> faixas) { mFaixas = std::move(faixas); }
     void SetTamanho(const int largura, const int altura) { mLargura = largura; mAltura = altura; }
 
 private:
@@ -28,5 +33,6 @@ private:
     int mAltura;
     SDL_Color mMoldura;
     SDL_Color mFundo;
+    std::vector<SDL_Color> mFaixas;
     int mEspessura;
 };
