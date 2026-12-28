@@ -996,8 +996,8 @@ sem nenhum, o semestre não rende nada e o botão da tela de dificuldade some.
 As melhorias são as cinco de `HorasDoSemestre::kTodas`: uma chave que falta ou que não
 existe é um problema de leitura, e o modo não começa.
 
-> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): com 70 de nota, as três primeiras provas têm de
-> pagar o nível 1 de qualquer melhoria (com 60, as quatro primeiras), o semestre inteiro abaixo de 90 não pode pagar três, e largar o
+> **O ritmo é conferido** (`test_arquivos_de_dados.cpp`): passar nas três primeiras provas, até com 60, tem de
+> pagar o nível 1 de qualquer melhoria, o semestre inteiro com notas de 70 a 89 paga três e não pode pagar quatro, e largar o
 > semestre cedo não pode render mais horas por minuto que ir até o fim. Mudou um número,
 > rode a suíte.
 
