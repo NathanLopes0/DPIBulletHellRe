@@ -196,6 +196,8 @@ namespace TruquesDoMotor {
         return melhor;
     }
 
+    bool CabeOClique(const float em, const float acaba) { return em < acaba - 0.01f; }
+
     // ---- while (jogando) ----
 
     float GiroNoLaco(const float ha) { return 360.0f * Suave((ha - kComecaAGirar) / (kParaDeGirar - kComecaAGirar)); }

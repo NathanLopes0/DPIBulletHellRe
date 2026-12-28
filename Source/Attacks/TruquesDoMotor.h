@@ -131,6 +131,7 @@ namespace TruquesDoMotor {
 
     constexpr float kPegaEm = 45.0f;
     constexpr float kLevaParaPegar = 0.9f;
+    constexpr float kAcabaDeCair = 60.0f;    ///< dai em diante nada mais nasce, nem ele clica
     constexpr float kDevolveEm = 60.4f;
     constexpr float kLevaParaDevolver = 0.8f;
     constexpr float kEscalaNasMaos = 0.62f;
@@ -164,6 +165,8 @@ namespace TruquesDoMotor {
     constexpr int kTirosDoClique = 20;
     constexpr float kVelocidadeDoClique = 155.0f;
     Vector2 OndeClica(Variacao::Sorteio& s, const std::vector<Vector2>& alunos, const Campo& c);
+    /// O clique de 'em' sai antes de 'acaba'; o que nao sai, ele nem mira.
+    bool CabeOClique(float em, float acaba);
 
     // ---- while (jogando) ----
 

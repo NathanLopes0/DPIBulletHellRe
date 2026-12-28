@@ -312,7 +312,7 @@ TEST_CASE("Truques do motor: as caixas soltas caem mais devagar que as gotas, e 
     CHECK(kMaximaDaGota < kAluno);
 }
 
-TEST_CASE("Truques do motor: o mouse clica dentro do campo e longe de quem joga, e nunca com a tela ja devolvida") {
+TEST_CASE("Truques do motor: o mouse clica dentro do campo e longe de quem joga, e so mira o clique que vai sair") {
     using namespace TruquesDoMotor;
     Variacao::Sorteio s(13);
     const auto noCampo = [](const Vector2 p) { return p.x > 40.0f && p.x < kCampo.w - 40.0f && p.y > 40.0f && p.y < kCampo.h - 40.0f; };
@@ -328,6 +328,15 @@ TEST_CASE("Truques do motor: o mouse clica dentro do campo e longe de quem joga,
     CHECK(kLongeDoClique / kVelocidadeDoClique > kReacao + 1.0f);
     CHECK(kMiraOClique < kEntreCliques);
     CHECK(kPrimeiroClique - kMiraOClique > kLevaParaPegar);
+    // Os que a musica marca: cinco no ato 3 e dois no laco, todos com a tela ainda nas maos dele.
+    const auto cliques = [](const float pega, const float acaba) {
+        std::vector<float> em;
+        for (float q = pega + kPrimeiroClique; CabeOClique(q, acaba); q += kEntreCliques) em.push_back(q);
+        return em;
+    };
+    CHECK(cliques(kPegaEm, kAcabaDeCair) == std::vector<float>{47.5f, 50.0f, 52.5f, 55.0f, 57.5f});
+    CHECK(cliques(0.0f, kParaDeGirar) == std::vector<float>{2.5f, 5.0f});
+    CHECK(kAcabaDeCair < kDevolveEm);
 }
 
 // ---- O laco ----

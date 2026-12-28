@@ -101,9 +101,7 @@ void Ferreira::Chamar(const PalcoEm3D::Chamada& c, const float te) {
             }
             break;
         case Coisa::Rolo:
-            p.rolo = RoloVivo{RoloNovo(aluno.x, campo), te, 0.0f, 0.0f, false};
-            ++p.rolos;
-            TocarSom("gamer_racha.wav");
+            NascerORolo(aluno.x, te);
             break;
     }
 }
@@ -322,8 +320,10 @@ void Ferreira::AtualizarAsNaves(const float te, const float deltaTime) {
             }
             TocarSom("gamer_quebra1.wav");
         }
-        if (te < f.proximoTiro || atiram.empty()) continue;
+        if (te < f.proximoTiro) continue;
+        // Sem ninguem para atirar a vez passa, e nao se acumula.
         f.proximoTiro += EntreTirosDas(f.forma);
+        if (atiram.empty()) continue;
         if (f.forma == Coisa::Helice) atiram = {atiram[static_cast<size_t>(mSorteio.Inteiro(0, static_cast<int>(atiram.size()) - 1))]};
         const std::vector<Player*> alunos = Jogadores();
         const Vector2 alvo = alunos.empty() ? PosicaoDoAluno() : alunos[static_cast<size_t>(mSorteio.Inteiro(0, static_cast<int>(alunos.size()) - 1))]->GetPosition();
@@ -410,15 +410,25 @@ void Ferreira::AtualizarOsQueCaem(const float te) {
 
 // ---- O cubo que rola ----
 
+void Ferreira::NascerORolo(const float x, const float te) {
+    EstadoDoPalco& p = mTruques.palco;
+    RoloVivo v;
+    v.r = PalcoEm3D::RoloNovo(x, CampoPuro());
+    v.passo = te;
+    v.vida = PalcoEm3D::kVidaDoRolo * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
+    p.rolo = v;
+    ++p.rolos;
+    TocarSom("gamer_racha.wav");
+}
+
 void Ferreira::AtualizarORolo(const float te, const float deltaTime) {
     using namespace PalcoEm3D;
     EstadoDoPalco& p = mTruques.palco;
     const JogosDigitais::Campo campo = CampoPuro();
     if (!p.rolo && p.outroRolo >= 0.0f && te >= p.outroRolo) {
         p.outroRolo = -1.0f;
-        p.rolo = RoloVivo{RoloNovo(PosicaoDoAluno().x, campo), te, 0.0f, 0.0f, false};
-        Anunciar("new Cubo();  // Cubo (" + std::to_string(++p.rolos) + ")", 0.9f);
-        TocarSom("gamer_racha.wav");
+        NascerORolo(PosicaoDoAluno().x, te);
+        Anunciar("new Cubo();  // Cubo (" + std::to_string(p.rolos) + ")", 0.9f);
     }
     if (!p.rolo) return;
     RoloVivo& v = *p.rolo;
@@ -462,8 +472,7 @@ void Ferreira::AtualizarORolo(const float te, const float deltaTime) {
         v.apanhou = 0.06f;
         mMotor.levados += static_cast<float>(levou);
     }
-    const float vida = kVidaDoRolo * (alunos.size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
-    if (v.levou < vida) return;
+    if (v.levou < v.vida) return;
     Battle* b = Batalha();
     if (b) {
         b->Conquistar(kPremioDoRolo);
@@ -534,7 +543,7 @@ void Ferreira::PorOsSolidos(std::vector<DrawTelaInclinadaComponent::Solido>& s, 
     }
     if (p.rolo) {
         const RoloVivo& v = *p.rolo;
-        const float vida = kVidaDoRolo * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f), falta = std::clamp(1.0f - v.levou / vida, 0.0f, 1.0f);
+        const float falta = std::clamp(1.0f - v.levou / v.vida, 0.0f, 1.0f);
         // Quanto mais ele apanha, mais vermelho.
         const SDL_Color cor{kCorDoRolo.r, static_cast<Uint8>(static_cast<float>(kCorDoRolo.g) * (0.35f + 0.65f * falta)),
                             static_cast<Uint8>(static_cast<float>(kCorDoRolo.b) * (0.35f + 0.65f * falta)), 255};

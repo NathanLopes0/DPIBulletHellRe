@@ -758,10 +758,10 @@ private:
     /// Onde esta cada um dos que jogam; sempre ha um.
     [[nodiscard]] std::vector<MotorDoJogo::Casa> CasasDosAlunos() const;
 
-    /// A tela nas maos dele, com o que cai la dentro.
-    void AtualizarAGravidade(float te, float deltaTime, bool nascem);
+    /// A tela nas maos dele, com o que cai la dentro: nasce de 'comeca' a 'acaba', e o que ja caia segue caindo.
+    void AtualizarAGravidade(float te, float deltaTime, float comeca, float acaba);
     /// O mouse mira um ponto do campo e clica nele: um anel.
-    void AtualizarOClique(float te, bool pode);
+    void AtualizarOClique(float te, float comeca, float acaba);
 
     // ---- A tela em perspectiva (PalcoEm3D, FerreiraPalco.cpp) ----
 
@@ -777,6 +777,7 @@ private:
     void AtualizarAsNaves(float te, float deltaTime);
     void AtualizarAsTorres(float te);
     void AtualizarOsQueCaem(float te);
+    void NascerORolo(float x, float te);
     void AtualizarORolo(float te, float deltaTime);
     /// Os cacos que voam de 'onde', a 'altura' do chao: so desenho.
     void Estilhacar(Vector2 onde, float altura, SDL_Color cor, int quantos);
@@ -857,6 +858,7 @@ private:
     struct RoloVivo {
         PalcoEm3D::Rolo r;
         float passo = 0.0f;               ///< quando o passo de agora comecou
+        float vida = PalcoEm3D::kVidaDoRolo;
         float levou = 0.0f;
         float apanhou = 0.0f;
         bool bateu = false;

@@ -858,7 +858,7 @@ void Ferreira::AtualizarODesenho(const float te, const float deltaTime) {
     AtualizarOPalco(te, deltaTime);
     mTruques.querPegar = te >= kPegaEm && te < kDevolveEm;
     mTruques.gira = GiroEm(te);
-    if (te >= kPegaEm) AtualizarAGravidade(te, deltaTime, te >= kPegaEm + kLevaParaPegar && te < kDevolveEm - 0.4f);
+    if (te >= kPegaEm) AtualizarAGravidade(te, deltaTime, kPegaEm + kLevaParaPegar, kAcabaDeCair);
 }
 
 // ---- Ato 4: while (jogando) ----
@@ -885,10 +885,10 @@ void Ferreira::AtualizarOLaco(const float te, const float deltaTime) {
     const NoLaco agora = LacoEm(te < kFimDoLaco ? te : te - kVoltas.back());
     const int volta = agora.volta + (te < kFimDoLaco ? 0 : 1);
     const int trecho = volta * 3 + static_cast<int>(agora.ato) - static_cast<int>(Ato::Entrada);
-    const float ha = agora.ha, acaba = te - ha + agora.dura;
+    const float ha = agora.ha, desde = te - ha, acaba = desde + agora.dura;
     if (trecho != m.trecho) {
         m.trecho = trecho;
-        TrocarDeTrecho(agora.ato, volta, te - ha);
+        TrocarDeTrecho(agora.ato, volta, desde);
     }
     switch (agora.ato) {
         case Ato::Entrada:
@@ -920,7 +920,8 @@ void Ferreira::AtualizarOLaco(const float te, const float deltaTime) {
     }
     const bool nasMaos = agora.ato == Ato::Desenho && volta > 0;
     mTruques.gira = nasMaos ? GiroNoLaco(ha) : 0.0f;
-    AtualizarAGravidade(te, deltaTime, nasMaos && ha > 0.5f && ha < kParaDeGirar);
+    // Fora dali nada nasce: o que sobrou so acaba de cair.
+    AtualizarAGravidade(te, deltaTime, desde + 0.5f, nasMaos ? desde + kParaDeGirar : desde);
     AtualizarOPalco(te, deltaTime);
     PassarAsSelecoes(te);
     PassarOsRaios(te);
@@ -1045,7 +1046,9 @@ std::optional<Vector2> Ferreira::LugarNoMotor(const Vector2 aluno) const {
     const auto* fsm = GetComponent<FSMComponent>();
     const float te = fsm ? fsm->GetStateTime() : 0.0f;
     const JogosDigitais::Campo campo = CampoPuro();
-    if (const auto o = LugarLivre(aluno)) return o;
+    // Sair de cima do que vai machucar vem antes de tudo; fora dali, o que a hora pede.
+    const std::optional<Vector2> livre = LugarLivre(aluno);
+    if (livre && (*livre - aluno).LengthSq() > 1.0f) return livre;
     if (mMotor.sequencia) return mMotor.sequencia->s.seguro;
     // No passo, o que os contornos dizem: a casa mais perto em que nada vale agora nem nos passos seguintes.
     if (!mMotor.blocos.empty()) {
@@ -1099,5 +1102,6 @@ std::optional<Vector2> Ferreira::LugarNoMotor(const Vector2 aluno) const {
             return aluno + lado * (s * 60.0f);
         }
     }
-    return std::nullopt;
+    // Com um deles aceso ao lado e mais nada a seguir, ele fica: voltar para o lugar de sempre seria entrar nele.
+    return livre;
 }

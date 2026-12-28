@@ -480,8 +480,9 @@ std::vector<MotorDoJogo::Casa> Ferreira::CasasDosAlunos() const {
 
 // ---- desenhar(): a camera em perspectiva ----
 
-void Ferreira::AtualizarAGravidade(const float te, const float deltaTime, const bool nascem) {
+void Ferreira::AtualizarAGravidade(const float te, const float deltaTime, const float comeca, const float acaba) {
     using namespace TruquesDoMotor;
+    const bool nascem = te >= comeca && te < acaba;
     const JogosDigitais::Campo campo = CampoPuro();
     const float gira = mTruques.gira;
     if (nascem && te >= mTruques.proximaGota) {
@@ -523,7 +524,7 @@ void Ferreira::AtualizarAGravidade(const float te, const float deltaTime, const 
         Matar(c.p);
     }
     mTruques.caixas.erase(std::remove_if(mTruques.caixas.begin(), mTruques.caixas.end(), [](const CaixaSolta& c) { return !c.p; }), mTruques.caixas.end());
-    AtualizarOClique(te, nascem);
+    AtualizarOClique(te, comeca, acaba);
     // Quem joga escorrega junto.
     const Vector2 puxa = Escorregao(gira) * deltaTime;
     for (Player* a : Jogadores()) {
@@ -533,11 +534,11 @@ void Ferreira::AtualizarAGravidade(const float te, const float deltaTime, const 
     }
 }
 
-void Ferreira::AtualizarOClique(const float te, const bool pode) {
+void Ferreira::AtualizarOClique(const float te, const float comeca, const float acaba) {
     using namespace TruquesDoMotor;
     std::optional<Vector2>& clique = mTruques.clique;
     const float em = mTruques.proximoClique;
-    if (!pode) {
+    if (te < comeca || te >= acaba || !CabeOClique(em, acaba)) {
         clique.reset();
         return;
     }

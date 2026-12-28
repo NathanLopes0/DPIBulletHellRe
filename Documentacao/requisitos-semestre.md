@@ -1132,7 +1132,7 @@ dela:
 |---|---|---|
 | quatro paredes de cubos, com um leque do motor entre uma e a outra | pelo vão | dois cubos de ouro em cada uma: quebrados, abrem outro caminho |
 | cinco naves em cunha, que param, atiram de uma vez e mergulham; oito em hélice, uma por vez; seis numa roda, com os tiros em espiral | dos tiros, e de baixo delas no mergulho | as naves, quatro perguntas cada uma |
-| torres que sobem da beirada, acendem o chão em que vão cair e tombam: de lado, do fundo, em cruz, e cinco em dominó | do chão aceso, em 1,25 s | nada: o motor, que com elas atira em anéis |
+| torres que sobem da beirada, acendem o chão em que vão cair e tombam: de lado, do fundo, em cruz, e quatro ou cinco em dominó | do chão aceso, em 1,25 s | nada: o motor, que com elas atira em anéis |
 | cubos que caem do céu, em cima da própria sombra, e se estilhaçam em oito | da sombra, e dos estilhaços | nada |
 | `new Cubo();`, o da cena vazia de todo motor, enorme, que rola uma casa por tempo atrás de quem joga | ele não volta: por cima dele, ou pelo lado | ele: quarenta perguntas, e vem outro, `Cubo (2)` |
 

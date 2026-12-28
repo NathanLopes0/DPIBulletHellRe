@@ -5,6 +5,7 @@
 #include "doctest.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <vector>
 
@@ -104,7 +105,8 @@ TEST_CASE("Malhas: um solido so tapa quem esta atras dele") {
 
 TEST_CASE("Palco em 3D: os roteiros andam na grade da musica, e o que eles chamam cabe antes de a tela se levantar") {
     using namespace PalcoEm3D;
-    // Quanto tempo depois da chamada a coisa ainda faz alguma coisa.
+    // Quanto tempo depois da chamada a coisa ja fez o que veio fazer. O cubo que caiu se desfaz com a tela: basta que caia
+    // antes.
     const auto leva = [](const Chamada& c) {
         switch (c.coisa) {
             case Coisa::Parede: return kCampo.h / TruquesDoMotor::kVelocidadeDosCubos;
@@ -298,7 +300,7 @@ namespace {
 
     /// Quem joga do jeito mais simples: kReacao depois de um aviso em cima dele, vai em linha reta ao lugar livre mais
     /// perto a que se chega sem passar por dentro do que machuca. Devolve em que segundo o pegaram, ou -1.
-    float QuandoPegam(Vector2 onde, const std::vector<int>& chamadas) {
+    float QuandoPegam(Vector2 onde, const std::vector<PalcoEm3D::Chamada>& chamadas) {
         using namespace PalcoEm3D;
         constexpr float kQuadro = 1.0f / 60.0f, kFolga = kCorpo + 4.0f;
         std::vector<Perigo> perigos;
@@ -320,9 +322,9 @@ namespace {
             }
             return true;
         };
-        for (float t = 0.0f; t < kMeioCompasso * static_cast<float>(chamadas.size() + 2); t += kQuadro) {
-            if (proxima < chamadas.size() && t >= kMeioCompasso * static_cast<float>(proxima)) {
-                for (const Torre& w : Derrubar(chamadas[proxima], onde, kCampo)) {
+        for (float t = chamadas.front().quando; t < chamadas.back().quando + 2.0f * kMeioCompasso + kFicaDeitada; t += kQuadro) {
+            if (proxima < chamadas.size() && t >= chamadas[proxima].quando) {
+                for (const Torre& w : Derrubar(chamadas[proxima].qual, onde, kCampo)) {
                     const float avisa = t + w.atraso;
                     perigos.push_back({ChaoDa(w), avisa, avisa + kMeioCompasso, avisa + kMeioCompasso + kFicaDeitada});
                 }
@@ -349,21 +351,21 @@ namespace {
         return -1.0f;
     }
 
-    std::vector<int> TorresDo(const PalcoEm3D::Chamada* de, const PalcoEm3D::Chamada* ate) {
-        std::vector<int> quais;
-        for (; de != ate; ++de) {
-            if (de->coisa == Coisa::Torres) quais.push_back(de->qual);
+    template <std::size_t N>
+    std::vector<PalcoEm3D::Chamada> TorresDo(const std::array<PalcoEm3D::Chamada, N>& roteiro) {
+        std::vector<PalcoEm3D::Chamada> torres;
+        for (const PalcoEm3D::Chamada& c : roteiro) {
+            if (c.coisa == Coisa::Torres) torres.push_back(c);
         }
-        return quais;
+        return torres;
     }
 }
 
 TEST_CASE("Palco em 3D: quem reage aos avisos passa por todas as torres, de onde quer que comece") {
     using namespace PalcoEm3D;
-    const std::vector<int> noAto = TorresDo(kNoAto.data(), kNoAto.data() + kNoAto.size());
-    const std::vector<int> noLaco = TorresDo(kNoLaco.data(), kNoLaco.data() + kNoLaco.size());
-    CHECK(noAto.size() == 5);
-    CHECK(noLaco.size() == 3);
+    const std::vector<Chamada> noAto = TorresDo(kNoAto), noLaco = TorresDo(kNoLaco);
+    REQUIRE(noAto.size() == 5);
+    REQUIRE(noLaco.size() == 3);
     for (float x = 20.0f; x < kCampo.w; x += 145.0f) {
         for (const float y : {330.0f, 460.0f, 590.0f, 720.0f}) {
             CAPTURE(x);
