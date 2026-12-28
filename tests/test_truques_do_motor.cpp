@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "../Source/Attacks/CobrasDaFinal.h"
+#include "../Source/Attacks/PalcoEm3D.h"
 #include "../Source/Attacks/Trilha.h"
 #include "../Source/Attacks/TruquesDoMotor.h"
 #include "../Source/Interface/TelaInclinada.h"
@@ -259,9 +260,14 @@ TEST_CASE("Truques do motor: a parede de cubos so tem o vao, e de um vao se cheg
         CHECK(vaos <= 1);
         CHECK(xs.front() - kCubo / 2.0f <= std::max(kCampo.x + 1.0f, vaos == 0 ? vao + kVaoDosCubos / 2.0f + 1.0f : 0.0f));
     }
-    // Entre uma parede e a outra da para reagir e andar de um vao ao outro.
+    // Entre uma parede e a outra (PalcoEm3D::kNoAto) da para reagir e andar de um vao ao outro.
     const float precisa = kReacao + (kDesvioDoVao - (kVaoDosCubos / 2.0f - kCorpo) * 0.5f) / kAluno;
-    CHECK(precisa < kEntreCubos);
+    float antes = -10.0f;
+    for (const PalcoEm3D::Chamada& c : PalcoEm3D::kNoAto) {
+        if (c.coisa != PalcoEm3D::Coisa::Parede) continue;
+        CHECK(precisa < c.quando - antes);
+        antes = c.quando;
+    }
 }
 
 TEST_CASE("Truques do motor: a gota nasce na beirada de cima de quem segura, e cai para dentro") {
@@ -292,6 +298,77 @@ TEST_CASE("Truques do motor: a gota nasce na beirada de cima de quem segura, e c
     CHECK(Escorregao(0.0f).Length() < 0.01f);
     CHECK(Escorregao(24.0f).Length() > 40.0f);
     CHECK(kEscorrega < kAluno * 0.5f);
+}
+
+TEST_CASE("Truques do motor: as caixas soltas caem mais devagar que as gotas, e de tudo se foge andando") {
+    using namespace TruquesDoMotor;
+    for (const float gira : {-22.0f, 26.0f, 90.0f, 180.0f}) {
+        CAPTURE(gira);
+        Vector2 v = Vector2::Zero;
+        for (int k = 0; k < 120; ++k) v = CaindoPor(v, gira, 1.0f / 60.0f, kMaximaDaCaixa);
+        CHECK(v.Length() == doctest::Approx(kMaximaDaCaixa));
+    }
+    CHECK(kMaximaDaCaixa < kMaximaDaGota);
+    CHECK(kMaximaDaGota < kAluno);
+}
+
+TEST_CASE("Truques do motor: o mouse clica dentro do campo e longe de quem joga, e nunca com a tela ja devolvida") {
+    using namespace TruquesDoMotor;
+    Variacao::Sorteio s(13);
+    const auto noCampo = [](const Vector2 p) { return p.x > 40.0f && p.x < kCampo.w - 40.0f && p.y > 40.0f && p.y < kCampo.h - 40.0f; };
+    for (int vez = 0; vez < 400; ++vez) {
+        const Vector2 a(s.Real(5.0f, 1195.0f), s.Real(5.0f, 740.0f)), b(s.Real(5.0f, 1195.0f), s.Real(5.0f, 740.0f));
+        const Vector2 so = OndeClica(s, {a}, kCampo), dupla = OndeClica(s, {a, b}, kCampo);
+        CHECK(noCampo(so));
+        CHECK(noCampo(dupla));
+        CHECK(Longe(so, a) >= kLongeDoClique);
+        CHECK(std::min(Longe(dupla, a), Longe(dupla, b)) >= kLongeDoClique);
+    }
+    // O anel que sai do clique se ve chegar, e ele mira de novo so depois de clicar.
+    CHECK(kLongeDoClique / kVelocidadeDoClique > kReacao + 1.0f);
+    CHECK(kMiraOClique < kEntreCliques);
+    CHECK(kPrimeiroClique - kMiraOClique > kLevaParaPegar);
+}
+
+// ---- O laco ----
+
+TEST_CASE("Truques do motor: no laco, cada selecao solta na grade da musica, dentro do trecho dela") {
+    using namespace TruquesDoMotor;
+    const auto confere = [](const float* de, const float* ate, const float trecho) {
+        float antes = -1.0f;
+        for (; de != ate; ++de) {
+            CAPTURE(*de);
+            CHECK(*de - antes >= kPassoNoLaco * 1.99f);
+            CHECK(std::fabs(std::remainder(*de + MotorDoJogo::kArrasta, kPassoNoLaco)) < 0.01f);
+            CHECK(*de + MotorDoJogo::kArrasta + MotorDoJogo::kSolta <= trecho);
+            antes = *de;
+        }
+    };
+    const float primeira = MotorDoJogo::kVoltas[0] / 3.0f, segunda = MotorDoJogo::kVoltas[1] / 3.0f;
+    confere(kSelecoesComAFila.data(), kSelecoesComAFila.data() + kSelecoesComAFila.size(), primeira);
+    confere(kSelecoesComAsCopias.data(), kSelecoesComAsCopias.data() + kSelecoesComAsCopias.size(), segunda);
+    // As copias ja machucam antes de a segunda selecao comecar.
+    CHECK(kEntreCopiasNoLaco * static_cast<float>(kCopiasNoLaco) + kMaterializa < kSelecoesComAsCopias[1]);
+    // O pico trava e solta com tempo de se ver o que ele fez.
+    CHECK(kPicoNoLaco + kTravaNoLaco + 2.0f < segunda);
+    CHECK(kOutroProfessor < primeira);
+}
+
+TEST_CASE("Truques do motor: no laco a tela da a volta inteira, sem pressa, e volta direita para o lugar") {
+    using namespace TruquesDoMotor;
+    const float trecho = MotorDoJogo::kVoltas.back() / 3.0f;
+    float antes = 0.0f;
+    for (float ha = 0.0f; ha <= trecho; ha += 0.02f) {
+        const float g = GiroNoLaco(ha);
+        if (ha < kComecaAGirar) CHECK(g == doctest::Approx(0.0f));
+        CHECK(g >= antes);
+        // Devagar o bastante para se acompanhar.
+        CHECK(g - antes < 110.0f * 0.02f);
+        antes = g;
+    }
+    CHECK(GiroNoLaco(kParaDeGirar) == doctest::Approx(360.0f));
+    CHECK(antes == doctest::Approx(360.0f));
+    CHECK(kParaDeGirar + kLevaParaDevolver <= trecho);
 }
 
 // ---- bool jogando ----

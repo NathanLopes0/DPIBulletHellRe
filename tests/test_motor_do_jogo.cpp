@@ -266,7 +266,7 @@ TEST_CASE("Motor do jogo: entre um raio e o outro cabe quem joga, e o traco da t
     CHECK(EntreRaiosEm(27.0f, 27.0f) > kTraca + kAcesos);
 }
 
-TEST_CASE("Motor do jogo: o laco da tres voltas, cada uma mais curta, e em cada uma passa pelas tres funcoes") {
+TEST_CASE("Motor do jogo: o laco da duas voltas, a segunda mais curta, e em cada uma passa pelas tres funcoes") {
     float soma = 0.0f;
     for (std::size_t v = 0; v < kVoltas.size(); ++v) {
         CAPTURE(v);

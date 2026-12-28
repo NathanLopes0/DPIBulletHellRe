@@ -215,11 +215,12 @@
 
   // Fase Final, ato 3 - desenhar() | gesto: o motor balanca no alto, aceso. A tela nao foi desenhada: so se ve
   // em volta de cada aluno e onde a linha de varredura passa. Aneis de fotons no escuro, e os raios que ele
-  // traca - primeiro so o traco, depois o raio. Depois a camera vira perspectiva: a tela tomba, e paredes de
-  // cubos vem do horizonte. E no fim ele pega a tela inteira nas maos e a inclina, e o que esta dentro cai para o
-  // lado de baixo.
+  // traca - primeiro so o traco, depois o raio. Depois a camera vira perspectiva, a tela tomba, e o campo ganha
+  // altura (PalcoEm3D.h): paredes de cubos, com dois de ouro que as perguntas quebram; naves em cunha, em helice e
+  // em roda; torres que avisam onde vao cair e tombam; e um cubo enorme que rola atras de quem joga, com outros caindo
+  // do ceu. E no fim ele pega a tela inteira nas maos e a inclina, e o que esta dentro cai para o lado de baixo.
   "StateTwelve": {
-    "duracao": 42,
+    "duracao": 62,
     "proximo": "StateFinal",
     "anuncio": "desenhar()",
     "movimento": { "tipo": "Conduzido", "a": 260 },
@@ -227,16 +228,20 @@
       { "som": false, "gatilho": "foton", "estrategia": "WaveAttack", "projetil": "Motor",
         "projeteis": 20, "velocidade": 142, "angulo": 342, "intervalo": 0, "fio": 4 },
       { "som": false, "gatilho": "cubo", "estrategia": "WaveAttack", "projetil": "Quadro",
-        "projeteis": 1, "velocidade": 235, "angulo": 0, "intervalo": 0, "fio": 6 }
+        "projeteis": 1, "velocidade": 235, "angulo": 0, "intervalo": 0, "fio": 6 },
+      // O corpo de cada nave: um colisor sem cara, no chao embaixo dela.
+      { "som": false, "gatilho": "nave", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   },
 
-  // Fase Final, ato 4 - while (jogando) | gesto: o motor balanca depressa. As tres funcoes em sequencia, tres
-  // voltas, cada uma mais curta, e os truques de cada uma; os blocos do passo se desfazem com a funcao deles, e
-  // cada volta comeca com a tela limpa. Com a nota de passar, a variavel do laco fica no meio da tela, ao alcance
-  // das perguntas: quando ela vira false, o break - o motor racha, estoura, e o professor volta.
+  // Fase Final, ato 4 - while (jogando) | gesto: o motor balanca depressa. As tres funcoes em sequencia, duas
+  // voltas, a segunda mais curta, e cada trecho com o que atirar: a fila de copias, com selecoes; um professor atras do
+  // outro; a perspectiva, com naves e torres. Depois as copias atras de quem joga, um professor com um pico de dt, e a
+  // tela nas maos dele, a volta inteira, com caixas soltas. Com a nota de passar, a variavel do laco fica no meio da
+  // tela, ao alcance das perguntas: quando ela vira false, o break - o motor racha, estoura, e o professor volta.
   "StateFinal": {
-    "duracao": 40,
+    "duracao": 56.5,
     "proximo": "StateOne",
     "anuncio": "while (jogando)",
     "movimento": { "tipo": "Conduzido", "a": 260 },
@@ -254,7 +259,9 @@
       { "som": false, "gatilho": "professor", "estrategia": "WaveAttack", "projetil": "Barra",
         "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 },
       { "som": false, "gatilho": "cubo", "estrategia": "WaveAttack", "projetil": "Quadro",
-        "projeteis": 1, "velocidade": 235, "angulo": 0, "intervalo": 0, "fio": 6 }
+        "projeteis": 1, "velocidade": 235, "angulo": 0, "intervalo": 0, "fio": 6 },
+      { "som": false, "gatilho": "nave", "estrategia": "WaveAttack", "projetil": "Barra",
+        "projeteis": 1, "velocidade": 0, "angulo": 0, "intervalo": 0 }
     ]
   }
 }

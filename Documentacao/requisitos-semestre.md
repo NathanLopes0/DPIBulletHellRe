@@ -1119,10 +1119,30 @@ todo jogo tem, com a linha da vez acesa no fundo:
 |---|---|---|
 | `processarEntrada()` | o mouse arrasta uma seleção em cima de quem joga, que tem de sair antes de ele soltar; o direcional mostra uma sequência de setas e depois a aperta, e cada seta é uma parede de pixels com um corredor | ele seleciona quem joga, **Ctrl+C**, e **Ctrl+V** três vezes: as cópias refazem o caminho de quem joga, 0,85, 1,45 e 2,05 s atrás, e encostar nelas machuca. Sete segundos depois, mais dois. No fim, doze **Ctrl+V** seguidos: as cópias em fila marcham, descem na borda e atiram; quem apaga a fila inteira ganha outra |
 | `atualizar(dt)` | nada anda entre um passo e o outro: tudo pula uma casa da grade de uma vez, para onde o contorno já mostrava. Três vezes há um pico de `dt`: tudo trava, e pula três casas | em cada pico o mouse arrasta para o campo **um professor deste semestre** (`new Thiago();`): os das provas de menor nota, o mais difícil por último. E ele **sobrescreve a função** (`Thiago::atualizar(dt)`): o que o motor tinha posto se desfaz, e quem põe os blocos na grade passa a ser ele, com um padrão da matéria dele (abaixo), até cair ou até o pico seguinte. No segundo pico o `dt` é negativo: **tudo volta** |
-| `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender | `camera.projecao = PERSPECTIVA`: **a tela tomba**, o motor aparece enorme no horizonte, e vêm de lá paredes de cubos; na metade, a câmera desce até quase o chão. Depois `this->segurar(tela)`: **ele pega o jogo inteiro nas mãos**, HUD e tudo, e o inclina; o que está dentro cai para o lado de baixo, e quem joga escorrega. No fim, a volta inteira |
-| `while (jogando)` | os três, três voltas, cada uma mais curta | os truques em cada volta. Depois, com 60, `bool jogando = true;` fica no meio da tela, e cada pergunta estraga uma letra: quando se lê `false`, o `break` — o motor racha, estoura, e o professor volta |
+| `desenhar()` | a tela não foi desenhada: só se vê em volta do aluno e onde a linha de varredura passa. Raios que o motor traça antes de acender | `camera.projecao = PERSPECTIVA`: **a tela tomba**, o motor aparece enorme no horizonte, e o que ele põe em cena ganha altura (o palco em 3D, abaixo). Depois `this->segurar(tela)`: **ele pega o jogo inteiro nas mãos**, HUD e tudo, e o inclina; o que está dentro cai para o lado de baixo, quem joga escorrega, as caixas soltas se quebram a tiro, e a mão do mouse clica no meio da tela, um anel por clique. No fim, a volta inteira |
+| `while (jogando)` | os três, duas voltas, com cerca de oito segundos para cada função | na primeira, a fila de cópias com o mouse por cima, um professor, e a tela em perspectiva; na segunda, três cópias atrás de quem joga com o mouse e o leque, outro professor com um pico de `dt`, e a tela nas mãos dele, a volta inteira. Quem ainda não tem 60 recomeça a segunda, até o tempo acabar. Depois, com 60, `bool jogando = true;` fica no meio da tela, e cada pergunta estraga uma letra: quando se lê `false`, o `break` — o motor racha, estoura, e o professor volta |
 
-Cada ato dura 42 s, e o laço, 40.
+Os dois primeiros atos duram 42 s; o da tela, 62; e o laço, 56,5.
+
+**O palco em 3D** (`PalcoEm3D.h`, puro, e `FerreiraPalco.cpp`): com a tela tombada, cada coisa tem corpo, sombra e um
+jeito de se escapar dela. Tudo entra na grade da música, meio compasso (1,25 s) por vez, e o que cai no chão cai em cima
+dela:
+
+| O que vem | Como se desvia | O que se atira |
+|---|---|---|
+| quatro paredes de cubos, com um leque do motor entre uma e a outra | pelo vão | dois cubos de ouro em cada uma: quebrados, abrem outro caminho |
+| cinco naves em cunha, que param, atiram de uma vez e mergulham; oito em hélice, uma por vez; seis numa roda, com os tiros em espiral | dos tiros, e de baixo delas no mergulho | as naves, quatro perguntas cada uma |
+| torres que sobem da beirada, acendem o chão em que vão cair e tombam: de lado, do fundo, em cruz, e cinco em dominó | do chão aceso, em 1,25 s | nada: o motor, que com elas atira em anéis |
+| cubos que caem do céu, em cima da própria sombra, e se estilhaçam em oito | da sombra, e dos estilhaços | nada |
+| `new Cubo();`, o da cena vazia de todo motor, enorme, que rola uma casa por tempo atrás de quem joga | ele não volta: por cima dele, ou pelo lado | ele: quarenta perguntas, e vem outro, `Cubo (2)` |
+
+- **Sempre há saída**: um teste põe quem joga em trinta e seis lugares, com reação de 0,3 s, e ele passa por todas as
+  torres do ato e do laço andando em linha reta. Outro confere que quem fica parado leva.
+- **O que machuca é o que se vê**: a torre deitada ocupa o chão que ela acendeu, e o cubo que rola, a casa em que está.
+- Os sólidos são os de `Malhas.h` (puro): os cantos, as faces que se veem e a luz de cada uma. O que ficar na frente de
+  quem joga sai quase transparente, e os tiros ganham corpo, para se ver cada um chegando do fundo.
+- Até 27/12/2026 só vinham de lá paredes de cubos, e o laço trocava de função a cada 3 a 4 s. Quem jogou gostou de ver, e
+  achou que não acontecia muita coisa e que o fim trocava depressa demais (#164).
 
 **As aulas dos professores** (`AulasDaFinal.h`, puro): na linguagem do ato, em que tudo pula de casa em casa e todo bloco
 aparece em contorno, pelo menos um passo antes de valer. Elas não são ataques trazidos da prova deles, e sim o que cada
@@ -1150,7 +1170,8 @@ matéria faria com o `atualizar(dt)`:
 - Onde um bloco está sai só da idade dele, em passos. Por isso o `dt` negativo o desfaz, e o de três passos o adianta.
 - **Sempre há saída**: um teste faz, para cada professor e doze sementes, a busca de todos os caminhos de quem anda metade
   do que o aluno anda. Outro confere que quem fica parado leva.
-- Ele aguenta 60 perguntas, e não cai antes de 13 passos de aula (6 no laço): o padrão se vê inteiro.
+- Ele aguenta 60 perguntas, e não cai antes de 13 passos de aula: o padrão se vê inteiro. No laço são 34, e 6 passos; e
+  quem o derruba cedo vê outro chegar.
 - Na primeira versão (#159) eles andavam e atacavam como peças de xadrez, qualquer que fosse a matéria.
 
 - **Os truques** têm as contas em `TruquesDoMotor.h` (puro), a trilha das cópias em `Trilha.h`, e a tela que se inclina em
@@ -1159,7 +1180,7 @@ matéria faria com o `atualizar(dt)`:
   tombou**: as posições, as colisões e a mira são as de sempre, e só onde cada ponto aparece muda.
 - **A integridade**, a barra do alto: quem a zera passa para o ato seguinte antes do tempo, e ganha 3 pontos. Nenhum ato
   acaba antes de 90% dele, para todo mundo ver o truque dele. As cópias em fila e os professores também a gastam. No laço ela
-  só conta quanto falta para o `break`; e quem não quebra o `jogando` até os 37,6 s vê o laço acabar do mesmo jeito.
+  só conta quanto falta para o `break`; e quem não quebra o `jogando` até os 54,1 s vê o laço acabar do mesmo jeito.
 - **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) é o remix da música da INF 216: as melodias dela, na
   ordem das provas, com outra batida e outros sons (`Ferramentas/musicas/remix.py`). Tem uma parte para cada fase, e dentro
   de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade e engasga com o
@@ -1177,17 +1198,21 @@ matéria faria com o `atualizar(dt)`:
   tocava quase o tempo todo, e cansou (#160). O lugar dele é do canto da máquina.
 - **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
 
-**O que foi medido** (27/12/2026, piloto `esquiva`, `--imortal`, todas as melhorias, o caderno do piloto que monta *build*,
-sementes 7, 11 e 23, cada fase sozinha, começando com 40 de nota). Acertos sofridos: antes dos truques e da prova da
-cobra refeita, com eles (#159), e com os atos mais longos e as aulas (#162):
+**O que foi medido** (27 e 28/12/2026, piloto `esquiva`, `--imortal`, todas as melhorias, o caderno do piloto que monta
+*build*, sementes 7, 11 e 23, cada fase sozinha, começando com 40 de nota). Acertos sofridos: antes dos truques e da prova
+da cobra refeita, com eles (#159), com os atos mais longos e as aulas (#162), e com o palco em 3D e o laço em duas voltas
+(#164):
 
-| Fase | Antes | #159 | #162 |
-|---|---|---|---|
-| A prova da cobra (`StateFour`) | 30, 34 e 33 | 10, 12 e 14 | a mesma |
-| Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 | 6, 7 e 8 |
-| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 7, 8 e 11 | 11, 13 e 17 |
-| Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 | 0, 0 e 0 |
-| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 3, 5 e 7 | 4, 3 e 7 |
+| Fase | Antes | #159 | #162 | #164 |
+|---|---|---|---|---|
+| A prova da cobra (`StateFour`) | 30, 34 e 33 | 10, 12 e 14 | a mesma | a mesma |
+| Ato 1, a entrada (`StateTen`) | 9, 7 e 10 | 5, 4 e 5 | 6, 7 e 8 | 4, 5 e 6 |
+| Ato 2, o `dt` (`StateEleven`) | 8, 9 e 24 | 7, 8 e 11 | 11, 13 e 17 | 12, 13 e 19 |
+| Ato 3, o desenho (`StateTwelve`) | 0, 1 e 0 | 2, 0 e 0 | 0, 0 e 0 | 0, 3 e 2 |
+| Ato 4, o laço (`StateFinal`) | 9, 6 e 11 | 3, 5 e 7 | 4, 3 e 7 | 6, 7 e 12 |
+
+Na #164 o piloto também passou a ver o chão que o motor acende (`Ferreira::ZonasDoPiloto`): as seleções do mouse, as
+torres, os cubos que caem e o que rola. Sem isso ele ficava parado embaixo de uma torre, e a medida não dizia nada.
 
 No ato 2 o `esquiva` não lê os contornos: para ele um bloco é uma coisa parada, que de repente está noutro lugar. O `segue`,
 que ali vai para a casa que os contornos deixam livre, levou de 0 a 3 acertos no ato com cada um dos dezesseis professores

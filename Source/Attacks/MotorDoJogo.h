@@ -42,7 +42,8 @@ namespace MotorDoJogo {
     constexpr float kDuracaoDosCreditos = 24.0f;
     constexpr float kDuracaoDaQueda = 8.0f;
     constexpr float kDuracaoDoAto = 42.0f;
-    constexpr float kDuracaoDoLaco = 40.0f;
+    constexpr float kDuracaoDoDesenho = 62.0f;   ///< a tela em perspectiva pede mais tempo (PalcoEm3D.h)
+    constexpr float kDuracaoDoLaco = 56.5f;
     /// Quanto dura a fase 'fase' na prova final do semestre: as sete provas, o de sempre.
     float DuracaoDa(const std::string& fase);
 
@@ -280,10 +281,10 @@ namespace MotorDoJogo {
     // ---- Ato 4: while (jogando) ----
 
     /// As voltas do laco, cada uma mais curta, e depois delas o fim. Cada volta reparte o tempo dela entre os tres atos.
-    constexpr std::array<float, 3> kVoltas = {12.6f, 10.8f, 9.0f};
-    constexpr float kFimDoLaco = 32.4f;
+    constexpr std::array<float, 2> kVoltas = {26.25f, 22.5f};
+    constexpr float kFimDoLaco = 48.75f;
     struct NoLaco {
-        int volta = 0;           ///< 0, 1, 2; e 3 depois do fim
+        int volta = 0;           ///< 0, 1; e 2 depois do fim
         Ato ato = Ato::Entrada;  ///< Nenhum depois do fim
         float ha = 0.0f;         ///< segundos desde que o ato da volta comecou
         float dura = 0.0f;       ///< quanto ele dura

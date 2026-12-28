@@ -22,8 +22,8 @@
 ///   - atualizar(dt): a cada pico ele instancia um professor de uma prova deste semestre, que sobrescreve a funcao: dali
 ///     em diante quem poe os blocos na grade e ele, como na materia dele (AulasDaFinal.h). E no segundo pico o dt e
 ///     negativo: tudo volta;
-///   - desenhar(): a camera vira perspectiva, e a tela tomba e ganha cubos; depois ele pega o jogo nas maos e o
-///     inclina, e tudo o que esta dentro cai para o lado de baixo;
+///   - desenhar(): a camera vira perspectiva, e a tela tomba e ganha altura: cubos, naves e torres (PalcoEm3D.h);
+///     depois ele pega o jogo nas maos e o inclina, e tudo o que esta dentro cai para o lado de baixo;
 ///   - while (jogando): tudo isso, e no fim a variavel que o laco le fica ao alcance de quem joga.
 /// Aqui ficam as contas e os tempos; quem poe em campo e o Ferreira (FerreiraTruques.cpp).
 namespace TruquesDoMotor {
@@ -69,7 +69,7 @@ namespace TruquesDoMotor {
     /// Quem apaga a fila inteira ganha outra, kOutraFilaEm depois - se ainda faltarem kFilaCabe para o fim do ato.
     constexpr float kOutraFilaEm = 1.0f;
     constexpr float kFilaCabe = 6.0f;
-    bool CabeOutraFila(float te, float duracao);
+    bool CabeOutraFila(float te, float acaba);
     struct Fila {
         Vector2 canto;                          ///< onde esta (ou estaria) a copia do alto a esquerda
         float sentido = 1.0f;
@@ -105,10 +105,11 @@ namespace TruquesDoMotor {
     constexpr float kEscuroAte = 9.5f;       ///< ate aqui a tela esta por desenhar, como antes
     constexpr float kTombaEm = 10.0f;
     constexpr float kLevaParaTombar = 1.1f;
-    constexpr float kDestombaEm = 24.0f;
+    constexpr float kDestombaEm = 44.0f;
     constexpr float kGrausDoTombo = 46.0f;
-    /// Aos kCameraDesce a camera chega mais perto do chao: os cubos crescem, e o horizonte sobe para o meio da tela.
-    constexpr float kCameraDesce = 17.0f;
+    /// Aos kCameraDesce, com as naves, a camera chega mais perto do chao: tudo cresce, e o horizonte desce para o meio da
+    /// tela.
+    constexpr float kCameraDesce = 17.35f;
     constexpr float kLevaParaDescer = 1.6f;
     constexpr float kGrausNoChao = 57.0f;
     /// Os graus do tombo em 'te' do ato 3.
@@ -122,16 +123,15 @@ namespace TruquesDoMotor {
     constexpr float kAlturaDoCubo = 46.0f;
     constexpr float kVaoDosCubos = 156.0f;
     constexpr float kVelocidadeDosCubos = 235.0f;
-    constexpr float kEntreCubos = 1.25f;
     constexpr float kDesvioDoVao = 285.0f;
     float ProximoVao(Variacao::Sorteio& s, float anterior, const Campo& c);
     std::vector<Vector2> FileiraDeCubos(float vao, const Campo& c);
 
     // ---- Nas maos dele ----
 
-    constexpr float kPegaEm = 25.0f;
+    constexpr float kPegaEm = 45.0f;
     constexpr float kLevaParaPegar = 0.9f;
-    constexpr float kDevolveEm = 40.4f;
+    constexpr float kDevolveEm = 60.4f;
     constexpr float kLevaParaDevolver = 0.8f;
     constexpr float kEscalaNasMaos = 0.62f;
     constexpr float kMolduraNasMaos = 26.0f;
@@ -140,21 +140,60 @@ namespace TruquesDoMotor {
     /// A tela inteira ('largura' x 'altura') nas maos dele, 'u' (0 a 1) do caminho, girada de 'gira' graus.
     TelaInclinada::Pose PoseNasMaos(float u, float gira, float largura, float altura);
     /// O que cai la dentro: nasce na beirada de cima de quem segura, e a gravidade a puxa para a de baixo.
-    constexpr float kEntreGotas = 0.085f;
+    constexpr float kEntreGotas = 0.06f;
     constexpr float kGravidade = 620.0f;
-    constexpr float kMaximaDaGota = 245.0f;
+    constexpr float kMaximaDaGota = 255.0f;
     constexpr float kEscorrega = 105.0f;     ///< quem joga tambem escorrega: px/s, com a tela de lado
     Vector2 NasceAGota(Variacao::Sorteio& s, float gira, const Campo& c);
-    Vector2 CaindoPor(Vector2 v, float gira, float dt);
+    Vector2 CaindoPor(Vector2 v, float gira, float dt, float maxima = kMaximaDaGota);
     /// Para onde, e quanto, quem joga escorrega: nada com a tela direita.
     Vector2 Escorregao(float gira);
+    /// E, no meio delas, as caixas que estavam soltas no jogo: maiores, mais lentas, e as perguntas as quebram.
+    constexpr float kEntreCaixas = 0.8f;
+    constexpr float kMaximaDaCaixa = 150.0f;
+    constexpr float kEscalaDaCaixa = 1.9f;
+    constexpr float kRaioDaCaixa = 30.0f;
+    constexpr int kVidaDaCaixa = 5;
+    constexpr float kPremioDaCaixa = 0.15f;
+    /// E a mao do mouse solta a beirada e clica no meio do jogo: mira por kMiraOClique, longe de quem joga, e do clique sai
+    /// um anel, que nao cai com o resto.
+    constexpr float kPrimeiroClique = 2.5f;      ///< desde que ele pega a tela
+    constexpr float kEntreCliques = 2.5f;
+    constexpr float kMiraOClique = 0.85f;
+    constexpr float kLongeDoClique = 240.0f;
+    constexpr int kTirosDoClique = 20;
+    constexpr float kVelocidadeDoClique = 155.0f;
+    Vector2 OndeClica(Variacao::Sorteio& s, const std::vector<Vector2>& alunos, const Campo& c);
+
+    // ---- while (jogando) ----
+
+    /// O que cada trecho do laco (MotorDoJogo::LacoEm) faz, em segundos desde o comeco dele, tudo na mesma grade da
+    /// musica: kPassoNoLaco. Na primeira volta, a fila de copias, o professor e a perspectiva (PalcoEm3D::kNoLaco); na
+    /// segunda, as copias atras de quem joga, o professor com um pico de dt, e a tela nas maos dele, a volta inteira.
+    constexpr float kPassoNoLaco = 0.3125f;
+    constexpr float kPrimeiroPassoNoLaco = 0.625f;
+    constexpr float kPicoNoLaco = 3.4375f;
+    constexpr float kTravaNoLaco = 0.9375f;
+    /// Quando o mouse comeca cada selecao: com a fila, e com as copias.
+    constexpr std::array<float, 3> kSelecoesComAFila = {2.5375f, 4.4125f, 6.2875f};
+    constexpr std::array<float, 4> kSelecoesComAsCopias = {0.975f, 2.85f, 4.725f, 5.35f};
+    constexpr int kCopiasNoLaco = 3;
+    constexpr float kEntreCopiasNoLaco = 0.3125f;
+    /// Caido o professor, vem outro, se ainda houver este tempo de trecho.
+    constexpr float kOutroProfessor = 3.2f;
+    /// Quanto antes do fim do trecho a tela tombada comeca a voltar.
+    constexpr float kVoltaATela = 1.25f;
+    constexpr float kComecaAGirar = 0.9375f;
+    constexpr float kParaDeGirar = 6.5625f;
+    /// O giro da tela nas maos dele em 'ha' do trecho: a volta inteira.
+    float GiroNoLaco(float ha);
 
     // ---- bool jogando ----
 
     /// Depois da ultima volta a variavel do laco fica no meio da tela, e cada pergunta estraga uma letra dela: quando se
     /// le "false", o laco acaba. Quem nao a quebra ate kMaisTardar ve o laco acabar do mesmo jeito.
     constexpr float kVidaDoJogando = 40.0f;
-    constexpr float kMaisTardar = 37.6f;
+    constexpr float kMaisTardar = 54.1f;
     constexpr float kMeiaLarguraDoJogando = 300.0f;
     constexpr float kMeiaAlturaDoJogando = 40.0f;
     /// O valor dela depois de 'levou' (0 a 1) da vida.
