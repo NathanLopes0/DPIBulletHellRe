@@ -10,8 +10,11 @@
 #include "../Regras/Dificuldade.h"
 #include "../Regras/Variacao.h"
 
-/// O professor poe uma <div> no campo - pequena e previsivel, quicando pela parte de cima - e joga
-/// regras nela. A <div> ja e perigo sozinha: o corpo dela machuca, e o conteudo transborda (o
+/// O professor poe uma <div> no campo - pequena e previsivel, indo e voltando devagar numa linha reta,
+/// a partir do meio - e joga regras nela. Quem a tira da linha e o JavaScript (requestAnimationFrame,
+/// mousemove e Math.random()); o CSS muda a forma e, na linha, so a altura (z-index) e o lado para
+/// onde ela vai (margin: 0 auto).
+/// A <div> ja e perigo sozinha: o corpo dela machuca, e o conteudo transborda (o
 /// overflow), gotas que caem da borda de baixo de tempos em tempos. Cada regra e um projetil que voa
 /// para um ponto do campo: o tiro do aluno a derruba; se acertar o aluno, machuca como qualquer tiro
 /// e ainda pesa nele; e se acertar a <div>, muda a <div>, e as mudancas se somam - sempre para pior.
@@ -44,7 +47,12 @@ namespace Dom {
     constexpr float kVaoDaGrade = 18.0f;
     /// cloneNode: nunca mais que isto na tela.
     constexpr int kMaisDivs = 2;
-    /// Sem o z-index, a <div> fica nesta fracao de cima do campo; com ele, desce ate o aluno - mas o
+    /// A linha em que ela anda, em fracao da altura do campo: a do comeco, e a do z-index.
+    constexpr float kLinhaDaDiv = 0.25f;
+    constexpr float kLinhaDoZIndex = 0.5f;
+    /// Solta da linha (requestAnimationFrame, mousemove), ela sai em diagonal, com esta inclinacao.
+    constexpr float kGrausSolta = 35.0f;
+    /// Solta, sem o z-index, a <div> fica nesta fracao de cima do campo; com ele, desce ate o aluno - mas o
     /// rodape (kFaixaLivre px) e sempre dele: grande e atras dele, ela nunca o encurrala la embaixo.
     constexpr float kFaixaDaDiv = 0.62f;
     constexpr float kFaixaLivre = 100.0f;
@@ -67,10 +75,12 @@ namespace Dom {
         bool grade = false;            ///< display: grid: quatro caixas
         bool pulsa = false;            ///< animation: cresce e encolhe
         bool centraliza = false;       ///< margin: 0 auto: fica em cima do aluno
-        bool desce = false;            ///< z-index: anda pelo campo inteiro
+        bool desce = false;            ///< z-index: a linha dela desce; solta, anda pelo campo inteiro
         float entreTransbordos = 2.8f; ///< o overflow: as gotas a cada tantos segundos
         float proximoTransbordo = 0.0f;
         // O comportamento (JavaScript).
+        bool solta = false;            ///< fora da linha reta: quica pela faixa dela, em diagonal
+        float linha = kLinhaDaDiv;     ///< enquanto nao esta solta, a altura em que ela vai e volta
         float intervalo = 0.0f;        ///< setInterval: um anel a cada tantos segundos (0: nenhum)
         float proximoTiro = 0.0f;
         float entreLeques = 0.0f;      ///< forEach: um leque mirado no aluno a cada tantos segundos
@@ -91,7 +101,7 @@ namespace Dom {
         int mudancas = 0;
     };
 
-    /// A <div> nova: no alto do campo, indo em diagonal a 'rapidez', transbordando a cada
+    /// A <div> nova: no meio, no alto do campo, indo para um dos lados a 'rapidez', transbordando a cada
     /// 'entreTransbordos' segundos (o primeiro, depois de um intervalo inteiro).
     Div Nova(const Campo& c, float rapidez, float entreTransbordos, float agora, Variacao::Sorteio& s);
 
@@ -114,8 +124,8 @@ namespace Dom {
     /// caixa (a redonda, so o circulo).
     std::vector<Vector2> Pecas(const Div& d, float agora, float passo);
 
-    /// Anda 'dt': quica nas bordas da faixa dela (o campo inteiro, com o z-index), vai atras do
-    /// aluno (mousemove), fica em cima dele (margin: 0 auto), salta (Math.random()).
+    /// Anda 'dt': vai e volta na linha dela ou, solta, quica nas bordas da faixa (o campo inteiro,
+    /// com o z-index), vai atras do aluno (mousemove), fica em cima dele (margin: 0 auto), salta (Math.random()).
     void Andar(Div& d, float dt, float agora, Vector2 aluno, const Campo& c, Variacao::Sorteio& s);
 
     /// O corpo dela acertou o aluno: por kRecuo segundos ela se afasta dele (sem seguir nem
@@ -204,10 +214,10 @@ namespace Dom {
     /// O ritmo de cada modo.
     struct Degrau {
         float calma = 2.0f;               ///< a <div> sozinha no comeco da fase
-        float entreLances = 2.3f;         ///< entre um lance de regras e o seguinte
+        float entreLances = 2.8f;         ///< entre um lance de regras e o seguinte
         int regrasPorLance = 3;
-        float velocidadeDasRegras = 170.0f;
-        float rapidezDaDiv = 100.0f;
+        float velocidadeDasRegras = 135.0f;
+        float rapidezDaDiv = 70.0f;
         float entreTransbordos = 3.2f;    ///< o overflow da <div> nova
         float velocidadeDasGotas = 110.0f;
         int tirosDoAnel = 8;              ///< setInterval
