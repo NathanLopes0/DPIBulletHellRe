@@ -157,13 +157,13 @@ namespace Dom {
                 if (nova.Length() > 1e-3f) d.velocidade = nova * (rapidez / nova.Length());
             }
         }
-        // margin: 0 auto: na horizontal, ela vai para cima do aluno (na rapidez dela); na vertical,
-        // segue quicando.
         // Na linha: so vai e volta, e corrige a altura devagar (depois do recuo, ou com o z-index).
         const bool naLinha = !d.solta && !recuando;
         if (naLinha) d.velocidade = Vector2(d.velocidade.x < 0.0f ? -d.velocidade.Length() : d.velocidade.Length(), 0.0f);
         Vector2 passo = d.velocidade * dt;
         if (naLinha) passo.y = std::clamp(c.y + c.h * d.linha - d.centro.y, -rapidez * dt, rapidez * dt);
+        // margin: 0 auto: na horizontal, ela vai para cima do aluno (na rapidez dela); na vertical,
+        // segue como estava.
         if (d.centraliza && !recuando) passo.x = std::clamp(aluno.x - d.centro.x, -rapidez * dt, rapidez * dt);
         d.centro = d.centro + passo;
         // Quica nas bordas da faixa.

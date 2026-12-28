@@ -11,8 +11,10 @@
 #include "../Regras/Variacao.h"
 
 /// O professor poe uma <div> no campo - pequena e previsivel, indo e voltando devagar numa linha reta,
-/// a partir do meio - e joga regras nela. A rota so muda com o JavaScript (requestAnimationFrame,
-/// mousemove e Math.random()); o CSS muda a forma, e no maximo a altura da linha (z-index). A <div> ja e perigo sozinha: o corpo dela machuca, e o conteudo transborda (o
+/// a partir do meio - e joga regras nela. Quem a tira da linha e o JavaScript (requestAnimationFrame,
+/// mousemove e Math.random()); o CSS muda a forma e, na linha, so a altura (z-index) e o lado para
+/// onde ela vai (margin: 0 auto).
+/// A <div> ja e perigo sozinha: o corpo dela machuca, e o conteudo transborda (o
 /// overflow), gotas que caem da borda de baixo de tempos em tempos. Cada regra e um projetil que voa
 /// para um ponto do campo: o tiro do aluno a derruba; se acertar o aluno, machuca como qualquer tiro
 /// e ainda pesa nele; e se acertar a <div>, muda a <div>, e as mudancas se somam - sempre para pior.
