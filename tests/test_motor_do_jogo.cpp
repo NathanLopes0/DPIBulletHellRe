@@ -227,7 +227,6 @@ TEST_CASE("Motor do jogo: o trem anda numa linha so, e o anel sai para todos os 
         rumos.insert({a.dc, a.dl});
     }
     CHECK(rumos.size() == anel.size());
-    CHECK(Depois(Andante{Casa{3, 4}, 1, 2}, 3) == Casa{6, 10});
 }
 
 TEST_CASE("Motor do jogo: na grade, a casa de um ponto e a que tem o centro mais perto dele") {

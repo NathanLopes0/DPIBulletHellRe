@@ -38,6 +38,7 @@ namespace {
     constexpr int kOrdemDaCopia = 99;
     constexpr int kOrdemDoProfessor = 96;
     constexpr int kQuantosProfessores = 4;
+    constexpr float kMostraOLema = 5.0f;
     constexpr float kAlturaDoGigante = 236.0f;    ///< o meio dele, no horizonte da tela tombada
     constexpr float kEscalaNoHorizonte = 1.75f;
     constexpr float kEscalaSegurando = 2.55f;
@@ -96,12 +97,12 @@ void Ferreira::CriarOsTruques(Actor& palco) {
 void Ferreira::DesmontarOsTruques() {
     for (CopiaViva& c : mTruques.copias) Matar(c.p);
     for (BossProjectile*& p : mTruques.naFila) Matar(p);
-    for (ProfessorVivo& p : mTruques.professores) Matar(p.p);
+    if (mTruques.professor) Matar(mTruques.professor->p);
     MatarTodos(mTruques.cubos);
     MatarTodos(mTruques.gotas);
     for (Actor* a : mCorposDasCopias) Mostrar(a, false);
     for (const auto& [prova, corpo] : mCorposDosProfessores) Mostrar(corpo, false);
-    for (auto* grupo : {&mEtiquetasDosTruques, &mEtiquetasDosProfessores, &mEtiquetaDoJogando}) Esconder(*grupo);
+    for (auto* grupo : {&mEtiquetasDosTruques, &mEtiquetaDoProfessor, &mEtiquetaDoJogando}) Esconder(*grupo);
     if (mTela) mTela->Soltar();
     mTruques = EstadoDosTruques{};
 }
@@ -124,7 +125,7 @@ int Ferreira::PerguntasEm(const Vector2 centro, const float raio) {
         ++quantas;
     }
     // Acertar o que e dele vale o mesmo que acerta-lo: ninguem perde nota por limpar o campo.
-    if (quantas > 0) b->Conquistar(Nota::kGanhoPorAcerto * static_cast<float>(quantas));
+    if (quantas > 0) b->Conquistar(Nota::kGanhoPorAcerto * FatorDoGanho() * static_cast<float>(quantas));
     return quantas;
 }
 
@@ -133,7 +134,7 @@ void Ferreira::AtualizarOsTruques(const float te, const float deltaTime) {
     for (size_t i = 0; i < alunos.size() && i < mTrilhas.size(); ++i) mTrilhas[i].Pisar(alunos[i]->GetPosition(), mRelogio);
     mTruques.mouse.reset();
     AtualizarAsCopias(te);
-    AtualizarOsProfessores(te, deltaTime);
+    AtualizarOProfessor(te, deltaTime);
 }
 
 // ---- processarEntrada(): copiar e colar ----
@@ -201,10 +202,6 @@ void Ferreira::MarcarACopia(const float te) {
     using namespace TruquesDoMotor;
     const float ha = te - kCopiaEm;
     if (ha < 0.0f) return;
-    if (ha > kColadas.back().quando - kCopiaEm + 0.8f) {
-        Esconder(mEtiquetasDosTruques);
-        return;
-    }
     // O mouse arrasta uma selecao justa em volta de quem joga, e a segue: e ele que vai ser copiado.
     const Vector2 o = PosicaoDoAluno(), meia(38.0f, 42.0f);
     if (ha < kPegaACopia + 0.5f) {
@@ -217,13 +214,27 @@ void Ferreira::MarcarACopia(const float te) {
         else Esconder(mEtiquetasDosTruques);
         return;
     }
-    if (mTruques.coladas > 0) EscreverOTruque("Ctrl+V", o + Vector2(0.0f, -76.0f - (Aceso(te, 0.08f) ? 4.0f : 0.0f)), kMagenta);
+    if (mTruques.coladas > 0 && te < kColadas[mTruques.coladas - 1].quando + 0.8f) {
+        EscreverOTruque("Ctrl+V", o + Vector2(0.0f, -76.0f - (Aceso(te, 0.08f) ? 4.0f : 0.0f)), kMagenta);
+    } else {
+        Esconder(mEtiquetasDosTruques);
+    }
 }
 
 void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
     using namespace TruquesDoMotor;
     Battle* b = Batalha();
     const JogosDigitais::Campo campo = CampoPuro();
+    // Apagada a fila inteira, ele cola outra.
+    if (mTruques.fila && Restam(*mTruques.fila) == 0) {
+        if (mTruques.filaAcabou < 0.0f) mTruques.filaAcabou = te;
+        if (te < mTruques.filaAcabou + kOutraFilaEm || !CabeOutraFila(te, MotorDoJogo::kDuracaoDoAto)) {
+            Esconder(mEtiquetasDosTruques);
+            return;
+        }
+        mTruques.fila.reset();
+        mTruques.filaAcabou = -1.0f;
+    }
     if (!mTruques.fila) {
         const float vida = static_cast<float>(kVidaNaFila) * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
         mTruques.fila = FilaNova(campo, mSorteio.Chance(0.5f) ? 1.0f : -1.0f, static_cast<int>(std::lround(vida)));
@@ -276,6 +287,8 @@ void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
         mTruques.apanhou[i] = 0.08f;
         f.vidas[i] -= levou;
         if (f.vidas[i] > 0) continue;
+        Mostrar(corpo, false);
+        Matar(mTruques.naFila[i]);
         if (b) {
             b->Faiscar(onde, Hud::Faisca::Derrubada);
             b->Conquistar(kPremioDaCopia);
@@ -295,8 +308,9 @@ void Ferreira::AtualizarAFila(const float te, const float deltaTime) {
 
 // ---- atualizar(dt): new Thiago() ----
 
-void Ferreira::ChamarOProfessor(const size_t k, const float te) {
+void Ferreira::ChamarOProfessor(const size_t k, const float te, const float entra, const int minimo) {
     using namespace TruquesDoMotor;
+    DispensarOProfessor();
     if (!mScene || !mScene->GetGame()) return;
     Game* jogo = mScene->GetGame();
     const Semestre::Andamento* semestre = jogo->SemestreEmCurso();
@@ -310,8 +324,7 @@ void Ferreira::ChamarOProfessor(const size_t k, const float te) {
     const int indice = semestre->Provas()[static_cast<size_t>(prova)].materia;
     const Materias::Materia* materia = Materias::Carregadas().Por(indice);
     IBossFactory* fabrica = indice >= 0 ? jogo->GetFactory(static_cast<size_t>(indice)) : nullptr;
-    if (!materia || !fabrica) return;
-    if (std::any_of(mTruques.professores.begin(), mTruques.professores.end(), [&](const ProfessorVivo& p) { return p.nome == materia->professor; })) return;
+    if (!materia || !fabrica || !AulasDaFinal::TemAula(materia->chefe)) return;
 
     Actor*& corpo = mCorposDosProfessores[prova];
     if (!corpo) {
@@ -328,126 +341,121 @@ void Ferreira::ChamarOProfessor(const size_t k, const float te) {
     const JogosDigitais::Campo campo = CampoPuro();
     ProfessorVivo p;
     p.corpo = corpo;
+    p.chefe = materia->chefe;
     p.nome = materia->professor;
-    p.peca = kPecas[k % kPecas.size()];
-    p.casa = EntradaDa(CasasDosAlunos(), CasasDosProfessores(nullptr), campo);
+    p.nome.erase(std::remove(p.nome.begin(), p.nome.end(), ' '), p.nome.end());
+    p.casa = AulasDaFinal::EntradaDa(CasasDosAlunos(), campo);
     const Vector2 para = MotorDoJogo::CentroDa(p.casa, campo);
     p.onde = Vector2(para.x < campo.x + campo.w / 2.0f ? campo.x - 70.0f : campo.x + campo.w + 70.0f, para.y - 40.0f);
     p.entrou = te;
-    p.vida = p.total = kVidaDoConvidado * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
+    p.entra = entra;
+    p.minimo = minimo;
+    // No laco, que nao tem tempo a perder, a aula comeca assim que ele chega.
+    p.passos = minimo < AulasDaFinal::kMinimoDaAula ? 0 : -AulasDaFinal::kPassosAntesDaAula;
+    p.vida = AulasDaFinal::kVidaDoProfessor * (Jogadores().size() > 1 ? MotorDoJogo::kNaDupla : 1.0f);
     corpo->SetPosition(p.onde);
     corpo->SetScale(0.85f);
     Mostrar(corpo, true);
-    mTruques.professores.push_back(p);
+    mTruques.professor = p;
     TocarSom("gamer_racha.wav");
 }
 
-void Ferreira::DispensarOsProfessores() {
-    Battle* b = Batalha();
-    for (ProfessorVivo& p : mTruques.professores) {
-        if (b) b->Faiscar(p.onde, Hud::Faisca::Dissolvido);
-        Mostrar(p.corpo, false);
-        Matar(p.p);
-    }
-    mTruques.professores.clear();
-    Esconder(mEtiquetasDosProfessores);
+void Ferreira::DispensarOProfessor() {
+    if (!mTruques.professor) return;
+    ProfessorVivo& p = *mTruques.professor;
+    if (Battle* b = Batalha()) b->Faiscar(p.onde, Hud::Faisca::Dissolvido);
+    Mostrar(p.corpo, false);
+    Matar(p.p);
+    mTruques.professor.reset();
+    Esconder(mEtiquetaDoProfessor);
 }
 
-void Ferreira::AtualizarOsProfessores(const float te, const float deltaTime) {
+void Ferreira::AtualizarOProfessor(const float te, const float deltaTime) {
     using namespace TruquesDoMotor;
-    Battle* b = Batalha();
+    if (!mTruques.professor) return;
+    ProfessorVivo& p = *mTruques.professor;
     const JogosDigitais::Campo campo = CampoPuro();
-    size_t linha = 0;
-    for (ProfessorVivo& p : mTruques.professores) {
-        const Vector2 para = MotorDoJogo::CentroDa(p.casa, campo);
-        const float ha = te - p.entrou;
-        p.onde += (para - p.onde) * std::clamp(deltaTime * (ha < kEntraOProfessor ? 5.0f : 16.0f), 0.0f, 1.0f);
-        p.corpo->SetPosition(p.onde);
-        p.apanhou = std::max(0.0f, p.apanhou - deltaTime);
-        const bool chegando = ha < kEntraOProfessor;
-        if (chegando) mTruques.mouse = p.onde + Vector2(20.0f, -20.0f);
-        if (DrawAnimatedComponent* d = DesenhoDe(p.corpo)) {
-            const char* pose = p.lances > 0 && mMotor.batida > 0.3f && d->TemAnimacao("Atacando") ? "Atacando" : "Idle";
-            if (d->TemAnimacao(pose) && d->GetAnimation() != pose) d->SetAnimation(pose);
-            d->DefinirContorno(true, p.apanhou > 0.0f ? SDL_Color{255, 255, 255, 255} : chegando ? kCiano : kLaranja);
-        }
-        std::string nome = p.nome;
-        nome.erase(std::remove(nome.begin(), nome.end(), ' '), nome.end());
-        if (EtiquetaDeCodigo* e = Etiqueta(mEtiquetasDosProfessores, linha++, 250, 36, kOrdemDoContador + 2, 20)) {
-            e->Pintar(chegando ? kCiano : kLaranja, SDL_Color{10, 6, 24, 225}, SDL_Color{255, 245, 255, 255});
-            Escrever(e, chegando ? "new " + nome + "();" : nome + " : public " + NomeDa(p.peca), p.onde + Vector2(0.0f, -74.0f));
-        }
-        // A vida dele, embaixo.
-        const float u = std::clamp(p.vida / p.total, 0.0f, 1.0f);
-        Preencher(p.onde + Vector2(-38.0f, 60.0f), p.onde + Vector2(38.0f, 67.0f), SDL_Color{12, 8, 26, 230});
-        Preencher(p.onde + Vector2(-37.0f, 61.0f), p.onde + Vector2(-37.0f + 74.0f * u, 66.0f), kLaranja);
-        if (chegando) continue;
-        if (!p.p) {
-            p.p = Peca(kGatilhoDoProfessor, p.onde, "Vazia");
-            if (p.p) {
-                p.p->SetScale(p.p->GetScale() * kEscalaDoCorpoDele);
-                p.p->DefinirCenario(true);
-            }
-        }
+    const bool chegando = te - p.entrou < p.entra;
+    const Vector2 para = MotorDoJogo::CentroDa(p.casa, campo);
+    p.onde += (para - p.onde) * std::clamp(deltaTime * (chegando ? 4.5f / p.entra : 16.0f), 0.0f, 1.0f);
+    p.corpo->SetPosition(p.onde);
+    p.apanhou = std::max(0.0f, p.apanhou - deltaTime);
+    if (chegando) mTruques.mouse = p.onde + Vector2(20.0f, -20.0f);
+    if (DrawAnimatedComponent* d = DesenhoDe(p.corpo)) {
+        const char* pose = p.comecou >= 0.0f && mMotor.batida > 0.3f && d->TemAnimacao("Atacando") ? "Atacando" : "Idle";
+        if (d->TemAnimacao(pose) && d->GetAnimation() != pose) d->SetAnimation(pose);
+        d->DefinirContorno(true, p.apanhou > 0.0f ? SDL_Color{255, 255, 255, 255} : chegando ? kCiano : kLaranja);
+    }
+    // Ele chega, sobrescreve a funcao, e mostra a linha da materia dele; depois, so os blocos.
+    const float faz = p.comecou < 0.0f ? 0.0f : te - p.comecou;
+    if (faz > kMostraOLema) {
+        Esconder(mEtiquetaDoProfessor);
+    } else if (EtiquetaDeCodigo* e = Etiqueta(mEtiquetaDoProfessor, 0, 330, 36, kOrdemDoContador + 2, 21)) {
+        e->Pintar(chegando ? kCiano : kLaranja, SDL_Color{10, 6, 24, 225}, SDL_Color{255, 245, 255, 255});
+        Escrever(e, p.comecou < 0.0f ? "new " + p.nome + "();" : faz < 1.2f ? p.nome + "::atualizar(dt)" : AulasDaFinal::LemaDa(p.chefe),
+                 p.onde + Vector2(0.0f, -76.0f));
+    }
+    // A vida dele, embaixo.
+    const float resta = AulasDaFinal::RestaDele(p.levou, p.vida, p.passos, p.minimo);
+    Preencher(p.onde + Vector2(-38.0f, 60.0f), p.onde + Vector2(38.0f, 67.0f), SDL_Color{12, 8, 26, 230});
+    Preencher(p.onde + Vector2(-37.0f, 61.0f), p.onde + Vector2(-37.0f + 74.0f * resta, 66.0f), kLaranja);
+    if (chegando) return;
+    if (!p.p) {
+        p.p = Peca(kGatilhoDoProfessor, p.onde, "Vazia");
         if (p.p) {
-            p.p->SetPosition(p.onde);
-            p.p->RenovarTempoDeVida();
+            p.p->SetScale(p.p->GetScale() * kEscalaDoCorpoDele);
+            p.p->DefinirCenario(true);
         }
-        const int levou = PerguntasEm(p.onde, kRaioDoConvidado);
-        if (levou <= 0) continue;
-        p.vida -= static_cast<float>(levou);
+    }
+    if (p.p) {
+        p.p->SetPosition(p.onde);
+        p.p->RenovarTempoDeVida();
+    }
+    if (const int levou = PerguntasEm(p.onde, kRaioDoConvidado); levou > 0) {
+        p.levou += static_cast<float>(levou);
         p.apanhou = 0.08f;
         mMotor.levados += static_cast<float>(levou);
-        if (p.vida > 0.0f || !b) continue;
-        b->Conquistar(kPremioDoConvidado);
-        for (int k = 0; k < 6; ++k) b->Faiscar(p.onde + Vector2(90.0f * (Sorte(k * 5) - 0.5f), 100.0f * (Sorte(k * 5 + 2) - 0.5f)), Hud::Faisca::Derrubada);
-        TocarSom("gamer_quebra2.wav");
     }
-    for (size_t k = linha; k < mEtiquetasDosProfessores.size(); ++k) mEtiquetasDosProfessores[k]->Mostrar(false);
-    mTruques.professores.erase(std::remove_if(mTruques.professores.begin(), mTruques.professores.end(), [](ProfessorVivo& p) {
-        if (p.vida > 0.0f) return false;
-        Mostrar(p.corpo, false);
-        Matar(p.p);
-        return true;
-    }), mTruques.professores.end());
+    Battle* b = Batalha();
+    if (resta > 0.0f || !b) return;
+    // Caiu: o que ele pos no campo se desfaz, e o atualizar(dt) volta a ser o do motor, do comeco.
+    b->Conquistar(kPremioDoConvidado);
+    for (int k = 0; k < 6; ++k) b->Faiscar(p.onde + Vector2(90.0f * (Sorte(k * 5) - 0.5f), 100.0f * (Sorte(k * 5 + 2) - 0.5f)), Hud::Faisca::Derrubada);
+    TocarSom("gamer_quebra2.wav");
+    DispensarOProfessor();
+    DissolverOsBlocos();
+    mMotor.passos = 0;
 }
 
-TruquesDoMotor::Casas Ferreira::CasasDosProfessores(const ProfessorVivo* menos) const {
-    TruquesDoMotor::Casas casas;
-    for (const ProfessorVivo& p : mTruques.professores) {
-        if (&p != menos) casas.push_back(p.casa);
+bool Ferreira::PassoDoProfessor(const float te) {
+    using namespace AulasDaFinal;
+    if (!mTruques.professor) return false;
+    ProfessorVivo& p = *mTruques.professor;
+    if (te - p.entrou < p.entra) return true;
+    const int passo = p.passos++;
+    if (passo < 0) return true;
+    if (passo == 0) {
+        // Thiago::atualizar(dt): o que era do motor se desfaz, e dali em diante e ele quem poe os blocos.
+        p.comecou = te;
+        DissolverOsBlocos();
+        mGlitch = JogosDigitais::kGlitch;
+        TocarSom("destrancou.wav");
+        if (p.minimo >= kMinimoDaAula) Anunciar(p.nome + "::atualizar(dt)", 0.95f);
     }
-    return casas;
-}
-
-TruquesDoMotor::Casas Ferreira::CasasDosAlunos() const {
     const JogosDigitais::Campo campo = CampoPuro();
-    TruquesDoMotor::Casas casas{MotorDoJogo::CasaDe(PosicaoDoAluno(), campo)};
+    if (passo % kPassosDoPasseio == kPassosDoPasseio - 1) p.casa = Passear(p.casa, p.rumo, CasasDosAlunos(), campo);
+    // Na dupla, a aula e um pouco para cada um.
+    const std::vector<MotorDoJogo::Casa> alunos = CasasDosAlunos();
+    PorOsBlocos(NoPasso(p.chefe, passo, p.casa, alunos[static_cast<size_t>(passo / kMinimoNoLaco) % alunos.size()], p.memoria, mSorteio, campo));
+    return true;
+}
+
+std::vector<MotorDoJogo::Casa> Ferreira::CasasDosAlunos() const {
+    const JogosDigitais::Campo campo = CampoPuro();
+    std::vector<MotorDoJogo::Casa> casas;
     for (const Player* a : Jogadores()) casas.push_back(MotorDoJogo::CasaDe(a->GetPosition(), campo));
+    if (casas.empty()) casas.push_back(MotorDoJogo::CasaDe(PosicaoDoAluno(), campo));
     return casas;
-}
-
-std::vector<MotorDoJogo::Andante> Ferreira::PassoDosProfessores() {
-    using namespace TruquesDoMotor;
-    std::vector<MotorDoJogo::Andante> novos;
-    const JogosDigitais::Campo campo = CampoPuro();
-    const Casas alunos = CasasDosAlunos();
-    for (ProfessorVivo& p : mTruques.professores) {
-        if (!p.p) continue;
-        ++p.lances;
-        // O ataque sai um passo depois de o contorno dele aparecer, e nesse passo a peca nao anda.
-        if (!p.prepara.empty()) {
-            novos.insert(novos.end(), p.prepara.begin(), p.prepara.end());
-            p.prepara.clear();
-            continue;
-        }
-        if (p.lances % kPassosEntreLances == 0) {
-            const MotorDoJogo::Casa para = LanceDa(p.peca, p.casa, alunos, mSorteio, campo);
-            if (CabeEm(para, CasasDosProfessores(&p))) p.casa = para;
-        }
-        if (p.lances % kPassosEntreAtaques == kPassosEntreAtaques - 3) p.prepara = AtaqueDa(p.peca, p.casa);
-    }
-    return novos;
 }
 
 // ---- desenhar(): a camera em perspectiva ----
@@ -535,7 +543,9 @@ void Ferreira::AtualizarATela(const float deltaTime) {
     const float boia = 8.0f * Math::Sin(mRelogio * 1.7f);
     if (t.tombada > 0.0f) {
         const SDL_FRect c = Campo();
-        q.pose = PoseTombada(t.tombada, CampoPuro());
+        const auto* fsm = GetComponent<FSMComponent>();
+        const bool noAto = MotorDoJogo::AtoDa(mFase) == MotorDoJogo::Ato::Desenho && fsm;
+        q.pose = PoseTombada(t.tombada, CampoPuro(), noAto ? TomboEm(fsm->GetStateTime()) : kGrausDoTombo);
         q.area = c;
         q.neblina = t.tombada;
         q.horizonte = SDL_Color{150, 60, 130, 255};
@@ -586,11 +596,11 @@ bool Ferreira::AtualizarOJogando(const float te, const float deltaTime) {
         t.jogando = true;
         LimparOCampo();
         for (CopiaViva& k : t.copias) k.ate = te;
-        DispensarOsProfessores();
+        DispensarOProfessor();
         mMotor.selecoes.clear();
         mMotor.selecoesPorVir.clear();
         mMotor.raios.clear();
-        mMotor.andantes.clear();
+        mMotor.blocos.clear();
         mMotor.travado = false;
         t.querTombar = t.querPegar = false;
         mProximoLeque = te + 0.8f;

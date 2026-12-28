@@ -41,8 +41,8 @@ namespace MotorDoJogo {
     constexpr const char* kFaseDoLaco = "StateFinal";
     constexpr float kDuracaoDosCreditos = 24.0f;
     constexpr float kDuracaoDaQueda = 8.0f;
-    constexpr float kDuracaoDoAto = 27.0f;
-    constexpr float kDuracaoDoLaco = 28.0f;
+    constexpr float kDuracaoDoAto = 42.0f;
+    constexpr float kDuracaoDoLaco = 40.0f;
     /// Quanto dura a fase 'fase' na prova final do semestre: as sete provas, o de sempre.
     float DuracaoDa(const std::string& fase);
 
@@ -129,13 +129,15 @@ namespace MotorDoJogo {
         Comando comando;
         int quantas;
     };
-    /// Dos 9,6 em diante as selecoes dividem o campo com as copias, e aos 18,6 elas dao lugar a fila (TruquesDoMotor.h).
-    constexpr std::array<Evento, 6> kEventos = {{{1.2f, Comando::Selecao, 1},
+    /// Dos 9,6 em diante as selecoes dividem o campo com as copias, e aos 24,8 elas dao lugar a fila (TruquesDoMotor.h).
+    constexpr std::array<Evento, 8> kEventos = {{{1.2f, Comando::Selecao, 1},
                                                  {2.8f, Comando::Selecao, 1},
                                                  {4.4f, Comando::Sequencia, 3},
                                                  {12.8f, Comando::Selecao, 1},
                                                  {14.5f, Comando::Selecao, 2},
-                                                 {16.4f, Comando::Selecao, 2}}};
+                                                 {16.4f, Comando::Selecao, 2},
+                                                 {20.4f, Comando::Selecao, 2},
+                                                 {22.4f, Comando::Selecao, 1}}};
 
     /// O mouse aperta num canto, arrasta ate o outro por kArrasta e solta: tudo o que esta dentro e selecionado - o
     /// acerto -, por kSolta. Quem esta dentro quando ele aperta tem tempo de sair por algum lado (Saida). E as alcas
@@ -217,16 +219,15 @@ namespace MotorDoJogo {
         int dc = 0;
         int dl = 1;
     };
-    Casa Depois(const Andante& a, int passos = 1);
     bool NoCampo(Casa k, const Campo& c, int folga = 1);
 
     /// O intervalo ate o proximo passo, em 'te' de um ato de 'duracao': de kPassoLento a kPassoRapido.
     constexpr float kPassoLento = 0.38f;
-    constexpr float kPassoRapido = 0.235f;
+    constexpr float kPassoRapido = 0.25f;
     float EntrePassos(float te, float duracao);
     /// O pico de dt: o laco trava por kTravado, com o contorno mostrando tres casas adiante, e o passo seguinte vale
     /// kCasasNoPico. Em 'te', se o proximo passo e um pico: um por instante de kPicos.
-    constexpr std::array<float, 3> kPicos = {8.0f, 15.5f, 22.0f};
+    constexpr std::array<float, 3> kPicos = {6.5f, 18.0f, 29.5f};
     constexpr float kTravado = 1.05f;
     constexpr int kCasasNoPico = 3;
     /// Quantos picos ja deviam ter vindo ate 'te'.
@@ -279,8 +280,8 @@ namespace MotorDoJogo {
     // ---- Ato 4: while (jogando) ----
 
     /// As voltas do laco, cada uma mais curta, e depois delas o fim. Cada volta reparte o tempo dela entre os tres atos.
-    constexpr std::array<float, 3> kVoltas = {8.6f, 7.4f, 6.4f};
-    constexpr float kFimDoLaco = 22.4f;
+    constexpr std::array<float, 3> kVoltas = {12.6f, 10.8f, 9.0f};
+    constexpr float kFimDoLaco = 32.4f;
     struct NoLaco {
         int volta = 0;           ///< 0, 1, 2; e 3 depois do fim
         Ato ato = Ato::Entrada;  ///< Nenhum depois do fim

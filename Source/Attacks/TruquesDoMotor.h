@@ -19,8 +19,9 @@
 /// truque que muda o que e o jogo por uns segundos:
 ///   - processarEntrada(): ele seleciona quem joga, copia e cola. As copias refazem o caminho dele com atraso - e
 ///     depois, coladas em fila, marcham e atiram;
-///   - atualizar(dt): a cada pico ele instancia um professor de uma prova deste semestre, que anda na grade como uma
-///     peca de xadrez. E no segundo pico o dt e negativo: tudo volta;
+///   - atualizar(dt): a cada pico ele instancia um professor de uma prova deste semestre, que sobrescreve a funcao: dali
+///     em diante quem poe os blocos na grade e ele, como na materia dele (AulasDaFinal.h). E no segundo pico o dt e
+///     negativo: tudo volta;
 ///   - desenhar(): a camera vira perspectiva, e a tela tomba e ganha cubos; depois ele pega o jogo nas maos e o
 ///     inclina, e tudo o que esta dentro cai para o lado de baixo;
 ///   - while (jogando): tudo isso, e no fim a variavel que o laco le fica ao alcance de quem joga.
@@ -45,13 +46,13 @@ namespace TruquesDoMotor {
         float quando;
         float atraso;
     };
-    constexpr std::array<Colada, 3> kColadas = {{{11.0f, 0.85f}, {11.35f, 1.45f}, {11.7f, 2.05f}}};
+    constexpr std::array<Colada, 5> kColadas = {{{11.0f, 0.85f}, {11.35f, 1.45f}, {11.7f, 2.05f}, {18.6f, 2.65f}, {18.95f, 3.25f}}};
     constexpr float kMaterializa = 0.7f;
-    constexpr float kApagaAsCopias = 18.2f;
+    constexpr float kApagaAsCopias = 24.4f;
 
     /// "Ctrl+V" sem parar: uma copia a cada kEntreColas, que tambem so machuca depois de kMaterializa. Prontas, elas
     /// andam em fila: de lado, um passo por vez, descem na borda e viram.
-    constexpr float kMontaAFila = 18.6f;
+    constexpr float kMontaAFila = 24.8f;
     constexpr float kEntreColas = 0.07f;
     constexpr int kColunasDaFila = 6;
     constexpr int kLinhasDaFila = 2;
@@ -65,6 +66,10 @@ namespace TruquesDoMotor {
     constexpr float kPremioDaCopia = 0.15f;      ///< o que se ganha por apagar uma (Battle::Conquistar)
     constexpr float kEntreTirosDaFila = 0.28f;
     constexpr float kTiroDaFila = 290.0f;
+    /// Quem apaga a fila inteira ganha outra, kOutraFilaEm depois - se ainda faltarem kFilaCabe para o fim do ato.
+    constexpr float kOutraFilaEm = 1.0f;
+    constexpr float kFilaCabe = 6.0f;
+    bool CabeOutraFila(float te, float duracao);
     struct Fila {
         Vector2 canto;                          ///< onde esta (ou estaria) a copia do alto a esquerda
         float sentido = 1.0f;
@@ -86,42 +91,30 @@ namespace TruquesDoMotor {
 
     /// As 'quantos' provas de menor nota entre 'notas', da menos para a mais dificil; no empate, a que veio depois.
     std::vector<int> QuemVolta(const std::vector<float>& notas, int quantos);
-    /// Cada um anda e ataca na grade como uma peca de xadrez.
-    enum class Peca { Torre, Bispo, Cavalo, Rei };
-    constexpr std::array<Peca, 4> kPecas = {Peca::Torre, Peca::Bispo, Peca::Cavalo, Peca::Rei};
-    const char* NomeDa(Peca p);
-    constexpr float kVidaDoConvidado = 40.0f;
+    /// O que ele faz em campo - a aula - esta em AulasDaFinal.h.
     constexpr float kRaioDoConvidado = 46.0f;   ///< o que as perguntas acertam
     constexpr float kEscalaDoCorpoDele = 2.4f;  ///< o corpo que machuca, em vezes o colisor sem cara
     constexpr float kEntraOProfessor = 0.9f;    ///< arrastado pelo mouse; ate la, nem ataca nem apanha
+    constexpr float kEntraNoLaco = 0.55f;       ///< e no laco, em que cada funcao dura bem menos
     constexpr float kPremioDoConvidado = 1.5f;
-    /// A casa para onde a peca vai neste lance, atras do primeiro de 'alunos', dentro da area dela: o meio do campo,
-    /// abaixo do motor e longe do rodape. Nunca mais perto de nenhum deles que kDistanciaDoConvidado casas.
-    constexpr int kDistanciaDoConvidado = 4;
-    using Casas = std::vector<MotorDoJogo::Casa>;
-    MotorDoJogo::Casa LanceDa(Peca p, MotorDoJogo::Casa onde, const Casas& alunos, Variacao::Sorteio& s, const Campo& c);
-    /// As casas em que ela pode ficar.
-    bool NaAreaDela(MotorDoJogo::Casa k, const Campo& c);
-    /// Onde ela entra: do lado do campo em que o primeiro de 'alunos' nao esta, longe de 'outras' que ja estejam la.
-    MotorDoJogo::Casa EntradaDa(const Casas& alunos, const Casas& outras, const Campo& c);
-    /// Se cabe uma peca em 'k' sem encostar em nenhuma de 'outras'.
-    bool CabeEm(MotorDoJogo::Casa k, const Casas& outras);
-    /// O que sai dela quando ataca: os rumos em que a peca anda.
-    std::vector<MotorDoJogo::Andante> AtaqueDa(Peca p, MotorDoJogo::Casa onde);
-    constexpr int kPassosEntreLances = 2;
-    constexpr int kPassosEntreAtaques = 5;
     /// Quantas casas o pico 'pico' (0, 1, 2) faz tudo pular de uma vez: no do meio, para tras.
     int CasasNoPico(int pico);
 
     // ---- A perspectiva ----
 
-    constexpr float kEscuroAte = 7.0f;       ///< ate aqui a tela esta por desenhar, como antes
-    constexpr float kTombaEm = 7.4f;
+    constexpr float kEscuroAte = 9.5f;       ///< ate aqui a tela esta por desenhar, como antes
+    constexpr float kTombaEm = 10.0f;
     constexpr float kLevaParaTombar = 1.1f;
-    constexpr float kDestombaEm = 15.5f;
+    constexpr float kDestombaEm = 24.0f;
     constexpr float kGrausDoTombo = 46.0f;
+    /// Aos kCameraDesce a camera chega mais perto do chao: os cubos crescem, e o horizonte sobe para o meio da tela.
+    constexpr float kCameraDesce = 17.0f;
+    constexpr float kLevaParaDescer = 1.6f;
+    constexpr float kGrausNoChao = 57.0f;
+    /// Os graus do tombo em 'te' do ato 3.
+    float TomboEm(float te);
     /// O campo tombado por 'u' (0 a 1) do caminho: o rodape fica no lugar, e o alto vai para longe.
-    TelaInclinada::Pose PoseTombada(float u, const Campo& c);
+    TelaInclinada::Pose PoseTombada(float u, const Campo& c, float graus = kGrausDoTombo);
     /// A parede de cubos: uma fileira que atravessa o campo, com um vao. O seguinte fica ao alcance de quem esta no
     /// anterior: ate kDesvioDoVao px.
     constexpr float kCubo = 48.0f;
@@ -136,9 +129,9 @@ namespace TruquesDoMotor {
 
     // ---- Nas maos dele ----
 
-    constexpr float kPegaEm = 16.4f;
+    constexpr float kPegaEm = 25.0f;
     constexpr float kLevaParaPegar = 0.9f;
-    constexpr float kDevolveEm = 25.6f;
+    constexpr float kDevolveEm = 40.4f;
     constexpr float kLevaParaDevolver = 0.8f;
     constexpr float kEscalaNasMaos = 0.62f;
     constexpr float kMolduraNasMaos = 26.0f;
@@ -160,8 +153,8 @@ namespace TruquesDoMotor {
 
     /// Depois da ultima volta a variavel do laco fica no meio da tela, e cada pergunta estraga uma letra dela: quando se
     /// le "false", o laco acaba. Quem nao a quebra ate kMaisTardar ve o laco acabar do mesmo jeito.
-    constexpr float kVidaDoJogando = 26.0f;
-    constexpr float kMaisTardar = 25.6f;
+    constexpr float kVidaDoJogando = 40.0f;
+    constexpr float kMaisTardar = 37.6f;
     constexpr float kMeiaLarguraDoJogando = 300.0f;
     constexpr float kMeiaAlturaDoJogando = 40.0f;
     /// O valor dela depois de 'levou' (0 a 1) da vida.

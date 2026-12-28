@@ -178,7 +178,7 @@
   // corredor. Depois ele copia quem joga e cola: as copias refazem o caminho dele com atraso, e, no fim, coladas
   // em fila, marcham de um lado para o outro e atiram (TruquesDoMotor.h).
   "StateTen": {
-    "duracao": 27,
+    "duracao": 42,
     "proximo": "StateEleven",
     "anuncio": "processarEntrada()",
     "movimento": { "tipo": "Conduzido", "a": 260 },
@@ -198,9 +198,10 @@
   // Fase Final, ato 2 - atualizar(dt) | gesto: o motor para no meio do alto. Nada anda entre um passo do laco e
   // o outro: no passo, todos os blocos pulam uma casa da grade para onde o contorno ja mostrava. Fileiras com
   // vaos, aneis e trens; e, tres vezes, um pico de dt: tudo trava e depois pula tres casas - no do meio, para
-  // tras -, e o mouse traz um professor de uma prova deste semestre, que anda e ataca como uma peca de xadrez.
+  // tras -, e o mouse traz um professor de uma prova deste semestre, que passa a por os blocos ele mesmo, com um
+  // padrao da materia dele (AulasDaFinal.h).
   "StateEleven": {
-    "duracao": 27,
+    "duracao": 42,
     "proximo": "StateTwelve",
     "anuncio": "atualizar(dt)",
     "movimento": { "tipo": "Conduzido", "a": 260 },
@@ -218,7 +219,7 @@
   // cubos vem do horizonte. E no fim ele pega a tela inteira nas maos e a inclina, e o que esta dentro cai para o
   // lado de baixo.
   "StateTwelve": {
-    "duracao": 27,
+    "duracao": 42,
     "proximo": "StateFinal",
     "anuncio": "desenhar()",
     "movimento": { "tipo": "Conduzido", "a": 260 },
@@ -231,11 +232,11 @@
   },
 
   // Fase Final, ato 4 - while (jogando) | gesto: o motor balanca depressa. As tres funcoes em sequencia, tres
-  // voltas, cada uma mais curta, e os truques de cada uma; as fileiras de uma funcao seguem andando na seguinte, e
+  // voltas, cada uma mais curta, e os truques de cada uma; os blocos do passo se desfazem com a funcao deles, e
   // cada volta comeca com a tela limpa. Com a nota de passar, a variavel do laco fica no meio da tela, ao alcance
   // das perguntas: quando ela vira false, o break - o motor racha, estoura, e o professor volta.
   "StateFinal": {
-    "duracao": 28,
+    "duracao": 40,
     "proximo": "StateOne",
     "anuncio": "while (jogando)",
     "movimento": { "tipo": "Conduzido", "a": 260 },
