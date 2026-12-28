@@ -18,14 +18,15 @@
 /// Quem controla o motor nao precisa de tiro: ele mexe no que esta na tela. Cada funcao do laco (MotorDoJogo.h) tem um
 /// truque que muda o que e o jogo por uns segundos:
 ///   - processarEntrada(): ele seleciona quem joga, copia e cola. As copias refazem o caminho dele com atraso - e
-///     depois, coladas em fila, marcham e atiram;
-///   - atualizar(dt): a cada pico ele instancia um professor de uma prova deste semestre, que sobrescreve a funcao: dali
-///     em diante quem poe os blocos na grade e ele, como na materia dele (AulasDaFinal.h). E no segundo pico o dt e
-///     negativo: tudo volta;
+///     depois, coladas em fila, marcham -, e cada uma faz uma coisa com o que ele aprendeu (CopiasDaFinal.h);
+///   - atualizar(dt): ele instancia os professores das provas deste semestre, um atras do outro, e cada um sobrescreve a
+///     funcao: dali em diante quem poe os blocos na grade sao eles, cada um como na materia dele (AulasDaFinal.h). E no
+///     segundo pico o dt e negativo: tudo volta;
 ///   - desenhar(): a camera vira perspectiva, e a tela tomba e ganha altura: cubos, naves e torres (PalcoEm3D.h);
 ///     depois ele pega o jogo nas maos e o inclina, e tudo o que esta dentro cai para o lado de baixo;
 ///   - while (jogando): tudo isso, e no fim a variavel que o laco le fica ao alcance de quem joga.
-/// Aqui ficam as contas e os tempos; quem poe em campo e o Ferreira (FerreiraTruques.cpp).
+/// Aqui ficam as contas e os tempos; quem poe em campo e o Ferreira (FerreiraCopias.cpp, FerreiraProfessores.cpp e
+/// FerreiraTruques.cpp).
 namespace TruquesDoMotor {
 
     using JogosDigitais::Campo;
@@ -51,28 +52,30 @@ namespace TruquesDoMotor {
     constexpr float kApagaAsCopias = 24.4f;
 
     /// "Ctrl+V" sem parar: uma copia a cada kEntreColas, que tambem so machuca depois de kMaterializa. Prontas, elas
-    /// andam em fila: de lado, um passo por vez, descem na borda e viram.
+    /// andam em duas linhas, de lado, um passo por vez, descem na borda e viram. A de baixo e o espelho da de cima:
+    /// quando uma vai a outra volta, e o campo nunca fica tapado.
     constexpr float kMontaAFila = 24.8f;
     constexpr float kEntreColas = 0.07f;
     constexpr int kColunasDaFila = 6;
     constexpr int kLinhasDaFila = 2;
     constexpr int kNaFila = kColunasDaFila * kLinhasDaFila;
     constexpr float kEntreColunas = 96.0f;
-    constexpr float kEntreLinhas = 76.0f;
+    constexpr float kEntreLinhas = 84.0f;
     constexpr float kPassoDaFila = 32.0f;
     constexpr float kDesceDaFila = 30.0f;
     constexpr float kAltoDaFila = 300.0f;
     constexpr int kVidaNaFila = 6;
     constexpr float kPremioDaCopia = 0.15f;      ///< o que se ganha por apagar uma (Battle::Conquistar)
-    constexpr float kEntreTirosDaFila = 0.28f;
+    constexpr float kEntreTirosDaFila = 0.36f;
     constexpr float kTiroDaFila = 290.0f;
     /// Quem apaga a fila inteira ganha outra, kOutraFilaEm depois - se ainda faltarem kFilaCabe para o fim do ato.
     constexpr float kOutraFilaEm = 1.0f;
     constexpr float kFilaCabe = 6.0f;
     bool CabeOutraFila(float te, float acaba);
     struct Fila {
-        Vector2 canto;                          ///< onde esta (ou estaria) a copia do alto a esquerda
-        float sentido = 1.0f;
+        Vector2 canto;                          ///< onde esta (ou estaria) a primeira copia da linha de cima
+        float meio = 0.0f;                      ///< o x em que a linha de baixo se espelha
+        float sentido = 1.0f;                   ///< para onde vai a de cima
         std::array<int, kNaFila> vidas{};       ///< a de cada uma, linha a linha; zero, nao esta mais la
     };
     Fila FilaNova(const Campo& c, float sentido, int vida = kVidaNaFila);
@@ -84,13 +87,16 @@ namespace TruquesDoMotor {
     float PisoDaFila(const Campo& c);
     /// De um passo ao outro: quanto menos restam, mais depressa.
     float EntrePassosDaFila(const Fila& f);
-    /// Quem atira: a mais baixa de uma coluna sorteada entre as que ainda tem alguem; -1 sem ninguem.
+    /// Quem pergunta: uma, sorteada entre as que nao tem outra embaixo; -1 sem ninguem.
     int QuemAtiraNaFila(const Fila& f, Variacao::Sorteio& s);
 
     // ---- Os professores ----
 
-    /// As 'quantos' provas de menor nota entre 'notas', da menos para a mais dificil; no empate, a que veio depois.
+    /// As 'quantos' provas de menor nota entre 'notas', da menos para a mais dificil; no empate, a que veio depois. No ato
+    /// vem as do semestre inteiro, nessa ordem, e de novo do comeco; o laco comeca na kComecamNoLaco-esima.
     std::vector<int> QuemVolta(const std::vector<float>& notas, int quantos);
+    constexpr int kQuantosVoltam = 8;
+    constexpr int kComecamNoLaco = 4;
     /// O que ele faz em campo - a aula - esta em AulasDaFinal.h.
     constexpr float kRaioDoConvidado = 46.0f;   ///< o que as perguntas acertam
     constexpr float kEscalaDoCorpoDele = 2.4f;  ///< o corpo que machuca, em vezes o colisor sem cara
@@ -171,8 +177,8 @@ namespace TruquesDoMotor {
     // ---- while (jogando) ----
 
     /// O que cada trecho do laco (MotorDoJogo::LacoEm) faz, em segundos desde o comeco dele, tudo na mesma grade da
-    /// musica: kPassoNoLaco. Na primeira volta, a fila de copias, o professor e a perspectiva (PalcoEm3D::kNoLaco); na
-    /// segunda, as copias atras de quem joga, o professor com um pico de dt, e a tela nas maos dele, a volta inteira.
+    /// musica: kPassoNoLaco. Na primeira volta, a fila de copias, os professores e a perspectiva (PalcoEm3D::kNoLaco); na
+    /// segunda, as copias atras de quem joga, os professores com um pico de dt, e a tela nas maos dele, a volta inteira.
     constexpr float kPassoNoLaco = 0.3125f;
     constexpr float kPrimeiroPassoNoLaco = 0.625f;
     constexpr float kPicoNoLaco = 3.4375f;
@@ -182,8 +188,6 @@ namespace TruquesDoMotor {
     constexpr std::array<float, 4> kSelecoesComAsCopias = {0.975f, 2.85f, 4.725f, 5.35f};
     constexpr int kCopiasNoLaco = 3;
     constexpr float kEntreCopiasNoLaco = 0.3125f;
-    /// Caido o professor, vem outro, se ainda houver este tempo de trecho.
-    constexpr float kOutroProfessor = 3.2f;
     /// Quanto antes do fim do trecho a tela tombada comeca a voltar.
     constexpr float kVoltaATela = 1.25f;
     constexpr float kComecaAGirar = 0.9375f;

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <numeric>
+#include <set>
 
 namespace AulasDaFinal {
 
@@ -429,14 +430,178 @@ namespace AulasDaFinal {
         return quem;
     }
 
+    // ---- Mais de um ----
+
+    bool VemOutro(const int passosDesdeOUltimo, const std::size_t emCampo, const float te) {
+        if (passosDesdeOUltimo < kEntreProfessores || emCampo >= kDeUmaVez || te > kUltimoProfessor) return false;
+        return std::none_of(MotorDoJogo::kPicos.begin(), MotorDoJogo::kPicos.end(), [te](const float p) { return te < p && te > p - kAntesDoPico; });
+    }
+
+    bool VemOutroNoLaco(const int passosDesdeOUltimo, const std::size_t emCampo, const int volta, const float falta) {
+        if (emCampo >= kDeUmaVez || falta < kCabeNoLaco) return false;
+        const std::size_t v = std::min(static_cast<std::size_t>(std::max(0, volta)), kEntreProfessoresNoLaco.size() - 1);
+        return emCampo == 0 || passosDesdeOUltimo >= kEntreProfessoresNoLaco[v];
+    }
+
+    const char* CaraDaVaga(const int vaga) {
+        constexpr std::array<const char*, kDeUmaVez> kCaras = {"Quadro", "QuadroAzul", "QuadroRosa"};
+        return vaga < 0 || vaga >= static_cast<int>(kCaras.size()) ? kCaras.front() : kCaras[static_cast<std::size_t>(vaga)];
+    }
+
+    namespace {
+        /// O campo abaixo dos professores, nos proximos kAdiante passos: quanto custa estar em cada casa em cada um deles.
+        class Terreno {
+        public:
+            /// O que ja esta la custa mais que qualquer volta; andar, quase nada.
+            static constexpr int kNovo = 100;
+            static constexpr int kJaEsta = 100000;
+
+            explicit Terreno(const Campo& c)
+                : mColunas(MotorDoJogo::Colunas(c)), mAlto(kLinhaDoProfessor + 2), mLinhas(MotorDoJogo::Linhas(c) - mAlto),
+                  mPeso(static_cast<std::size_t>(mColunas * mLinhas * (kAdiante + 1)), 0) {}
+
+            void Por(const Bloco& b, const int idade, const int peso, const Pulo& pulo = {}) {
+                Ocupa(b, idade, pulo, [&](const std::size_t k) { mPeso[k] += peso; });
+            }
+
+            /// Uma casa de cada passo, a primeira a de agora; e o que ele custa em blocos.
+            std::vector<Casa> Caminho(const Casa aluno, const int quer, int& blocos) const {
+                constexpr int kLonge = 1 << 30;
+                std::vector<int> custo(mPeso.size(), kLonge);
+                std::vector<std::size_t> veio(mPeso.size(), 0);
+                const int linha = std::clamp(aluno.linha - mAlto, 0, mLinhas - 1);
+                for (const int coluna : {aluno.coluna - 1, aluno.coluna}) custo[Em(0, std::clamp(coluna, 0, mColunas - 2), linha)] = 0;
+                for (int passo = 0; passo < kAdiante; ++passo) {
+                    for (int l = 0; l < mLinhas; ++l) {
+                        for (int k = 0; k + 1 < mColunas; ++k) {
+                            const std::size_t de = Em(passo, k, l);
+                            if (custo[de] >= kLonge) continue;
+                            for (int dl = -1; dl <= 1; ++dl) {
+                                for (int dc = -1; dc <= 1; ++dc) {
+                                    if (l + dl < 0 || l + dl >= mLinhas || k + dc < 0 || k + dc + 1 >= mColunas) continue;
+                                    // Entre um passo e o outro ele tem de caber onde vai estar, antes e depois.
+                                    const std::size_t antes = Em(passo, k + dc, l + dl), depois = Em(passo + 1, k + dc, l + dl);
+                                    const int total = custo[de] + mPeso[antes] + mPeso[antes + 1] + mPeso[depois] + mPeso[depois + 1] +
+                                                      std::abs(dc) + std::abs(dl) + (quer < 0 ? 0 : std::abs(k + dc - quer) / 2);
+                                    if (total >= custo[depois]) continue;
+                                    custo[depois] = total;
+                                    veio[depois] = de;
+                                }
+                            }
+                        }
+                    }
+                }
+                std::size_t aqui = static_cast<std::size_t>(std::min_element(custo.begin() + static_cast<std::ptrdiff_t>(Em(kAdiante, 0, 0)), custo.end()) - custo.begin());
+                std::vector<Casa> casas(static_cast<std::size_t>(kAdiante) + 1);
+                blocos = 0;
+                for (int passo = kAdiante; passo >= 0; --passo) {
+                    casas[static_cast<std::size_t>(passo)] = CasaEm(passo, aqui);
+                    if (passo == 0) break;
+                    const std::size_t antes = aqui - Em(1, 0, 0);
+                    blocos += mPeso[antes] + mPeso[antes + 1] + mPeso[aqui] + mPeso[aqui + 1];
+                    aqui = veio[aqui];
+                }
+                return casas;
+            }
+
+            /// Se o bloco 'b', que agora tem 'idade', fica no meio do caminho.
+            [[nodiscard]] bool Fecha(const Bloco& b, const int idade, const std::vector<Casa>& caminho, const Pulo& pulo = {}) const {
+                bool fecha = false;
+                Ocupa(b, idade, pulo, [&](const std::size_t k) {
+                    const int passo = static_cast<int>(k / Em(1, 0, 0));
+                    const Casa onde = CasaEm(passo, k);
+                    // A casa de um passo e tambem a de quem chegou nela no meio do anterior.
+                    for (const int p : {passo, passo + 1}) {
+                        if (p == 0 || p > kAdiante) continue;
+                        const Casa la = caminho[static_cast<std::size_t>(p)];
+                        fecha = fecha || (la.linha == onde.linha && (la.coluna == onde.coluna || la.coluna + 1 == onde.coluna));
+                    }
+                });
+                return fecha;
+            }
+
+        private:
+            [[nodiscard]] std::size_t Em(const int passo, const int coluna, const int linha) const {
+                return static_cast<std::size_t>((passo * mLinhas + linha) * mColunas + coluna);
+            }
+            [[nodiscard]] Casa CasaEm(const int passo, const std::size_t k) const {
+                const int resto = static_cast<int>(k - Em(passo, 0, 0));
+                return Casa{resto % mColunas, mAlto + resto / mColunas};
+            }
+            /// Cada casa dali que o bloco ocupa, e em que passo.
+            template <typename F>
+            void Ocupa(const Bloco& b, const int idade, const Pulo& pulo, const F& faz) const {
+                for (int passo = 0; passo <= kAdiante; ++passo) {
+                    const int entao = pulo.Idade(idade, passo);
+                    if (!Valendo(b, entao)) continue;
+                    const Casa k = Onde(b, entao);
+                    if (k.coluna >= 0 && k.coluna < mColunas && k.linha >= mAlto && k.linha < mAlto + mLinhas) faz(Em(passo, k.coluna, k.linha - mAlto));
+                }
+            }
+
+            int mColunas;
+            int mAlto;
+            int mLinhas;
+            std::vector<int> mPeso;
+        };
+    }
+
+    std::vector<Casa> Caminho(const std::vector<NaGrade>& naGrade, const Casa aluno, const Campo& c, const Pulo& pulo, const int quer) {
+        Terreno t(c);
+        for (const NaGrade& v : naGrade) t.Por(*v.b, v.idade, Terreno::kJaEsta, pulo);
+        int blocos = 0;
+        return t.Caminho(aluno, quer, blocos);
+    }
+
+    std::vector<Bloco> ComSaida(std::vector<Bloco> novos, const std::vector<NaGrade>& naGrade, const std::vector<Casa>& alunos, const Campo& c) {
+        Terreno fixo(c);
+        for (const NaGrade& v : naGrade) fixo.Por(*v.b, v.idade, Terreno::kJaEsta);
+        for (const Casa& aluno : alunos) {
+            Terreno t = fixo;
+            for (const Bloco& b : novos) t.Por(b, 0, Terreno::kNovo);
+            int blocos = 0;
+            const std::vector<Casa> caminho = t.Caminho(aluno, -1, blocos);
+            if (blocos == 0) continue;
+            novos.erase(std::remove_if(novos.begin(), novos.end(), [&](const Bloco& b) { return t.Fecha(b, 0, caminho); }), novos.end());
+        }
+        return novos;
+    }
+
+    std::vector<std::size_t> QuemFecha(const std::vector<NaGrade>& naGrade, const std::vector<Casa>& alunos, const Campo& c, const Pulo& pulo) {
+        Terreno t(c);
+        for (const NaGrade& v : naGrade) t.Por(*v.b, v.idade, Terreno::kJaEsta, pulo);
+        std::set<std::size_t> fecham;
+        for (const Casa& aluno : alunos) {
+            int blocos = 0;
+            const std::vector<Casa> caminho = t.Caminho(aluno, -1, blocos);
+            if (blocos == 0) continue;
+            for (std::size_t k = 0; k < naGrade.size(); ++k) {
+                if (t.Fecha(*naGrade[k].b, naGrade[k].idade, caminho, pulo)) fecham.insert(k);
+            }
+        }
+        return {fecham.begin(), fecham.end()};
+    }
+
     // ---- Onde ele fica ----
 
-    Casa EntradaDa(const std::vector<Casa>& alunos, const Campo& c) {
+    Casa EntradaDa(const std::vector<Casa>& alunos, const Campo& c, const std::vector<Casa>& outros) {
         const int colunas = MotorDoJogo::Colunas(c);
         const bool naDireita = !alunos.empty() && alunos.front().coluna * 2 >= colunas;
         const Casa esquerda{colunas / 4, kLinhaDoProfessor}, direita{colunas - 1 - colunas / 4, kLinhaDoProfessor};
-        const Casa longe = naDireita ? esquerda : direita;
-        return PertoDeAlguem(longe, alunos) ? (naDireita ? direita : esquerda) : longe;
+        // Do lado de longe, do de perto, ou no meio; e, sem lugar bom, o que ficar mais longe dos outros.
+        Casa melhor = naDireita ? esquerda : direita;
+        int maior = -1;
+        for (const Casa onde : {melhor, naDireita ? direita : esquerda, Casa{colunas / 2, kLinhaDoProfessor}}) {
+            if (PertoDeAlguem(onde, alunos)) continue;
+            int perto = colunas;
+            for (const Casa o : outros) perto = std::min(perto, std::abs(o.coluna - onde.coluna));
+            // Com folga dos dois lados, a ordem manda.
+            perto = std::min(perto, 2 * kEntreEles - 1);
+            if (perto <= maior) continue;
+            maior = perto;
+            melhor = onde;
+        }
+        return melhor;
     }
 
     float RestaDele(const float levou, const float vida, const int passos, const int minimo) {
@@ -445,11 +610,17 @@ namespace AulasDaFinal {
         return std::clamp(std::max(cheio, piso), 0.0f, 1.0f);
     }
 
-    Casa Passear(const Casa onde, int& rumo, const std::vector<Casa>& alunos, const Campo& c) {
+    Casa Passear(const Casa onde, int& rumo, const std::vector<Casa>& alunos, const Campo& c, const std::vector<Casa>& outros) {
         const int colunas = MotorDoJogo::Colunas(c), de = colunas / 4, ate = colunas - 1 - colunas / 4;
         if (onde.coluna <= de) rumo = 1;
         if (onde.coluna >= ate) rumo = -1;
-        const Casa para{onde.coluna + (rumo < 0 ? -1 : 1), onde.linha};
+        const int vai = rumo < 0 ? -1 : 1;
+        const Casa para{onde.coluna + vai, onde.linha};
+        // Outro no caminho: meia-volta, na vez seguinte.
+        if (std::any_of(outros.begin(), outros.end(), [&](const Casa& o) { return (o.coluna - onde.coluna) * vai > 0 && std::abs(o.coluna - para.coluna) < kEntreEles; })) {
+            rumo = -vai;
+            return onde;
+        }
         return PertoDeAlguem(para, alunos) ? onde : para;
     }
 }

@@ -73,11 +73,11 @@
   },
 
   // O bloco do passo, no segundo ato: enche a casa da grade (MotorDoJogo::kTamanhoDoQuadro), e entre dois
-  // vizinhos ninguem passa.
+  // vizinhos ninguem passa. Cada professor em campo tem a cor dele (AulasDaFinal::CaraDaVaga).
   "Quadro": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraMotorTiros.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraMotorTiros.json",
-    "animacoes": { "Quadro": [2] },
+    "animacoes": { "Quadro": [2], "QuadroAzul": [5], "QuadroRosa": [6] },
     "animacaoInicial": "Quadro",
     "ordemDeDesenho": 92,
     "colisorDivisor": 1.95

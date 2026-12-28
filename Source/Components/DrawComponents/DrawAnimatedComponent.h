@@ -75,6 +75,12 @@ public:
     /// arco-iris passa na frente; quando ele desliga, este volta.
     void DefinirRastroDeCor(bool ligado, SDL_Color cor);
 
+protected:
+    /// O quadro da folha e o retangulo na tela do desenho de agora; false sem desenho.
+    bool QuadroAtual(SDL_Rect& quadro, SDL_Rect& destino) const;
+    /// A silhueta da folha (Game::LoadSilhueta), carregada so na primeira vez que alguem a usa.
+    SDL_Texture* Silhueta();
+
 private:
     /// Os graus do desenho, no sentido do SDL (horario): o giro do ator mais a inclinacao do corpo.
     [[nodiscard]] double Angulo() const;
@@ -85,8 +91,6 @@ private:
     float mOpacidade = 1.0f;
     SDL_Color mContornoDoFantasma{0, 0, 0, 0};
 
-    /// O quadro da folha e o retangulo na tela do desenho de agora; false sem desenho.
-    bool QuadroAtual(SDL_Rect& quadro, SDL_Rect& destino) const;
     void DesenharEcos(SDL_Renderer* renderer);
 
     /// Cada copia guarda a cor e a luz com que nasceu: a do arco-iris, feita da folha, ou a do rastro
@@ -115,9 +119,6 @@ private:
     /// contorno e o brilho sao feitos.
     void DesenharSilhueta(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_FRect& destino,
                           double angulo, SDL_RendererFlip flip, int distancia, SDL_Color cor);
-    /// A silhueta da folha (Game::LoadSilhueta), carregada so na primeira vez que alguem a usa.
-    SDL_Texture* Silhueta();
-
     /// A folha, para a silhueta ser carregada so quando o contorno liga.
     std::string mCaminhoDaFolha;
     bool mContorno = false;

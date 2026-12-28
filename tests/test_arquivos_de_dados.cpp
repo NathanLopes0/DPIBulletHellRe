@@ -399,17 +399,20 @@ TEST_CASE("Dados: as fases da prova final do semestre - as sete provas de sempre
 
     // O motor: o que cada ato puxa esta na fase dele, e nada mais; e cada cara que ele poe existe.
     // Os corpos do que ele poe em campo (a copia, o professor e a nave) sao colisores sem cara: a da barra.
-    const std::multiset<std::string> pixel{"pixel/Motor", "alca/Motor", "lixo/Motor", "copia/Barra"},
+    const std::multiset<std::string> pixel{"pixel/Motor", "alca/Motor", "lixo/Motor", "copia/Barra",
+                                           "duvida/Tiro", "estrela/Poder", "foton/Motor"},
         quadro{"quadro/Quadro", "professor/Barra"}, foton{"foton/Motor", "cubo/Quadro", "nave/Barra"},
-        laco{"alca/Motor", "lixo/Motor", "quadro/Quadro", "foton/Motor", "copia/Barra",
-             "professor/Barra", "cubo/Quadro", "nave/Barra"};
+        laco{"alca/Motor", "lixo/Motor", "quadro/Quadro", "foton/Motor", "copia/Barra", "duvida/Tiro",
+             "estrela/Poder", "professor/Barra", "cubo/Quadro", "nave/Barra"};
     CHECK(gatilhos(fases[kFaseDaEntrada]) == pixel);
     CHECK(gatilhos(fases[kFaseDaAtualizacao]) == quadro);
     CHECK(gatilhos(fases[kFaseDoDesenho]) == foton);
     CHECK(gatilhos(fases[kFaseDoLaco]) == laco);
     const auto& tipos = ProjeteisDoChefe("ferreira").projeteis;
     for (const auto& [tipo, cara] : std::vector<std::pair<std::string, std::string>>{
-             {"Motor", "Pixel"}, {"Motor", "Alca"}, {"Motor", "Foton"}, {"Motor", "Lixo"}, {"Quadro", "Quadro"}}) {
+             {"Motor", "Pixel"}, {"Motor", "Alca"}, {"Motor", "Foton"}, {"Motor", "Lixo"}, {"Tiro", "Seu"}, {"Poder", "Poder"},
+             {"Quadro", AulasDaFinal::CaraDaVaga(AulasDaFinal::kDoMotor)}, {"Quadro", AulasDaFinal::CaraDaVaga(0)},
+             {"Quadro", AulasDaFinal::CaraDaVaga(1)}, {"Quadro", AulasDaFinal::CaraDaVaga(2)}}) {
         CAPTURE(tipo);
         CAPTURE(cara);
         REQUIRE(tipos.count(tipo) == 1);
