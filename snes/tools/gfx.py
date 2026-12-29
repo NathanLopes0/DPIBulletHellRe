@@ -795,6 +795,39 @@ for key, _, prefixo, foto, _ in chefes.NOVOS:
             x += c.width
     SHEETS[key] = (sh, pals)
 
+# ---- O motor do jogo, da prova final do semestre: mora nas linhas livres da folha do Ferreira, em dois
+# quadros de 64x48 (meio gente, meio arame; e so arame), mais o cursor e as pontas das chaves
+sh = SHEETS['ferreira'][0]
+assert not sh.used[10:16].any() and not sh.used[5].any()
+motor = Image.open(os.path.join(ORIG, 'Teachers/DPIBHFerreiraMotor.png')).convert('RGBA')
+quadros = Image.new('RGBA', (128, 48))
+for i, (cx, cy) in enumerate(((0, 0), (3, 1))):
+    c = down(cell_of(motor, cx * 288, cy * 256, 288, 256), 4).crop((8, 9, 64, 57))
+    quadros.paste(c, (i * 64 + 4, 0))
+a = np.array(quadros)
+cores = Counter(snap(tuple(c)) for c in a[a[:, :, 3] > 127])
+# as mais comuns que nao se parecem, para o rosto nao sumir na engrenagem; o castanho do cabelo e o contorno primeiro
+PAL_MOTOR = [c for c, _ in cores.most_common() if 40 < c[0] < 120 and c[0] - c[2] > 20][:1]
+PAL_MOTOR.append(min((c for c, n in cores.items() if n > 20), key=sum))
+for perto in (3200, 1200, 300, -1):
+    for c, _ in cores.most_common():
+        if len(PAL_MOTOR) < 13 and all(sum((x - y) ** 2 for x, y in zip(c, d)) > perto for d in PAL_MOTOR):
+            PAL_MOTOR.append(c)
+PAL_MOTOR += [snap((255, 90, 210)), snap((255, 255, 255))]
+idx = np.zeros((48, 128), np.uint8)
+for y, x in zip(*np.where(a[:, :, 3] > 127)):
+    idx[y, x] = 1 + min(range(15), key=lambda i: sum((int(p) - q) ** 2 for p, q in zip(a[y, x], PAL_MOTOR[i])))
+sh.put(idx, 0, 10, 7)
+sh.names['MOTOR'] = (160, 7)
+sh.names['MOTORB'] = (168, 7)
+PECAS_MOTOR = {'CURSOR': ('f.......', 'ff......', 'fff.....', 'ffff....', 'fffff...', 'ffffff..', 'ff.f....', '...ff...'),
+               'CHAVE_P': ('...eeee.', '..ee....', '..ee....', '..ee....', '..ee....', '..ee....', '..ee....', '..ee....'),
+               'CHAVE_R': ('..ee....',) * 8,
+               'CHAVE_M': ('..ee....', '..ee....', '.ee.....', 'ee......', 'ee......', '.ee.....', '..ee....', '..ee....')}
+for i, (n, m) in enumerate(PECAS_MOTOR.items()):
+    sh.put(np.array([[0 if ch == '.' else int(ch, 16) for ch in r] for r in m], np.uint8), i, 5, 7)
+    sh.names[n] = (80 + i, 7)
+
 # ---- A grade: o aluno e os losangos (32x16)
 sh, pals = base_sheet(None)
 los_frames = [down(cell_of(los, i * 64, 0, 64, 32), 2) for i in range(12)]
@@ -1267,6 +1300,12 @@ with open(os.path.join(OUT, 'pal_fases.s'), 'w') as f:
     f.write('; gerado por tools/gfx.py\n.export _pal_editor\n.segment "LUCASRO"\n_pal_editor:\n')
     for key in ('normal', 'masmorra', 'fenix'):
         f.write(f'; {key}\n  .word ' + ', '.join(f'${bgr555(c):04X}' for c in EDITOR_PALS[key][:9]) + '\n')
+    # a prova final: as cores do motor e, por boss_id, as de cada professor que ele chama
+    f.write('.export _pal_motor, _pal_prof\n.segment "FASEFINALRO"\n_pal_motor:\n')
+    f.write('  .word ' + ', '.join(f'${bgr555(c):04X}' for c in PAL_MOTOR) + '\n_pal_prof:\n')
+    for c in chefes.CHEFES:
+        cores = list(SHEETS[c[0]][1].get(2, []))[:15]
+        f.write('  .word ' + ', '.join(f'${bgr555(x):04X}' for x in cores + [(0, 0, 0)] * (15 - len(cores))) + '\n')
 
 
 # ---------------------------------------------------------------- gfx.h

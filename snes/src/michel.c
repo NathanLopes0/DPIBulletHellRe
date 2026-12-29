@@ -463,14 +463,14 @@ void michel_phase(void) {
         break;
     case 1:
         memset(cel, 9, sizeof cel);
-        ps_reset(); ps_add("gradiente: siga as setas"); placar(3, 2);
+        ps_reset(); ps_add("gradiente da imagem"); placar(3, 2);
         break;
     case 2:
         for (i = 0; i < 4; ++i) {
             if (i) { ligacao(i, i + 3, PAL_CINZA); }
             if (i < 3) { ligacao(i, i + 4, PAL_CINZA); ligacao(i + 4, i + 7, PAL_CINZA); ligacao(i + 4, i + 8, PAL_CINZA); }
         }
-        ps_reset(); ps_add("encoste ou atire: dropout"); placar(3, 2);
+        ps_reset(); ps_add("neurônios e dropout"); placar(3, 2);
         break;
     default:
         for (i = 0; i < NCO; ++i) {
@@ -497,7 +497,7 @@ void michel_update(void) {
             memset(cel, 0, sizeof cel);
             cel_i = fi = acesas = 0;
             fi_t = 30;
-            ps_reset(); ps_add("convolução: atire = imagem"); placar(3, 2);
+            ps_reset(); ps_add("convolução"); placar(3, 2);
         } else convolucao();
         break;
     case 2: rede(); break;

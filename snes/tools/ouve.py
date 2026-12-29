@@ -1,6 +1,6 @@
 """Ouve as musicas na ROM e confere se as notas da partitura estao no som.
 
-    cd snes && python3 tools/ouve.py [--segundos 40] [--nucleo bsnes] [selecao batalha secreta tcc prova_dificil]
+    cd snes && python3 tools/ouve.py [--segundos 40] [--nucleo bsnes] [selecao batalha secreta tcc prova_dificil prova_final]
 
 Abre a tela ou a prova de cada uma, grava o som em build/musicas/<nome>.wav e procura, em cada nota de uma
 colcheia ou mais do solo e do baixo, a altura dela no espectro. O solo tem de aparecer; o baixo so
@@ -20,14 +20,21 @@ import provas
 
 OUT = os.path.join(provas.RAIZ, 'build/musicas')
 TAXA = 32040
-ONDE = {'batalha': 'lucas', 'secreta': 'ferreira', 'tcc': 'hugo', 'prova_dificil': 'lucas'}
+ONDE = {'batalha': 'lucas', 'secreta': 'ferreira', 'tcc': 'hugo', 'prova_dificil': 'lucas', 'prova_final': 'lucas'}
+DA_FINAL = next(m[1] for m in musica.MUSICAS if m[0] == 'MUS_FASEFINAL')
+ONDE[DA_FINAL] = 'ferreira'
 MINIMO = 0.75            # das notas tem de aparecer
 
 
-def ultima_do_semestre(g):
-    """Faz da prova que vai abrir a ultima do Modo Semestre, que tem a musica das dificeis."""
-    g.r.poke8(g.S['_sem_on'], 1)
-    g.r.poke8(g.S['_sem_etapa'], 7)
+def do_semestre(etapa):
+    """Faz da prova que vai abrir a de uma etapa (0 a 7) do Modo Semestre, que tem outra musica nas ultimas."""
+    def antes(g):
+        g.r.poke8(g.S['_sem_on'], 1)
+        g.r.poke8(g.S['_sem_etapa'], etapa)
+    return antes
+
+
+ANTES = {'prova_dificil': do_semestre(6), 'prova_final': do_semestre(7), DA_FINAL: provas.poe_final}
 
 
 def grava(nome, segundos, nucleo):
@@ -37,7 +44,7 @@ def grava(nome, segundos, nucleo):
         g.r.sram(provas.save_cheio())
         g.r.keep_audio = True
     else:
-        g = provas.abre(chefe, nucleo=nucleo, antes=ultima_do_semestre if nome == 'prova_dificil' else None)
+        g = provas.abre(chefe, nucleo=nucleo, antes=ANTES.get(nome))
         g.r.keep_audio = True
     for q in range(int(segundos * 60)):
         if chefe:
@@ -45,7 +52,7 @@ def grava(nome, segundos, nucleo):
         g.r.run(1)
     os.makedirs(OUT, exist_ok=True)
     dados = b''.join(g.r.audio)
-    with wave.open(f'{OUT}/{nome}.wav', 'wb') as w:
+    with wave.open(f'{OUT}/{nome.partition(":")[0]}.wav', 'wb') as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(TAXA)
@@ -95,7 +102,7 @@ def ouve(args):
         inicio = max(range(-3 * TAXA, TAXA, TAXA // 40), key=lambda d: acha(vozes['solo'], d, 40)[0])
     res = {v: acha(voz, inicio, 400, (3, 4) if v == 'baixo' else (1,)) for v, voz in vozes.items()}
     ok = res['solo'][0] >= MINIMO * res['solo'][1] > 0
-    return ok, (f'{nome:14s} {"ok" if ok else "DIFERENTE":10s} comeco {inicio / TAXA:5.2f} s   '
+    return ok, (f'{nome.partition(":")[0]:14s} {"ok" if ok else "DIFERENTE":10s} comeco {inicio / TAXA:5.2f} s   '
                 + '  '.join(f'{v} {c}/{t}' for v, (c, t) in res.items())
                 + f'   forca {np.sqrt((x ** 2).mean()):.0f}, pico {np.abs(som).max():.0f}')
 

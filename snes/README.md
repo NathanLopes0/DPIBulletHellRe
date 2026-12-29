@@ -28,6 +28,8 @@ Tiradas do emulador (snes9x) por `tools/prints.py`, com o bot jogando. As das pr
 | O boletim, com as menções | A personagem montável |
 | ![Modo Semestre](docs/prints/semestre.png) | ![O fim do semestre](docs/prints/semestre-fim.png) |
 | Modo Semestre: um aprendizado entre três | As oito provas e o CR |
+| ![A prova final](docs/prints/final-entrada.png) | ![O laço do jogo](docs/prints/final-laco.png) |
+| A prova final: `processarEntrada()` | A prova final: `while (jogando)` |
 | ![Modo dupla](docs/prints/dupla.png) | ![Resultado](docs/prints/resultado.png) |
 | Dupla: os Pontos Extras gastos juntos (sincronia) | O resultado, com a nota cheia |
 
@@ -94,8 +96,20 @@ dois:
 | Try / except | o dobro do tempo invencível depois de um acerto |
 | Dropout | some o tiro mais perto, um por segundo |
 
-Da terceira prova em diante chovem tiros a mais, lentos (o agravante), e da quinta em diante um acerto sofrido
-tira até 45% mais nota (o aperto).
+Da terceira prova em diante chovem tiros a mais, lentos (o agravante), e da segunda em diante um acerto sofrido
+tira mais nota, até 60% na oitava (o aperto).
+
+Quem aprova nas oito e já passou na INF 216 pode enfrentar a **prova final**, com mais um aprendizado, escolhido
+entre todos os que faltam. São as sete provas do Lucas Ferreira, de 15 s cada, no Difícil, e uma Fase Final
+reduzida (`src/fasefinal.c`): o jogo dá *crash*, e quem ataca é o motor, em quatro atos.
+
+1. **`processarEntrada()`**: o mouse seleciona pedaços do campo, as setas mandam paredes de pixels e uma cópia
+   refaz o caminho de quem joga.
+2. **`atualizar(dt)`**: blocos descem um passo por vez, às vezes três de uma vez, e professores do semestre voltam.
+3. **`desenhar()`**: a luz oscila, com fótons e raios em colunas e linhas.
+4. **`while (jogando)`**: tudo junto; a condição do laço é um alvo, e derrubá-la dá o `break`.
+
+Reprovar nela não desfaz o semestre. A vitória fica gravada e aparece na abertura.
 
 ## As provas
 
@@ -397,10 +411,10 @@ e usar o Ponto Extra.
   (`tools/profs.py`). São seis quadros (parado, piscando, respirando, dois passos e o ataque), no
   fim do banco de cada chefe; o vblank copia o da vez para a VRAM.
 - **Som**: um driver próprio para o SPC700 (`tools/spc.py` traz um mini-assembler) que toca os efeitos
-  originais convertidos para BRR e cinco das seis músicas do PC: a da seleção, a das provas, a das três
-  últimas provas do semestre, a da fase secreta e a do TCC. Os .ogg (de 2 a 4 MB cada) não caberiam nos
+  originais convertidos para BRR e sete músicas do PC: a da seleção, a das provas, a das provas
+  difíceis do semestre, a da oitava, a da prova final (três trechos), a da fase secreta e a do TCC. Os .ogg (de 2 a 4 MB cada) não caberiam nos
   64 KB de RAM de áudio, então `tools/musica.py` lê as partituras de `Ferramentas/musicas/` e as reduz a
-  quatro vozes (bateria, solo, baixo e arpejo). As cinco inteiras ocupam 12,5 KB, porque cada compasso
+  quatro vozes (bateria, solo, baixo e arpejo). As sete ocupam 17 KB, porque cada compasso
   repetido só é guardado uma vez, e o eco é o do próprio chip.
 
 ## Como compilar
@@ -424,6 +438,7 @@ snes/
   docs/prints/     as capturas deste README
   src/
     semestre.c     o Modo Semestre: os aprendizados e as telas dele (no banco do Júlio)
+    fasefinal.c    a prova final do semestre: o crash e os quatro atos do motor (no banco do Júlio)
     main.c         banco 0: título, grade, boletim, personagem, resultado e o laço da batalha
     <professor>.c  um banco cada (mauro e generico dividem um): andre, salles, ricardo, thiago, luizinho, vladimir, arroyo, julio,
                    marialucia, lucas, vitor, goulart, hugo, daniel, michel, sabrina, ferreira e
@@ -468,7 +483,8 @@ cd snes
 python3 tools/provas.py --exame              # todas as provas, solo, no Normal
 python3 tools/provas.py --exame --dupla --dificil
 python3 tools/provas.py hugo --fotos 240     # uma só, com uma folha de capturas em build/provas/
-python3 tools/semestre.py                    # o Modo Semestre, da abertura ao recorde
+python3 tools/semestre.py                    # o Modo Semestre, da abertura ao recorde (--final: com a prova final)
+python3 tools/provas.py --final              # só a prova final
 python3 tools/desbloqueio.py                 # a grade, a SRAM e o save antigo
 python3 tools/ouve.py                        # as músicas, também em .wav, em build/musicas/
 ```
@@ -481,7 +497,8 @@ em 43 no fim da terceira fase, para o exame final entrar. Medido com ele:
 - em dupla no Difícil, no snes9x, elas também chegam ao resultado; as mais pesadas são a do Júlio (6%), a do
   Arroyo (3,6%) e a da Sabrina (3,5%), uma lentidão de leve, como nos jogos da época;
 - o Modo Semestre vai da primeira à oitava prova, sozinho e em dupla. As últimas, com os agravantes e os
-  aprendizados juntos, são as que mais pesam (até 8% de quadros atrasados);
+  aprendizados juntos, são as que mais pesam (até 8% de quadros atrasados com as provas encurtadas; na oitava inteira, em dupla, chegou a 16%);
+- a prova final vai do começo ao fim, sozinho (0,8%) e em dupla (8%), nos dois emuladores;
 - do cartucho vazio, passando sempre com 60, a grade abre na ordem das regras até o TCC, e a SRAM guarda o
   andamento.
 
@@ -497,9 +514,9 @@ em 43 no fim da terceira fase, para o exame final entrar. Medido com ele:
 - **Matrícula e ranking**: servem para o gabinete, onde muita gente divide a mesma máquina. O cartucho é de
   uma casa só, e o save já guarda as notas.
 - **O resto do Modo Semestre**: os sete poderes de cada matéria, os combos, as conexões, as horas complementares, as fases extras
-  e os agravantes de cada matéria. No cartucho ficam as oito provas e doze aprendizados.
+  e os agravantes de cada matéria. No cartucho ficam as oito provas, doze aprendizados e a prova final reduzida,
+  sem a perspectiva em 3D, as mãos nem os créditos da Fase Final.
 - **Raspão, nota extra e ajuste automático da dificuldade**: ficam no PC.
 - **A música acompanhando cada fase**: no PC, a do TCC e a da fase secreta mudam junto com a prova. Aqui elas
-  tocam inteiras, no tempo delas. A sexta música, a da última prova do Modo Semestre, também só existe no PC: aqui
-  essa prova toca a mesma das duas anteriores.
+  tocam inteiras, no tempo delas.
 - **Cosméticos**: a vitrine se paga com as horas complementares, que não há aqui.

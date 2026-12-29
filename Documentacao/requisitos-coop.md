@@ -336,8 +336,7 @@ estar sobre o mesmo aluno. Até 25/12/2026 era um coração: numa dupla de amigo
 ele se lia como romance (#80).
 
 **O sinal é do aluno.** O **Botão 3**, na batalha em dupla, solta um anel na
-cor de quem apertou e um som curto (`Assets/Sounds/sinal.wav`, gerado por
-`Ferramentas/gerar_sons.py`): "estou aqui", "vem", "agora". Vale o aperto, e
+cor de quem apertou e um som curto (`Assets/Sounds/sinal.wav`): "estou aqui", "vem", "agora". Vale o aperto, e
 não o botão segurado, com um segundo de espera entre dois sinais do mesmo
 aluno. **No TCC o Botão 3 continua sendo o poder do orientador**, e não há
 sinal.
@@ -365,7 +364,7 @@ como na formatura. O rodapé ensina: **os Botões 3 dos dois, "juntos: toca aqui
 apertando com até meio segundo de diferença (`Comunicacao::kJanelaDoToque`), os
 avatares **pulam**, o título **estoura em dourado** — uma coroa de raios em cima
 e embaixo dele, que não cobre a palavra nem os avatares — e se ouve uma
-**palma** (`Assets/Sounds/toque.wav`, de `Ferramentas/gerar_sons.py`). Pode
+**palma** (`Assets/Sounds/toque.wav`). Pode
 comemorar de novo, com uma espera curta entre dois toques. O aperto que vinha
 segurado da batalha não conta: só o que vem depois da trava do menu.
 

@@ -30,6 +30,8 @@ MUSICAS = [
     ('MUS_DIFICIL', 'prova_dificil', False),
     ('MUS_SECRETA', 'secreta', False),
     ('MUS_TCC', 'tcc', False),
+    ('MUS_ULTIMA', 'prova_final', False),                                # a oitava prova do semestre
+    ('MUS_FASEFINAL', 'fase_final:_barra+_fisica+_poderes', False),      # a prova final, em tres trechos
 ]
 
 # De qual faixa sai cada voz: a primeira da lista que toca alguma coisa no compasso.
@@ -90,11 +92,27 @@ class Partitura:
 
     crescer = soltar
 
+    def emenda(self, outra):
+        """Poe outra partitura depois desta."""
+        passo = len(self.bpm) * PASSOS
+        self.bpm += outra.bpm
+        for f, notas in outra.faixas.items():
+            self.faixas.setdefault(f, []).extend((passo + n[0],) + tuple(n[1:]) for n in notas)
+
 
 def compor(nome):
+    """'nome', ou 'nome:trecho+trecho' para uns pedacos das musicas feitas de varios."""
+    nome, _, trechos = nome.partition(':')
     modulo = importlib.import_module('musicas.' + nome)
-    modulo.som = _Mudo()
+    for a in ('som', 'remix', 'maquina'):
+        if hasattr(modulo, a):
+            setattr(modulo, a, _Mudo())
     modulo.Musica = Partitura
+    if trechos:
+        m = Partitura([])
+        for t in trechos.split('+'):
+            m.emenda(getattr(modulo, t)()[0])
+        return m
     return modulo.compor()
 
 
@@ -104,7 +122,7 @@ def uma_voz(m, ordem, quebra=False):
     voz = [None] * total
     onde = {f: {} for f in ordem if f in m.faixas}
     for f, passos in onde.items():
-        for passo, dur, altura in m.faixas[f]:
+        for passo, dur, altura in (n for n in m.faixas[f] if len(n) == 3):     # em algumas, ela e percussao
             passos.setdefault(int(passo), []).append((max(1, int(dur)), altura))
     for c in range(len(m.bpm)):
         a = c * PASSOS

@@ -29,13 +29,13 @@ CENAS = [
     ('hugo', 'hugo', 2, 700, False), ('daniel', 'daniel', 3, 520, False),
     ('michel', 'michel', 2, 880, False), ('sabrina', 'sabrina', 0, 520, False),
     ('ferreira', 'ferreira', 2, 700, False), ('mauro', 'mauro', 0, 520, False), ('tutorial', 'generico', 1, 500, False),
-    ('dupla', 'lucas', 0, 616, True),
+    ('dupla', 'lucas', 0, 616, True), ('final-entrada', 'final', 8, 455, False), ('final-laco', 'final', 11, 250, False),
 ]
 
 
 def cena(c):
     nome, chave, fase, quadro, dupla = c
-    g = provas.abre(chave, dupla)
+    g = provas.abre('ferreira', antes=provas.poe_final) if chave == 'final' else provas.abre(chave, dupla)
     while True:
         g.refresh()
         f, t = g.u8('_phase'), g.u16('_phase_t')

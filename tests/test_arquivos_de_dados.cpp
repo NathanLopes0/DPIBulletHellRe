@@ -80,7 +80,6 @@
 #include "../Source/Attacks/JogosDigitais.h"
 #include "../Source/Attacks/AulasDaFinal.h"
 #include "../Source/Attacks/MotorDoJogo.h"
-#include <regex>
 #include "../Source/Attacks/PastaDoChefe.h"
 #include "../Source/Curso/MapaDaGrade.h"
 #include "../Source/Curso/Materias.h"
@@ -300,7 +299,7 @@ TEST_CASE("Dados: toda musica que o jogo pede esta em Assets/Sounds") {
 
 namespace {
     /// Confere que a 'musica' tem uma parte para cada fase de 'lista', no segundo em que ela comeca, e o ultimo
-    /// acorde no fim da luta. O gerador os escreve no .ogg (Ferramentas/gerar_musicas.py).
+    /// acorde no fim da luta. Estao escritos no .ogg.
     void ConferirAsPartes(const std::string& musica, const std::vector<DescricaoDeFase>& lista) {
         const std::string marca = "PARTES=";
         const std::string ogg = LerArquivo("Sounds/" + musica, std::ios::binary);
@@ -2508,25 +2507,19 @@ TEST_CASE("Dados: a tabela do Thiago - toda fase a monta, e o SELECT e o produto
 }
 
 TEST_CASE("Dados: o diagrama do automato do Vladimir foi desenhado para os estados onde ele os poe") {
-    // Se o C++ mudar um estado de lugar e o gerador nao, as setas apontam para o vazio.
-    std::ifstream f(std::string(DPI_ASSETS_DIR) + "/../Ferramentas/gerar_vladimir.py");
-    REQUIRE(f.is_open());
-    std::ostringstream texto;
-    texto << f.rdbuf();
-    const std::string py = texto.str();
-
-    std::smatch m;
-    REQUIRE(std::regex_search(py, m, std::regex(R"(CENTROS = \[\((\d+), (\d+)\), \((\d+), (\d+)\), \((\d+), (\d+)\)\])")));
-    for (int q = 0; q < Automato::kEstados; ++q) {
+    // A imagem ja esta pronta: se o C++ mudar um estado de lugar, as setas dela apontam para o vazio.
+    // Estes sao os centros e o canto com que ela foi desenhada.
+    constexpr std::array<float, Automato::kEstados> kXNoDesenho = {220.0f, 600.0f, 980.0f};
+    constexpr std::array<float, Automato::kEstados> kYNoDesenho = {170.0f, 260.0f, 170.0f};
+    constexpr float kEsquerda = 100.0f, kTopo = 30.0f;
+    for (size_t q = 0; q < kXNoDesenho.size(); ++q) {
         CAPTURE(q);
-        CHECK(std::stof(m[1 + 2 * q]) == doctest::Approx(Automato::kXDosEstados[static_cast<size_t>(q)]));
-        CHECK(std::stof(m[2 + 2 * q]) == doctest::Approx(Automato::kYDosEstados[static_cast<size_t>(q)]));
+        CHECK(Automato::kXDosEstados[q] == doctest::Approx(kXNoDesenho[q]));
+        CHECK(Automato::kYDosEstados[q] == doctest::Approx(kYNoDesenho[q]));
     }
-    REQUIRE(std::regex_search(py, m, std::regex(R"(DIAGRAMA_X0, DIAGRAMA_Y0 = (\d+), (\d+))")));
-    const float x0 = std::stof(m[1]), y0 = std::stof(m[2]);
-    REQUIRE(std::regex_search(py, m, std::regex(R"(DIAGRAMA_W, DIAGRAMA_H = (\d+), (\d+))")));
-    CHECK(x0 + std::stof(m[1]) / 2.0f == doctest::Approx(Automato::kXDoDiagrama));
-    CHECK(y0 + std::stof(m[2]) / 2.0f == doctest::Approx(Automato::kYDoDiagrama));
+    const auto [largura, altura] = TamanhoDoPng("Teachers/Projectiles/DPIBHVladimirDiagrama.png");
+    CHECK(kEsquerda + static_cast<float>(largura) / 2.0f == doctest::Approx(Automato::kXDoDiagrama));
+    CHECK(kTopo + static_cast<float>(altura) / 2.0f == doctest::Approx(Automato::kYDoDiagrama));
 }
 
 TEST_CASE("Dados: toda fase de todo chefe dura Fase::kDuracao (o TCC, kDuracaoDoTcc), e as etapas cobrem a fase inteira") {
@@ -4104,7 +4097,7 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
         if (item.lugar == Lugar::Rastro) CHECK(w % item.quadros == 0);
         // A folha da duvida de sempre: o raio do tiro sai do quadro dela.
         if (item.lugar == Lugar::Duvida) CHECK(std::pair<int, int>{w, h} == TamanhoDoPng("Player/PlayerProjectile1.png"));
-        // As medidas do lado do C++ e as do gerar_cosmeticos_da_tela.py.
+        // As medidas do lado do C++ e as da arte.
         if (item.lugar == Lugar::Moldura) {
             CHECK(w == item.quadros * EnfeitesDaTela::kLarguraDaMoldura);
             CHECK(h == EnfeitesDaTela::kAlturaDoLado);

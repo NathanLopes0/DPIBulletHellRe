@@ -75,6 +75,7 @@ static s16 dv_x, dv_y, dv_vx, dv_vy;      /* canto de cima a esquerda, 12.4 */
 static u8 dv_over_p, dv_over_t, dv_int_p, dv_int_t, dv_fan_p, dv_fan_t, dv_tel_p, dv_tel_t;
 static u8 dv_bomb, dv_drop, dv_rev, dv_recuo, dv_blink;
 static s16 dv_tx, dv_ty;
+static u8 dv_solta, dv_linha;             /* so um comando JS solta a rota dela; dv_linha: a altura da linha reta */
 static u8 nbox;
 static s16 bx0[4], by0[4], bx1[4], by1[4];   /* as caixas de agora, em pixels */
 
@@ -180,11 +181,13 @@ static void div_new(void) {
     dv_w = 3;
     dv_h = 2;
     dv_f = 0;
-    dv_spd = 9;
-    dv_x = 100 << 4;
+    dv_spd = dificil ? 8 : 6;
+    dv_x = 116 << 4;                        /* comeca no meio, e vai e volta numa linha reta */
     dv_y = 40 << 4;
-    dv_vx = 9;
-    dv_vy = 6;
+    dv_vx = dv_spd;
+    dv_vy = 0;
+    dv_solta = 0;
+    dv_linha = 40;
     dv_over_p = 168;            /* entreTransbordos = 2,8 s */
     dv_over_t = 168;
     dv_int_p = dv_fan_p = dv_tel_p = 0;
@@ -205,7 +208,13 @@ static void div_speed(u8 mais) {
     dv_spd += mais;
     if (dv_spd > 19) dv_spd = 19;          /* nunca mais rapida que 80% do aluno */
     dv_vx = dv_vx < 0 ? -(s16)dv_spd : dv_spd;
-    dv_vy = dv_vy < 0 ? -(s16)((dv_spd * 2) / 3) : (dv_spd * 2) / 3;
+    if (dv_solta) dv_vy = dv_vy < 0 ? -(s16)((dv_spd * 2) / 3) : (dv_spd * 2) / 3;
+}
+
+/* mousemove e requestAnimationFrame: ela sai da linha */
+static void sai_da_linha(void) {
+    dv_solta = 1;
+    if (!dv_vy) dv_vy = (dv_spd * 2) / 3;
 }
 
 static void div_move(void) {
@@ -218,6 +227,7 @@ static void div_move(void) {
         if (!--dv_blink) {
             dv_x = dv_tx << 4;
             dv_y = dv_ty << 4;
+            dv_linha = (u8)dv_ty;
         }
     } else if (dv_recuo) {
         --dv_recuo;
@@ -232,7 +242,13 @@ static void div_move(void) {
         dv_y += y > dv_y ? (dv_spd >> 1) : -(s16)(dv_spd >> 1);
     } else {
         dv_x += dv_vx;
-        dv_y += dv_vy;
+        if (dv_solta) dv_y += dv_vy;
+        else {
+            y = dv_linha;
+            y <<= 4;
+            if (dv_y < y) dv_y += dv_spd;
+            if (dv_y > y + 16) dv_y -= dv_spd;
+        }
         if (dv_f & DF_CENTRA) {          /* margin: 0 auto - fica em cima do aluno */
             p = nearest_player(dv_x >> 4, dv_y >> 4);
             tx = (ppx(p) - (w << 2)) << 4;
@@ -388,18 +404,18 @@ static void aplicar(u8 e) {
     case 7: dv_f |= DF_CENTRA; break;
     case 8: dv_over_p = (dv_over_p * 3) >> 2; if (dv_over_p < 108) dv_over_p = 108;
             if (dv_over_t > 30) dv_over_t = 30; break;
-    case 9: dv_f |= DF_DESCE; break;
+    case 9: dv_f |= DF_DESCE; dv_linha = 96; break;
     case 10: dv_int_p = dv_int_p ? (u8)((dv_int_p * 7) / 10) : 90; if (dv_int_p < 50) dv_int_p = 50;
              dv_int_t = 48; break;
     case 11: dv_fan_p = dv_fan_p ? (u8)((dv_fan_p * 7) / 10) : 120; if (dv_fan_p < 60) dv_fan_p = 60;
              dv_fan_t = 42; break;
     case 12: dv_f |= DF_REVIDA; break;
-    case 13: dv_f |= DF_SEGUE; break;
+    case 13: dv_f |= DF_SEGUE; sai_da_linha(); break;
     case 14: dv_f |= DF_SOBRE; break;
     case 15: dv_tel_p = dv_tel_p ? (u8)((dv_tel_p * 7) / 10) : 150; if (dv_tel_p < 80) dv_tel_p = 80;
              dv_tel_t = 60; break;
     case 16: dv_bomb = 180; break;               /* kPavio = 3 s */
-    case 17: div_speed(4); break;
+    case 17: sai_da_linha(); div_speed(4); break;
     case 18: dv_clone = 1; dv_drawn_w = 0; break;
     }
     dv_flash = 20;
@@ -439,7 +455,7 @@ static void lance(void) {
     aim_x0 = boss_px; aim_y0 = boss_py + 8; aim_x1 = tx; aim_y1 = ty;
     aim_angle();
     ang = (u8)aim_ret;
-    fire1(boss_px, boss_py + 8, ang, 15, js ? K_JS : K_CSS, F_DESTR | F_BIG | TGT(p));
+    fire1(boss_px, boss_py + 8, ang, 12, js ? K_JS : K_CSS, F_DESTR | F_BIG | TGT(p));
     if (sp_ret == 0xFFFF) return;
     r_on[i] = 1;
     r_slot[i] = (u8)sp_ret;
@@ -495,7 +511,7 @@ static void phase_dom(void) {
     if (phase_t < 70) return;
     div_attack();
     rules_update();
-    if (tick(0, phase ? 90 : 100)) lance();
+    if (tick(0, phase ? 110 : 120)) lance();
     if (phase == 0) {
         if (tick(1, 150)) {
             p = pick_target();
