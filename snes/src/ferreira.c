@@ -22,6 +22,7 @@
 
 #include "game.h"
 #include "prof.h"
+#include "semestre.h"
 
 static u8 espera, passo, modo;
 static u16 nota_ant;                            /* a nota no quadro de antes (o ganho dele e menor) */
@@ -75,7 +76,6 @@ static void barra_nova(void) {
     ps_add("cheia até ");
     fmt_nota(nota);
     ps_add(nbuf);
-    ps_add(": vá no vazio");
     placar(3, 1);
 }
 
@@ -607,6 +607,10 @@ static void letras(void) {
 /* ================================================================== as entradas */
 void ferreira_begin(void) {
     fases_n = 8;
+    if (sem_final) {                            /* depois das sete, a prova continua em fasefinal.c */
+        fases_n = 12;
+        fase_quadros = 900;
+    }
     tem_exame = 0;
     nota_ant = nota;
 }
@@ -638,7 +642,7 @@ void ferreira_phase(void) {
             co_d[k] = k ? 2 : 0;
             for (i = 0; i < 16; ++i) { co_x[(k << 4) + i] = k ? 30 : 1; co_y[(k << 4) + i] = k ? 24 : 12; }
         }
-        diz("quem erra leva o tiro de volta", 1);
+        diz("fogoAmigo = true", 1);
         break;
     case 4: fps = fps_t = muda = 0; ajusta_fps(60); break;
     case 5: di_on = 0; break;

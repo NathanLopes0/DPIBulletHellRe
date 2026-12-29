@@ -130,7 +130,7 @@ static void objetivo(void) {
     for (i = 0; i < NBALA; ++i) if (ba_on[i] == 2 && ba_t[i] > 300) ba_on[i] = 0;
     /* a do otimo dura ate o Simplex chegar; o tempo dela, acima de 300, a separa das jogadas */
     bala(vx_[otimo], vy_[otimo], 900, 2);
-    ps_reset(); ps_add(aperto ? "uma restrição aperta!" : "max c: a seta diz o ótimo"); placar(3, 1);
+    ps_reset(); ps_add(aperto ? "uma restrição aperta!" : "max c: o vértice ótimo"); placar(3, 1);
     espera = dificil ? 40 : 60;
 }
 
@@ -240,7 +240,7 @@ static void rede_nova(void) {
     for (i = 0; i < 7; ++i) vida[i] = corte[rede] >> i & 1 ? (dificil ? 8 : 6) * nplayers : 0;
     memset(pa_on, 0, sizeof pa_on);
     for (i = 0; i < 7; ++i) arco(i, vida[i] ? PAL_AVISO : PAL_AZUL);
-    ps_reset(); ps_add("corte mínimo: os arcos finos"); placar(3, 1);
+    ps_reset(); ps_add("corte mínimo"); placar(3, 1);
     espera = 40;
 }
 
@@ -345,7 +345,7 @@ static void divide(void) {
     if (maxi) { z_[1] = z_[0] - 1; z_[0] -= a; } else { z_[1] = z_[0] + 1; z_[0] += a; }
     if (pior) { a = z_[0]; z_[0] = z_[1]; z_[1] = a; }
     /* aqui, z_[pior] e o pior dos dois */
-    ps_reset(); ps_add(maxi ? "max z: fique no MAIOR" : "min z: fique no MENOR"); placar(3, 1);
+    ps_reset(); ps_add(maxi ? "branch and bound: max z" : "branch and bound: min z"); placar(3, 1);
     if (nivel & 1) bg2n(rx0, ry0 + (rh0 >> 1), rw0, 0, BG_H, PAL_AZUL);
     else bg2n(rx0 + (rw0 >> 1), ry0, rh0, 1, BG_V, PAL_AZUL);
     mostra_ramo(0);
@@ -432,7 +432,7 @@ static void relevo(void) {
         txt((u8)(va_x[i] >> 3) - 2, (u8)(va_y[i] >> 3) + va_r[i] + 1, 2, ps);
         bala(va_x[i], va_y[i], 285, i == global_ ? 2 : 3);
     }
-    ps_reset(); ps_add("o mínimo global é o mais fundo"); placar(3, 1);
+    ps_reset(); ps_add("o mínimo global"); placar(3, 1);
 }
 
 static void descida(void) {

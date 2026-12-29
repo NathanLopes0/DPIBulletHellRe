@@ -64,7 +64,7 @@ static void helice(void) {
     u8 deita = phase_t > 580;
     if (phase_t == 580) {
         he_c = 80 << 4;
-        ps_reset(); ps_add("torção: ela deita e desce"); placar(3, 1);
+        ps_reset(); ps_add("torção da dupla hélice"); placar(3, 1);
     }
     if (!deita) {                               /* de pe, de um lado ao outro */
         if (he_dir) { he_c -= 8; he_rot -= 2; if (he_c < (52 << 4)) he_dir = 0; }
@@ -376,13 +376,13 @@ static void proteina(void) {
         if (!ch_n) { ch_x = 128 << 4; ch_y = 110 << 4; }
         ch_n = 0;
         gl_t = 40;
-        ps_reset(); ps_add("dobrou: só a frente machuca"); placar(3, 1);
+        ps_reset(); ps_add("a proteína dobrou"); placar(3, 1);
     }
     if (phase_t < 860) { globulo(); return; }
     if (phase_t == 860) {
         gl_t = 60;
         afin = 0;
-        ps_reset(); ps_add("sítio ativo: entre pela boca"); placar(3, 2);
+        ps_reset(); ps_add("encaixe: o sítio ativo"); placar(3, 2);
     }
     encaixe();
 }
@@ -557,7 +557,7 @@ static void sequencia(void) {
         contig = 1; seq[0] = uma_base();
         gl_t = 50; afin = 0;
         espera = 30;
-        ps_reset(); ps_add("shotgun: apare a ponta"); placar(3, 2);
+        ps_reset(); ps_add("shotgun: a ponta"); placar(3, 2);
     }
     if (phase_t < 780) { shotgun(); return; }
     if (phase_t == 780) { solta_reserva(); reserva(NPAR); wl_on = 0; espera = 20; }

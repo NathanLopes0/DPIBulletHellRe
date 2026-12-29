@@ -5,7 +5,8 @@
 Confere que ele so abre com o TCC aprovado, que as oito provas saem dos grupos de Assets/semestre.json, que
 cada aprovacao rende um aprendizado, que o curso nao muda, e que a reprovacao encerra o semestre. Sem
 --inteiras, cada fase dura 5 s (o resto do tempo e pulado). Com --cartas todas, as provas comecam ja com os
-doze aprendizados, para medir os quadros atrasados no pior caso.
+doze aprendizados, para medir os quadros atrasados no pior caso. Com --final, depois da oitava ele aceita a
+prova final; sem, ele a recusa.
 """
 import argparse
 import json
@@ -18,7 +19,7 @@ sys.path.insert(0, AQUI)
 import bot
 import curso
 import provas
-from retro import bit, B, DOWN, RIGHT
+from retro import bit, B, DOWN, RIGHT, Y
 
 COD = [m[0] for m in curso.MATERIAS]
 REGRAS = json.loads(re.sub(r'^\s*//.*$', '', open(os.path.join(provas.RAIZ, '..', 'Assets', 'semestre.json'),
@@ -70,6 +71,7 @@ def main():
     ap.add_argument('--fotos', action='store_true')
     ap.add_argument('--cartas', default='')
     ap.add_argument('--inteiras', action='store_true')
+    ap.add_argument('--final', action='store_true')
     ap.add_argument('--reprova', type=int, default=0, help='reprova nesta prova (1 a 8)')
     ap.add_argument('--espera', type=int, default=0, help='quadros a mais no titulo: muda o sorteio')
     op = ap.parse_args()
@@ -130,14 +132,46 @@ def main():
     g.refresh()
     novo = g.w[g.S['_save_buf']:][:256]
     r = 220 if op.dupla else 217
+    bit_final = 2 if op.dupla else 1
+    assert not novo[223] & bit_final
     aprovadas = sum(1 for _, n in feitas if n >= 6000)
     media = sum(n for _, n in feitas) / len(feitas)
     cr = novo[r + 1] | novo[r + 2] << 8
     assert novo[r] == aprovadas and abs(cr - media) < 10, (novo[r], cr, media)
     assert novo[16:217] == save[16:217], 'o semestre mexeu no curso'
+    if op.cartas == 'todas':                    # a prova final oferece as que faltam
+        g.r.poke16(g.S['_sem_cartas'], 0x7F)
     confirma(g, 10)
     g.r.run(60)
+    if len(feitas) == len(grupos) and aprovadas == len(grupos):
+        g.refresh()
+        assert g.u8('_sem_tela') == 3, 'a prova final nao foi oferecida'
+        tinha = bin(g.u16('_sem_cartas')).count('1')
+        for _ in range(3):
+            g.r.run(2, bit(DOWN)); g.r.run(8)
+        foto(g, op, 'convite')
+        if op.final:
+            confirma(g, 10)
+            g.r.run(60)
+            g.refresh()
+            assert g.u8('_sem_final') and bin(g.u16('_sem_cartas')).count('1') == tinha + 1
+            if op.cartas == 'todas':
+                g.r.poke16(g.S['_sem_cartas'], 0xFFF)
+            cod, nota, quadros, atraso = prova(g, op)
+            assert cod == 'INF216' and g.u8('_phase') == 11, (cod, g.u8('_phase'))
+            print(f'final {cod}  nota {nota / 100:6.2f}  atrasados {100 * atraso / quadros:.1f}%')
+            g.r.run(330)
+            foto(g, op, 'final')
+            confirma(g, 40)
+            g.r.run(60)
+            g.refresh()
+            novo = g.w[g.S['_save_buf']:][:256]
+            assert novo[223] & bit_final and novo[16:217] == save[16:217]
+        else:
+            g.r.run(2, bit(Y)); g.r.run(110)
+        g.r.run(60)
     g.refresh()
+    assert not g.u8('_sem_final')
     assert not g.u8('_sem_on') and not g.u16('_sem_cartas')
     print(f'semestre: {aprovadas} aprovadas, CR {cr / 100:.2f}; o recorde ficou no save e o curso nao mudou')
 

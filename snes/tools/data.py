@@ -197,13 +197,22 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
     h.write('extern const char* const pc_nome[]; extern const unsigned int pc_cor[][3];\n')
     nomes, cores = [], []
     for cat in ('pele', 'cabelo', 'camisa', 'calca', 'sapato'):
+        # a gravacao guarda o numero da cor: a ordem de antes fica, e as cores novas vao no fim. No cabelo,
+        # o numero 12 ja era a cor que hoje se chama azul claro, e vem antes do azul.
         cs = cats[cat]['cores']
+        fim = {'calca': ['laranja'], 'sapato': ['laranja']}.get(cat, []) + ['colorido']
+        cs = sorted(cs, key=lambda c: fim.index(c['id']) + 1 if c['id'] in fim else 0)
+        if cat == 'cabelo':
+            i = [c['id'] for c in cs].index('azul')
+            cs[i], cs[i + 1] = cs[i + 1], cs[i]
         h.write(f'#define PC_{cat.upper()} {len(nomes)}\n#define N_{cat.upper()} {len(cs)}\n')
         h.write(f'#define PADRAO_{cat.upper()} {[c["id"] for c in cs].index(cats[cat]["padrao"]["cor"])}\n')
         for c in cs:
             f.write(f'static const char PN{len(nomes)}[] = {{{", ".join(str(x) for x in encode(c["nome"]))}, 0}}; /* {c["nome"]} */\n')
             nomes.append(f'PN{len(nomes)}')
-            cores.append('{' + ', '.join(str(tom(c['rgb'], v)) for v in (255, 185, 105)) + '}')
+            f3 = c.get('faixas')                # o colorido: uma faixa por tom
+            tons = [(f3[2], 255), (f3[0], 230), (f3[5], 170)] if f3 else [(c['rgb'], v) for v in (255, 185, 105)]
+            cores.append('{' + ', '.join(str(tom(r, v)) for r, v in tons) + '}')
     f.write('const char* const pc_nome[] = {' + ', '.join(nomes) + '};\n')
     f.write('const unsigned int pc_cor[][3] = {' + ', '.join(cores) + '};\n')
     cab = cats['cabelo']['pecas']
@@ -228,6 +237,13 @@ with open(os.path.join(OUT, 'strings.c'), 'w') as f, open(os.path.join(OUT, 'str
             else:
                 nomes.append('0')
                 subs.append('0')
+    h.write(f'#define FASE_FINAL {len(nomes)}\n')           # depois das de todos: a prova final do semestre
+    for j, (a, b) in enumerate(chefes.FASE_FINAL):
+        for tag, txt in (('F', a), ('G', b)):
+            assert len(txt) <= (16 if tag == 'F' else 31), txt
+            f.write(f'static const char {tag}F{j}[] = {{{", ".join(str(x) for x in encode(txt))}, 0}}; /* {txt} */\n')
+        nomes.append(f'FF{j}')
+        subs.append(f'GF{j}')
     f.write('const char* const fase_nome[] = {' + ', '.join(nomes) + '};\n')
     f.write('const char* const fase_sub[] = {' + ', '.join(subs) + '};\n')
     h.write('#endif\n')

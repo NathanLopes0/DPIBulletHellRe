@@ -228,7 +228,7 @@ static void entra_no_chefe(u8 c) {
     boss_bank = prof_banco = chefe_banco[c];
     boss_entra = chefe_entra[c];
     prof_arte = chefe_arte[c];
-    prof_q = 0;
+    prof_q = prof_pede = 0;
 }
 
 /* uma entrada de semestre.c, sem perder o chefe da vez */
@@ -249,6 +249,11 @@ static void draw_boss(s16 x, s16 y, u8 pal) {
     static u8 anda_t;
     u8 i, q, attr = 0x31 | (pal << 1), t = (u8)frame_count;
     s16 l = x - 16;
+    if (prof_pede) {
+        prof_banco = chefe_banco[prof_pede - 1];
+        prof_arte = chefe_arte[prof_pede - 1];
+        prof_q = prof_pede = 0;
+    }
     if (x != antes) {
         antes = x;
         anda_t = 10;
@@ -981,9 +986,15 @@ static void hud_nota(void) {
     txt(6, 1, pal, nbuf);
 }
 
+/* o lugar do nome da fase em fase_nome */
+static u8 nome_i(void) {
+    if (sem_final && phase > 6) return FASE_FINAL + phase - 7;
+    return (boss_id << 3) + phase;
+}
+
 static void hud_phase(void) {
     clear_cols(12, 1, 16);
-    txt(12, 1, 7, fase_nome[(boss_id << 3) + phase]);
+    txt(12, 1, 7, fase_nome[nome_i()]);
 }
 
 static void hud_time(void) {
@@ -1009,8 +1020,8 @@ static void hud_extras(void) {
 static void announce(void) {
     clear_row(12);
     clear_row(13);
-    txtc(12, 1, fase_nome[(boss_id << 3) + phase]);
-    txtc(13, 0, fase_sub[(boss_id << 3) + phase]);
+    txtc(12, 1, fase_nome[nome_i()]);
+    txtc(13, 0, fase_sub[nome_i()]);
     announce_t = 120;
 }
 
@@ -1227,9 +1238,13 @@ static void start_phase(u8 ph) {
     phase_t = 0;
     phase_hit = 0;
     kill_bullets();
+    if (sem_final && ph == 7) {                 /* o resto da prova final mora em outro banco */
+        boss_bank = chefe_banco[CH_FASEFINAL];
+        boss_entra = chefe_entra[CH_FASEFINAL];
+    }
+    chefe_call(EN_PHASE);                       /* ele pode mudar o tamanho da fase */
     sec_left = (u8)(fase_quadros / 60);
     sec_frames = 0;
-    chefe_call(EN_PHASE);
     hud_phase();
     announce();
 }
@@ -1277,8 +1292,8 @@ static void battle_setup(void) {
     nota = NOTA_INICIAL;
     hits_taken = 0;
     tiros = de_perto = 0;
-    dificil = materia == MAT_TUTORIAL ? 0 : sem_on ? et_dificil[sem_etapa] : sv_nivel;
-    rigor = sem_on ? et_aperto[sem_etapa] : 0;
+    dificil = materia == MAT_TUTORIAL ? 0 : sem_final ? 1 : sem_on ? et_dificil[sem_etapa] : sv_nivel;
+    rigor = sem_final ? 3 : sem_on ? et_aperto[sem_etapa] : 0;
     cem = 0;
     fases_n = 3;
     tem_exame = 1;
@@ -1322,7 +1337,8 @@ static void battle_setup(void) {
     hud_extras();
     bg3_upload();
     draw_battle();
-    play(materia == MAT_TCC ? MUS_TCC : boss_id == CH_FERREIRA ? MUS_SECRETA
+    play(sem_final ? MUS_FASEFINAL : sem_on && sem_etapa == NETAPAS - 1 ? MUS_ULTIMA
+        : materia == MAT_TCC ? MUS_TCC : boss_id == CH_FERREIRA ? MUS_SECRETA
         : sem_on && et_musica[sem_etapa] ? MUS_DIFICIL : MUS_BATALHA, 0);
     fade_in();
 }
@@ -1622,6 +1638,24 @@ static u8 tela_do_semestre(u8 qual) {
     return sem_fim;
 }
 
+/* a prova final, opcional e so para quem ja passou na INF 216: nao mexe no semestre, que ja acabou */
+static void prova_final(void) {
+    u8 i;
+    if (tela_do_semestre(SEM_FINAL) == 2) return;
+    for (i = 0; i < NETAPAS; ++i) sem_prof[i] = mat_chefe[sem_plano[i]];
+    sem_final = 1;
+    sem_agravante = 0;
+    materia = MAT_SECRETA;
+    boss_id = CH_FERREIRA;
+    battle();
+    if (result != 3) result_screen();
+    if (result == 1) {
+        save_buf[SV_FINAL] |= nplayers;
+        store_save();
+    }
+    sem_final = 0;
+}
+
 static void semestre(void) {
     nplayers = 1;
     sem_etapa = 0;
@@ -1642,6 +1676,7 @@ static void semestre(void) {
         tela_do_semestre(SEM_CARTA);
     }
     tela_do_semestre(SEM_FIM);
+    if (sem_etapa == NETAPAS && result == 1 && aprovada(MAT_SECRETA)) prova_final();
     sem_on = 0;
     sem_cartas = 0;
 }

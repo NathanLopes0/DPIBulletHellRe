@@ -85,7 +85,7 @@ static u8 escolha(void) {
     if (!falta) return 0;
     if (!(phase_t & 63)) {
         ps_reset();
-        ps_add("fique em cima de um deles");
+        ps_add("a escolha da amostra");
         placar(3, phase_t & 64 ? 1 : 0);
     }
     return 1;
@@ -248,7 +248,7 @@ static void kmedias(void) {
                 ou_y = 92 + (rnd() & 63);
                 ou_v = 5;
                 t2hw = t2hh = 150;
-                message("um outlier! derrube", 4);
+                message("um outlier!", 4);
             } else {
                 pontos_novos();
                 ps_reset(); ps_add("convergiu: dados novos"); placar(3, 5);
@@ -349,7 +349,7 @@ static void sobreajuste(void) {
         if (mi_t) return;
         mi_e = 2;
         mi_t = TRAVA;
-        ps_reset(); ps_add("travou: mude o caminho!"); placar(3, 4);
+        ps_reset(); ps_add("previsão"); placar(3, 4);
         play(SFX_SINAL, 3);
         return;
     case 2:                                     /* travada: as esferas (ou ele) atiram nela */

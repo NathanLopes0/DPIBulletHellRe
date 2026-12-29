@@ -16,6 +16,7 @@
 
 u16 sem_cartas;
 u8 sem_on, sem_etapa, sem_agravante, sem_tela, sem_fim;
+u8 sem_final, sem_prof[8], prof_pede;
 
 typedef struct { const char* nome; const char* de; const char* l1; const char* l2; } Carta;
 static const Carta carta[NCARTAS] = {
@@ -34,6 +35,7 @@ static const Carta carta[NCARTAS] = {
 };
 
 static u8 oferta[3], sel, muda;
+static u8 faltam[NCARTAS], nfaltam, topo;       /* na prova final, a escolha e entre todos os que faltam */
 
 /* ================================================================== na batalha */
 static u8 viu_h, voltou, fase_v, dr_i, dr_m, dr_d, dr_p, dr_t;
@@ -168,6 +170,11 @@ static void sorteia_cartas(void) {
 static void mostra_cartas(void) {
     u8 i, y, on;
     const Carta* c;
+    if (sem_tela == SEM_FINAL) {
+        for (i = 0; i < 3; ++i) oferta[i] = faltam[topo + i];
+        ps_reset(); ps_num(topo + sel + 1); ps_add(" de "); ps_num(nfaltam);
+        placar(21, 7);
+    }
     for (i = 0; i < 3; ++i) {
         c = &carta[oferta[i]];
         y = 6 + i * 5;
@@ -176,6 +183,7 @@ static void mostra_cartas(void) {
         if (on) putch(1, y, 1, CH_TRI_R);
         txt(3, y, on ? 1 : 0, c->nome);
         txt(31 - slen(c->de), y, on ? 7 : 6, c->de);
+        clear_row(y + 1);
         txt(3, y + 1, on ? 0 : 6, c->l1);
         clear_row(y + 2);
         txt(3, y + 2, on ? 0 : 6, c->l2);
@@ -196,6 +204,8 @@ static void mostra_jogadores(void) {
         ps_add(nbuf);
     } else ps_add("nenhum semestre ainda");
     placar(20, 6);
+    clear_row(21);
+    if (save_buf[SV_FINAL] & nplayers) txtc(21, 1, "prova final vencida");
 }
 
 void semestre_phase(void) {
@@ -217,6 +227,16 @@ void semestre_phase(void) {
         txtc(3, 1, "ESCOLHA UM APRENDIZADO");
         txtc(26, 6, "B escolhe");
         sorteia_cartas();
+        mostra_cartas();
+        break;
+    case SEM_FINAL:
+        txtc(2, 1, "PROVA FINAL");
+        txtc(3, 6, "INF 216, com o Lucas Ferreira");
+        txtc(4, 0, "Leve mais um aprendizado:");
+        for (i = nfaltam = 0; i < NCARTAS; ++i) if (!TEM(i)) faltam[nfaltam++] = i;
+        topo = 0;
+        txtc(24, 6, "o semestre já está aprovado");
+        txtc(26, 6, "B enfrenta · Y recusa");
         mostra_cartas();
         break;
     default:                                    /* o fim: os aprendizados levados, em duas colunas */
@@ -242,9 +262,15 @@ void semestre_draw(void) {
         if (k & K_DOWN) { sel = sel == 2 ? 0 : sel + 1; muda = 1; }
         if (muda) mostra_cartas();
     }
+    if (sem_tela == SEM_FINAL) {
+        if (k & K_UP) { if (sel) --sel; else if (topo) --topo; muda = 1; }
+        if (k & K_DOWN) { if (sel < 2) ++sel; else if (topo + 3 < nfaltam) ++topo; muda = 1; }
+        if (muda) mostra_cartas();
+        if (k & K_Y) { sem_fim = 2; return; }
+    }
     if (muda) play(SFX_TOQUE, 3);
     if (k & (K_B | K_START | K_A)) {
-        if (sem_tela == SEM_CARTA) sem_cartas |= (u16)1 << oferta[sel];
+        if (sem_tela == SEM_CARTA || sem_tela == SEM_FINAL) sem_cartas |= (u16)1 << oferta[sel];
         play(SFX_PONTO_EXTRA, 3);
         sem_fim = 1;
     }
