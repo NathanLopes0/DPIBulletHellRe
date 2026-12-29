@@ -133,7 +133,7 @@ o andamento (D5, D7).
   escolha piscar por 0,26 s antes de a tela trocar (`Interface/Confirmacao.h`), e
   o botão de novo pula; na seleção de fases, a espera é a do carimbo de
   MATRICULADO (`Interface/Carimbo.h`). Mudar de opção e confirmar têm um som cada
-  (`Scenes/SonsDeMenu.h`, gerados por `Ferramentas/gerar_sons.py`). Os traços e as
+  (`Scenes/SonsDeMenu.h`). Os traços e as
   luzes dos poderes, na luta e na prévia das cartas, saem em pixels também
   (`DrawLinhasComponent::DefinirPixels`).
 - **O dia em que ele abre** (23/12/2026): a luta que abre o modo volta para a
@@ -1076,8 +1076,8 @@ INF 216 abre, grande, com a moldura de neon e as falhas do quadro dela na seleç
 usam), o professor em silhueta, que acende, e nove estrelas de dificuldade, que não cabem no quadro. Dura 10,4 s, e dois
 toques no Botão 1 a pulam.
 
-- **Os sons**: os `gamer_*.wav` (`Ferramentas/gerar_sons.py`), a `abertura_gamer.ogg`, em que cada nota é uma coisa que chega
-  no quadro, e a `convite_gamer.ogg`, que fica na tela até a prova (`Ferramentas/musicas/`). O impacto em diante anda nas
+- **Os sons**: os `gamer_*.wav`, a `abertura_gamer.ogg`, em que cada nota é uma coisa que chega
+  no quadro, e a `convite_gamer.ogg`, que fica na tela até a prova. O impacto em diante anda nas
   semicolcheias dela, 0,12 s: quem muda um tempo do `ProvaGamerAbre.h` muda a partitura.
 
 **A escolha livre** (`Scenes/EscolhaLivre`, `QuadroDosPoderes::Livres`): antes dela, no lugar das três cartas, a lista
@@ -1229,7 +1229,7 @@ matéria faria com o `atualizar(dt)`:
 - **A música** (`fase_final.ogg`, `Ferramentas/musicas/fase_final.py`) é o remix da música da INF 216: as melodias dela, na
   ordem das provas, com outra batida e outros sons (`Ferramentas/musicas/remix.py`). Tem uma parte para cada fase, e dentro
   de cada uma, os segundos da luta: fica atrás da porta nos menus da câmera, muda de tom com a gravidade e engasga com o
-  FPS. Quem muda um desses tempos muda o trecho dele e gera a música de novo.
+  FPS. Quem muda um desses tempos precisa de uma música nova naquele trecho.
 - **A música da Fase Final** (`Ferramentas/musicas/motor_do_jogo.py`, com os sons de `maquina.py`) é só a máquina: um baixo
   que fala, um coro de robôs que canta as vogais do nome de cada função, chapas e raios. Cada ato tem o tom dele, sempre
   menor, e a música segue os truques: cada `Ctrl+V` cola o mesmo trecho uma terça acima; as cópias cantam em cânone, e a
@@ -1242,7 +1242,7 @@ matéria faria com o `atualizar(dt)`:
   copia; inteiro, quando a câmera desce e as naves chegam; nota por nota, no `bool jogando`; e inteiro outra vez no
   `break`. Na primeira versão (27/12/2026) ele vinha em ré maior e soou alegre demais para um chefe final; na segunda,
   tocava quase o tempo todo, e cansou (#160). O lugar dele é do canto da máquina.
-- **A arte do motor** sai de `Ferramentas/desenhar_motor.py`, que parte do desenho do professor.
+- **A arte do motor** (`DPIBHFerreiraMotor`) parte do desenho do professor.
 
 **O que foi medido** (27 e 28/12/2026, piloto `esquiva`, `--imortal`, todas as melhorias, o caderno do piloto que monta
 *build*, sementes 7, 11 e 23, cada fase sozinha, começando com 40 de nota). Acertos sofridos: antes dos truques e da prova

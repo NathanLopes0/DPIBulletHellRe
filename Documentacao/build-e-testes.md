@@ -46,7 +46,7 @@ executável, que acha o `Assets/` ao lado dele e cria o `Saves/` ali mesmo.
   `DPI_SEM_CONSOLE=ON` (sem a janela preta do console) e com o runtime do C++
   dentro dele; ao lado vão as DLLs do SDL2 e a `libwinpthread-1.dll`.
   O ícone do `.exe`, que a janela e a barra de tarefas também usam, é o
-  `Ferramentas/icone/icone.ico`, desenhado por `Ferramentas/gerar_icone.py`.
+  `Ferramentas/icone/icone.ico`.
 - **Linux**: o script compila o próprio SDL2 (em `build-pacotes/sdl-linux/`,
   uns minutos na primeira vez) com o mínimo: imagens pelo stb_image, OGG, MP3,
   FLAC e WAV pelos decodificadores embutidos do SDL_mixer, e o freetype e o
@@ -434,10 +434,7 @@ driver`, e o remédio é instalar o EGL do Mesa (no Ubuntu, `libegl1` e
 | `--fim-em <q>`, `--fim-aprovado`, `--fim-nota <n>` | encerra a luta no quadro `q`, aprovada ou não, com aquela nota |
 | `--pausa-em <q>`, `--foco-em <q>` | abre a pausa, ou faz a janela perder o foco, no quadro `q` |
 
-As fotos do README saem daqui: `bash Ferramentas/fotos-do-readme.sh` roda cada uma
-(a tela, o quadro e os parâmetros estão numa tabela no próprio script) e grava os PNG
-em `Documentacao/imagens/`. Quando uma fase ou uma tela muda, rode de novo; `SO='^prof-'`
-refaz só as que casam.
+As fotos do README, em `Documentacao/imagens/`, saíram daqui.
 
 Um parâmetro de simulação que não se lê é dito no log e ignorado. Eles não vão
 no script do gabinete. Com qualquer um deles, a tentativa não vai para os CSV da

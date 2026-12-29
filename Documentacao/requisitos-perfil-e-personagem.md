@@ -182,8 +182,8 @@ de tudo, em cor final — na batalha e na criação de personagem.
     passaram nela, para a festa não contar o segredo. O do TCC e quem orientou vêm
     sempre.
   - Os tempos, os lugares e quem vem são puros (`Interface/NasPilastras.h`), e
-    quem põe em cena é a `Scenes/Battle/FormaturaNasPilastras`. A arte sai de
-    `Ferramentas/gerar_formatura.py`, e a marcha, de `Ferramentas/gerar_sons.py`.
+    quem põe em cena é a `Scenes/Battle/FormaturaNasPilastras`. A arte fica
+    em `Assets/Formatura/`.
   - Para ver: `--batalha TCC --candidatos INF110,INF213,INF220 --orientador INF213
     --fim-em 200 --fim-aprovado`; os `--candidatos` são as matérias aprovadas.
 - **O visitante** também se forma, mas só até o fim da sessão.

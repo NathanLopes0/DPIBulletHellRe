@@ -833,10 +833,10 @@ Difícil.
   na seleção de fases, uma para as batalhas, uma mais pesada para a sexta e a sétima
   provas do Modo Semestre, a da última prova dele, a do TCC e a da matéria secreta, que
   começa devagar. Nas três últimas, a música muda junto com cada fase da luta. As seis
-  variam o mesmo tema, e saem de `Ferramentas/gerar_musicas.py`.
+  variam o mesmo tema.
 - **O som** tem limite: o disparo do professor e o tiro do aluno não empilham
   cópias a ponto de cobrir a música. Cada um dos dois tem quatro variações, para não
-  cansar, e os efeitos também são do próprio jogo (`Ferramentas/gerar_sons.py`).
+  cansar, e os efeitos também são do próprio jogo.
 
 ## O que fica gravado
 
@@ -929,8 +929,8 @@ assim que roda a **linha de base** (`Ferramentas/linha-de-base.sh`): 89 batalhas
 cada professor no Normal e no Difícil, sozinho e em dupla, e o TCC com cada
 orientador, comparadas byte a byte com as gravadas. Uma refatoração tem de dar todas
 idênticas. O Modo Semestre tem a dele (`Ferramentas/linha-de-base-semestre.sh`), com 47
-lutas, sozinho, em dupla e com cada combo. As fotos deste README saem do mesmo modo:
-`bash Ferramentas/fotos-do-readme.sh` as refaz.
+lutas, sozinho, em dupla e com cada combo. As fotos deste README saíram do
+mesmo modo.
 
 **No GitHub, a cada push**, o workflow **Testes** roda a suíte, a suíte com
 AddressSanitizer e UBSan, e as batalhas. As batalhas rodam só as que a mudança pode
@@ -973,14 +973,19 @@ Assets/          sprites, fontes, sons e os JSON que descrevem o jogo
   cosmeticos.json  a vitrine de cosméticos
   personagens.json o catálogo de peças da personagem
   como-jogar.json  o texto do Como Jogar
-  Manual/          as imagens do Como Jogar (Ferramentas/gerar_manual.py)
+  Manual/          as imagens do Como Jogar
 Documentacao/    receitas para quem for mexer no código, e as imagens deste README
-Ferramentas/     os geradores de arte e de som, as medições (linha-de-base.sh,
-                 parado-reprova.sh, medir-dificuldade.sh), a escolha das batalhas
-                 do GitHub, os sanitizers e o clang-tidy (qualidade.sh), as fotos
-                 do README e os pacotes para distribuir
+Ferramentas/     as medições (linha-de-base.sh, parado-reprova.sh,
+                 medir-dificuldade.sh), a escolha das batalhas do GitHub, os
+                 sanitizers e o clang-tidy (qualidade.sh), as partituras que a
+                 versão de SNES lê (musicas/) e os pacotes para distribuir
 tests/           a suíte
 ```
+
+A arte, os sons e as músicas do jogo já estão prontos em `Assets/`. Os scripts que os
+geraram (`gerar_*.py`, `desenhar_*.py`, `animar_professores.py`...) saíram do repositório em
+29/12/2026. Onde um comentário ainda cita um deles, ele está no histórico:
+`git show a5432d8:Ferramentas/<script>`.
 
 Dentro de cada pasta, o par `X.cpp` / `XArquivo.cpp` separa a camada pura (sem SDL
 nem disco) da ponte que lê arquivo e fala com SDL. É essa separação que torna a
