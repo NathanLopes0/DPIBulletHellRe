@@ -63,9 +63,18 @@ def abre(chave, dupla=False, dificil=False, nucleo='snes9x', antes=None):
     return g
 
 
+def poe_final(g):
+    """Faz da prova que vai abrir a prova final do semestre, com oito aprendizados e oito professores."""
+    for v, x in (('_sem_on', 1), ('_sem_final', 1), ('_sem_etapa', 8)):
+        g.r.poke8(g.S[v], x)
+    g.r.poke16(g.S['_sem_cartas'], 0xFF)
+    for i in range(8):
+        g.r.poke8(g.S['_sem_prof'] + i, i * 2)
+
+
 def joga(args):
     chave, op = args
-    g = abre(chave, op.dupla, op.dificil, op.nucleo)
+    g = abre(chave, op.dupla, op.dificil, op.nucleo, poe_final if op.final else None)
     n = 2 if op.dupla else 1
     lag0 = None
     quadros = 0
@@ -73,7 +82,7 @@ def joga(args):
     forcou = False
     lag_fase = {}
     uso = {}
-    while quadros < 11000:
+    while quadros < 13000:
         g.refresh()
         res = g.u8('_result')
         if res:
@@ -133,9 +142,10 @@ if __name__ == '__main__':
     ap.add_argument('--nucleo', default='snes9x')
     ap.add_argument('--fotos', type=int, default=0)
     ap.add_argument('--so', type=int, help='joga so esta fase (0 a 7), pulando as de antes')
+    ap.add_argument('--final', action='store_true', help='a prova final do semestre: a do ferreira, com 12 fases')
     op = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
-    quais = op.chefes or [c[0] for c in chefes.CHEFES]
+    quais = ['ferreira'] if op.final else op.chefes or [c[0] for c in chefes.CHEFES]
     ok = True
     with ProcessPoolExecutor(4) as ex:
         for linha, bom in ex.map(joga, [(c, op) for c in quais]):

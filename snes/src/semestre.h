@@ -25,5 +25,11 @@ extern u8 sem_on, sem_etapa, sem_agravante;
 #define SEM_ABRE 0
 #define SEM_CARTA 1
 #define SEM_FIM 2
+#define SEM_FINAL 3
 extern u8 sem_tela, sem_fim;                    /* a tela, e como ela acabou: 1 segue, 2 volta */
+
+/* a prova final (INF 216, para quem ja passou nela): 1 durante ela; e os boss_id das oito provas */
+extern u8 sem_final, sem_prof[8];
+extern u8 prof_pede;                            /* 1 + o professor cujos quadros draw_boss passa a mostrar */
+#define SV_FINAL 223                            /* na gravacao: um bit para solo e outro para dupla */
 #endif

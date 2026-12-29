@@ -20,7 +20,7 @@ OUT = sys.argv[1]
 OVL = 0x1880                       # onde comecam as variaveis do chefe da vez
 # no fim do banco de cada chefe, os quadros do professor (6 de 768 bytes; o generico nao se mexe)
 QUADRO = 768
-QUADROS = {'generico': 1, 'semestre': 0}
+QUADROS = {'generico': 1, 'semestre': 0, 'fasefinal': 0}
 TODOS = [c[:2] for c in chefes.CHEFES] + chefes.MORADORES
 FIM = 0x1E00                       # dali em diante, a pilha do C
 
