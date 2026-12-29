@@ -37,10 +37,6 @@ quadro só ele fica assim:
 }
 ```
 
-Para arte provisória há `Ferramentas/gerar_thiago.py`, que desenha um cartão e
-grava o PNG e o JSON juntos. Copiar e adaptar é mais rápido que escrever o JSON
-na mão.
-
 ### As animações do professor na batalha
 
 O professor de **arte final**, aquele que tem corpo inteiro no molde dos outros
@@ -57,26 +53,15 @@ ganha quatro animações:
 `Perguntado` não pisca, não treme e não muda de cor, para não parecer que o
 professor se machucou.
 
-Elas **não são desenhadas à mão**. `Ferramentas/animar_professores.py` recorta
-as partes do retrato parado e as desloca, de 2 em 2 px, para manter a grade
-do desenho; os olhos e a boca ele acha no próprio desenho, pelo branco e pela cor
-dos lábios. A saída é uma folha de 50 quadros, 8 por linha:
+A folha tem 50 quadros, 8 por linha:
 
 ```
 Assets/Teachers/DPIBH<Nome>Animado.png   1024x896: Idle 0-23, Andando 24-31, Atacando 32-41, Perguntado 42-49
 Assets/Teachers/DPIBH<Nome>Animado.json
 ```
 
-```bash
-python3 Ferramentas/animar_professores.py            # todos os da lista do script
-python3 Ferramentas/animar_professores.py Goulart    # só um
-```
-
-- **Quando rodar:** ao desenhar um professor novo de arte final, ponha o nome
-  dele na lista `PROFESSORES` do script e rode. Ao mexer no retrato de alguém,
-  rode de novo, senão a batalha mostra o desenho antigo.
-- **O objeto do ataque:** um por professor, desenhado em texto em
-  `Ferramentas/objetos_das_materias.py`. Quem não está lá ataca de mãos vazias.
+- **Ao mexer no retrato de alguém**, mexa também na folha, senão a batalha mostra
+  o desenho antigo.
 - **Quantos quadros:** o jogo lê nas `frameTags` do `.json`
   (`Source/Actors/Teachers/PosesDaFolha.h`). Uma folha de 4 quadros por animação,
   como a do Ferreira, continua valendo, com o ritmo de antes.
@@ -90,9 +75,7 @@ python3 Ferramentas/animar_professores.py Goulart    # só um
 
 ### Animações a mais: o Ferreira
 
-O Ferreira (INF 216) não é recortado do retrato. `Ferramentas/desenhar_ferreira.py`
-monta um boneco em camadas (cabeça, tronco, pernas, braços) e desenha cada pose
-com o objeto na mão e os efeitos em volta. A folha dele tem as quatro animações
+A folha do Ferreira (INF 216) tem as quatro animações
 de todo professor e, depois delas, **uma por comando**: cada etapa das provas
 (a barra da nota, a câmera, os lados da gravidade, o fogo amigo, o FPS, o
 disquete, os créditos). São 16 animações de 4 quadros. Os poderes não têm
@@ -108,31 +91,6 @@ animação própria: valem as poses de sempre.
   sobrescreva `AnimacaoPropria()` e `RitmoProprio()`.
 - **Gorro de Natal:** nada de efeito acima da cabeça nas linhas de cima do
   quadro. O gorro procura a primeira linha opaca do desenho.
-
-### Retratos feitos a partir de foto
-
-| Professores | Script | Molde |
-|---|---|---|
-| Goulart | `Ferramentas/desenhar_goulart.py` | Luizinho |
-| Thiago, Michel, Hugo, Sabrina, Vladimir, Vitor, Daniel e Mauro | `Ferramentas/desenhar_retratos.py` | Arroyo |
-| Maria Lúcia (só a roupa) | `Ferramentas/desenhar_maria_lucia.py` | o próprio desenho dela |
-| Julio (só o cabelo) | `Ferramentas/desenhar_julio.py` | o próprio desenho dele |
-
-Esses retratos são arte final. Em cima do molde vem o que é de cada um:
-cabelo, barba, boca e as cores da roupa.
-
-- **Como é escrito:** em `desenhar_retratos.py` cada rosto é um desenho de
-  texto na grade de 2×2 do molde. Cada letra é uma cor, `.` mantém o pixel do
-  molde e espaço apaga o pixel.
-- **Os `gerar_*.py`:** o `gerar_<nome>.py` de cada um chama esses scripts para
-  o retrato, então rodar um ou o outro dá o mesmo resultado. Os projéteis desses
-  professores continuam provisórios.
-- **Cabelo comprido:** o que desce ao lado dos braços (o da Maria Lúcia, o da
-  Sabrina) fica parado com a cabeça. O script o separa do braço pelas cores. O
-  rabo de cavalo do Hugo é uma camada à parte, que passa por trás da cabeça e
-  balança.
-- **Depois de mexer num retrato:** rode `animar_professores.py` de novo, como
-  explicado acima.
 
 > **O quadro é o quadro, não a textura.** `GetSpriteWidth()` devolve a largura de
 > **um quadro** (64 numa folha de 128 com dois quadros), e é esse número que o
