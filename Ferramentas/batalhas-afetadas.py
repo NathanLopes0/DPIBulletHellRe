@@ -215,7 +215,7 @@ PORTAS = {
 
 # O que nao entra no jogo.
 NENHUMA = [r'.*\.md$', r'^Documentacao/', r'^tests/', r'^Ferramentas/.*\.py$', r'^\.gitignore$',
-           r'^\.gitattributes$', r'^\.clang-tidy$', r'^LICENSE', r'^\.claude/',
+           r'^\.gitattributes$', r'^\.clang-tidy$', r'^LICENSE', r'^Licencas/', r'^\.claude/',
            r'^Ferramentas/pacote-(de-teste|linux|gabinete)/',
            r'^Ferramentas/testes/']
 # O que aparece em jogo mas nao mexe na nota.

@@ -25,7 +25,8 @@ disciplina INF 216.
 [O que se conquista](#o-que-se-conquista) ·
 [O Modo Semestre](#o-modo-semestre) · [Os professores](#os-professores) ·
 [O visual](#o-visual) · [O que fica gravado](#o-que-fica-gravado) ·
-[Para quem desenvolve](#para-quem-desenvolve) · [Versão Super Nintendo](#versão-super-nintendo)
+[Para quem desenvolve](#para-quem-desenvolve) · [Versão Super Nintendo](#versão-super-nintendo) ·
+[Licença](#licença)
 
 ---
 
@@ -1077,3 +1078,16 @@ ainda falta estão no [README dela](snes/README.md).
   <img src="snes/docs/prints/mauro.png" width="32%" alt="A prova do Mauro na versão SNES: o Simplex e as balas de caramelo">
   <img src="snes/docs/prints/lucas-phoenix.png" width="32%" alt="A fênix do Phoenix na versão SNES">
 </p>
+
+## Licença
+
+- **O código** é livre, sob a licença [MIT](LICENSE).
+- **O conteúdo não é**: arte, músicas, sons, textos, e os nomes e as caricaturas dos
+  professores têm os direitos reservados e só podem ser usados dentro deste jogo
+  ([`Licencas/CONTEUDO.txt`](Licencas/CONTEUDO.txt)).
+- **As bibliotecas e as fontes** têm as licenças delas
+  ([`Licencas/TERCEIROS.txt`](Licencas/TERCEIROS.txt)), e os créditos estão em
+  [`Licencas/CREDITOS.txt`](Licencas/CREDITOS.txt). Os pacotes do jogo levam tudo isso na
+  pasta `Licencas/`.
+
+Este é um projeto de estudante, e não um produto oficial da UFV.
