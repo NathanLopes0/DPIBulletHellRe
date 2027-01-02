@@ -19,6 +19,7 @@
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Curso/MateriasArquivo.h"
+#include "../Interface/Idioma.h"
 #include "../Interface/Conforto.h"
 #include "../Interface/ProvaGamerAbre.h"
 #include "../Interface/SubstitutivaChega.h"
@@ -119,7 +120,7 @@ AberturaDaProvaFinal::AberturaDaProvaFinal(Scene& cena, Font* fonte, const Pedid
     }
     mTerminal = CriarTexto(cena, fonte, " ", Vector2(kMeio.x, 400.0f), 34, 900, 44, kOrdemDosTextos);
     mTerminal->SetColor(Vector3(0.45f, 1.0f, 0.62f));
-    mLinhaDoTerminal = pedido.substitutiva ? Abre::kOutraVida : Abre::kFaltouUma;
+    mLinhaDoTerminal = Idioma::NaTela(pedido.substitutiva ? Abre::kOutraVida : Abre::kFaltouUma);   // inteira: ela sai letra a letra
     CriarQuadro(pedido);
 
     switch (pedido.comeco) {
