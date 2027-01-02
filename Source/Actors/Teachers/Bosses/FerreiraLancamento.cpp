@@ -10,6 +10,7 @@
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Interface/Idioma.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
 #include "../../../Regras/Juntos.h"
@@ -85,7 +86,7 @@ void Ferreira::AtualizarCreditos(const float te, const float deltaTime) {
         if (!l.montada) {
             if (y > c.y + c.h + 6.0f) continue;
             l.montada = true;
-            const std::vector<char32_t> letras = Letras(kCreditos[i]);
+            const std::vector<char32_t> letras = Letras(Idioma::NaTela(kCreditos[i]));
             const int n = static_cast<int>(letras.size());
             for (int j = 0; j < n; ++j) {
                 const char32_t letra = letras[static_cast<size_t>(j)];
@@ -209,7 +210,7 @@ void Ferreira::MostrarOBug(const float te) {
         mBugCorrigido = corrigido;
         MatarTodos(mLinhaDoBug);
         mLinhaDoBug.clear();
-        const std::vector<char32_t> letras = Letras(corrigido ? kComUmBug : kSemBugs);
+        const std::vector<char32_t> letras = Letras(Idioma::NaTela(corrigido ? kComUmBug : kSemBugs));
         const int n = static_cast<int>(letras.size());
         for (int j = 0; j < n; ++j) {
             // O numero que mudou acende sozinho.
