@@ -1,17 +1,17 @@
 DPI BULLET HELL - CRÉDITOS
 
 Criação e direção
-  Nathan da Silva Lopes
+  Genbissal
 
 Programação, arte, músicas e sons
-  Nathan da Silva Lopes, com o Claude (Anthropic)
+  Genbissal, com o Claude (Anthropic)
 
 Inteligência artificial
   O jogo foi feito com a ajuda do Claude, um modelo de IA: no código, na arte, nas
-  músicas, nos sons e nos textos. As ideias, as escolhas e a revisão são do Nathan.
+  músicas, nos sons e nos textos. As ideias, as escolhas e a revisão são de Genbissal.
 
 Origem
-  Reescrita do projeto que o Nathan fez na disciplina INF 216 - Projeto e
+  Reescrita do projeto que Genbissal fez na disciplina INF 216 - Projeto e
   Implementação de Jogos Digitais, da Universidade Federal de Viçosa.
 
 Os professores
