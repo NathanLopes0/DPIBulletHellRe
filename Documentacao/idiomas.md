@@ -72,4 +72,4 @@ tradução: `IDIOMA: falta: "..."`. Nomes próprios e códigos de matéria apare
 | --- | --- |
 | Os menus: início, opções, como jogar, matrícula, personagem, dificuldade, seleção, boletim, ranking, pausa e resultado | pronta |
 | As matérias: os ataques, o TCC e a tela do orientador | pronta |
-| O Modo Semestre, com os cosméticos, as horas complementares e os broches | falta |
+| O Modo Semestre, com os cosméticos, as horas complementares e os broches | pronta |

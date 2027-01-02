@@ -10,17 +10,25 @@
 #include <vector>
 
 #include "../Source/Aluno/Boletim.h"
+#include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Aluno/HorasDoSemestre.h"
 #include "../Source/Aluno/Mencoes.h"
 #include "../Source/Aluno/Progresso.h"
+#include "../Source/Aluno/RecordeDoSemestre.h"
 #include "../Source/Attacks/JogosDigitais.h"
 #include "../Source/Attacks/Objetivo.h"
 #include "../Source/Attacks/Paradigmas.h"
 #include "../Source/Attacks/Tcc.h"
 #include "../Source/Attacks/Termina.h"
+#include "../Source/Curso/Aprendizados/Aprendizados.h"
 #include "../Source/Curso/Materias.h"
+#include "../Source/Curso/Semestre.h"
+#include "../Source/Interface/Enfeites.h"
 #include "../Source/Interface/Idioma.h"
 #include "../Source/Interface/Manual.h"
 #include "../Source/Interface/Pausa.h"
+#include "../Source/Interface/QuadroDasMelhorias.h"
+#include "../Source/Interface/QuadroDoSemestre.h"
 #include "../Source/Motor/Configuracao.h"
 #include "../Source/Motor/Json.h"
 #include "../Source/Regras/Dificuldade.h"
@@ -73,6 +81,10 @@ namespace {
                              Golpe::Materia::Ferreira, Golpe::Materia::Mauro}) v.push_back(m);
         return v;
     }();
+
+    bool SoAscii(const std::string& texto) {
+        return std::all_of(texto.begin(), texto.end(), [](const char c) { return static_cast<unsigned char>(c) < 0x80; });
+    }
 
     void Traduzido(const std::string& texto) {
         CAPTURE(texto);
@@ -258,23 +270,26 @@ TEST_CASE("Ingles: as linhas compostas das telas") {
     CHECK(Em(Ingles(), "3 acertos, 1 cobertura, 2 sofridos") == "3 hits, 1 cover, 2 taken");
 }
 
-TEST_CASE("Ingles: o letreiro de cada fase das materias") {
+TEST_CASE("Ingles: o letreiro de cada fase das materias, no jogo de sempre e no semestre") {
     int vistas = 0;
     for (const auto& chefe : std::filesystem::directory_iterator(Asset("Attacks"))) {
-        const auto caminho = chefe.path() / "fases.json";
-        if (!std::filesystem::exists(caminho)) continue;
-        CAPTURE(caminho.string());
-        // O leitor ja caiu de pe em outro teste: aqui so interessam os textos.
-        const std::string texto = Ler(caminho);
-        const std::string campo = "\"anuncio\"";
-        for (std::size_t i = texto.find(campo); i != std::string::npos; i = texto.find(campo, i + 1)) {
-            const std::size_t abre = texto.find('"', texto.find(':', i));
-            const std::size_t fecha = texto.find('"', abre + 1);
-            Traduzido(texto.substr(abre + 1, fecha - abre - 1));
-            ++vistas;
+        for (const char* arquivo : {"fases.json", "fases-semestre.json", "fases-final.json"}) {
+            const auto caminho = chefe.path() / arquivo;
+            if (!std::filesystem::exists(caminho)) continue;
+            CAPTURE(caminho.string());
+            // O leitor ja caiu de pe em outro teste: aqui so interessam os textos.
+            const std::string texto = Ler(caminho);
+            const std::string campo = "\"anuncio\"";
+            for (std::size_t i = texto.find(campo); i != std::string::npos; i = texto.find(campo, i + 1)) {
+                const std::size_t abre = texto.find('"', texto.find(':', i));
+                const std::size_t fecha = texto.find('"', abre + 1);
+                const std::string anuncio = texto.substr(abre + 1, fecha - abre - 1);
+                Traduzido(anuncio);
+                ++vistas;
+            }
         }
     }
-    CHECK(vistas > 150);
+    CHECK(vistas > 220);
 }
 
 TEST_CASE("Ingles: o poder de cada orientador e a legenda da previa") {
@@ -285,7 +300,7 @@ TEST_CASE("Ingles: o poder de cada orientador e a legenda da previa") {
             CAPTURE(texto);
             std::string saida;
             // Nome que ja e codigo ("HLT", "P(s)") fica como esta: o que nao pode e sobrar acento.
-            if (!Ingles().Traduzir(texto, saida)) CHECK(std::all_of(texto.begin(), texto.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; }));
+            if (!Ingles().Traduzir(texto, saida)) CHECK(SoAscii(texto));
         }
         for (float t = 0.0f; t < Poder::kCicloDaPrevia; t += 0.1f) {
             const std::string legenda = Poder::Previa(d.tipo, t).legenda;
@@ -353,4 +368,165 @@ TEST_CASE("Ingles: os placares montados de pedacos") {
     CHECK(Em(d, "G chama F: atira(x);\ndinâmico: x = 4, de quem chamou") == "G calls F: shoot(x);\ndynamic: x = 4, from the caller");
     CHECK(Em(d, "δ(q₀, a) = (pare, a, →)\nparou: 6 passos, Σ(4) = 4") == "δ(q₀, a) = (halt, a, →)\nhalted: 6 steps, Σ(4) = 4");
     CHECK(Em(d, "Mudança no Projeto: custo ×5") == "Change in Design: cost ×5");
+}
+
+// ---- O Modo Semestre ----
+
+TEST_CASE("Ingles: cada carta do semestre, com o nome, a frase e os numeros") {
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        Traduzido(d.nome);
+        Traduzido(d.curto);
+        Traduzido(d.linha);
+        CHECK(Em(Ingles(), d.linha).size() <= static_cast<std::size_t>(Aprendizados::kLetrasDaFrase));
+        for (const Aprendizados::Numero& n : d.numeros) Traduzido(n.texto);
+    }
+    for (const Aprendizados::Tipo t : Aprendizados::kTipos) {
+        const std::string nome = Aprendizados::NomeDoTipo(t);
+        Traduzido(nome);
+        Traduzido(nome + " 2/3");
+        Traduzido("COMBO DE " + nome + " 2/3");
+        Traduzido("FECHA O COMBO DE " + nome);
+    }
+}
+
+TEST_CASE("Ingles: cada conexao, com a frase, a conta e o carimbo") {
+    for (const Aprendizados::Conexoes::Descricao& d : Aprendizados::Conexoes::Lista()) {
+        for (const std::string& texto : {d.nome, d.linha, d.conta}) Traduzido(texto);
+        if (!d.regra.carimbo.empty()) Traduzido(d.regra.carimbo);
+        for (const auto& r : QuadroDoSemestre::RecadosDasConexoes(d.a, {d.id}, {d.id}, 1)) {
+            Traduzido(r.linha);
+            Traduzido(r.lembrete);
+        }
+        Traduzido(QuadroDoSemestre::Convite(d.a, {d.id}, 1));
+        Traduzido(QuadroDoSemestre::EtiquetaDasConexoes({d.id}, {}, 1));
+        Traduzido(QuadroDoSemestre::EtiquetaDasConexoes({}, {d.id}, 1));
+    }
+    const auto& lista = Aprendizados::Conexoes::Lista();
+    const std::vector<Aprendizados::Conexao> tres{lista[0].id, lista[1].id, lista[2].id};
+    Traduzido(QuadroDoSemestre::Convite(lista[0].a, tres, 1));
+    Traduzido(QuadroDoSemestre::EtiquetaDasConexoes(tres, {}, 1));
+    Traduzido(QuadroDoSemestre::EtiquetaDasConexoes(tres, tres, 1));
+    Traduzido(QuadroDoSemestre::EtiquetaDasConexoes({}, tres, 1));
+}
+
+TEST_CASE("Ingles: a carta aprendida, com tudo o que ela pode trazer junto") {
+    const Idioma::Dicionario& d = Ingles();
+    CHECK(Em(d, "Você aprendeu pilha.") == "You learned stack.");
+    CHECK(Em(d, "Você aprendeu pilha e fechou o combo overflow.") == "You learned stack and completed the overflow combo.");
+    CHECK(Em(d, "Você aprendeu pilha, fechou o combo overflow e ativou as conexões pop guloso e índice.") ==
+          "You learned stack, completed the overflow combo and activated connections: greedy pop and index.");
+    CHECK(Em(d, "Você aprendeu pilha e ativou a conexão pop guloso e conectou com J2: índice, sudo e await.") ==
+          "You learned stack and activated a connection: greedy pop and connected with P2: index, sudo and await.");
+    CHECK(Em(d, "1/2  pop guloso: O que a capivara devolve vai primeiro no que dá para derrubar.") ==
+          "1/2  greedy pop: What the capybara returns goes first for whatever can be shot down.");
+}
+
+TEST_CASE("Ingles: as horas complementares, das melhorias ao saldo") {
+    const Semestre::Regras regras = Semestre::LerRegras(Ler(Asset("semestre.json")), Materias::LerMaterias(Ler(Asset("materias.json"))));
+    const HorasDoSemestre::Tabela& tabela = regras.horas;
+    REQUIRE_FALSE(tabela.Vazia());
+    for (const HorasDoSemestre::Melhoria m : HorasDoSemestre::kTodas) {
+        Traduzido(HorasDoSemestre::Nome(m));
+        Traduzido(HorasDoSemestre::OQueMuda(m));
+        for (int nivel = 0; nivel <= HorasDoSemestre::kNiveis; ++nivel) {
+            if (nivel > 0) {
+                Traduzido(HorasDoSemestre::OQueFaz(tabela, m, nivel));
+                Traduzido(QuadroDasMelhorias::Comprou(m, nivel));
+            }
+            HorasDoSemestre::Carteira carteira;
+            carteira.niveis.Por(m, nivel);
+            Traduzido(QuadroDasMelhorias::Recado(tabela, carteira, m));
+            for (const auto& l : QuadroDasMelhorias::Linhas(tabela, carteira)) {
+                // O valor em numeros ("+10% → +20%") ja esta pronto nos dois idiomas.
+                if (l.antesEDepois.find_first_of("abcdefghijklmnopqrstuvwxyz") != std::string::npos) Traduzido(l.antesEDepois);
+                Traduzido(l.preco);
+            }
+        }
+    }
+    for (const std::string& texto :
+         {QuadroDasMelhorias::Saldo(12), QuadroDasMelhorias::Botao({12}), QuadroDasMelhorias::Botao({12, 3}), QuadroDasMelhorias::DaProva(1),
+          QuadroDasMelhorias::DaProva(12), QuadroDasMelhorias::DaProva(-1), QuadroDasMelhorias::DaProva(-12),
+          QuadroDasMelhorias::Substitutiva(false), QuadroDasMelhorias::Substitutiva(true), QuadroDasMelhorias::DoSemestre(1, {1}, 0),
+          QuadroDasMelhorias::DoSemestre(9, {12}, 0), QuadroDasMelhorias::DoSemestre(9, {12}, 8),
+          QuadroDasMelhorias::DoSemestre(9, {12, 30}, 0), QuadroDasMelhorias::DoSemestre(9, {12, 30}, 8)}) Traduzido(texto);
+    CHECK(Em(Ingles(), QuadroDasMelhorias::DoSemestre(9, {12, 30}, 0)) ==
+          "The semester earned 9 credit hours for each of you: now P1 12 h, P2 30 h.");
+}
+
+TEST_CASE("Ingles: os broches do semestre, e a frase de quem os ganha") {
+    for (const RecordeDoSemestre::Mencao m : RecordeDoSemestre::kTodas) {
+        Traduzido(RecordeDoSemestre::Nome(m));
+        Traduzido(RecordeDoSemestre::ComoGanhar(m));
+        Traduzido(RecordeDoSemestre::FraseDoFim(true, {m}));
+    }
+    Traduzido(RecordeDoSemestre::FraseDoFim(true, {}));
+    Traduzido(RecordeDoSemestre::FraseDoFim(true, {RecordeDoSemestre::kTodas.begin(), RecordeDoSemestre::kTodas.end()}));
+    Traduzido("Ainda falta ganhar. " + RecordeDoSemestre::FaltaParaADourada({}));
+}
+
+TEST_CASE("Ingles: cada cosmetico, com a piada e as falas") {
+    const Cosmeticos::Catalogo catalogo = Cosmeticos::LerCatalogo(Ler(Asset("cosmeticos.json")));
+    REQUIRE(catalogo.itens.size() > 90);
+    for (const Cosmeticos::Item& item : catalogo.itens) {
+        Traduzido(item.nome);
+        Traduzido(Cosmeticos::PiadaEm(item, 2030));
+        for (const std::string& frase : item.frases) Traduzido(Enfeites::SepararOEmote(frase).texto);
+    }
+    for (const Cosmeticos::Lugar l : Cosmeticos::kLugares) Traduzido(Cosmeticos::Nome(l));
+}
+
+TEST_CASE("Ingles: o rotulo da previa de cada carta") {
+    for (const Aprendizados::Descricao& d : Aprendizados::Catalogo()) {
+        for (float t = 0.0f; t < Aprendizados::kCicloDaPrevia; t += 0.1f) {
+            for (const auto& r : Aprendizados::Previa(d.id, t).rotulos) {
+                CAPTURE(r.texto);
+                std::string saida;
+                // O codigo ("push()", "SELECT") e o sinal ("3σ") ficam como estao; o que nao pode e sobrar acento.
+                if (!Ingles().Traduzir(r.texto, saida) && r.texto.size() > 3) CHECK(SoAscii(r.texto));
+            }
+        }
+    }
+}
+
+TEST_CASE("Ingles: as linhas compostas das telas do semestre") {
+    for (const int quantas : {1, 2, 3}) {
+        for (int daMonitoria = 0; daMonitoria <= quantas; ++daMonitoria) {
+            const std::string trocas = QuadroDoSemestre::Trocas(quantas, daMonitoria);
+            Traduzido(trocas);
+            Traduzido("Trocar esta carta por outra da mesma matéria. " + trocas);
+        }
+    }
+    for (const int prova : {0, 3}) Traduzido(QuadroDoSemestre::DaFaixa(prova, 8));
+    Traduzido(QuadroDoSemestre::DaFaixa(9, 8, true));
+    Traduzido(QuadroDoSemestre::DaFaixa(3, 8, false, true));
+    Traduzido(QuadroDoSemestre::TempoDaEscolha(3.0f));
+
+    const Idioma::Dicionario& d = Ingles();
+    CHECK(Em(d, "8 de 8, com CR 91.20, e 64.00 na prova final.") == "8 out of 8, with a 91.20 GPA, and 64.00 on the final exam.");
+    CHECK(Em(d, "INF 332 ficou abaixo de 60, na prova 3: 2 aprovações, CR 71.00.") ==
+          "Below 60 in INF 332, on exam 3: 2 exams passed, 71.00 GPA.");
+    CHECK(Em(d, "Veterane (1 de 2): J2 já cursou INF 220 (Banco de Dados). O que lembra dela?") ==
+          "Seniority (1 of 2): P2 already took INF 220 (Databases). What do you remember?");
+    CHECK(Em(d, "Ativa a conexão pop guloso, com pilha de J2.") == "Activates the greedy pop connection, with P2's stack.");
+    CHECK(Em(d, "Fecha o combo de raspão: off-by-one.") == "Completes the graze combo: off-by-one.");
+    CHECK(Em(d, "pop guloso, com pilha (INF 213)") == "greedy pop, with stack (INF 213)");
+    CHECK(Em(d, "pilha (J2) + algoritmo guloso (J1)") == "stack (P2) + greedy algorithm (P1)");
+    CHECK(Em(d, "Faltam 2 poderes de Ponto Extra para fechar.") == "2 Extra Credit powers to go.");
+    CHECK(Em(d, "Você leva pilha. Conexão pop guloso, com algoritmo guloso. Falta J2.") ==
+          "You take stack. greedy pop connection, with greedy algorithm. Waiting for P2.");
+    CHECK(Em(d, "Você leva pilha. Falta J2.") == "You take stack. Waiting for P2.");
+}
+
+TEST_CASE("Ingles: os carimbos dos poderes na luta") {
+    const Idioma::Dicionario& d = Ingles();
+    CHECK(Em(d, "r = 0,98") == "r = 0.98");
+    CHECK(Em(d, "R² = 0,99") == "R² = 0.99");
+    CHECK(Em(d, "você · snapshot 2") == "you · snapshot 2");
+    CHECK(Em(d, "atestado 1/2") == "doctor's note 1/2");
+    CHECK(Em(d, "conexão com J2: pop guloso") == "connection with P2: greedy pop");
+    for (const char* texto : {"amostra", "pago", "bloqueado", "previsto", "teste quebrou", "testes passando", "aceita", "rejeitada",
+                              "espelho", "disparou!", "entregue!", "build quebrou", "restaurado", "‖ linha 42", "+2 treino", "+4 casas",
+                              "anda(): é pato!", "n + 1: falhou!", "estrelas: 3"}) {
+        Traduzido(texto);
+    }
 }
