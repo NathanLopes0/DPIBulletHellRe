@@ -189,6 +189,14 @@ jobs:
             echo "::warning::Sem o segredo TOKEN_DO_ITCH: nada foi publicado. Os pacotes estao nos Artifacts."
             exit 0
           fi
+          # Um repositorio sem nenhum commit nao aceita pagina de download: o primeiro e o README.
+          if ! gh api "repos/$PACOTES/commits" >/dev/null 2>&1; then
+            printf '%s\n' '# DPI Bullet Hell' '' 'Os pacotes do jogo, por Genbissal. / The game builds, by Genbissal.' '' \
+              "- [Windows](https://github.com/$PACOTES/releases/tag/windows)" \
+              "- [Linux](https://github.com/$PACOTES/releases/tag/linux)" > LEIA.md
+            gh api -X PUT "repos/$PACOTES/contents/README.md" -f message='README' \
+              -f content="$(base64 -w0 LEIA.md)" --silent
+          fi
           publicar() { # pagina, sistema, pacote
             local titulo="DPI Bullet Hell para $2 $VERSAO" la
             local notas="O jogo se atualiza sozinho ao abrir, sem mexer nos saves."
