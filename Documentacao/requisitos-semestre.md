@@ -877,7 +877,7 @@ as da proposta que o Nathan aprovou.
   - *Na escolha*, a carta tem a etiqueta `CONEXÃO COM J2: nome`, na cor do parceiro, e a
     linha de baixo diz com que carta dele e o que muda. A etiqueta é uma só: a que fecha
     também com o que o aluno já tem diz `ATIVA 2 CONEXÕES, 1 COM J2`. **O parceiro também
-    vê**: enquanto um está com o cursor nela, a linha das conexões do outro diz
+    vê**: enquanto um está com o cursor nela, o alto da mesa do outro diz
     `J1 pode pegar guardrails: conecta com a sua carta 301 (desvio 301).`.
   - *No sorteio*, fechar com o parceiro pesa o mesmo que fechar sozinho, uma vez só. O
     caderno do piloto (`Semestre::CadernoDoPiloto`) não conta esse peso: as duplas da linha
