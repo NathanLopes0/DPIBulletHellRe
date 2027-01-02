@@ -471,8 +471,8 @@
     "{t}, esteve junto até o fim": "{1}, emotional support",
     "Com essa nota você passaria {t} e ficaria em {n}º": "With that grade you'd pass {1} and take #{2}",
     "Você passou {t}: agora está em {n}º na turma": "You passed {1}: now you're #{2} in class",
-    "{v} e mais {n}": "{1} and {2} more",
-    "{v} e {v}": "{1} and {2}",
+    "{p} e mais {n}": "{1} and {2} more",
+    "{p} e {p}": "{1} and {2}",
     "Faltaram {n} para passar {v}": "{1} short of passing {2}"
   }
 }

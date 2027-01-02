@@ -34,6 +34,7 @@ pelo número dele, na ordem que quiser:
 | `{n}` | um número (a vírgula decimal vira ponto) |
 | `{t}` | um texto, que também se traduz |
 | `{l}` | uma lista separada por `, `, traduzida item por item |
+| `{p}` | uma palavra, que fica como está |
 | `{v}` | qualquer coisa, que fica como está: um nome, uma matrícula |
 
 A ordem: a frase inteira; depois cada pedaço entre quebras de linha, ` · ` e espaços dobrados; e por

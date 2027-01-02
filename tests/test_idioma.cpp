@@ -62,7 +62,14 @@ namespace {
 
     void Traduzido(const std::string& texto) {
         CAPTURE(texto);
-        CHECK(Em(Ingles(), texto) != "?");
+        std::string saida;
+        std::vector<std::string> faltas;
+        CHECK(Ingles().Traduzir(texto, saida, &faltas));
+        // Nenhum pedaco em portugues no meio (o codigo da materia nao se traduz).
+        for (const std::string& f : faltas) {
+            CAPTURE(f);
+            CHECK(f.rfind("INF ", 0) == 0);
+        }
     }
 }
 
@@ -102,6 +109,25 @@ TEST_CASE("Idioma: a linha composta se traduz aos pedacos") {
     CHECK(Em(d, "Ana · solo") == "Ana · alone");
     CHECK(Em(d, "solo\nsolo") == "alone\nalone");
     CHECK(Em(d, "5 menções de ouro  (tem 2)") == "5 gold honors  (have 2)");
+}
+
+TEST_CASE("Idioma: o pedaco que ficou em portugues e anotado, e {p} so leva uma palavra") {
+    const auto d = De(R"({"A": {"solo": "alone", "Cor: {t}": "Color: {1}", "{p} e {p}": "{1} and {2}"}})");
+    std::string saida;
+    std::vector<std::string> faltas;
+    CHECK(d.Traduzir("solo · dupla", saida, &faltas));
+    CHECK(d.Traduzir("Cor: verde", saida, &faltas));
+    CHECK(faltas == std::vector<std::string>{"dupla", "verde"});
+    CHECK(Em(d, "**12 e **34") == "**12 and **34");
+    CHECK(Em(d, "Linguagens Formais e Autômatos") == "?");
+}
+
+TEST_CASE("Idioma: o molde sem letra fixa fica de fora") {
+    Idioma::Dicionario d;
+    std::vector<std::string> problemas;
+    d.Juntar(R"({"A": {"{t}": "{1}"}})", "x.json", problemas);
+    CHECK(problemas.size() == 1);
+    CHECK(Em(d, "qualquer") == "?");
 }
 
 TEST_CASE("Idioma: a traducao que perde ou inventa um pedaco fica de fora, e o log diz") {

@@ -35,6 +35,7 @@ namespace Idioma {
     ///   {n}  um numero (digitos, com ponto, virgula ou sinal)
     ///   {t}  um texto, que tambem se traduz
     ///   {l}  uma lista separada por ", ", traduzida item por item
+    ///   {p}  uma palavra, que fica como esta
     ///   {v}  qualquer coisa, que fica como esta (um nome, uma matricula)
     class Dicionario {
     public:
@@ -44,19 +45,22 @@ namespace Idioma {
 
         /// A traducao de 'texto', ou false. Tenta a frase inteira; depois cada pedaco entre quebras de linha,
         /// " · " e espacos dobrados; e por fim os moldes, do que tem mais letra fixa para o que tem menos.
-        [[nodiscard]] bool Traduzir(const std::string& texto, std::string& saida) const;
+        /// Os pedacos que ficaram em portugues no meio de uma frase traduzida vao para 'faltas'.
+        [[nodiscard]] bool Traduzir(const std::string& texto, std::string& saida,
+                                    std::vector<std::string>* faltas = nullptr) const;
 
         [[nodiscard]] std::size_t Quantas() const { return mFrases.size() + mMoldes.size(); }
 
     private:
         struct Molde {
             std::vector<std::string> letras;   ///< o que fica antes de cada marca, e depois da ultima
-            std::string marcas;                ///< 'n', 't', 'l' ou 'v', na ordem
+            std::string marcas;                ///< 'n', 't', 'l', 'p' ou 'v', na ordem
             std::string traducao;
             std::size_t peso = 0;              ///< quantas letras fixas ele tem
         };
-        [[nodiscard]] bool PeloMolde(const Molde& molde, const std::string& texto, std::string& saida) const;
-        [[nodiscard]] bool AosPedacos(const std::string& texto, std::string& saida) const;
+        [[nodiscard]] bool PeloMolde(const Molde& molde, const std::string& texto, std::string& saida,
+                                     std::vector<std::string>* faltas) const;
+        [[nodiscard]] bool AosPedacos(const std::string& texto, std::string& saida, std::vector<std::string>* faltas) const;
         [[nodiscard]] static bool LerMolde(const std::string& chave, Molde& molde);
 
         std::unordered_map<std::string, std::string> mFrases;

@@ -78,7 +78,7 @@ bool Dicionario::LerMolde(const std::string& chave, Molde& molde) {
     std::string letras;
     for (std::size_t i = 0; i < chave.size(); ++i) {
         const bool marca = chave[i] == '{' && i + 2 < chave.size() && chave[i + 2] == '}' &&
-                           std::string("ntlv").find(chave[i + 1]) != std::string::npos;
+                           std::string("ntlpv").find(chave[i + 1]) != std::string::npos;
         if (!marca) {
             letras += chave[i];
             continue;
@@ -126,6 +126,11 @@ void Dicionario::Juntar(const std::string& json, const std::string& onde, std::v
                 }
                 continue;
             }
+            // So marca, sem letra: pegaria qualquer texto, e o pedaco dele seria ele mesmo.
+            if (molde.peso == 0) {
+                problemas.push_back(qual + "o molde precisa de alguma letra fixa; ficou de fora");
+                continue;
+            }
             // Cada pedaco entra na traducao, e ela nao pede nenhum a mais.
             bool certos = true;
             for (std::size_t k = 1; k <= 9; ++k) {
@@ -146,7 +151,8 @@ void Dicionario::Juntar(const std::string& json, const std::string& onde, std::v
     }
 }
 
-bool Dicionario::PeloMolde(const Molde& molde, const std::string& texto, std::string& saida) const {
+bool Dicionario::PeloMolde(const Molde& molde, const std::string& texto, std::string& saida,
+                           std::vector<std::string>* faltas) const {
     const std::size_t n = molde.marcas.size();
     if (texto.size() < molde.peso + n || texto.compare(0, molde.letras[0].size(), molde.letras[0]) != 0) return false;
 
@@ -168,7 +174,10 @@ bool Dicionario::PeloMolde(const Molde& molde, const std::string& texto, std::st
                 if (fim == std::string::npos) return false;
             }
             pedacos[k] = texto.substr(comeco, fim - comeco);
-            if (molde.marcas[k] != 'n' || ENumero(pedacos[k])) {
+            const char marca = molde.marcas[k];
+            const bool serve = marca == 'n' ? ENumero(pedacos[k])
+                             : marca == 'p' ? pedacos[k].find(' ') == std::string::npos : true;
+            if (serve) {
                 if (eu(eu, k + 1, fim + depois.size())) return true;
             }
             if (ultima) return false;
@@ -183,13 +192,16 @@ bool Dicionario::PeloMolde(const Molde& molde, const std::string& texto, std::st
             // A virgula decimal e do portugues: fora dele, ponto.
             std::replace(pedacos[k].begin(), pedacos[k].end(), ',', '.');
         } else if (molde.marcas[k] == 't') {
-            if (Traduzir(pedacos[k], traduzido)) pedacos[k] = traduzido;
+            if (Traduzir(pedacos[k], traduzido, faltas)) pedacos[k] = traduzido;
+            else if (faltas && TemLetra(pedacos[k])) faltas->push_back(pedacos[k]);
         } else if (molde.marcas[k] == 'l') {
             std::string lista;
             for (std::size_t i = 0; i <= pedacos[k].size();) {
                 const std::size_t virgula = std::min(pedacos[k].find(", ", i), pedacos[k].size());
                 const std::string item = pedacos[k].substr(i, virgula - i);
-                lista += (i > 0 ? ", " : "") + (Traduzir(item, traduzido) ? traduzido : item);
+                const bool deu = Traduzir(item, traduzido, faltas);
+                if (!deu && faltas && TemLetra(item)) faltas->push_back(item);
+                lista += (i > 0 ? ", " : "") + (deu ? traduzido : item);
                 i = virgula + 2;
             }
             pedacos[k] = lista;
@@ -208,16 +220,21 @@ bool Dicionario::PeloMolde(const Molde& molde, const std::string& texto, std::st
     return true;
 }
 
-bool Dicionario::AosPedacos(const std::string& texto, std::string& saida) const {
+bool Dicionario::AosPedacos(const std::string& texto, std::string& saida, std::vector<std::string>* faltas) const {
     static const std::string kPonto = " · ";
     std::string feito;
+    std::vector<std::string> semTraducao;
     bool algum = false, separou = false;
     std::size_t comeco = 0;
     const auto fechar = [&](const std::size_t fim, const std::string& separador) {
         const std::string pedaco = texto.substr(comeco, fim - comeco);
         std::string traduzido;
-        if (Traduzir(pedaco, traduzido)) algum = true;
-        else traduzido = pedaco;
+        if (Traduzir(pedaco, traduzido, &semTraducao)) {
+            algum = true;
+        } else {
+            traduzido = pedaco;
+            if (TemLetra(pedaco)) semTraducao.push_back(pedaco);
+        }
         feito += traduzido + separador;
         comeco = fim + separador.size();
     };
@@ -236,26 +253,28 @@ bool Dicionario::AosPedacos(const std::string& texto, std::string& saida) const 
     }
     if (!separou) return false;
     fechar(texto.size(), "");
-    if (algum) saida = feito;
-    return algum;
+    if (!algum) return false;
+    saida = feito;
+    if (faltas) faltas->insert(faltas->end(), semTraducao.begin(), semTraducao.end());
+    return true;
 }
 
-bool Dicionario::Traduzir(const std::string& texto, std::string& saida) const {
+bool Dicionario::Traduzir(const std::string& texto, std::string& saida, std::vector<std::string>* faltas) const {
     if (const auto it = mFrases.find(texto); it != mFrases.end()) {
         saida = it->second;
         return true;
     }
     // O espaco das pontas fica onde estava.
     if (const std::string miolo = SemPontas(texto); miolo.size() != texto.size()) {
-        if (miolo.empty() || !Traduzir(miolo, saida)) return false;
+        if (miolo.empty() || !Traduzir(miolo, saida, faltas)) return false;
         const auto antes = texto.find_first_not_of(' ');
         saida = texto.substr(0, antes) + saida + texto.substr(antes + miolo.size());
         return true;
     }
     if (!TemLetra(texto)) return false;
     // Os pedacos antes dos moldes: um {t} nao pode levar junto o que vem depois do espaco dobrado.
-    if (AosPedacos(texto, saida)) return true;
-    return std::any_of(mMoldes.begin(), mMoldes.end(), [&](const Molde& m) { return PeloMolde(m, texto, saida); });
+    if (AosPedacos(texto, saida, faltas)) return true;
+    return std::any_of(mMoldes.begin(), mMoldes.end(), [&](const Molde& m) { return PeloMolde(m, texto, saida, faltas); });
 }
 
 Lingua Atual() { return Agora().lingua; }
@@ -276,9 +295,13 @@ std::string NaTela(const std::string& texto) {
     if (const auto it = e.feitas.find(texto); it != e.feitas.end()) return it->second;
 
     std::string traduzido;
-    if (!e.traducoes.Traduzir(texto, traduzido)) {
+    std::vector<std::string> faltas;
+    if (!e.traducoes.Traduzir(texto, traduzido, &faltas)) {
         traduzido = texto;
-        if (e.anotar && texto.size() > 1 && TemLetra(texto) && e.faltas.insert(texto).second) e.faltasNovas.push_back(texto);
+        faltas = {texto};
+    }
+    for (const std::string& f : faltas) {
+        if (e.anotar && f.size() > 1 && TemLetra(f) && e.faltas.insert(f).second) e.faltasNovas.push_back(f);
     }
     if (e.feitas.size() >= kMaximoDeFeitas) e.feitas.clear();
     e.feitas.emplace(texto, traduzido);
