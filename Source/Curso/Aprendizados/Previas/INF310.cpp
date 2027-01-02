@@ -111,7 +111,6 @@ namespace Aprendizados {
             constexpr float kVx = 0.22f;
             constexpr float kVy = 0.28f;
             constexpr float kVida = 0.8f;
-            bool chocou = false;
             for (const Par& p : kPares) {
                 const float falta = p.quando - t;
                 if (falta > 0.0f) {
@@ -123,7 +122,6 @@ namespace Aprendizados {
                         if (falta < 0.45f) Seta(q, Marca::Efeito, x, y, p.x, p.y);
                     }
                 } else if (falta > -kVida) {
-                    chocou = true;
                     Xis(q, Marca::Efeito, p.x, p.y, 0.025f);
                     Circulo(q, Marca::Efeito, p.x, p.y, 0.03f + 0.08f * (-falta / kVida), 14);
                     q.rotulos.push_back({"race", p.x, p.y - 0.09f});

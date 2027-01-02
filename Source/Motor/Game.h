@@ -267,11 +267,6 @@ public:
 
     // ---- Notas ----
 
-    /// A maior nota que o jogador ja tirou. Zero se nunca jogou.
-    [[nodiscard]] float GetMelhorNota(const int materia) const {
-        return ProgressoDoMapa().MelhorNota(materia);
-    }
-
     /// O 100 no Dificil nesta materia: a medalha do cartao da selecao de fases.
     [[nodiscard]] bool CemNoDificil(const int materia) const { return ProgressoDoMapa().CemNoDificil(materia); }
 
@@ -710,8 +705,4 @@ private:
     void ChangeScene(Scene::SceneType sceneType);
     /// Le o dia de hoje e as festas dele (Festas).
     void OlharOCalendario();
-
-    bool HasPassed(int subject);
-
-    int CountPassedInList(const std::vector<int>& subjects);
 };

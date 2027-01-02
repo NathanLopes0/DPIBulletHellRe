@@ -29,9 +29,6 @@ namespace BalaDePrata {
     /// Se a bala, a 'distancia' do aluno e com 'voo' segundos no ar, ja se desfaz.
     bool SeDesfaz(float distancia, float voo);
 
-    /// Quanto o placar mostra o que aconteceu com a ultima bala.
-    constexpr float kNoPlacar = 1.2f;
-
     /// A ordem das promessas nesta luta: todas, embaralhadas - a primeira bala nao e sempre a
     /// mesma.
     std::vector<int> Sortear(Variacao::Sorteio& s);

@@ -145,7 +145,7 @@ private:
     /// Quao depressa um no chega ao lugar dele na arvore (Ancora::Aproximar).
     static constexpr float kRapidezDoNo = 9.0f;
 
-    /// O raio do anel de um no, no desenho (gerar_vladimir.py).
+    /// O raio do anel de um no, no desenho.
     static constexpr float kRaioDoNo = 20.0f;
 
     // ---- A fita da fase 3 ----

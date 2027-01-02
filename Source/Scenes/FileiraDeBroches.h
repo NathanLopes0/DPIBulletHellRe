@@ -15,8 +15,7 @@ class DrawCaixaComponent;
 class Scene;
 
 /// Uma fileira centrada com um broche por mencao (RecordeDoSemestre::kBroches): aceso na cor dela quando o
-/// aluno a tem, e em silhueta quando falta. A Turma Fechada fica dourada com a versao dourada dela. A folha
-/// vem de Ferramentas/gerar_interface.py.
+/// aluno a tem, e em silhueta quando falta. A Turma Fechada fica dourada com a versao dourada dela.
 class FileiraDeBroches {
 public:
     FileiraDeBroches(Scene& cena, const Vector2& meio, int ordem = 200);

@@ -1,6 +1,5 @@
 {
-  // Os projeteis do Arroyo (INF 332 - Projeto e Analise de Algoritmos). As folhas saem de
-  // Ferramentas/gerar_arroyo.py; as animacoes, de gerar_arroyo.py --animacoes.
+  // Os projeteis do Arroyo (INF 332 - Projeto e Analise de Algoritmos).
 
   // Fase 1 - a conta de um disco da Torre de Hanoi: a ponta esquerda (E), o meio (M), a ponta
   // direita (D) e o meio com o numero (N), na cor do disco. O disco e uma fileira delas: o do ar

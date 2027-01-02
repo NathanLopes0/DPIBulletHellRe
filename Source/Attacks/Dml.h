@@ -13,7 +13,6 @@
 namespace Dml {
 
     /// Os nomes que o codigo e os dados dividem. Um teste confere cada um.
-    constexpr const char* kGatilhoDoRisco = "riscar";
     constexpr const char* kGatilhoDoCaco = "caco";
 
     /// A cara do rascunho que risca a linha do DELETE (o gatilho e o do rascunho da transacao).

@@ -55,7 +55,7 @@ void SlowDownBehavior::update(Projectile* p, float deltaTime) {
     }
 }
 void ActivateBehavior::update(Projectile* p, float deltaTime) {
-    if (auto bossProj = dynamic_cast<BossProjectile*>(p)) {
+    if (dynamic_cast<BossProjectile*>(p)) {
         if(!activated) {
             elapsedTime += deltaTime;
             if(elapsedTime >= activationDelay) {
@@ -68,7 +68,7 @@ void ActivateBehavior::update(Projectile* p, float deltaTime) {
 }
 
 void DeactivateBehavior::update(Projectile *p, const float deltaTime) {
-    if (auto bossProj = dynamic_cast<BossProjectile*>(p)) {
+    if (dynamic_cast<BossProjectile*>(p)) {
         if (!deactivated) {
             elapsedTime += deltaTime;
             if (elapsedTime >= deactivationDelay) {

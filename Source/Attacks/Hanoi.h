@@ -115,7 +115,7 @@ namespace Hanoi {
 
     constexpr float kLarguraDaConta = 36.0f;
     constexpr float kAlturaDoDisco = 36.0f;
-    /// Metade da altura do corpo da conta (gerar_arroyo.py: as linhas 3 a 32 do quadro de 36).
+    /// Metade da altura do corpo da conta (na arte, as linhas 3 a 32 do quadro de 36).
     constexpr float kMeiaAlturaDoCorpo = 15.0f;
 
     /// Quantas contas o disco tem: 2 * disco + 1.

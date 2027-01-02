@@ -31,7 +31,7 @@ class Scene;
 
 /// A cena de quem passa no TCC, por cima do campo parado e por baixo do painel do resultado. Os tempos, os
 /// lugares e quem vem sao do Interface/NasPilastras.h; o cenario, as pilastras e o diploma, de
-/// Ferramentas/gerar_formatura.py. Acabada, ou pulada com o botao, ela continua na tela: a festa segue em
+/// Assets/Formatura. Acabada, ou pulada com o botao, ela continua na tela: a festa segue em
 /// volta do resultado, que a batalha abre quando Terminou.
 class FormaturaNasPilastras {
 public:

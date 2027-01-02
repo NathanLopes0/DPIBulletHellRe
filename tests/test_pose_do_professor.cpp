@@ -6,7 +6,7 @@
 
 using PoseDoProfessor::Animacao;
 
-TEST_CASE("Pose: os nomes sao os da folha de animar_professores.py") {
+TEST_CASE("Pose: os nomes sao os da folha animada") {
     CHECK(std::string(PoseDoProfessor::Nome(Animacao::Parado)) == "Idle");
     CHECK(std::string(PoseDoProfessor::Nome(Animacao::Andando)) == "Andando");
     CHECK(std::string(PoseDoProfessor::Nome(Animacao::Atacando)) == "Atacando");

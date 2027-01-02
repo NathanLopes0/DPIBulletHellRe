@@ -179,18 +179,9 @@ bool Ferreira::ProfessorTem(const TresPoderes::Poder p) const {
     return std::find(mPoderesDoProfessor.begin(), mPoderesDoProfessor.end(), p) != mPoderesDoProfessor.end();
 }
 
-bool Ferreira::AlunoTem(const size_t aluno, const TresPoderes::Poder p) const {
-    return aluno < mPoderDoAluno.size() && mPoderDoAluno[aluno] == p;
-}
-
 bool Ferreira::EscudoDoProfessor() const {
     if (mFase != TresPoderes::kFase || mPoderesDeleDesde < 0.0f || mRelogio < mPoderesDeleDesde) return false;
     return ProfessorTem(TresPoderes::Poder::Escudo) && TresPoderes::EscudoLigado(mRelogio - mPoderesDeleDesde);
-}
-
-std::optional<TresPoderes::Poder> Ferreira::PoderDoAluno(const size_t aluno) const {
-    if (aluno >= mPoderDoAluno.size()) return std::nullopt;
-    return mPoderDoAluno[aluno];
 }
 
 std::optional<Vector2> Ferreira::LugarDoPiloto(const Vector2 aluno) const {

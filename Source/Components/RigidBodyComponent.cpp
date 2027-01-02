@@ -6,10 +6,8 @@
 
 #include "RigidBodyComponent.h"
 
-RigidBodyComponent::RigidBodyComponent(class Actor* owner, float mass, float friction, int updateOrder)
+RigidBodyComponent::RigidBodyComponent(class Actor* owner, int updateOrder)
         :Component(owner, updateOrder)
-        ,mMass(mass)
-        ,mFrictionCoefficient(friction)
         ,mVelocity(Vector2::Zero)
         ,mAcceleration(Vector2::Zero)
 {

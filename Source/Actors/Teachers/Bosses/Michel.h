@@ -305,10 +305,8 @@ private:
     /// O rastreador: ate quando ele segue cada aluno detectado (mRelogio), e o proximo tiro dele.
     std::vector<float> mRastreioAte;
     float mProximoRastreio = 0.0f;
-    int mAlunosDetectados = 0;
-    int mColegasDetectados = 0;
 
-    // ---- As cores (as mesmas de gerar_michel.py) ----
+    // ---- As cores (as mesmas da arte) ----
 
     static constexpr SDL_Color kGrade = {120, 150, 190, 46};
     static constexpr SDL_Color kRaio = {255, 236, 160, 70};

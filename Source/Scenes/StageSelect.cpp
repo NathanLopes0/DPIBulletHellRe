@@ -99,8 +99,6 @@ void StageSelect::MostrarAMateria(const int anterior) {
 
 void StageSelect::CriarIdentificacaoNaTela() {
 
-    const auto largura = static_cast<float>(mGame->GetWindowWidth());
-
     // Quem esta jogando, no canto de cima.
     const size_t quantos = mGame->QuantosJogadores();
 

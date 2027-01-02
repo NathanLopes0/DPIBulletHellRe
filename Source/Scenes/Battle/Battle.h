@@ -98,10 +98,6 @@ public:
     [[nodiscard]] float GanhoGuardado() const { return mConta.Guardado(); }
     bool ResgatarGanho(const float quanto) { return EmCombate() && mConta.Resgatar(quanto); }
 
-    /// A nota desce 'perda' sem ser um acerto sofrido: o teto e a fase limpa nao mudam (as regras
-    /// invertidas do Lucas Ferreira, em que o acerto no professor cobra).
-    void Cobrar(const float perda) { if (EmCombate()) mConta.Definir(Nota::Subtrair(mConta.Valor(), perda)); }
-
     /// A nota passa a ser 'nota', sem conta nenhuma: o quick load do Lucas Ferreira, e o modo deus
     /// dele no TCC.
     void DefinirNota(const float nota) { if (EmCombate()) mConta.Definir(nota); }
@@ -258,8 +254,6 @@ public:
     /// Na dupla, o aluno 'quem' (0 ou 1) ajudou com 'tipo' em 'onde': enche o lado dele do medidor
     /// (Ajuda.h), com o "+" voando de 'onde' ate a barra; cheio, comeca o estudo em grupo.
     void Ajudou(std::size_t quem, Ajuda::Tipo tipo, Vector2 onde);
-    /// Se o estudo em grupo esta valendo: cada Duvida respondida vale Ajuda::kFatorDoEstudo.
-    [[nodiscard]] bool EstudandoEmGrupo() const { return mEstudoEmGrupo > 0.0f; }
 
     /// Se a Duvida que 'quem' lanca agora e da turma: na dupla, com o parceiro de perto (Juntos.h).
     [[nodiscard]] bool NaTurma(const Player* quem) const;

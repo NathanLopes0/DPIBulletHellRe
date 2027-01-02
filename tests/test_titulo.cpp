@@ -10,7 +10,7 @@
 #include "../Source/Regras/Natal.h"
 
 namespace {
-    // Os quadros de Assets/DPIBHTitleMainMenu.json (Ferramentas/gerar_titulo.py), numa imagem de 1200x800.
+    // Os quadros de Assets/DPIBHTitleMainMenu.json, numa imagem de 1200x800.
     const std::vector<Titulo::Retangulo> kQuadros{
         {144.0f, 40.0f, 280.0f, 368.0f},   // D, com a estrelinha de baixo
         {472.0f, 40.0f, 240.0f, 368.0f},   // P

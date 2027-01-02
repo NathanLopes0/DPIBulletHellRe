@@ -29,7 +29,7 @@ namespace LimiteDeSom {
     // ---- As variacoes ----
 
     /// O tiro do aluno e o disparo do professor: em Assets/Sounds, cada um e quatro arquivos quase
-    /// iguais, de "tiro1.wav" a "tiro4.wav" (Ferramentas/gerar_sons.py).
+    /// iguais, de "tiro1.wav" a "tiro4.wav".
     constexpr const char* kSomDoTiro = "tiro";
     constexpr const char* kSomDoDisparo = "disparo";
     constexpr int kVariacoes = 4;

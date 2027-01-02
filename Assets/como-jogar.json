@@ -1,5 +1,5 @@
 // O manual do jogo: as paginas da tela "Como Jogar", do menu principal. Cada pagina tem um titulo e os
-// topicos: uma "imagem" (a folha com esse nome em Assets/Manual, de Ferramentas/gerar_manual.py) ou um
+// topicos: uma "imagem" (a folha com esse nome em Assets/Manual) ou um
 // "botao" (o jogo desenha o da maquina, ou o do controle que esta na mao), um titulo curto e uma ou duas
 // frases. Ate 3 topicos com imagem ou 8 com botao, sem misturar. A de "mostrar": "mencoes" e a grade dos
 // selos, escrita pelo jogo (Mencoes::ComoGanhar). O botão vai entre chaves ("{botao 2}") no meio de um texto

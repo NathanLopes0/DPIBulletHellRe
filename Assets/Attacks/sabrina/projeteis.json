@@ -1,6 +1,5 @@
 {
-  // Os projeteis da Sabrina (INF 491 - Topicos Especiais: Bioinformatica, optativa). As folhas
-  // saem de Ferramentas/gerar_sabrina.py; as animacoes, de gerar_sabrina.py --animacoes.
+  // Os projeteis da Sabrina (INF 491 - Topicos Especiais: Bioinformatica, optativa).
 
   // As bases que ela atira: a letra no nucleotideo, na cor dos cromatogramas (A verde, C azul, G
   // ambar, T e U vermelho). Na fase 2, a que pareia com a base do aluno encaixa nele.

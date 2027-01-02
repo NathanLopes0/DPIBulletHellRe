@@ -15,7 +15,7 @@ namespace {
     }
 
     constexpr size_t INF110 = 0, INF213 = 1, INF250 = 2, INF220 = 3,
-                     INF340 = 4, INF331 = 5, INF420 = 6, INF310 = 9, TCC = 10;
+                     INF340 = 4, INF331 = 5, INF310 = 9, TCC = 10;
 }
 
 // ---- Os dois casos relatados ----

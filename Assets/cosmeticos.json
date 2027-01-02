@@ -1,8 +1,7 @@
 {
   // Os cosmeticos que as horas complementares do Modo Semestre compram (Source/Aluno/Cosmeticos.h). So
   // aparencia: nenhum muda colisao, nota ou sorteio. O formato esta em arquivos-de-dados.md, e a arte de
-  // cada chave, em Player/Cosmeticos (Ferramentas/gerar_cosmeticos.py e, da moldura e da barra,
-  // gerar_cosmeticos_da_tela.py).
+  // cada chave, em Player/Cosmeticos.
   //
   // A loja os mostra na ordem daqui, com uma coluna por lugar do mesmo tamanho, do mais barato ao mais caro:
   // quem rola a vitrine ate o fim chega nos de luxo. O aluno usa um de cada lugar ao mesmo tempo.

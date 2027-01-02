@@ -96,7 +96,6 @@ namespace Pareamento {
     Familia FamiliaDe(char aminoacido);
     /// O nome de tres letras: "Met", "Ala"... e "Pare" para a parada.
     const char* NomeDo(char aminoacido);
-    const char* NomeDa(Familia f);
     /// Um gene de 'codons' codons em RNA: AUG, os do meio (nenhum de parada) e uma parada no fim.
     std::vector<Base> Gene(Variacao::Sorteio& s, int codons);
 

@@ -12,7 +12,6 @@ class Button : public Actor {
 public:
     explicit Button(Scene* scene);
     ~Button() override = default;
-    virtual void OnClick();
 
     void ChangeSelected() { mIsSelected = !mIsSelected; }
 

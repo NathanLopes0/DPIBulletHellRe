@@ -12,15 +12,6 @@
 
 namespace Disco {
 
-    const char* Nome(const Algoritmo a) {
-        switch (a) {
-            case Algoritmo::FCFS: return "FCFS";
-            case Algoritmo::SSTF: return "SSTF";
-            case Algoritmo::SCAN: return "SCAN";
-        }
-        return "";
-    }
-
     int EtapaNoTempo(const float t) {
         return Etapas::NoTempo(kDuracoes, t);
     }

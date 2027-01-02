@@ -17,7 +17,7 @@ struct FasesDaProva {
     bool aFinal = false;
 };
 
-/// Monta as fases de um chefe a partir de Assets/Attacks/fases.json. E a unica maneira de um chefe
+/// Monta as fases de um chefe a partir de Assets/Attacks/<chefe>/fases.json. E a unica maneira de um chefe
 /// ganhar fases. Sem o arquivo que a 'prova' pede, ou com um problema nele, o chefe joga as de sempre.
 bool ConfigurarFasesDeArquivo(Boss* boss, FSMComponent* fsm, const std::string& nomeDoConjunto,
                               const FasesDaProva& prova = {});

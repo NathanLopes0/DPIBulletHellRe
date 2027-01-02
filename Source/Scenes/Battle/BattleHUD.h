@@ -17,7 +17,7 @@ public:
 
     /// 'relogioParado': o chefe esta congelado, e a fase nao corre.
     void OnUpdate(float deltaTime, bool relogioParado = false);
-    void SetTimeBar(Actor* barActor, DrawRelogioDaFaseComponent* barComp);
+    void SetTimeBar(DrawRelogioDaFaseComponent* barComp);
 
     /// Os segundos que faltam para a fase acabar.
     [[nodiscard]] float Restante() const { return mTotalStateTime - mCurrentStateTime; }
@@ -27,7 +27,6 @@ public:
 private:
 
     Scene* mOwner;
-    Actor* mTimeBarActor = nullptr;
     DrawRelogioDaFaseComponent* mTimeBarComp = nullptr;
 
     float mCurrentStateTime;

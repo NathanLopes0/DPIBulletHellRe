@@ -51,12 +51,6 @@ private:
     static constexpr int kOrdemDasFestas = 60;
     std::unique_ptr<FestasNaCena> mFestas;
 
-    // A cena observa os atores que ela cria (dono = Game), então uso ponteiros brutos para poder
-    // interagir com eles se necessário.
-
-    Actor* mBackgroundActor{}; // Ator que segura a imagem de Background
-    Actor* mTitleActor{}; // Ator que segura o título
-
     /// Um ator de texto por opcao, na ordem de kOpcoes.
     std::vector<Actor*> mOpcaoAtores;
 

@@ -234,7 +234,7 @@ namespace Poder {
 
     // ---- A cara ----
 
-    /// A folha com o projetil de cada professor (Ferramentas/gerar_hugo.py): o
+    /// A folha com o projetil de cada professor: o
     /// tiro do orientador tem a cara da materia dele.
     constexpr const char* kFolhaDasMaterias = "Teachers/Projectiles/DPIBHHugoTcc";
     /// O ladrilho do Arroyo na folha: o quadro 22, depois da Caixa; o do Goulart, o 23; o do Daniel, o 24;

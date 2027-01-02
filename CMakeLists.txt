@@ -30,7 +30,6 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Motor/JsonDeDados.h
         Source/Scenes/Scene.cpp
         Source/Scenes/Scene.h
-        Source/Scenes/Scene.h
         Source/Actors/Actor.cpp
         Source/Actors/Actor.h
         Source/Components/Component.cpp

@@ -87,7 +87,7 @@ namespace Automato {
 
     struct Ponto { float x = 0.0f; float y = 0.0f; };
 
-    /// A seta de um estado a outro, como o diagrama a desenha (gerar_vladimir.py): uma curva de Bezier de
+    /// A seta de um estado a outro, como o diagrama a desenha: uma curva de Bezier de
     /// tres pontos, de borda a borda - ou o laco, embaixo do estado. De q1 a q0 nao ha seta no diagrama: e
     /// a volta ao inicio depois da palavra, uma curva por cima.
     struct Seta {

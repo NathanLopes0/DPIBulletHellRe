@@ -31,7 +31,7 @@
     "ordemDeDesenho": 92
   },
 
-  // A materia: o projetil de cada professor, copiado da folha dele (Ferramentas/gerar_hugo.py) - o
+  // A materia: o projetil de cada professor, copiado da folha dele - o
   // tema do orientador e as perguntas da banca. A do Mauro e a placa de restricao, e nao a bala de
   // caramelo (o quadro 28): ela e coisa boa de pegar, e aqui aparece so no poder dele. A do Lucas
   // Ferreira e o espinho, pelo mesmo motivo: a moeda (o quadro 27) da nota na prova dele.

@@ -63,7 +63,6 @@ namespace {
                     mEspera = 0.0f;
                     mNos.push_back(mNos.empty() ? Lugar(0, 1) : mNos.back());
                     mNovo = 0.0f;
-                    const int n = static_cast<int>(mNos.size());
                     mCarimbo.Bater("malloc()", campo.LugarDoCarimbo(), campo.Cor());
                 }
             } else {

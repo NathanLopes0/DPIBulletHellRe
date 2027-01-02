@@ -1,6 +1,6 @@
 {
-  // Os projeteis do Lucas (INF 321 - Programacao Web). A folha antiga (DPIBHLucasCodigo, de
-  // gerar_lucas.py) da os leques; a nova (DPIBHLucasWeb e DPIBHLucasFenix, de gerar_lucas_web.py), o
+  // Os projeteis do Lucas (INF 321 - Programacao Web). A folha antiga (DPIBHLucasCodigo)
+  // da os leques; a nova (DPIBHLucasWeb e DPIBHLucasFenix), o
   // que as provas novas pedem.
   "Codigo": {
     "sprite": "Teachers/Projectiles/DPIBHLucasCodigo.png",

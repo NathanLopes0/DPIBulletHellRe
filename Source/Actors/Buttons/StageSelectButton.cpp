@@ -27,7 +27,7 @@ StageSelectButton::StageSelectButton(Scene* scene, const std::string& buttonText
     mFont->Load(fontPath);
 
     // ---- Adição de Componentes ----
-    // O losango de Ferramentas/gerar_interface.py: pixel art de 64 x 32, desenhada em 2x pelo
+    // O losango: pixel art de 64 x 32, desenhada em 2x pelo
     // pixel mais proximo. Cada estado e um quadro ja pintado; o foco e o reflexo que atravessa a
     // pedra (seis quadros) e uma pausa (o setimo repetido), em kQuadrosPorSegundo, na cor do estado:
     // em foco, a materia continua dizendo se o aluno passou nela.
@@ -78,11 +78,5 @@ void StageSelectButton::OnUpdate(const float deltaTime) {
         }
         // O pulo de quando ganha o foco; parado, a escala volta a ser inteira, e o pixel fica certo.
         anim->SetEscalaPropria(kEscalaDoLosango * (1.0f + kPulo * mPulo * mPulo));
-    }
-}
-
-void StageSelectButton::SetText(const std::string& newText) {
-    if (auto* textComp = GetComponent<DrawTextComponent>()) {
-        textComp->SetText(newText);
     }
 }
