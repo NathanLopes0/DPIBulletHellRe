@@ -949,19 +949,18 @@ static void fx_draw(void) {
 }
 
 /* as posicoes prontas dos aneis (sem multiplicar a cada quadro) */
-static s8 shield_dx[16], shield_dy[16];
-static s16 wave_ix[12], wave_iy[12];
-static s16 wave_ox[12], wave_oy[12];
+s16 shield_dx[16], shield_dy[16];
+s16 wave_ix[12], wave_iy[12], wave_ox[12], wave_oy[12];     /* o passo e o lugar de cada brilho da onda (12.4) */
 
 static void make_tables(void) {
     u8 k;
     for (k = 0; k < 16; ++k) {
-        shield_dx[k] = (s8)cosm((u8)(k << 4), 13);
-        shield_dy[k] = (s8)sinm((u8)(k << 4), 13);
+        shield_dx[k] = cosm((u8)(k << 4), 13);
+        shield_dy[k] = sinm((u8)(k << 4), 13);
     }
     for (k = 0; k < 12; ++k) {
-        wave_ix[k] = costab[(u8)(k * 21)] * 12;
-        wave_iy[k] = costab[(u8)(k * 21 - 64)] * 12;
+        wave_ix[k] = (costab[(u8)(k * 21)] * 12) >> 4;
+        wave_iy[k] = (costab[(u8)(k * 21 - 64)] * 12) >> 4;
     }
 }
 
@@ -1201,7 +1200,7 @@ static void star_update(void) {
 }
 
 static void draw_battle(void) {
-    u8 p, k;
+    u8 p;
     oam_begin();
     for (p = 0; p < nplayers; ++p)
         if (focus[p]) spr(ppx(p) - 4, ppy(p) - 4, TA(T_HITBOX, A_HITBOX), 0);
@@ -1212,21 +1211,14 @@ static void draw_battle(void) {
         if (inv[p] && (inv[p] & 4)) continue;
         draw_player(p, ppx(p), ppy(p), moving[p] ? (u8)((anim >> 3) & 3) : 0);
         if (pshield[p] && (pshield[p] > 40 || (pshield[p] & 4))) {
-            for (k = 0; k < 6; ++k) {
-                u8 a = (u8)((k * 3 + (frame_count >> 2)) & 15);
-                spr(ppx(p) - 4 + shield_dx[a], ppy(p) - 4 + shield_dy[a], TA(T_ESCUDO, A_ESCUDO), 0);
-            }
+            ot = TA(T_ESCUDO, A_ESCUDO);
+            shield_draw(p);
         }
     }
     if (star_on) spr(star_x - 4, star_y - 4, TA(T_ESTRELA, A_ESTRELA), 0);
     if (wave_r) {
-        for (k = 0; k < 12; ++k) {
-            s16 x = wave_x - 4 + (wave_ox[k] >> 8);
-            s16 y = wave_y - 4 + (wave_oy[k] >> 8);
-            wave_ox[k] += wave_ix[k];
-            wave_oy[k] += wave_iy[k];
-            if (x > -8 && x < 256 && y > -8 && y < 224) spr(x, y, TA(T_BRILHO, A_BRILHO), 0);
-        }
+        ot = TA(T_BRILHO, A_BRILHO);
+        wave_draw();
     }
     if (boss_on || result) chefe_call(EN_DRAW);
     if (boss_on && !boss_hidden) draw_boss(boss_px, boss_py, boss_flash ? 7 : boss_pal);

@@ -396,7 +396,8 @@ e usar o Ponto Extra.
 - **CPU**: a lógica do jogo em C. O que precisa ser rápido está em assembly 65816 de 16 bits
   (`src/crt0.s`): movimento e colisão de até 72 projéteis e 12 Dúvidas, montagem da OAM com rodízio
   de prioridade (para piscar em vez de sumir no limite de 32 sprites por linha), projéteis 16×16,
-  sólidos (que a onda não desfaz) e inofensivos (as tochas), um segundo alvo para as Dúvidas (a
+  sólidos (que a onda não desfaz) e inofensivos (as tochas), a onda do Ponto Extra e os escudos (a
+  conferência e os brilhos, para a onda caber no quadro com o campo cheio), um segundo alvo para as Dúvidas (a
   fênix e as cinzas), disparo com o multiplicador do hardware, mira com o divisor, DMA, vblank e
   SRAM. A multiplicação e a divisão do C também usam o hardware, no lugar das rotinas do cc65.
 - **Vídeo**: modo 1. BG1 é a foto do corredor do DPI (830 tiles, 5 paletas) ou o "editor de código"
