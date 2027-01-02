@@ -2,7 +2,7 @@
 
 O jogo liga, joga e volta à abertura sozinho. Para cuidar dele, bastam um teclado e um pendrive ([mais detalhes](gabinete.md)).
 
-Pasta do jogo: ______________ · Quem cuida: ______________ · Quem tem a senha: ______________
+Pasta do jogo: __________ · Quem cuida: __________ · Quem tem a senha: __________
 
 ## Todo dia
 
@@ -12,7 +12,7 @@ Pasta do jogo: ______________ · Quem cuida: ______________ · Quem tem a senha:
 
 ## Todo mês
 
-1. Com o jogo fechado, copie a pasta **Saves**, da pasta do jogo, para um pendrive.
+1. Com o jogo fechado, copie a pasta **Saves**, da pasta do jogo, para um pendrive. Para recuperar os dados, ponha a cópia no lugar dela.
 2. Confira a data e a hora. Sem internet o relógio pode se perder, e a prova da semana depende dele.
 
 ## Para atualizar
