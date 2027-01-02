@@ -65,6 +65,8 @@ Assets/Teachers/DPIBH<Nome>Animado.json
 - **Quantos quadros:** o jogo lê nas `frameTags` do `.json`
   (`Source/Actors/Teachers/PosesDaFolha.h`). Uma folha de 4 quadros por animação,
   como a do Ferreira, continua valendo, com o ritmo de antes.
+- **A do Hugo tem 100 quadros** (1024x1664): o dobro em cada animação, no mesmo tempo, para o
+  rabo de cavalo balançar liso. O corpo vale dois quadros; só o rabo muda em todos.
 - **O quadro 0 é sempre o retrato:** a folha começa igual ao `DPIBH<Nome>.png`.
 - **Quem fica de fora:** cartões e arte provisória não têm corpo para mexer.
   Sem a folha `Animado`, `IBossFactory` usa o retrato parado, como sempre.
