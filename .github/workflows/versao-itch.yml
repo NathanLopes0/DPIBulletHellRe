@@ -67,7 +67,7 @@ jobs:
       - name: Ferramentas
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build python3-pil libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev
+          sudo apt-get install -y ninja-build python3-pil python3-numpy libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev
       - run: python3 Ferramentas/itch/trocar-nomes.py --no-lugar
       - name: Compilar e testar
         run: |
@@ -89,7 +89,7 @@ jobs:
       - name: Ferramentas
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build zip python3-pil \
+          sudo apt-get install -y --no-install-recommends ninja-build zip python3-pil python3-numpy \
             g++-mingw-w64-x86-64-posix mingw-w64-x86-64-dev binutils-mingw-w64-x86-64
       - run: python3 Ferramentas/itch/trocar-nomes.py --no-lugar
       - name: Compilar e montar o pacote
@@ -141,7 +141,7 @@ jobs:
       - name: Ferramentas
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build python3-pil \
+          sudo apt-get install -y ninja-build python3-pil python3-numpy \
             libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
             libxfixes-dev libxkbcommon-dev libwayland-dev wayland-protocols \
             libdecor-0-dev libasound2-dev libpulse-dev libpipewire-0.3-dev \

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-A VERSAO DO ITCH.IO: o mesmo jogo, com os nomes dos professores trocados (nomes.py) e as cores da roupa e do
-cabelo deles tambem (visual.py, que precisa do Pillow: apt install python3-pil).
+A VERSAO DO ITCH.IO: o mesmo jogo, com os nomes dos professores trocados (nomes.py) e o rosto deles
+tambem (visual.py, que precisa de: apt install python3-pil python3-numpy).
 
     python3 Ferramentas/itch/trocar-nomes.py --no-lugar [pasta]   troca na copia de trabalho
     python3 Ferramentas/itch/trocar-nomes.py --conferir <pasta>   procura nome real num pacote montado
