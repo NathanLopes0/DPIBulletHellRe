@@ -30,7 +30,6 @@
 #include "../Interface/ProvaGamerAbre.h"
 #include "../Interface/QuadroDasMelhorias.h"
 #include "../Interface/QuadroDosPoderes.h"
-#include "../Regras/Dificuldade.h"
 
 namespace {
     /// Quanto o segundo aperto tem para pular a abertura da prova final: um so, de quem vinha apertando, nao a perde.
@@ -333,14 +332,6 @@ ChegadaDaSubstitutiva::Cartao TelaDoSemestre::MontarCartao(const int prova, cons
     } else {
         apagar(texto(m ? m->professor : "", -28.0f, 22));
     }
-    auto* nivel = texto(Dificuldade::Nome(p.nivel), 8.0f, 20);
-    if (p.nivel == Dificuldade::Nivel::Dificil && !apagado) {
-        const float* c = Dificuldade::kCorDoDificil;
-        nivel->SetColor(Vector3(c[0], c[1], c[2]));
-    } else {
-        apagar(nivel);
-    }
-
     auto* fim = texto(conteudoDoFim, 62.0f, estreito ? 22 : 28);
     switch (estado) {
         case QuadroDoSemestre::Estado::DaVez:     fim->SetColor(p.aFinal ? kMagenta : Color::Gold); break;
