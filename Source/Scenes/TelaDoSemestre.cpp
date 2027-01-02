@@ -320,19 +320,19 @@ ChegadaDaSubstitutiva::Cartao TelaDoSemestre::MontarCartao(const int prova, cons
         return t;
     };
     const bool substitutiva = estado == QuadroDoSemestre::Estado::DaVez && a.NaSubstitutiva();
-    texto(substitutiva ? "SUBSTITUTIVA" : p.aFinal ? "PROVA FINAL" : "PROVA " + std::to_string(prova + 1), -98.0f, 18)
+    texto(substitutiva ? "SUBSTITUTIVA" : p.aFinal ? "PROVA FINAL" : "PROVA " + std::to_string(prova + 1), -88.0f, 18)
         ->SetColor(substitutiva ? Color::Gold : p.aFinal ? kMagenta : kApagado);
-    apagar(texto(m ? m->nome : "?", -62.0f, 30));
+    apagar(texto(m ? m->nome : "?", -46.0f, 30));
     // Com nove cartoes, mais estreitos, o nome do professor vai em duas linhas.
     const bool estreito = mLarguraDoCartao < kLarguraDoCartao;
     if (estreito) {
-        DrawTextComponent* quem = Texto(m ? m->professor : "", onde.x, onde.y - 26.0f, 18, largura, 2, ordemDoTexto);
+        DrawTextComponent* quem = Texto(m ? m->professor : "", onde.x, onde.y - 10.0f, 18, largura, 2, ordemDoTexto);
         cartao.atores.push_back(quem->GetOwner());
         apagar(quem);
     } else {
-        apagar(texto(m ? m->professor : "", -28.0f, 22));
+        apagar(texto(m ? m->professor : "", -12.0f, 22));
     }
-    auto* fim = texto(conteudoDoFim, 62.0f, estreito ? 22 : 28);
+    auto* fim = texto(conteudoDoFim, 46.0f, estreito ? 22 : 28);
     switch (estado) {
         case QuadroDoSemestre::Estado::DaVez:     fim->SetColor(p.aFinal ? kMagenta : Color::Gold); break;
         case QuadroDoSemestre::Estado::Aprovada:  fim->SetColor(kVerde); break;
@@ -342,7 +342,7 @@ ChegadaDaSubstitutiva::Cartao TelaDoSemestre::MontarCartao(const int prova, cons
     // A nota nao depende so da cor: a palavra vai embaixo (o modo daltonico).
     if (estado == QuadroDoSemestre::Estado::Aprovada || estado == QuadroDoSemestre::Estado::Reprovada) {
         const bool passou = estado == QuadroDoSemestre::Estado::Aprovada;
-        texto(passou ? "aprovada" : "reprovada", 96.0f, 18)->SetColor(passou ? kVerde : kVermelho);
+        texto(passou ? "aprovada" : "reprovada", 80.0f, 18)->SetColor(passou ? kVerde : kVermelho);
     }
     return cartao;
 }
