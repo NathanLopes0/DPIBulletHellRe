@@ -100,14 +100,14 @@ std::optional<Natal::Gorro> DoProfessor(const std::string& caminho, const int x,
 }
 
 std::optional<Natal::Gorro> NaLetra(const std::string& caminho, const int x, const int y, const int w, const int h,
-                                    const float topoVisivel) {
+                                    const float topoVisivel, const Natal::Chapeu& chapeu) {
     const std::string chave = caminho + "#letra" + std::to_string(x) + "," + std::to_string(y) + "," +
-                              std::to_string(w) + "," + std::to_string(h) + "@" + std::to_string(topoVisivel);
+                              std::to_string(w) + "," + std::to_string(h) + "@" + std::to_string(topoVisivel) + chapeu.arte;
     auto& guardados = Guardados();
     if (const auto it = guardados.find(chave); it != guardados.end()) return it->second;
 
     std::optional<Natal::Gorro> gorro;
-    if (const auto alfa = LerAlfa(caminho, x, y, w, h, false)) gorro = Natal::NaPrimeiraLetra(*alfa, topoVisivel);
+    if (const auto alfa = LerAlfa(caminho, x, y, w, h, false)) gorro = Natal::NaPrimeiraLetra(*alfa, topoVisivel, chapeu);
     guardados.emplace(chave, gorro);
     return gorro;
 }

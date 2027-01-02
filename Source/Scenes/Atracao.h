@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "Scene.h"
-#include "NeveDeCena.h"
+#include "Festas/FestasNaCena.h"
 #include "../Aluno/Exportacao.h"
 #include "../Aluno/Ficha.h"
 #include "../Aluno/Ranking.h"
@@ -33,8 +33,8 @@ public:
     void OnUpdate(float deltaTime) override;
 
 private:
-    /// Em dezembro, neva por tras dos cartazes (Natal.h).
-    std::unique_ptr<NeveDeCena> mNeve;
+    /// Os enfeites da data de hoje (DatasDoAno.h), por tras dos cartazes.
+    std::unique_ptr<FestasNaCena> mFestas;
 
     /// Quanto cada cartaz fica na tela.
     static constexpr float kSegundosPorCartaz = 6.0f;

@@ -55,7 +55,6 @@
 #include "../Actors/Actor.h"
 
 #include "CaminhosArquivo.h"
-#include "../Regras/Natal.h"
 #include "ConfiguracaoArquivo.h"
 
 // O commit de onde o executavel saiu (CMakeLists.txt).
@@ -104,8 +103,7 @@ bool Game::Initialize() {
     }
     if (mSimulacao.Ativa()) SDL_Log("SIMULACAO: o jogo esta rodando com parametros de simulacao.");
     else mDiario.Ligar([](const std::vector<DadosDoSemestre::Linha>& linhas) { DadosDoSemestreArquivo::Gravar(linhas, DPI_VERSAO); });
-    mEmNatal = ::Natal::Ativo(Relogio::Mes(std::time(nullptr)), mSimulacao.natal, mSimulacao.Ativa());
-    if (mEmNatal) SDL_Log("NATAL: os professores estao de gorro, e neva na selecao de fases.");
+    OlharOCalendario();
 
     // O joystick e o encoder do painel, quando ele nao se apresenta como teclado (Manches.h). Sem
     // foco ele continua valendo: no gabinete, nao ha quem clique de volta na janela.
@@ -801,8 +799,23 @@ void Game::Shutdown()
     SDL_DestroyWindow(mWindow);
     SDL_Quit();
 }
+void Game::OlharOCalendario() {
+    const std::time_t agora = std::time(nullptr);
+    const DatasDoAno::Dia hoje =
+        mSimulacao.dia.value_or(DatasDoAno::Dia{Relogio::Ano(agora), Relogio::Mes(agora), Relogio::DiaDoMes(agora)});
+    std::vector<DatasDoAno::Festa> festas =
+        DatasDoAno::Ativas(hoje, mSimulacao.dia.has_value(), mSimulacao.natal, mSimulacao.Ativa());
+    const bool mudou = festas != mFestas;
+    mHoje = hoje;
+    mFestas = std::move(festas);
+    if (!mudou) return;
+    for (const DatasDoAno::Festa festa : mFestas) SDL_Log("FESTA: hoje e %s, e o jogo esta enfeitado.", DatasDoAno::Nome(festa));
+}
+
 void Game::ChangeScene(const Scene::SceneType sceneType)
 {
+    // O gabinete passa dias ligado: a data vira no menu ou na atracao, e nunca no meio de um jogo.
+    if (sceneType == Scene::SceneType::MainMenu || sceneType == Scene::SceneType::Atracao) OlharOCalendario();
     mMusicaDasTelas->TrocarDeCena(sceneType, mSemestre && mSemestre->NaFinal() && !mAbrirAFinal);
 
     // O daltonismo mudou: a tela de agora sai primeiro (ninguem mais usa as texturas dela), e a

@@ -12,15 +12,11 @@
 #include <vector>
 
 /// So o enfeite: nada aqui muda uma regra, uma colisao ou um sorteio da prova, e por isso a linha de
-/// base nao muda com o mes. Onde o gorro vai sai do proprio desenho (o alfa de cada quadro), e nao de
+/// base nao muda com o mes. Quando ele liga - e as outras datas do ano, que usam os mesmos lugares de
+/// chapeu - esta em DatasDoAno.h. Onde o gorro vai sai do proprio desenho (o alfa de cada quadro), e nao de
 /// uma tabela por professor: um professor novo, ou uma arte nova, ja chega de gorro. Nao conhece SDL
 /// nem disco; quem le a imagem e NatalArquivo.
 namespace Natal {
-
-    /// Liga o Natal? O que a linha de comando forcar manda (--natal, --sem-natal). Sem isso, a
-    /// simulacao fica sem enfeite - as fotos e as medidas nao mudam com o mes -, e o jogo de sempre
-    /// liga em dezembro. 'mes' vai de 1 a 12.
-    bool Ativo(int mes, std::optional<bool> forcado, bool simulando);
 
     /// A folha e de um professor? "Teachers/DPIBH<Nome>.png", direto na pasta: as questoes
     /// (Teachers/Projectiles) nao ganham gorro.
@@ -33,6 +29,17 @@ namespace Natal {
     constexpr float kAbaAte = 28.0f;
     /// A altura da imagem do gorro, para saber quanto ele sobe acima da aba.
     constexpr float kAlturaDaImagem = 27.0f;
+
+    /// O que vai na cabeca: o desenho (em Assets), a faixa dele que fica da largura da cabeca - de que coluna a
+    /// que coluna - e a altura da imagem. O pe e a ultima linha: quem senta mais alto (uma maca, um pato) tem
+    /// linhas vazias embaixo. Cada data do ano tem o seu (DatasDoAno.h), e o gorro e o do Natal.
+    struct Chapeu {
+        const char* arte = kFolhaDoGorro;
+        float abaDe = kAbaDe;
+        float abaAte = kAbaAte;
+        float altura = kAlturaDaImagem;
+    };
+    constexpr Chapeu kGorro{};
 
     /// Onde o gorro vai, em pixels do quadro desenhado: o meio e o pe da aba, a largura da aba e a
     /// inclinacao, em graus no sentido do relogio (o do SDL).
@@ -68,7 +75,8 @@ namespace Natal {
     /// acima da letra, o gorro desce sobre ela ate caber inteiro. Sem limite, ele fica em cima. Vazio
     /// sem letra.
     std::optional<Gorro> NaPrimeiraLetra(const Alfa& imagem,
-                                         float topoVisivel = -std::numeric_limits<float>::infinity());
+                                         float topoVisivel = -std::numeric_limits<float>::infinity(),
+                                         const Chapeu& chapeu = kGorro);
 
     /// O gorro na tela: o retangulo da imagem dele, o angulo e o pivo (o pe da aba, relativo ao
     /// retangulo), para o SDL_RenderCopyEx.
@@ -96,7 +104,8 @@ namespace Natal {
 
     /// Onde a imagem do gorro ('larguraDaImagem' x 'alturaDaImagem') vai, para ficar no lugar 'g' de
     /// um desenho que pode estar ampliado, girado ou espelhado.
-    NaTelaDoGorro NaTela(const Gorro& g, const Desenho& desenho, int larguraDaImagem, int alturaDaImagem);
+    NaTelaDoGorro NaTela(const Gorro& g, const Desenho& desenho, int larguraDaImagem, int alturaDaImagem,
+                         const Chapeu& chapeu = kGorro);
 
     // ---- A neve da selecao de fases ----
 
@@ -137,9 +146,6 @@ namespace Natal {
         std::mt19937 mSorteio;
         std::vector<Floco> mFlocos;
     };
-
-    /// A chamada da tela de atracao em dezembro, no lugar de "Uma graduacao em formato de Arcade".
-    inline const char* kFraseDaAtracao = "Boas festas, DPI! Uma graduação em formato de Arcade";
 
     /// Quantos flocos uma tela deste tamanho leva: um a cada 6.000 pixels, 160 em 1200x800.
     int FlocosPara(float largura, float altura);

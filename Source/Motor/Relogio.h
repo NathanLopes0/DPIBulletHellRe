@@ -21,4 +21,7 @@ namespace Relogio {
 
     /// O ano do instante, em hora local; 0 se o relogio do sistema nao responder.
     int Ano(std::time_t instante);
+
+    /// O dia do mes do instante, de 1 a 31, em hora local; 0 se o relogio do sistema nao responder.
+    int DiaDoMes(std::time_t instante);
 }

@@ -10,7 +10,7 @@
 #include "../Interface/Confirmacao.h"
 #include <memory> // Necessário para std::unique_ptr
 
-#include "NeveDeCena.h"
+#include "Festas/FestasNaCena.h"
 #include <string>
 #include <vector>
 
@@ -47,9 +47,9 @@ private:
     // A cena é dona da fonte que ela carrega para o menu, então uso unique_ptr.
     std::unique_ptr<Font> mMainMenuFont;
 
-    /// A neve de dezembro, entre a foto do fundo (50) e o titulo (75).
-    static constexpr int kOrdemDaNeve = 60;
-    std::unique_ptr<NeveDeCena> mNeve;
+    /// Os enfeites da data de hoje, entre a foto do fundo (50) e o titulo (75).
+    static constexpr int kOrdemDasFestas = 60;
+    std::unique_ptr<FestasNaCena> mFestas;
 
     // A cena observa os atores que ela cria (dono = Game), então uso ponteiros brutos para poder
     // interagir com eles se necessário.

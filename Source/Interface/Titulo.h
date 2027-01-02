@@ -9,8 +9,8 @@
 
 /// A arte do titulo e uma imagem so, e cada letra e um quadro dela (Assets/DPIBHTitleMainMenu.json,
 /// Ferramentas/gerar_titulo.py). Aqui se decide onde cada quadro vai: no lugar dele na imagem, como
-/// sempre foi, ou - em dezembro - com a linha do DPI menor e mais baixa, para o gorro do D caber
-/// em cima da letra (Natal.h). Puro: so numeros, em pixels da imagem.
+/// sempre foi, ou - nas datas do ano - com a linha do DPI menor e mais baixa, para o chapeu do D
+/// caber em cima da letra (Natal.h). Puro: so numeros, em pixels da imagem.
 namespace Titulo {
 
     /// Um quadro da imagem, em pixels dela.
@@ -28,7 +28,7 @@ namespace Titulo {
         float escala = 1.0f;
     };
 
-    /// Em dezembro, a linha de cima (as letras que comecam na metade de cima da imagem) fica com esta
+    /// Com chapeu, a linha de cima (as letras que comecam na metade de cima da imagem) fica com esta
     /// escala, e o topo dela desce isto, em pixels da imagem. Sobra espaco: entre o DPI e o "Bullet
     /// Hell" ha quase 100 pixels vazios. Tres quartos porque a arte e feita de blocos de 8 pixels:
     /// cada bloco vira 6, inteiro, e a pixel art nao fica torta.
@@ -51,7 +51,7 @@ namespace Titulo {
 
     /// As letras do DPI sobem e descem, uma atras da outra, como uma onda: ate tantos pixels de
     /// tela para cada lado, uma volta a cada tantos segundos, e cada letra um tanto da volta atras
-    /// da anterior. Pouco: o vao ate a bala tem 8 pixels, e o DPI de dezembro desce ate quase ela.
+    /// da anterior. Pouco: o vao ate a bala tem 8 pixels, e o DPI de chapeu desce ate quase ela.
     constexpr float kAlturaDoBalanco = 4.0f;
     constexpr float kPeriodoDoBalanco = 2.4f;
     constexpr float kAtrasoEntreLetras = 0.15f;   ///< da volta

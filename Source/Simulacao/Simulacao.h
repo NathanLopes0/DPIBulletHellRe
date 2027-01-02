@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "../Regras/DatasDoAno.h"
 #include "../Regras/Plataforma.h"
 
 
@@ -110,9 +111,12 @@ namespace Simulacao {
 
         // ---- O enfeite ----
         /// --natal / --sem-natal: o enfeite de dezembro (Natal.h) ligado ou desligado em qualquer mes.
-        /// Nao conta em Ativa(): da para jogar com ele. Sem nenhum, ele liga em dezembro, menos na
+        /// Nao conta em Ativa(): da para jogar com ele. Sem nenhum, vale o dia (abaixo), menos na
         /// simulacao.
         std::optional<bool> natal;
+        /// --dia 2027-06-23: o jogo se enfeita como nesse dia (DatasDoAno.h), e nao como hoje; vale tambem na
+        /// simulacao. So os enfeites: a prova da semana e as fichas seguem o relogio. Nao conta em Ativa().
+        std::optional<DatasDoAno::Dia> dia;
 
         /// Os --aprendizados do aluno 'quem' (0 ou 1): a parte dele, entre os ';'. Quem nao tem parte fica
         /// com a ultima.

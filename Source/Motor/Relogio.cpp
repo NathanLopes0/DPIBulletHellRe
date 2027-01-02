@@ -48,4 +48,9 @@ int Ano(const std::time_t instante) {
     return EmHoraLocal(instante, local) ? local.tm_year + 1900 : 0;
 }
 
+int DiaDoMes(const std::time_t instante) {
+    std::tm local{};
+    return EmHoraLocal(instante, local) ? local.tm_mday : 0;
+}
+
 }

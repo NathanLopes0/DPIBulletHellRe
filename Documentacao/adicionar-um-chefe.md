@@ -89,8 +89,8 @@ animação própria: valem as poses de sempre.
   `Perguntado`. Fora das provas, valem as poses de sempre.
 - **Um outro chefe** pode fazer o mesmo: ponha as `frameTags` novas na folha e
   sobrescreva `AnimacaoPropria()` e `RitmoProprio()`.
-- **Gorro de Natal:** nada de efeito acima da cabeça nas linhas de cima do
-  quadro. O gorro procura a primeira linha opaca do desenho.
+- **Chapéu das datas do ano** (o gorro de Natal e os outros): nada de efeito acima da
+  cabeça nas linhas de cima do quadro. O chapéu procura a primeira linha opaca do desenho.
 
 > **O quadro é o quadro, não a textura.** `GetSpriteWidth()` devolve a largura de
 > **um quadro** (64 numa folha de 128 com dois quadros), e é esse número que o

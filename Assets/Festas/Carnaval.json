@@ -1,0 +1,70 @@
+{
+ "frames": [
+  {
+   "filename": "Carnaval 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 52
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Carnaval 1.png",
+   "frame": {
+    "x": 70,
+    "y": 0,
+    "w": 26,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 26
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Carnaval 2.png",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 34,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 34,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 34,
+    "h": 32
+   },
+   "duration": 100
+  }
+ ]
+}
