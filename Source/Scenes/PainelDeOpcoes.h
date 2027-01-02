@@ -42,7 +42,7 @@ public:
     bool Voltar();
 
 private:
-    enum class Item { Musica, Efeitos, TelaCheia, Acessibilidade, Daltonismo, MenosFlashes };
+    enum class Item { Musica, Efeitos, TelaCheia, Acessibilidade, Daltonismo, MenosFlashes, Idioma };
 
     [[nodiscard]] int Quantos() const { return static_cast<int>(Aberta().linhas.size()); }
 

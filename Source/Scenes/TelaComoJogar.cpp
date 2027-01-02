@@ -15,6 +15,7 @@
 #include "../Motor/EscalaDaTela.h"
 #include "../Motor/Game.h"
 #include "../Motor/Font.h"
+#include "../Interface/IdiomaArquivo.h"
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Fontes.h"
 #include "../Actors/Actor.h"
@@ -147,7 +148,7 @@ void TelaComoJogar::CriarOsTopicos(const Manual::Pagina& pagina, const float top
             auto ator = std::make_unique<Actor>(this);
             ator->SetPosition(Vector2(x + kLarguraDaImagem / 2.0f, topo + kTopoDaImagem + kAlturaDaImagem / 2.0f));
             const std::string folha = "Manual/" + t.imagem;
-            auto* imagem = ator->AddComponent<DrawAnimatedComponent>(Caminhos::Asset(folha + ".png"),
+            auto* imagem = ator->AddComponent<DrawAnimatedComponent>(IdiomaArquivo::Imagem(folha + ".png"),
                                                                      Caminhos::Asset(folha + ".json"), 200);
             std::vector<int> quadros;
             for (int k = 0; k < Manual::kQuadrosDaImagem; ++k) quadros.push_back(k);
@@ -188,7 +189,7 @@ void TelaComoJogar::CriarAsMencoes(const float topo, const float meio) {
 
         auto ator = std::make_unique<Actor>(this);
         ator->SetPosition(Vector2(x + 20.0f, y));
-        auto* selo = ator->AddComponent<DrawAnimatedComponent>(Caminhos::Asset("Icons/DPIBHSelos.png"),
+        auto* selo = ator->AddComponent<DrawAnimatedComponent>(IdiomaArquivo::Imagem("Icons/DPIBHSelos.png"),
                                                                Caminhos::Asset("Icons/DPIBHSelos.json"), 200);
         selo->AddAnimation("aceso", {2 * i});   // o aceso da mencao i
         selo->SetAnimation("aceso");

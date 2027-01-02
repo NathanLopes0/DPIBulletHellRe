@@ -340,7 +340,7 @@ namespace Simulacao {
             {"--atividades", &Configuracao::atividades},     {"--estado", &Configuracao::estado},
             {"--fotos-em", &Configuracao::pastaDasFotos},    {"--aprendizados", &Configuracao::aprendizados},
             {"--melhorias", &Configuracao::melhorias},       {"--cosmeticos", &Configuracao::cosmeticos},
-            {"--mencoes", &Configuracao::mencoes},
+            {"--mencoes", &Configuracao::mencoes},           {"--idioma", &Configuracao::idioma},
         };
         /// Os que so ligam alguma coisa.
         constexpr std::pair<const char*, bool Configuracao::*> kBandeiras[] = {
