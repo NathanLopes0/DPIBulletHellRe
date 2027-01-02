@@ -16,7 +16,6 @@ public:
     /// A capsula tem a altura do desenho do 'chefe'.
     RelogioDaFase(Scene& cena, const Boss& chefe);
 
-    [[nodiscard]] Actor* Capsula() const { return mCapsula; }
     [[nodiscard]] DrawRelogioDaFaseComponent* DesenhoDaCapsula() const { return mDesenhoDaCapsula; }
 
     /// Um quadro: a capsula e o relogio seguem o 'chefe', e o relogio pisca vermelho nos ultimos

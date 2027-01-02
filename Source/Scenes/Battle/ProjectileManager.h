@@ -11,7 +11,6 @@
 #include "../../Motor/Math.h"
 
 class Actor;
-class Scene;
 class PlayerProjectile;
 class BossProjectile;
 class Player;
@@ -19,7 +18,7 @@ class Player;
 class ProjectileManager {
 
 public:
-    explicit ProjectileManager(Scene* owner);
+    ProjectileManager();
     ~ProjectileManager();
 
     // ---- Ciclo de Vida ----
@@ -58,7 +57,6 @@ public:
 private:
     void CleanupProjectiles(); // para remover projéteis mortos
 
-    Scene* mOwnerScene{};
 
     // ---- O Manager vira dono de todos os projéteis na tela (os Actors passam propriedade pra ele) ----
     std::vector<std::unique_ptr<PlayerProjectile>> mPlayerProjectiles;

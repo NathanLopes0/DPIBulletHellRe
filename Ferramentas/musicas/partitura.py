@@ -1,5 +1,5 @@
 """
-A escrita das musicas do jogo (Ferramentas/gerar_musicas.py): as notas, os acordes e o que sai deles.
+A escrita das musicas do jogo: as notas, os acordes e o que sai deles.
 
 As notas se escrevem como "E5:3 r:1 G5:4 |": o nome, a oitava e a duracao em semicolcheias. Os acordes, como
 "Em | C D |". Uma linha, daqui para a frente, e uma lista de (passo, duracao, altura, forca, liga).

@@ -132,7 +132,6 @@ private:
     Paradigmas::Ordenacao mOrdenacao;
     float mInicioDaOrdenacao = -1.0f;
     int mNivelDaVez = -1;
-    bool mNivelAssentou = false;
     std::array<BossProjectile*, Paradigmas::kElementos> mElementos{};
     /// Onde o valor 'valor' esta depois do nivel 'nivel' (-1: o vetor do comeco).
     [[nodiscard]] Vector2 LugarDoValor(int valor, int nivel) const;

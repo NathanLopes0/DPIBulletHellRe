@@ -1007,7 +1007,7 @@ namespace Lancamento {
         "OBRIGADO POR JOGAR"};
     /// A ultima linha dos creditos: o obrigado.
     constexpr bool UltimaLinha(const int linha) { return linha == static_cast<int>(kCreditos.size()) - 1; }
-    /// Os glifos da folha das letras (Ferramentas/gerar_ferreira.py desenha os mesmos, na mesma ordem).
+    /// Os glifos da folha das letras (DPIBHFerreiraLetras tem os mesmos, na mesma ordem).
     constexpr const char* kGlifos = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ÁÉÍÓÚÂÊÔÃÕÇ+,.-·";
     /// A distancia de uma letra a seguinte, na linha.
     constexpr float kPassoDaLetra = 26.0f;

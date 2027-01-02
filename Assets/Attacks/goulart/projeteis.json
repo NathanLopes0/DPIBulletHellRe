@@ -1,6 +1,5 @@
 {
-  // Os projeteis do Goulart (INF 451 - Sistemas Operacionais). As folhas saem de
-  // Ferramentas/gerar_goulart.py; as animacoes, de gerar_goulart.py --animacoes.
+  // Os projeteis do Goulart (INF 451 - Sistemas Operacionais).
 
   // Fase 1 - o processo: o cartao que anda entre a fila de prontos, a CPU e a E/S. O tiro do aluno o
   // derruba (resistencia no Goulart.cpp): kill -9.

@@ -187,17 +187,6 @@ namespace Pareamento {
         }
     }
 
-    const char* NomeDa(const Familia f) {
-        switch (f) {
-            case Familia::Hidrofobico: return "hidrofóbico";
-            case Familia::Polar: return "polar";
-            case Familia::Positivo: return "positivo";
-            case Familia::Negativo: return "negativo";
-            case Familia::Parada: return "parada";
-        }
-        return "";
-    }
-
     std::vector<Base> Gene(Variacao::Sorteio& s, const int codons) {
         std::vector<Base> v = {Base::A, Base::U, Base::G};
         for (int c = 1; c < codons - 1; ++c) {

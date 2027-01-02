@@ -14,7 +14,7 @@
 
 RandomWanderStrategy::RandomWanderStrategy(float interval, float speed, float margin)
     : mState(Idle), mChangeInterval(interval), mMoveSpeed(speed),
-      mMargin(margin), mWaitTimer(0.0f), mIsMoving(false)
+      mMargin(margin), mWaitTimer(0.0f)
 {
 }
 void RandomWanderStrategy::Initialize(Boss* boss) {

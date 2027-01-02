@@ -75,8 +75,6 @@ namespace Escalonador {
         [[nodiscard]] const Processo* Achar(int pid) const;
         [[nodiscard]] int Quantos() const { return static_cast<int>(mProcessos.size()); }
         [[nodiscard]] float Quantum() const { return mQuantum; }
-        /// Quanto do quantum do processo que roda ja passou, de 0 a 1.
-        [[nodiscard]] float NoQuantum() const;
 
     private:
         float mQuantum;

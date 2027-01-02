@@ -6,8 +6,8 @@
 
 class Game;
 
-/// Os mesmos em todas as telas de escolha, para o ouvido saber o que aconteceu. Os arquivos saem de
-/// Ferramentas/gerar_sons.py, e o volume e o dos efeitos (Opcoes).
+/// Os mesmos em todas as telas de escolha, para o ouvido saber o que aconteceu. O volume e o dos
+/// efeitos (Opcoes).
 namespace SonsDeMenu {
     void Mudar(Game* jogo);
     void Confirmar(Game* jogo);

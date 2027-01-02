@@ -934,7 +934,7 @@ dificuldade, na das melhorias e na dos cosméticos. Nenhum pede confirmação.
 ./build/dpi_tests
 ```
 
-São **1956 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
+São **2137 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
 (a aritmética da nota, as regras de desbloqueio, a navegação da seleção, a
 montagem da personagem, as regras da dupla, o poder do orientador) e também **leem
 os arquivos de `Assets/` de verdade**: um JSON com erro de digitação, um chefe sem
@@ -1006,7 +1006,7 @@ tests/           a suíte
 
 A arte, os sons e as músicas do jogo já estão prontos em `Assets/`. Os scripts que os
 geraram (`gerar_*.py`, `desenhar_*.py`, `animar_professores.py`...) saíram do repositório em
-29/12/2026. Onde um comentário ainda cita um deles, ele está no histórico:
+29/12/2026. Para refazer uma folha ou um som, pegue o dele no histórico:
 `git show a5432d8:Ferramentas/<script>`.
 
 Dentro de cada pasta, o par `X.cpp` / `XArquivo.cpp` separa a camada pura (sem SDL

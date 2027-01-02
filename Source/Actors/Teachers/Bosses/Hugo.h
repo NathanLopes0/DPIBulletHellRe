@@ -239,7 +239,6 @@ private:
     float mAbriuEm = -10.0f;      ///< para o estouro das placas
     float mFechouEm = -10.0f;     ///< para o escudo se refazendo
     float mApanhouEm = -10.0f;    ///< o clarao do acerto, aberto
-    int mPlacasAoAbrir = 1;
     void Tingir();
     void DesenharFios();
     void DesenharAndar();

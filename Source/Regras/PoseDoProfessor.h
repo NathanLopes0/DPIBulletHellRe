@@ -4,8 +4,8 @@
 
 #pragma once
 
-/// Os professores de arte final tem uma folha de animacao (Assets/Teachers/DPIBH<Nome>Animado, de
-/// Ferramentas/animar_professores.py) com quatro animacoes; quantos quadros cada uma tem, a folha diz
+/// Os professores de arte final tem uma folha de animacao (Assets/Teachers/DPIBH<Nome>Animado)
+/// com quatro animacoes; quantos quadros cada uma tem, a folha diz
 /// (PosesDaFolha.h). Esta regra escolhe qual toca, pelo que o professor faz - so o enfeite: nada aqui muda uma colisao, um tiro
 /// ou um sorteio, e a linha de base nao muda com ela. Nao conhece SDL, ator nem cena.
 namespace PoseDoProfessor {

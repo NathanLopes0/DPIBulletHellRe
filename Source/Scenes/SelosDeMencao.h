@@ -14,7 +14,7 @@ class Scene;
 
 /// Uma fileira com um selo por mencao (Mencoes.h): aceso na cor dela quando o aluno a tem, apagado
 /// quando ainda falta, e ausente quando a materia nao a tem. O boletim e a selecao de materias
-/// desenham as mesmas. Os selos sao pixel art de Ferramentas/gerar_interface.py (DPIBHSelos),
+/// desenham as mesmas. Os selos sao pixel art (DPIBHSelos),
 /// desenhada em 2x.
 class SelosDeMencao {
 public:
@@ -38,8 +38,6 @@ public:
     static constexpr float kEntreOsGrupos = 8.0f;
     /// A fileira inteira, com todas as mencoes e a folga dos desafios.
     static constexpr float kLarguraDaFileira = Mencoes::kQuantas * (kLargura + kEntre) - kEntre + kEntreOsGrupos;
-    static constexpr float kLarguraDaFileiraCompacta =
-        Mencoes::kQuantas * (kLarguraCompacta + kEntreCompacta) - kEntreCompacta + kEntreOsGrupos;
 
 private:
     std::array<DrawAnimatedComponent*, Mencoes::kQuantas> mSelos{};

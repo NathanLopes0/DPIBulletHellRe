@@ -103,7 +103,6 @@ public:
     [[nodiscard]] bool NaCamera() const { return mNaCamera; }
     /// O que o manche pediu neste quadro, preso na camera: a velocidade que ele teria (px/s). Zero fora.
     [[nodiscard]] Vector2 IntencaoDaCamera() const { return mIntencaoDaCamera; }
-    [[nodiscard]] bool Reforcado() const { return mTempoDeReforco > 0.0f; }
     /// Quanto cada duvida do reforco sai para o lado (px): as duas ainda cabem no professor.
     static constexpr float kAfastamentoDoReforco = 9.0f;
 
@@ -112,7 +111,6 @@ public:
     /// Se o Botao 4 vale para ele. De sempre, sim; quem o tranca e o Modo Semestre, ate o primeiro aprendizado
     /// da classe Foco (Aprendizados::Foco): trancado, segurar nao faz nada.
     void LiberarOFoco(const bool liberado) { mFocoLiberado = liberado; }
-    [[nodiscard]] bool FocoLiberado() const { return mFocoLiberado; }
     /// Se ele para de atirar enquanto segura o foco: as Duvidas vao para o lote (INF 420).
     void SegurarOTiroNoFoco(const bool segura) { mSeguraOTiroNoFoco = segura; }
     /// A que fracao da velocidade ele anda no foco. Quem a muda e o combo da classe Foco.

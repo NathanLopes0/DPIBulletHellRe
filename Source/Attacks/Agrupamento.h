@@ -24,7 +24,6 @@ namespace Agrupamento {
 
     constexpr const char* kFase = "StateTwo";
     constexpr int kGrupos = 3;
-    constexpr const char* kGatilhoDoPonto = "amostra";
     constexpr const char* kGatilhoDoCentroide = "centroide";
     constexpr const char* kGatilhoDoAnel = "convergiu";
     constexpr const char* kGatilhoDoOutlier = "outlier";

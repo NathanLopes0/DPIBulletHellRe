@@ -12,7 +12,7 @@
 #include "Progresso.h"
 
 /// Transforma ficha em texto e texto em ficha; nao abre arquivo, nao sabe onde os saves moram e nao
-/// conhece SDL. Quem grava e Source/FichaArquivo.
+/// conhece SDL. Quem grava e FichaArquivo.h.
 namespace Ficha {
 
     /// A versao do formato, gravada em todo arquivo.

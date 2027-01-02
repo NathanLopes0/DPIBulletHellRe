@@ -117,8 +117,6 @@ public:
     /// A animacao do comando de agora (PoseDoFerreira.h); vazia onde nao ha uma.
     [[nodiscard]] std::string AnimacaoPropria() const override { return mComando; }
     [[nodiscard]] float RitmoProprio() const override { return PoseDoFerreira::Ritmo(mComando); }
-    /// Os poderes de quem, nesta luta (TresPoderes): para os testes e o relatorio.
-    [[nodiscard]] std::optional<TresPoderes::Poder> PoderDoAluno(size_t aluno) const;
     [[nodiscard]] const std::vector<TresPoderes::Poder>& PoderesDoProfessor() const { return mPoderesDoProfessor; }
 
 private:
@@ -541,7 +539,6 @@ private:
     /// Quando o poder do aluno 'aluno' comecou a valer (a capsula chegou nele); -1 sem poder.
     [[nodiscard]] float InicioDoPoderDoAluno(size_t aluno) const;
     [[nodiscard]] bool ProfessorTem(TresPoderes::Poder p) const;
-    [[nodiscard]] bool AlunoTem(size_t aluno, TresPoderes::Poder p) const;
     [[nodiscard]] bool EscudoDoProfessor() const;
     void DesenharACapsula(Vector2 onde, TresPoderes::Poder p, float luz);
     void DesenharODrone(Vector2 onde, SDL_Color cor);

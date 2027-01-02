@@ -54,9 +54,6 @@ private:
     /// rotulo tem 44 de altura, entao 38 os encosta sem os sobrepor.
     static constexpr float kEntreOsAlunos = 38.0f;
 
-    /// O rodape, numa linha so.
-    static constexpr int kLarguraDoRodape = 1170;
-
     // ---- A montagem da tela ----
     /// Os losangos, nas colunas dos pre-requisitos (Materias) e nos lugares que o mapa da (MapaDaGrade).
     void CreateStageButtons();

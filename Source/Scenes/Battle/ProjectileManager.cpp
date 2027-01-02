@@ -12,11 +12,7 @@
 #include <utility>            // Necessário para std::exchange
 #include <SDL_log.h>
 
-ProjectileManager::ProjectileManager(Scene *owner)
-    : mOwnerScene(owner)
-{
-
-}
+ProjectileManager::ProjectileManager() = default;
 
 ProjectileManager::~ProjectileManager() = default;
 

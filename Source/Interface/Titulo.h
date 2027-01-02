@@ -7,8 +7,8 @@
 #include <cstddef>
 #include <vector>
 
-/// A arte do titulo e uma imagem so, e cada letra e um quadro dela (Assets/DPIBHTitleMainMenu.json,
-/// Ferramentas/gerar_titulo.py). Aqui se decide onde cada quadro vai: no lugar dele na imagem, como
+/// A arte do titulo e uma imagem so, e cada letra e um quadro dela (Assets/DPIBHTitleMainMenu.json).
+/// Aqui se decide onde cada quadro vai: no lugar dele na imagem, como
 /// sempre foi, ou - nas datas do ano - com a linha do DPI menor e mais baixa, para o chapeu do D
 /// caber em cima da letra (Natal.h). Puro: so numeros, em pixels da imagem.
 namespace Titulo {
@@ -45,7 +45,7 @@ namespace Titulo {
 
     // ---- O titulo parado nao fica parado ----
 
-    /// Os quadros que vem depois destes sao a bala (Ferramentas/gerar_titulo.py): o D, o P, o I e o
+    /// Os quadros que vem depois destes sao a bala: o D, o P, o I e o
     /// "Bullet Hell" sao os quatro primeiros.
     constexpr size_t kPecasFixas = 4;
 

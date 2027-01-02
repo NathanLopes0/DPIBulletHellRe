@@ -22,7 +22,6 @@ public:
     ~StageSelectButton() override = default;
 
     void OnUpdate(float deltaTime) override;
-    void SetText(const std::string& newText);
 
     /// Quem sabe disso e a cena, que tem o progresso do aluno.
     void SetAprovado(const bool aprovado) { mAprovado = aprovado; }

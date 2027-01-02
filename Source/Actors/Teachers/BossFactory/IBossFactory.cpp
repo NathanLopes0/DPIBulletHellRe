@@ -37,7 +37,7 @@ std::unique_ptr<Boss> IBossFactory::CreateBoss(Scene *scene) {
 
 void IBossFactory::ConfigureComponents(Boss* boss) {
 
-    // O desenho: a folha animada do professor, quando ele tem uma (Ferramentas/animar_professores.py) -
+    // O desenho: a folha animada do professor, quando ele tem uma -
     // parado, andando, atacando e ouvindo as perguntas, escolhidos por PoseDoProfessor.h -; sem ela, o cartao
     // parado no primeiro quadro. O retrato de sempre continua sendo o dos menus.
     const std::string animada = Caminhos::Asset(Retrato() + "Animado.json");

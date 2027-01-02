@@ -253,16 +253,13 @@ void MainMenu::LoadBackground() {
     background->SetPosition(Vector2(mGame->GetWindowWidth() / 2.0f, mGame->GetWindowHeight() / 2.0f));
     background->AddComponent<DrawSpriteComponent>(Caminhos::Asset("MainMenuBackground.png"), 50);
 
-    mBackgroundActor = background.get(); //Guarda o ponteiro observador
     AddActor(std::move(background));
 }
 void MainMenu::LoadTitle() {
     // Em pecas (TituloDeCena): numa data com chapeu, o DPI desce e o D ganha o dela.
-    const std::vector<DrawComponent*> pecas =
-        CriarTitulo(*this, Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
-                                   static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75,
-                    /*balasAtrasDoMenu=*/true);
-    mTitleActor = pecas.empty() ? nullptr : pecas.front()->GetOwner();
+    CriarTitulo(*this, Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
+                               static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75,
+                /*balasAtrasDoMenu=*/true);
 }
 
 void MainMenu::CriarOpcoes() {

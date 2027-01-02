@@ -12,7 +12,7 @@ fase o tom e outro e o andamento sobe, como o prazo que vai chegando.
                              ele direito, no agudo. As perguntas vem cada vez mais depressa
        60        90    192   as correcoes: o tema correndo, o refrao, e o tema da proposta de volta, em sol maior
        84       120          o ultimo acorde, com o fim da luta. Ele pede o do maior: o da marcha da formatura
-                             (Ferramentas/gerar_sons.py), para quem passou, e o da fanfarra, na volta ao comeco
+                             (formatura.wav), para quem passou, e o da fanfarra, na volta ao comeco
 """
 
 from . import instrumentos as som

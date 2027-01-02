@@ -22,7 +22,7 @@ namespace Natal {
     /// (Teachers/Projectiles) nao ganham gorro.
     bool FolhaDeProfessor(const std::string& caminho);
 
-    /// O desenho do gorro (Ferramentas/gerar_natal.py), relativo a Assets.
+    /// O desenho do gorro, relativo a Assets.
     constexpr const char* kFolhaDoGorro = "Icons/DPIBHGorroDeNatal.png";
     /// Onde a aba do desenho comeca e termina, em pixels da imagem; o pe da aba e a ultima linha.
     constexpr float kAbaDe = 3.0f;

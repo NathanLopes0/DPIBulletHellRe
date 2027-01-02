@@ -1,7 +1,6 @@
 {
   // Os projeteis do Lucas Ferreira (INF 216 - Projeto e Implementacao de Jogos Digitais, a optativa
-  // secreta). As folhas saem de Ferramentas/gerar_ferreira.py; as animacoes, de
-  // gerar_ferreira.py --animacoes.
+  // secreta).
 
   // O tiro de sempre e as caras que ele ganha quando o jogo muda: a moeda da chuva da fisica, a
   // duvida do aluno que volta contra ele (o fogo amigo) e os dois do FPS: o vermelho feito sem
@@ -61,8 +60,7 @@
   },
 
   // Os tiros do motor do jogo, na Fase Final da prova final do semestre (fases-final.json): o pixel da parede
-  // do direcional, a alca da selecao do mouse, o foton do anel e o lixo da memoria. A folha sai de
-  // Ferramentas/desenhar_motor.py.
+  // do direcional, a alca da selecao do mouse, o foton do anel e o lixo da memoria.
   "Motor": {
     "sprite": "Teachers/Projectiles/DPIBHFerreiraMotorTiros.png",
     "dados":  "Teachers/Projectiles/DPIBHFerreiraMotorTiros.json",

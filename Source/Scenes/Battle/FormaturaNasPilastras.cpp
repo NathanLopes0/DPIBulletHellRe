@@ -51,7 +51,7 @@ namespace {
     constexpr int kOrdemDoAviso = 612;
     constexpr int kOrdemDosBlocos = 613;
 
-    // ---- As folhas (Ferramentas/gerar_formatura.py) ----
+    // ---- As folhas ----
     constexpr const char* kCenario = "Formatura/avenida.png";
     constexpr const char* kFolhaDasPilastras = "Formatura/pilastras.png";
     constexpr const char* kDiploma = "Formatura/diploma.png";

@@ -95,11 +95,6 @@ namespace Escalonador {
         return it == mProcessos.end() ? nullptr : &it->second;
     }
 
-    float RoundRobin::NoQuantum() const {
-        if (!mRodando) return 0.0f;
-        return std::clamp((mRelogio - mInicioDoQuantum) / mQuantum, 0.0f, 1.0f);
-    }
-
     Tipo TipoDoFork(const int k) {
         static constexpr std::array<Tipo, 3> kRodizio = {Tipo::Cpu, Tipo::EntradaSaida, Tipo::Threads};
         return kRodizio[static_cast<size_t>(((k % 3) + 3) % 3)];

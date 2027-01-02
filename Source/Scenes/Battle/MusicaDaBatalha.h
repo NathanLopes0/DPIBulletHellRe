@@ -45,8 +45,8 @@ public:
     void Soltar();
 
 private:
-    /// O volume dela (de 128): acima do disparo do chefe, que e limitado (LimiteDeSom.h). As musicas saem do
-    /// gerador a uns -11 LUFS (Ferramentas/gerar_musicas.py), e aqui descem 3,7 dB.
+    /// O volume dela (de 128): acima do disparo do chefe, que e limitado (LimiteDeSom.h). Os arquivos
+    /// das musicas estao a uns -11 LUFS, e aqui descem 3,7 dB.
     static constexpr int kVolume = 84;
 
     AudioSystem* mAudio;

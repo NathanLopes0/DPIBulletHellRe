@@ -1282,8 +1282,6 @@ void Michel::RodadaDoDetector(const float t, const float tEtapa, const SDL_FRect
                     const size_t k = static_cast<size_t>(e);
                     mDetectados.push_back(Detectado{(caixas[k].de + caixas[k].ate) * 0.5f, nomes[k],
                                                     static_cast<int>(std::lround(confiancas[k] * 100.0f)), qualAluno[k]});
-                    if (qualAluno[k] >= 0) ++mAlunosDetectados;
-                    else ++mColegasDetectados;
                 }
                 SomDoDisparo();
             }

@@ -28,7 +28,7 @@ public:
 private:
     void Tocar(const char* qual);
 
-    /// O volume dela (de 128). Ela ja sai baixa do gerador (Ferramentas/gerar_musicas.py).
+    /// O volume dela (de 128). O arquivo dela ja e baixo.
     static constexpr int kVolume = 100;
 
     AudioSystem& mAudio;

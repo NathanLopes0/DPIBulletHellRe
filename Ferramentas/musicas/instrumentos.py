@@ -1,5 +1,5 @@
 """
-Os instrumentos das musicas do jogo (Ferramentas/gerar_musicas.py): os timbres de um console de 16 bits.
+Os instrumentos das musicas do jogo: os timbres de um console de 16 bits.
 
 FM de dois operadores (o baixo, o solo, o piano eletrico e o sino), onda de pulso com o volume em degraus
 (os arpejos), as "amostras" de cordas, de coro e de orgao, e a bateria. Nada aqui vem de gravacao: tudo sai

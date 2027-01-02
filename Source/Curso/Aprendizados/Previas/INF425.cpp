@@ -36,7 +36,6 @@ namespace Aprendizados {
             // Uma Duvida a cada 0,4 s. No comeco so uma em duas mira pela reta; treinado, todas.
             constexpr float kTreinado = 1.6f;
             constexpr float kEntre = 0.4f;
-            const bool treinado = t >= kTreinado;
             for (int n = 0; static_cast<float>(n) * kEntre <= t; ++n) {
                 const float saiu = static_cast<float>(n) * kEntre;
                 const float u = (t - saiu) / kVoo;

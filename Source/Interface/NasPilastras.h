@@ -20,8 +20,8 @@ namespace Materias { struct Lista; }
 ///   - o capelo: o professor do TCC o joga, e ele cai na cabeca;
 ///   - o diploma: quem orientou o joga (sem orientador, o da primeira materia aprovada), e o aluno o ergue;
 ///   - a festa: os professores pulam de bracos para cima, com papel picado, e o resultado abre por cima.
-/// Tudo e funcao do tempo, em poucos pixels por vez, e as batidas sao as da marcha (formatura.wav, de
-/// Ferramentas/gerar_sons.py). Puro: so numeros. Quem desenha e a Scenes/Battle/FormaturaNasPilastras.h.
+/// Tudo e funcao do tempo, em poucos pixels por vez, e as batidas sao as da marcha (formatura.wav).
+/// Puro: so numeros. Quem desenha e a Scenes/Battle/FormaturaNasPilastras.h.
 namespace NasPilastras {
 
     constexpr int kPilastras = 4;

@@ -32,7 +32,7 @@ namespace {
     constexpr SDL_Color kTrilha{150, 165, 190, 34};
     constexpr float kMeiaPorta = 32.0f;
 
-    /// A trilha que sai da porta, da cor da operacao (as mesmas de Ferramentas/gerar_ricardo.py).
+    /// A trilha que sai da porta, da cor da operacao (as mesmas da arte).
     SDL_Color CorDaSaida(const Logica::Operacao operacao) {
         constexpr Uint8 kForca = 58;
         switch (operacao) {

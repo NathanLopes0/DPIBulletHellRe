@@ -140,7 +140,7 @@ namespace Poder {
 
     int QuadroDaMateria(const Golpe::Materia m) {
         // Os quadros 3 a 12 da folha, na ordem do enum (Generico e o 0); o Arroyo, que entrou depois,
-        // no fim dela (gerar_hugo.py poe as linhas novas sempre no fim).
+        // no fim dela (as linhas novas da folha entram sempre no fim).
         if (m == Golpe::Materia::Generico) return -1;
         if (m == Golpe::Materia::Arroyo) return kQuadroDoArroyo;
         if (m == Golpe::Materia::Goulart) return kQuadroDoGoulart;

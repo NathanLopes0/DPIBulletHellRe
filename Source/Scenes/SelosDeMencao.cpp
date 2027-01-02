@@ -25,7 +25,7 @@ SelosDeMencao::SelosDeMencao(Scene& cena, const Vector2& esquerda, const int ord
         ator->SetPosition(onde);
         auto* selo = ator->AddComponent<DrawAnimatedComponent>(Caminhos::Asset("Icons/DPIBHSelos.png"),
                                                                Caminhos::Asset("Icons/DPIBHSelos.json"), ordem);
-        // Na folha, o aceso da mencao i e o quadro 2i, e o apagado o 2i + 1 (gerar_interface.py).
+        // Na folha, o aceso da mencao i e o quadro 2i, e o apagado o 2i + 1.
         selo->AddAnimation("aceso", {2 * i});
         selo->AddAnimation("apagado", {2 * i + 1});
         selo->SetAnimation("apagado");
