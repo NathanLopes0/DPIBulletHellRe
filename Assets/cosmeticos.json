@@ -73,7 +73,7 @@
       "piada": "Segue você por toda parte, menos no dia da entrega." },
     { "chave": "turing", "antes": "bug", "lugar": "mascote", "preco": 5,
       "nome": "Alan Turing",
-      "piada": "Ateu, homossexual e pai da computação. No Dia dos Pais, seu computador trava de emoção." },
+      "piada": "Ateu, homossexual e pai da computação." },
     { "chave": "cigarra", "lugar": "mascote", "preco": 6,
       "nome": "Cigarra do Recanto",
       "piada": "Canta o semestre inteiro, não estuda nada e passa com 60." },
