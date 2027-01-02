@@ -1,6 +1,6 @@
 # DPIBulletHellRe: guia para o Claude Code
 
-Jogo *bullet hell* em C++17 + SDL2 (CMake 3.26+). A documentação para pessoas está no
+Jogo *bullet hell* em C++20 + SDL2 (CMake 3.26+). A documentação para pessoas está no
 README (§ "Para quem desenvolve") e em `Documentacao/`. Este arquivo traz só o
 necessário para trabalhar aqui. Consulte os documentos citados **sob demanda**: procure a
 seção com `grep -n` e leia só ela.

@@ -4,7 +4,7 @@
 
 ## Compilar
 
-Precisa de **CMake 3.26+**, um compilador **C++17** e as quatro bibliotecas da
+Precisa de **CMake 3.26+**, um compilador **C++20** e as quatro bibliotecas da
 SDL2: `SDL2`, `SDL2_image`, `SDL2_mixer`, `SDL2_ttf`.
 
 ```bash
