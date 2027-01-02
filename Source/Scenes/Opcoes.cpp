@@ -29,5 +29,5 @@ void Opcoes::Load() {
 void Opcoes::OnProcessInput(const Uint8* keyState) {
     // O ESC, de quem desenvolve, tambem volta.
     const bool esc = mBordaEsc.Bateu(keyState[SDL_SCANCODE_ESCAPE] != 0);
-    if (mPainel->Processar(keyState) || esc) mFechou = true;
+    if (mPainel->Processar(keyState) || (esc && mPainel->Voltar())) mFechou = true;
 }

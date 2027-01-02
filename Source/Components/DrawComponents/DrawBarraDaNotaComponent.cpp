@@ -263,9 +263,26 @@ void DrawBarraDaNotaComponent::DesenharCom(SDL_Renderer* renderer, const Roupa& 
     marca(BarraDaNota::kMarcaDaAprovacao, kVerdeDaAprovacao);
 
     DesenharAPonta(renderer, roupa, x, y, xNota);
+    DesenharODourado(renderer, x, y, xNota);
 
     // 7.
     if (mCheia) DesenharOsRaios(renderer, x, y);
+}
+
+void DrawBarraDaNotaComponent::DesenharODourado(SDL_Renderer* renderer, const int x, const int y, const int xNota) const {
+    // Na nota cheia a barra ja e dourada; e fora do rodape ela e o golpe do Ferreira.
+    const float luz = Conforto::Clarao(mEstado.dourado);
+    if (luz <= 0.0f || mCheia || mPosada) return;
+    constexpr int kCamadas = 5;
+    for (int k = kCamadas; k >= 1; --k) {
+        const int lado = 3 + 7 * k;                     // para os lados
+        const int sobra = kMoldura + 2 * k;             // para cima e para baixo da barra
+        Caixa(renderer, x + xNota - lado, y - sobra, 2 * lado, mAltura + 2 * sobra, kRaio + sobra,
+              [&](float) { SDL_Color c = kOuro; c.a = static_cast<Uint8>(255.0f * 0.27f * luz); return c; });
+    }
+    Cor(renderer, {255, 250, 215, 255}, luz);
+    const SDL_Rect ponta{x + xNota - 3, y - 2, 5, mAltura + 4};
+    SDL_RenderFillRect(renderer, &ponta);
 }
 
 void DrawBarraDaNotaComponent::DesenharOsRaios(SDL_Renderer* renderer, const int x, const int y) const {

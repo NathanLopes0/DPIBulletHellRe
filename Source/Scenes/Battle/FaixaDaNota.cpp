@@ -118,6 +118,10 @@ void FaixaDaNota::Vestir(const DrawBarraDaNotaComponent::Roupa& esquerda, const 
     if (auto* barra = mBarra ? mBarra->GetComponent<DrawBarraDaNotaComponent>() : nullptr) barra->Vestir(esquerda, direita);
 }
 
+void FaixaDaNota::Dourar() {
+    if (auto* barra = mBarra ? mBarra->GetComponent<DrawBarraDaNotaComponent>() : nullptr) barra->Dourar();
+}
+
 void FaixaDaNota::AtualizarTexto(const float nota, const bool faseLimpa) {
     auto* texto = mTexto->GetComponent<DrawTextComponent>();
     texto->SetText(Nota::ComDuasCasas(nota));

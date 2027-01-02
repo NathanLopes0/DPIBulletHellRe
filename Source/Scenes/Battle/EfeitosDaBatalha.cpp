@@ -10,6 +10,8 @@
 #include "../../Actors/Actor.h"
 #include "../../Actors/Teachers/Bosses/BossesProjectiles/BossProjectile.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../Interface/Conforto.h"
+#include "../../Interface/TremorDoDano.h"
 #include "../../Regras/PontoExtra.h"
 
 EfeitosDaBatalha::EfeitosDaBatalha(Scene& cena) {
@@ -25,6 +27,10 @@ void EfeitosDaBatalha::Faiscar(const Vector2& onde, const Hud::Faisca tipo, cons
 
 void EfeitosDaBatalha::SoltarOnda(const Vector2& centro, const float alcance, const std::optional<SDL_Color> cor) {
     mOndas.push_back(Onda{centro, alcance, cor, 0.0f});
+}
+
+Vector2 EfeitosDaBatalha::Tremor() const {
+    return TremorDoDano::Deslocamento(mDesdeODano) * Conforto::Tremor(1.0f);
 }
 
 void EfeitosDaBatalha::AvancarOndas(const float deltaTime, const std::vector<std::unique_ptr<BossProjectile>>& projeteis) {
@@ -60,6 +66,7 @@ bool EfeitosDaBatalha::DissolvidoPelaOnda(const BossProjectile* p) const {
 
 void EfeitosDaBatalha::Desenhar(const float deltaTime, const Vector2& pontaDaBarra) {
     mLinhas->Limpar();
+    if (mDesdeODano >= 0.0f) mDesdeODano += deltaTime;
     for (Faisca& f : mFaiscas) f.idade += deltaTime;
     mFaiscas.erase(std::remove_if(mFaiscas.begin(), mFaiscas.end(),
                                   [](const Faisca& f) { return f.idade >= Hud::Vida(f.tipo); }),
@@ -109,9 +116,10 @@ void EfeitosDaBatalha::Desenhar(const float deltaTime, const Vector2& pontaDaBar
             case Hud::Faisca::Resposta:
             case Hud::Faisca::RespostaDePerto: {
                 // O "!" sobe e some, na cor do aluno, com o miolo claro e um contorno escuro. De perto
-                // sao dois: "!!".
+                // sao dois, dourados: "!!".
                 const Hud::Rgb c = Hud::CorDoAluno(f.quem < 0 ? 9 : static_cast<size_t>(f.quem));
-                const SDL_Color cor{c.r, c.g, c.b, alfa(b)};
+                const bool dois = f.tipo == Hud::Faisca::RespostaDePerto;
+                const SDL_Color cor = dois ? SDL_Color{255, 200, 60, alfa(b)} : SDL_Color{c.r, c.g, c.b, alfa(b)};
                 const SDL_Color miolo{255, 255, 240, alfa(b)};
                 const SDL_Color contorno{20, 22, 34, alfa(0.85f * b)};
                 const Vector2 p = f.onde + Vector2(0.0f, -10.0f - r);
@@ -122,7 +130,6 @@ void EfeitosDaBatalha::Desenhar(const float deltaTime, const Vector2& pontaDaBar
                         mLinhas->Acrescentar(p + Vector2(x, -1.0f - folga), p + Vector2(x, 2.0f + folga), cor);
                     }
                 };
-                const bool dois = f.tipo == Hud::Faisca::RespostaDePerto;
                 constexpr float kLados[] = {-5.0f, 5.0f};
                 for (int i = 0; i < (dois ? 2 : 1); ++i) {
                     const float x0 = dois ? kLados[i] : 0.0f;
