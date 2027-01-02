@@ -59,6 +59,12 @@ abrir quando a máquina liga, a sessão também precisa entrar sozinha:
 Configurações › Usuários › Login automático. O progresso, o ranking e os
 registros das tentativas ficam em `Saves/`, ao lado do jogo.
 
+**Uma vez só, nas Configurações do Ubuntu:** em Energia, a tela apagada em "Nunca" e a
+suspensão automática desligada; em Privacidade, o bloqueio de tela desligado; em
+Notificações, "Não perturbe" ligado, porque um aviso na frente do jogo pode ficar com as
+teclas do painel; e, em Data e hora, o relógio certo, porque a prova da semana, os enfeites
+das datas e os registros dependem dele.
+
 ## Como abrir
 
 ```bash

@@ -1,62 +1,37 @@
 # Guia do gabinete do DPI Bullet Hell
 
-O gabinete funciona sozinho: liga, joga e volta à tela de abertura sem ninguém por perto. Este guia é para quem cuida dele, e não exige programar. Só é preciso um teclado e, para atualizar ou copiar dados, um pendrive.
+O jogo liga, joga e volta à abertura sozinho. Para cuidar dele, bastam um teclado e um pendrive.
 
-**Preencha na entrega:** pasta do jogo na máquina: ____________ · quem cuida: ____________ · quem tem a senha do computador: ____________
+Pasta do jogo: ______________ · Quem cuida: ______________ · Quem tem a senha: ______________
 
-## O dia a dia
+## Todo dia
 
-- **Ligar:** ligue a máquina; o jogo abre sozinho. Se não abrir, use o ícone "DPI Bullet Hell" na área de trabalho.
-- **Fechar:** ligue um teclado e segure **Ctrl + Esc por 2 segundos**. O painel não tem saída, de propósito.
-- **Desligar:** desligue pelo sistema, e não pela tomada.
-- **Alguém foi embora no meio:** depois de 1 minuto sem ninguém mexer, o jogo volta à abertura e solta a matrícula. Uma luta em andamento termina antes.
-- **O jogo caiu:** ele reabre em poucos segundos.
+- **Ligar:** o jogo abre com a máquina. Se não abrir, use o ícone na área de trabalho.
+- **Fechar:** num teclado, segure Ctrl + Esc por 2 segundos. Depois, desligue pelo sistema.
+- **Sozinho:** parado por 1 minuto, ele volta à abertura. Se cair, reabre em segundos.
 
-## Uma vez só, nas Configurações do Ubuntu
+## Todo mês
 
-- **Usuários:** login automático ligado, senão o jogo não abre ao ligar.
-- **Energia e Privacidade:** tela apagada "Nunca", suspensão automática e bloqueio de tela desligados.
-- **Notificações:** "Não perturbe" ligado. Um aviso na frente do jogo pode ficar com os botões.
-- **Data e hora:** confira a cada visita. Sem internet, o relógio pode se perder, e dele dependem a prova da semana, os enfeites das datas e as datas dos registros.
+1. Com o jogo fechado, copie a pasta **Saves**, que fica na pasta do jogo, para um pendrive. Para recuperar os dados, ponha a cópia no lugar dela.
+2. Confira a data e a hora. Sem internet o relógio pode se perder, e a prova da semana depende dele.
 
-## Cópia dos dados
+## Para atualizar
 
-Tudo fica na pasta **`Saves`**, dentro da pasta do jogo. Copie uma vez por mês e antes de atualizar:
-
-1. Feche o jogo.
-2. Copie a pasta `Saves` inteira para o pendrive, com a data no nome.
-3. Abra o jogo pelo ícone.
-
-Para recuperar uma cópia, feche o jogo e ponha a pasta guardada no lugar da atual, com o nome `Saves`.
-
-## Atualizar
-
-1. Extraia o `atualizacao-gabinete.zip` e copie a pasta para o pendrive.
-2. No gabinete, feche o jogo, abra a pasta do pendrive, clique nela com o botão direito e escolha "Abrir no terminal".
-3. Digite `bash atualizar.sh` e espere o "Pronto!".
-4. Abra o jogo e confira o ranking, os manches e os botões.
-
-Os dados e os ajustes do painel são mantidos. A versão anterior fica ao lado, com `-antigo-` no nome; apague-a depois de uma ou duas semanas sem problemas, porque ela também tem uma cópia dos dados.
+1. Copie a Saves, como acima, e leve no pendrive a pasta atualizacao-gabinete, já extraída do zip.
+2. Com o jogo fechado, abra essa pasta, clique com o botão direito num espaço vazio e escolha "Abrir no terminal".
+3. Digite `bash atualizar.sh` e espere o "Pronto!". A versão anterior fica ao lado, com "-antigo-" no nome.
 
 ## Se algo der errado
 
-| O que acontece | O que fazer |
-|---|---|
+| Problema | O que fazer |
+| --- | --- |
 | Tela parada ou preta | Desligue e ligue a máquina. |
-| O painel não responde, mas o jogo se mexe | Pode haver uma janela na frente: feche-a com o teclado. Se não for isso, confira o cabo USB do painel e reinicie. |
-| Um botão ficou preso | Desemperre ou desligue o botão. O jogo volta à abertura mesmo assim. |
-| Os botões fazem a coisa errada | Siga "Para acertar um encoder novo", em `Documentacao/gabinete.md`, no código. |
-| Datas erradas | Feche o jogo, acerte Data e hora e abra de novo. |
-| O jogo fecha toda hora | Copie a pasta `Saves` e envie `quedas.log` e `jogo.log` a quem mantém o código. |
-| Outro programa vai abrir o jogo, como um menu de jogos | No terminal, na pasta do jogo, rode `./instalar.sh --nao-abrir-ao-ligar`. O menu deve abrir `./jogar.sh --uma-vez`, que não reabre o jogo sozinho. |
+| Os botões não respondem | Feche a janela que estiver na frente, ou confira o cabo USB do painel. |
+| A tela apaga ou pede senha | Em Configurações, desligue a suspensão e o bloqueio, e ligue o login automático. |
+| O jogo fecha toda hora | Envie jogo.log e quedas.log, da pasta Saves, a quem mantém o código. |
 
 ## Dados pessoais
 
-A pasta `Saves` guarda **matrículas**, notas e o histórico de cada partida. Por isso:
+A Saves guarda matrículas, notas e o histórico das partidas: não a publique nem a envie por grupos. O histórico (arquivos "tentativas") pode ser apagado sem perder o ranking. **A decidir:** quem pode ver os dados e quando apagar o histórico.
 
-- Só quem cuida do gabinete deve abrir ou copiar a pasta. Não a envie por grupos nem a publique.
-- Para mostrar números a alguém, troque antes cada matrícula por um código.
-- Quando a pesquisa terminar, os arquivos que começam com `tentativas` podem ser apagados com o jogo fechado. O ranking continua, porque vem das fichas (`<matrícula>.json`).
-- **A decidir pelo departamento:** quem pode ver os dados e em que data o histórico é apagado.
-
-O código e a documentação técnica estão em <https://github.com/NathanLopes0/DPIBulletHellRe>.
+Mais detalhes, no [documento técnico do gabinete](gabinete.md).
