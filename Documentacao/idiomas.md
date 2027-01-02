@@ -50,6 +50,11 @@ Quem corta ou compara um texto antes de desenhar tem de traduzi-lo primeiro, com
 quando ela existe, e a de sempre quando não. A folha (`.json`) é a mesma, então a imagem tem o mesmo
 tamanho e os mesmos quadros.
 
+As folhas de projétil com palavras (`Assets/Teachers/Projectiles/`) passam pelo mesmo caminho, sozinhas:
+basta pôr a folha traduzida em `Idiomas/ingles/Teachers/Projectiles/`. Quando a luta usa as letras do texto
+(os créditos da INF 216, a tabela da INF 332), o chefe pede a palavra a `Idioma::NaTela` antes de montar as
+peças; a tradução tem de caber na folha de letras e na tabela, e `tests/test_idioma.cpp` confere.
+
 ## Achar o que falta
 
 `--idioma ingles`, na simulação, abre o jogo em inglês e escreve no log cada texto que apareceu sem
@@ -66,5 +71,5 @@ tradução: `IDIOMA: falta: "..."`. Nomes próprios e códigos de matéria apare
 | Etapa | Situação |
 | --- | --- |
 | Os menus: início, opções, como jogar, matrícula, personagem, dificuldade, seleção, boletim, ranking, pausa e resultado | pronta |
-| As matérias: os ataques, o TCC e a tela do orientador | falta |
+| As matérias: os ataques, o TCC e a tela do orientador | pronta |
 | O Modo Semestre, com os cosméticos, as horas complementares e os broches | falta |

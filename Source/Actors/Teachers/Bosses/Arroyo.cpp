@@ -10,6 +10,7 @@
 #include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../../Interface/Idioma.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "BossesProjectiles/BossProjectile.h"
 
@@ -481,8 +482,9 @@ void Arroyo::AtualizarTabela(const float t) {
         if (mOrdemDosPares.empty()) mOrdemDosPares = OrdemDosPares(mSorteioDosParadigmas);
         ++mTabelaDaVez;
         const Par& par = Pares()[static_cast<size_t>(mOrdemDosPares[static_cast<size_t>(mTabelaDaVez) % mOrdemDosPares.size()])];
-        mPalavraA = par.a;
-        mPalavraB = par.b;
+        // Na lingua de quem joga: a tabela conta as letras que aparecem na tela.
+        mPalavraA = Idioma::NaTela(par.a);
+        mPalavraB = Idioma::NaTela(par.b);
         mTabela = Tabela(mPalavraA, mPalavraB);
         mOndas = Ondas(static_cast<int>(mPalavraA.size()), static_cast<int>(mPalavraB.size()));
         mCaminho = Caminho(mPalavraA, mPalavraB);

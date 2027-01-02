@@ -2,6 +2,7 @@
 
 #include "doctest.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -11,6 +12,11 @@
 #include "../Source/Aluno/Boletim.h"
 #include "../Source/Aluno/Mencoes.h"
 #include "../Source/Aluno/Progresso.h"
+#include "../Source/Attacks/JogosDigitais.h"
+#include "../Source/Attacks/Objetivo.h"
+#include "../Source/Attacks/Paradigmas.h"
+#include "../Source/Attacks/Tcc.h"
+#include "../Source/Attacks/Termina.h"
 #include "../Source/Curso/Materias.h"
 #include "../Source/Interface/Idioma.h"
 #include "../Source/Interface/Manual.h"
@@ -18,6 +24,7 @@
 #include "../Source/Motor/Configuracao.h"
 #include "../Source/Motor/Json.h"
 #include "../Source/Regras/Dificuldade.h"
+#include "../Source/Regras/Poder.h"
 
 namespace {
     Idioma::Dicionario De(const std::string& json) {
@@ -59,6 +66,13 @@ namespace {
         }();
         return d;
     }
+
+    const std::vector<Golpe::Materia> kTodasAsMaterias = [] {
+        std::vector<Golpe::Materia> v(Tcc::kMaterias.begin(), Tcc::kMaterias.end());
+        for (const auto m : {Golpe::Materia::Daniel, Golpe::Materia::Michel, Golpe::Materia::Sabrina,
+                             Golpe::Materia::Ferreira, Golpe::Materia::Mauro}) v.push_back(m);
+        return v;
+    }();
 
     void Traduzido(const std::string& texto) {
         CAPTURE(texto);
@@ -242,4 +256,101 @@ TEST_CASE("Ingles: as linhas compostas das telas") {
     CHECK(Em(Ingles(), "Calça: Comprida  (5 de 10)") == "Bottoms: Pants  (5 of 10)");
     CHECK(Em(Ingles(), "Depois de um acerto, 1,2 s piscando.") == "After a hit, you blink for 1.2 s.");
     CHECK(Em(Ingles(), "3 acertos, 1 cobertura, 2 sofridos") == "3 hits, 1 cover, 2 taken");
+}
+
+TEST_CASE("Ingles: o letreiro de cada fase das materias") {
+    int vistas = 0;
+    for (const auto& chefe : std::filesystem::directory_iterator(Asset("Attacks"))) {
+        const auto caminho = chefe.path() / "fases.json";
+        if (!std::filesystem::exists(caminho)) continue;
+        CAPTURE(caminho.string());
+        // O leitor ja caiu de pe em outro teste: aqui so interessam os textos.
+        const std::string texto = Ler(caminho);
+        const std::string campo = "\"anuncio\"";
+        for (std::size_t i = texto.find(campo); i != std::string::npos; i = texto.find(campo, i + 1)) {
+            const std::size_t abre = texto.find('"', texto.find(':', i));
+            const std::size_t fecha = texto.find('"', abre + 1);
+            Traduzido(texto.substr(abre + 1, fecha - abre - 1));
+            ++vistas;
+        }
+    }
+    CHECK(vistas > 150);
+}
+
+TEST_CASE("Ingles: o poder de cada orientador e a legenda da previa") {
+    for (const Golpe::Materia m : kTodasAsMaterias) {
+        const Poder::Descricao d = Poder::Da(m);
+        if (d.tipo == Poder::Tipo::Nenhum) continue;
+        for (const std::string& texto : {std::string(d.nome), std::string(d.efeito)}) {
+            CAPTURE(texto);
+            std::string saida;
+            // Nome que ja e codigo ("HLT", "P(s)") fica como esta: o que nao pode e sobrar acento.
+            if (!Ingles().Traduzir(texto, saida)) CHECK(std::all_of(texto.begin(), texto.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; }));
+        }
+        for (float t = 0.0f; t < Poder::kCicloDaPrevia; t += 0.1f) {
+            const std::string legenda = Poder::Previa(d.tipo, t).legenda;
+            CAPTURE(legenda);
+            std::string saida;
+            if (!Ingles().Traduzir(legenda, saida)) CHECK(legenda.find("tiro") == std::string::npos);
+        }
+    }
+}
+
+TEST_CASE("Ingles: o TCC, do tema as correcoes") {
+    for (const Golpe::Materia m : kTodasAsMaterias) {
+        Traduzido("TCC em " + Tcc::Area(m));
+        Traduzido(Tcc::Pergunta(m));
+    }
+    for (const auto etapa : {Objetivo::Etapa::Proposta, Objetivo::Etapa::Desenvolvimento, Objetivo::Etapa::Defesa,
+                             Objetivo::Etapa::Correcoes}) {
+        for (int n = 1; n <= 3; ++n) Traduzido(Objetivo::Falta(etapa, n));
+    }
+    for (const auto tipo : {Objetivo::Tipo::Reuniao, Objetivo::Tipo::Referencias, Objetivo::Tipo::Arguicao, Objetivo::Tipo::Entrega}) {
+        for (int n = 0; n <= 2; ++n) Traduzido(Objetivo::Pede(tipo, n));
+    }
+    CHECK(Em(Ingles(), "TCC em Banco de Dados\norientador: Prof. Thiago") == "Thesis in Databases\nadvisor: Prof. Thiago");
+}
+
+TEST_CASE("Ingles: as palavras da tabela da programacao dinamica tambem cabem nela") {
+    for (const auto& par : Paradigmas::Pares()) {
+        const std::string a = Em(Ingles(), par.a), b = Em(Ingles(), par.b);
+        CAPTURE(a);
+        CAPTURE(b);
+        CHECK(a.size() >= 5u);
+        CHECK(a.size() <= 9u);
+        CHECK(b.size() <= 9u);
+        CHECK(Paradigmas::Subsequencia(a, b).size() >= 3u);
+    }
+}
+
+TEST_CASE("Ingles: cada letra dos creditos tem desenho na folha, e a linha cabe") {
+    std::size_t maior = 0;
+    for (const char* linha : Lancamento::kCreditos) maior = std::max(maior, Lancamento::Letras(linha).size());
+    std::vector<std::string> linhas(Lancamento::kCreditos.begin(), Lancamento::kCreditos.end());
+    linhas.emplace_back(Lancamento::kSemBugs);
+    linhas.emplace_back(Lancamento::kComUmBug);
+    for (const std::string& linha : linhas) {
+        const auto letras = Lancamento::Letras(Em(Ingles(), linha));
+        CAPTURE(linha);
+        CHECK(letras.size() > 5u);
+        CHECK(letras.size() <= maior);
+        for (const char32_t c : letras) {
+            if (Lancamento::LetraSolida(c)) CHECK_FALSE(Lancamento::CaraDaLetra(c, false).empty());
+        }
+    }
+}
+
+TEST_CASE("Ingles: os placares montados de pedacos") {
+    const Idioma::Dicionario& d = Ingles();
+    CHECK(Em(d, "T3: UPDATE SET nota = 60 WHERE mat = 12") == "T3: UPDATE SET grade = 60 WHERE id = 12");
+    CHECK(Em(d, "SELECT nome WHERE curso = 'INF'") == "SELECT name WHERE major = 'CS'");
+    CHECK(Em(d, "while n > 0 do n := n - 1;\nTermina(P, 5) = SIM") == "while n > 0 do n := n - 1;\nHalts(P, 5) = YES");
+    CHECK(Em(d, Termina::PlacarDoParadoxo(std::nullopt, true)) == "Halts cannot exist.\ncontradiction!");
+    CHECK(Em(d, "jantar · comendo: Platão, Kant") == "dinner · eating: Plato, Kant");
+    CHECK(Em(d, "Round Robin, q = 1,2 s  ·  CPU: ociosa  ·  prontos: P1 P2  ·  E/S: -") ==
+          "Round Robin, q = 1.2 s  ·  CPU: idle  ·  ready: P1 P2  ·  I/O: -");
+    CHECK(Em(d, "A: YES!  Problema B: for aninhado") == "A: YES!  Problem B: nested for");
+    CHECK(Em(d, "G chama F: atira(x);\ndinâmico: x = 4, de quem chamou") == "G calls F: shoot(x);\ndynamic: x = 4, from the caller");
+    CHECK(Em(d, "δ(q₀, a) = (pare, a, →)\nparou: 6 passos, Σ(4) = 4") == "δ(q₀, a) = (halt, a, →)\nhalted: 6 steps, Σ(4) = 4");
+    CHECK(Em(d, "Mudança no Projeto: custo ×5") == "Change in Design: cost ×5");
 }
