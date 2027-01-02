@@ -843,8 +843,10 @@ Difícil.
   | Halloween | 18/10 a 31/10 | chapéu de bruxa, abóboras e morcegos |
   | Natal | dezembro (no dia 31, com a cartola e os fogos do Ano-Novo) | gorro e neve |
 
-  O Carnaval e a Páscoa saem do ano, sem tabela (`Regras/DatasDoAno.h`). Para ver uma data
-  antes do dia, abra o jogo com `--dia 2027-06-23`.
+  O Carnaval, a Páscoa e as idades saem do ano, sem tabela que acabe (`Regras/DatasDoAno.h`).
+  O dia é o do relógio do computador: se ele voltar no tempo (a pilha da placa-mãe acabou),
+  o jogo fica sem enfeite até alguém acertar a data. Para ver uma data antes do dia, abra o
+  jogo com `--dia 2027-06-23`.
 - **A trilha** é do próprio jogo, no estilo de um console de 16 bits: uma música calma
   na seleção de fases, uma para as batalhas, uma mais pesada para a sexta e a sétima
   provas do Modo Semestre, a da última prova dele, a do TCC e a da matéria secreta, que

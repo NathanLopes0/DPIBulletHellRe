@@ -4,7 +4,6 @@
 
 #pragma once
 
-#include <array>
 #include <cstddef>
 #include <map>
 #include <string>
@@ -112,9 +111,8 @@ namespace Festejo {
     constexpr double kUmBugue = 0.5;
     /// No meio de um defeito? Um a cada kEntreBugues, e nenhum logo ao abrir.
     bool Bugado(double t);
-    /// O lugar (0, 1 ou 2, da esquerda para a direita) de cada letra do DPI. Elas trocam no meio de cada
-    /// defeito: DPI, PDI, IPD... e voltam.
-    std::array<std::size_t, 3> LugaresDoDpi(double t);
+    /// O titulo esqueceu o nome? Um defeito troca o DPI por "???", no meio dele, e o seguinte traz o DPI de volta.
+    bool SemNome(double t);
 
     // ---- A maquina de Turing de 23 de junho ----
 

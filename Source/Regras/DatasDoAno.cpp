@@ -115,7 +115,7 @@ std::vector<Festa> Do(const Dia& hoje) {
 
 std::vector<Festa> Ativas(const Dia& hoje, const bool pedido, const std::optional<bool> natal, const bool simulando) {
     if (natal.value_or(false)) return {Festa::Natal};
-    if (hoje.mes < 1 || (simulando && !pedido)) return {};
+    if (!pedido && (simulando || hoje.ano < kPrimeiroAno)) return {};
     std::vector<Festa> festas = Do(hoje);
     // Aqui so chega o --sem-natal, ou nada: o --natal ja saiu.
     if (natal) festas.erase(std::remove(festas.begin(), festas.end(), Festa::Natal), festas.end());

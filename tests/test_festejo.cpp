@@ -135,20 +135,18 @@ TEST_CASE("Festejo: o menu abre certo, e o defeito so vem depois") {
     CHECK_FALSE(Bugado(kEntreBugues - 0.01));
     CHECK(Bugado(kEntreBugues + 0.01));
     CHECK_FALSE(Bugado(kEntreBugues + kUmBugue + 0.01));
-    CHECK(LugaresDoDpi(0.0) == std::array<std::size_t, 3>{0, 1, 2});
-    CHECK(LugaresDoDpi(kEntreBugues) == std::array<std::size_t, 3>{0, 1, 2});
+    CHECK_FALSE(SemNome(0.0));
+    CHECK_FALSE(SemNome(kEntreBugues));
 }
 
-TEST_CASE("Festejo: as letras do DPI trocam a cada defeito, e duas nunca ficam no mesmo lugar") {
-    auto antes = LugaresDoDpi(0.0);
+TEST_CASE("Festejo: um defeito troca o DPI pelo ???, e o seguinte traz o DPI de volta") {
     for (int k = 1; k <= 12; ++k) {
         CAPTURE(k);
-        const auto agora = LugaresDoDpi(k * kEntreBugues + kUmBugue);
-        CHECK(agora != antes);
-        CHECK(std::set<std::size_t>(agora.begin(), agora.end()) == std::set<std::size_t>{0, 1, 2});
+        const double meio = k * kEntreBugues + kUmBugue / 2.0;
+        CHECK(SemNome(meio - 0.01) == (k % 2 == 0));
+        CHECK(SemNome(meio + 0.01) == (k % 2 == 1));
         // A troca acontece escondida no meio do defeito.
-        CHECK(Bugado(k * kEntreBugues + kUmBugue / 2.0));
-        antes = agora;
+        CHECK(Bugado(meio));
     }
 }
 

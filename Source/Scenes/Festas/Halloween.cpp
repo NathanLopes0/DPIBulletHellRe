@@ -1,5 +1,5 @@
 //
-// Halloween: aboboras acesas, a lapide da piada, a teia, a lua e os morcegos.
+// Halloween: aboboras acesas, a lapide com a caveirinha, a teia, a lua e os morcegos.
 //
 
 #include "EnfeiteDeFesta.h"
@@ -14,7 +14,6 @@ namespace {
 
     constexpr SDL_Color kNoite{20, 6, 44, 150};
     constexpr SDL_Color kVela{255, 140, 30, 40};
-    constexpr SDL_Color kGravado{40, 40, 58, 255};
     constexpr SDL_Color kFio{223, 228, 244, 190};
     constexpr SDL_Color kLuar{255, 236, 170, 26};
     constexpr int kMorcegos = 9;
@@ -24,14 +23,6 @@ namespace {
         explicit Halloween(Palco& palco)
             : EnfeiteDeFesta(palco), mFolha(palco.Abrir("Festas/Halloween")), mCanto(palco.PedirOCanto()) {
             palco.Anoitecer(kNoite);
-            if (!mCanto) return;
-            // Por que quem programa confunde o Halloween com o Natal? 31 em octal e 25 em decimal.
-            const auto e = static_cast<float>(palco.EscalaDoCanto());
-            const Vector2 meio = Lapide() - Vector2(2.0f * e, 30.0f * e);
-            const int letra = static_cast<int>(6.5f * e);
-            palco.Texto("31 OCT", meio - Vector2(0.0f, 7.0f * e), letra, 130, kGravado);
-            palco.Texto("=", meio, letra, 130, kGravado);
-            palco.Texto("25 DEC", meio + Vector2(0.0f, 7.0f * e), letra, 130, kGravado);
         }
 
         void Desenhar(const double t) override {
@@ -59,15 +50,11 @@ namespace {
         }
 
     private:
-        [[nodiscard]] Vector2 Lapide() const {
-            return mPalco.Canto() + Vector2(9.0f * static_cast<float>(mPalco.EscalaDoCanto()), 0.0f);
-        }
-
         void NoCanto(const double t) {
             const int escala = mPalco.EscalaDoCanto();
             const auto e = static_cast<float>(escala);
             const Vector2 chao = mPalco.Canto();
-            mPalco.Figura(mFolha, kLapide, Lapide(), escala);
+            mPalco.Figura(mFolha, kLapide, chao + Vector2(9.0f * e, 0.0f), escala);
             // A vela de dentro treme devagar: o quadro claro em umas horas, o escuro noutras.
             const bool acesa = std::sin(std::fmod(t * 3.0, 6.2831853)) + 0.6 * std::sin(std::fmod(t * 7.3, 6.2831853)) > 0.0;
             const Vector2 grande = chao - Vector2(22.0f * e, 0.0f);

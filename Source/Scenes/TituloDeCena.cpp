@@ -5,10 +5,8 @@
 #include "TituloDeCena.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <memory>
-#include <optional>
 #include <string>
 #include <utility>
 
@@ -24,6 +22,9 @@
 #include "../Regras/NatalArquivo.h"
 
 namespace {
+
+    /// De uma interrogacao a outra, no 1o de abril, em pixels da imagem: o vao medio entre o D, o P e o I.
+    constexpr float kEntreInterrogacoes = 270.0f;
 
     /// Leva a peca, a cada quadro, para onde Titulo.h manda: a letra balancando em volta do lugar
     /// dela, a bala cruzando a tela na altura dela.
@@ -43,8 +44,12 @@ namespace {
             Mover();
         }
 
-        /// No 1o de abril: o x de cada lugar do DPI, para esta letra ir ao da vez (Festejo::LugaresDoDpi).
-        void Embaralhar(const std::array<float, 3>& lugares) { mLugares = lugares; }
+        /// No 1o de abril o DPI e o "???" se revezam (Festejo::SemNome): esta peca e de qual dos dois?
+        enum class Vez { Sempre, DoNome, DaInterrogacao };
+        void Revezar(const Vez vez) {
+            mVez = vez;
+            Mover();
+        }
 
         void Update(const float deltaTime) override {
             mTempo += deltaTime;
@@ -59,17 +64,19 @@ namespace {
                       mLarguraDaPeca / 2.0f;
             } else {
                 p.y += static_cast<float>(Titulo::Balanco(static_cast<float>(mTempo), static_cast<size_t>(mLetra)));
-                if (mLugares) {
-                    const auto letra = static_cast<size_t>(mLetra);
-                    p.x = (*mLugares)[Festejo::LugaresDoDpi(mTempo)[letra]];
+                if (mVez != Vez::Sempre) {
+                    // Quem nao e da vez espera fora da tela: a visibilidade e de quem pediu o titulo (a Atracao).
+                    if (Festejo::SemNome(mTempo) != (mVez == Vez::DaInterrogacao)) p.x = kForaDaTela;
                     // Durante o defeito, cada letra treme para um lado.
-                    if (Festejo::Bugado(mTempo)) {
+                    else if (Festejo::Bugado(mTempo)) {
                         p.x += std::round(24.0f * (Festejo::Sorte(static_cast<int>(mTempo * 10.0) * 3 + mLetra, 45) - 0.5f));
                     }
                 }
             }
             mOwner->SetPosition(p);
         }
+
+        static constexpr float kForaDaTela = -4000.0f;
 
         Vector2 mLugar;
         int mLetra;
@@ -78,7 +85,7 @@ namespace {
         float mLarguraDaTela;
         float mLarguraDaPeca;
         double mTempo = 0.0;   ///< em double: as letras trocam junto com os blocos do defeito (FestasNaCena)
-        std::optional<std::array<float, 3>> mLugares;
+        Vez mVez = Vez::Sempre;
     };
 }
 
@@ -120,12 +127,8 @@ std::vector<DrawComponent*> CriarTitulo(Scene& cena, const Vector2& centro, cons
                            static_cast<float>(altura) / 2.0f);
 
     const auto larguraDaTela = static_cast<float>(game->GetWindowWidth());
-    // No 1o de abril as letras trocam de lugar entre si: o x de cada lugar, na ordem do DPI.
     const std::vector<DatasDoAno::Festa>& festas = game->Festas();
-    std::optional<std::array<float, 3>> embaralhar;
-    if (quadros.size() >= 3 && !festas.empty() && festas.front() == DatasDoAno::Festa::PrimeiroDeAbril) {
-        embaralhar = std::array<float, 3>{meio.x + lugares[0].x, meio.x + lugares[1].x, meio.x + lugares[2].x};
-    }
+    const bool semNome = quadros.size() >= 3 && !festas.empty() && festas.front() == DatasDoAno::Festa::PrimeiroDeAbril;
     int letra = 0;
     for (size_t i = 0; i < quadros.size(); ++i) {
         const Vector2 lugar = meio + Vector2(lugares[i].x, lugares[i].y);
@@ -164,12 +167,35 @@ std::vector<DrawComponent*> CriarTitulo(Scene& cena, const Vector2& centro, cons
             if (bala || balanca) {
                 auto* anda = ator->AddComponent<PecaQueAnda>(lugar, balanca ? letra : -1, faixa, b, larguraDaTela,
                                                              static_cast<float>(quadros[i].w) * lugares[i].escala);
-                if (embaralhar && balanca) anda->Embaralhar(*embaralhar);
+                if (semNome && balanca) anda->Revezar(PecaQueAnda::Vez::DoNome);
             }
             desenhos.push_back(desenho);
             cena.AddActor(std::move(ator));
         }
         if (balanca) ++letra;
+    }
+    if (semNome) {
+        // O "???", centrado no P. A arte tem os mesmos blocos das letras, entao a escala e a delas.
+        const std::string interrogacao = Caminhos::Asset("Festas/Interrogacao.png");
+        for (int k = 0; k < 3; ++k) {
+            const float escala = lugares[1].escala;
+            const Vector2 lugar = meio + Vector2(lugares[1].x + static_cast<float>(k - 1) * kEntreInterrogacoes * escala, lugares[1].y);
+            auto ator = std::make_unique<Actor>(&cena);
+            ator->SetPosition(lugar);
+            ator->SetScale(escala);
+            auto* desenho = ator->AddComponent<DrawSpriteComponent>(interrogacao, ordem);
+            if (chapeu && k == 0) {
+                const float topoNaTela = lugar.y - static_cast<float>(desenho->GetSpriteHeight()) * escala / 2.0f;
+                if (const auto gorro = NatalArquivo::NaLetra(interrogacao, 0, 0, desenho->GetSpriteWidth(),
+                                                            desenho->GetSpriteHeight(), -topoNaTela / escala, *chapeu)) {
+                    desenho->DefinirGorro(*gorro, *chapeu);
+                }
+            }
+            auto* anda = ator->AddComponent<PecaQueAnda>(lugar, k, nullptr, 0, larguraDaTela, 0.0f);
+            anda->Revezar(PecaQueAnda::Vez::DaInterrogacao);
+            desenhos.push_back(desenho);
+            cena.AddActor(std::move(ator));
+        }
     }
     return desenhos;
 }

@@ -194,11 +194,8 @@ bool Bugado(const double t) {
     return t >= kEntreBugues && std::fmod(t, kEntreBugues) < kUmBugue;
 }
 
-std::array<std::size_t, 3> LugaresDoDpi(const double t) {
-    // Onde fica o D, o P e o I: DPI, PDI, IPD, DIP e PID. De cada uma para a seguinte, sempre muda algo.
-    constexpr std::array<std::array<std::size_t, 3>, 5> kLugares{{{0, 1, 2}, {1, 0, 2}, {2, 1, 0}, {0, 2, 1}, {2, 0, 1}}};
-    const auto trocas = static_cast<std::size_t>(std::max(0.0, (t - kUmBugue / 2.0) / kEntreBugues));
-    return kLugares[trocas % kLugares.size()];
+bool SemNome(const double t) {
+    return std::fmod(std::floor((t - kUmBugue / 2.0) / kEntreBugues), 2.0) == 1.0;
 }
 
 void MaquinaDeTuring::Passo() {

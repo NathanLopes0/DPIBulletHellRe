@@ -3,6 +3,8 @@
 #include "doctest.h"
 
 #include <algorithm>
+#include <array>
+#include <string>
 
 #include "../Source/Regras/DatasDoAno.h"
 
@@ -122,6 +124,36 @@ TEST_CASE("DatasDoAno: num dia comum, nada") {
     }
 }
 
+TEST_CASE("DatasDoAno: todo ano tem todas as datas, com o mesmo tamanho, ate o ano 3000") {
+    // O jogo fica no DPI: nenhuma data depende de uma tabela que acabe. O Windows conta os dias ate o ano 3000.
+    constexpr std::size_t kFestas = static_cast<std::size_t>(Festa::Natal) + 1;
+    std::array<int, kFestas> esperado{};
+    const auto dias = [&esperado](const Festa f) -> int& { return esperado[static_cast<std::size_t>(f)]; };
+    dias(Festa::AnoNovo) = 7;
+    dias(Festa::Carnaval) = 13;
+    dias(Festa::Pascoa) = 8;
+    dias(Festa::PrimeiroDeAbril) = 1;
+    dias(Festa::FestaJunina) = 30;
+    dias(Festa::Turing) = 1;
+    dias(Festa::Ufv) = 7;
+    dias(Festa::Programador) = 1;
+    dias(Festa::Professor) = 7;
+    dias(Festa::Halloween) = 14;
+    dias(Festa::Natal) = 31;
+
+    for (int ano = 2027; ano <= 3000; ++ano) {
+        std::array<int, kFestas> vistos{};
+        for (Dia d{ano, 1, 1}; d.ano == ano; d = Somar(d, 1)) {
+            for (const Festa f : Do(d)) ++vistos[static_cast<std::size_t>(f)];
+        }
+        CAPTURE(ano);
+        REQUIRE(vistos == esperado);
+        // Na virada, o ano da saudacao e um so: o que comeca.
+        REQUIRE(Frase(Festa::AnoNovo, Dia{ano, 12, 31}) == "Feliz " + std::to_string(ano + 1) + ", DPI!");
+        REQUIRE(Frase(Festa::AnoNovo, Dia{ano + 1, 1, 1}) == "Feliz " + std::to_string(ano + 1) + ", DPI!");
+    }
+}
+
 // ---- Quando o jogo se enfeita ----
 
 TEST_CASE("DatasDoAno: a simulacao fica sem enfeite, a nao ser que peca o dia ou o Natal") {
@@ -142,6 +174,10 @@ TEST_CASE("DatasDoAno: o --sem-natal tira so o Natal") {
 
 TEST_CASE("DatasDoAno: sem relogio no sistema, sem enfeite") {
     CHECK(Ativas(Dia{}, false, std::nullopt, false).empty());
+    // O do gabinete, sem a pilha, volta para um ano velho: nada de "Feliz 2000".
+    CHECK(Ativas(Dia{2000, 1, 1}, false, std::nullopt, false).empty());
+    CHECK(Ativas(Dia{2000, 1, 1}, true, std::nullopt, false) == std::vector<Festa>{Festa::AnoNovo});
+    CHECK(Ativas(Dia{2026, 12, 31}, false, std::nullopt, false) == std::vector<Festa>{Festa::AnoNovo, Festa::Natal});
 }
 
 TEST_CASE("DatasDoAno: as frases com conta") {

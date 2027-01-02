@@ -1,6 +1,6 @@
 //
-// 1o de abril: o menu "bugado". As letras do DPI trocam de lugar (TituloDeCena), blocos de defeito piscam e uma
-// janela avisa de um erro que nao existe.
+// 1o de abril: o menu "bugado". O DPI do titulo vira "???" (TituloDeCena), blocos de defeito piscam e uma janela
+// avisa de um erro que nao existe.
 //
 
 #include "EnfeiteDeFesta.h"

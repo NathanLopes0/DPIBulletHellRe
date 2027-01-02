@@ -53,6 +53,9 @@ namespace DatasDoAno {
     /// quando uma data de um dia so cai dentro de outra (o Turing em junho, o 1o de abril na Pascoa).
     std::vector<Festa> Do(const Dia& hoje);
 
+    /// Um relogio de antes de o jogo existir esta errado (o do gabinete, sem a pilha, volta no tempo): sem enfeite.
+    constexpr int kPrimeiroAno = 2026;
+
     /// As festas com o jogo aberto em 'hoje'. 'pedido': o dia veio da linha de comando (--dia), e vale ate na
     /// simulacao, que sem ele fica sem enfeite. 'natal': o --natal (so o Natal, em qualquer dia) ou o
     /// --sem-natal (as outras continuam).
