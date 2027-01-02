@@ -102,6 +102,12 @@ for b in "$EXECUTAVEL" "$APP/Contents/Frameworks/"*; do
 done
 
 cp -R "$RAIZ/Assets" "$APP/Contents/Resources/"
+# A licenca do jogo, os creditos e os avisos das bibliotecas e das fontes: dentro do aplicativo, que pode
+# andar sozinho, e ao lado dele, onde se acha.
+for onde in "$APP/Contents/Resources" "$PACOTE"; do
+    cp -R "$RAIZ/Licencas" "$onde/"
+    cp "$RAIZ/LICENSE" "$onde/Licencas/LICENSE.txt"
+done
 rm -f "${APP:?}/Contents/Resources/Assets/ideias.txt"
 cp "$RAIZ/Ferramentas/icone/icone.icns" "$APP/Contents/Resources/"
 commit="$(git -C "$RAIZ" rev-parse --short=7 HEAD)"

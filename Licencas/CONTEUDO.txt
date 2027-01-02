@@ -1,0 +1,42 @@
+DPI BULLET HELL - LICENÇA DO CONTEÚDO
+
+Copyright (c) 2026-2027 Nathan da Silva Lopes. Todos os direitos reservados.
+
+O código do jogo é livre, sob a licença MIT (arquivo LICENSE). O conteúdo não é.
+
+O QUE É CONTEÚDO
+- tudo em Assets/, menos as fontes, que têm a licença delas (TERCEIROS.txt);
+- as músicas e os sons, e as composições em Ferramentas/musicas/;
+- o ícone, o título, o nome e as imagens do jogo, inclusive as de
+  Documentacao/imagens/ e snes/docs/;
+- a ROM de Super Nintendo;
+- as falas, as piadas e os outros textos do jogo, mesmo os escritos no código;
+- os nomes, as caricaturas e as personagens dos professores, onde aparecerem.
+
+O QUE PODE
+- baixar, jogar, compilar e modificar o jogo para uso próprio;
+- gravar, transmitir e mostrar o jogo em vídeos, aulas e textos.
+
+O QUE PRECISA DE AUTORIZAÇÃO POR ESCRITO
+- usar o conteúdo em outro jogo, produto ou projeto;
+- republicar ou vender o jogo, inteiro ou em parte, modificado ou não.
+
+Quem quiser publicar um jogo a partir deste código precisa trocar o conteúdo.
+
+OS PROFESSORES
+Os professores são pessoas reais, e o nome e a imagem são de cada um deles. Nada
+aqui autoriza alguém a usá-los. As situações, as falas e os ataques são ficção e
+humor, e não representam a opinião nem a conduta de ninguém.
+
+A UFV
+Este é um projeto de estudante. Não é um produto oficial da Universidade Federal
+de Viçosa nem do Departamento de Informática.
+
+
+ENGLISH SUMMARY
+The source code is MIT-licensed (see LICENSE). Everything else, including art,
+music, sounds, texts and the professors' names and likenesses, is all rights
+reserved. You may download, play, build and modify the game for personal use, and
+record or stream it. Any other use, including reuse in other projects and
+redistribution, requires written permission. This is a student project, not an
+official product of the Universidade Federal de Viçosa.

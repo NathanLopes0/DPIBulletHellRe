@@ -17,7 +17,7 @@
 #include "DesenhoSobreOsAlunos.h"
 #include "EfeitoDaTroca.h"
 #include "EfeitosDaBatalha.h"
-#include "NumeroDePerto.h"
+#include "SomDePerto.h"
 #include "FaixaDaNota.h"
 #include "MolduraDoCampo.h"
 #include "MusicaDaBatalha.h"
@@ -367,7 +367,7 @@ void Battle::CriarHUD() {
     mFonteDaNota->Load(Caminhos::Asset(Fontes::kJogo));
     mFaixa = std::make_unique<FaixaDaNota>(*this, mFonteDaNota.get(), mGame->GetWindowWidth(),
                                            mGame->GetWindowHeight(), mConta.Valor(), mNivel);
-    mNumeroDePerto = std::make_unique<NumeroDePerto>(*this, mFonteDaNota.get(), mGame->GetAudio(), mJogadores.size());
+    mSomDePerto = std::make_unique<SomDePerto>(mGame->GetAudio());
     // O quadro da sala, no canto de cima a esquerda.
     mFonteDoPlacar = std::make_unique<Font>();
     mFonteDoPlacar->Load(Caminhos::Asset(Fontes::kPlacar));
@@ -593,7 +593,7 @@ void Battle::OnUpdate(float deltaTime) {
     if (mCapturando > 0.0f) mCapturando = std::max(0.0f, mCapturando - deltaTime);
 
     if (mRelogio && mChefe && mHUD) mRelogio->Seguir(*mChefe, mHUD->Restante());
-    mNumeroDePerto->Atualizar(deltaTime);
+    mSomDePerto->Avancar(deltaTime);
     mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f, Nota::PerdeuACheia(mConta.AcertosQueContam()));
 
     AtualizarIntercambio(deltaTime);
@@ -820,7 +820,7 @@ void Battle::GolpearSemContar(Player& aluno, const float nota) {
 
 void Battle::SentirODano(const Player& aluno) {
     if (mEfeitos) mEfeitos->Tremer();
-    if (const int quem = PosicaoDoAluno(&aluno); quem >= 0) mNumeroDePerto->Errou(static_cast<size_t>(quem));
+    if (const int quem = PosicaoDoAluno(&aluno); quem >= 0) mSomDePerto->Errou(static_cast<size_t>(quem));
     if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("dano.wav", false);
 }
 
@@ -1071,7 +1071,6 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
         const float turma = tiro.DaTurma() ? Juntos::kFatorDaTurma : 1.0f;
         // E a de quem tem a Bolsa de Pesquisa, um pouco mais.
         const float bolsa = mMelhorias ? mMelhorias->Ganho(quem) : 1.0f;
-        const float notaAntes = mConta.Valor();
         mConta.Subir(mConta.PorJogador(Nota::kGanhoPorAcerto * fator * (mChefe ? mChefe->FatorDoGanho() : 1.0f) *
                                        FatorDaDupla() * turma * tiro.Peso() * bolsa));
         if (tiro.DaTurma() && quem >= 0) {
@@ -1080,11 +1079,11 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
             Ajudou(static_cast<size_t>(quem), Ajuda::Tipo::Turma, tiro.GetPosition());
         }
         // A duvida respondida: o "?" vira um "!" na cor de quem perguntou - "!!", dourado, de perto. E de perto
-        // a nota ganha aparece ao lado do professor, e a ponta da barra acende.
+        // ha um som, e a ponta da barra acende.
         const bool dePerto = quem >= 0 && fator >= Nota::kFatorDaRespostaDupla;
         mEfeitos->Faiscar(tiro.GetPosition(), dePerto ? Hud::Faisca::RespostaDePerto : Hud::Faisca::Resposta, quem);
         if (dePerto) {
-            mNumeroDePerto->Acertou(static_cast<size_t>(quem), mConta.Valor() - notaAntes, corpo.GetCenter(), corpo.GetRadius());
+            mSomDePerto->Acertou(static_cast<size_t>(quem));
             mFaixa->Dourar();
         }
     }
@@ -1509,7 +1508,6 @@ bool Battle::DissolvidoPelaOnda(const BossProjectile* p) const {
 void Battle::EncerrarBatalha(bool aprovado) {
     if (mAcabando) return; // Já está acabando, ignora chamadas duplicadas
     if (mMomentos) mMomentos->Encerrar();
-    if (mNumeroDePerto) mNumeroDePerto->Esconder();
     Avisar([&](OuvinteDaBatalha& o) { o.AoDecidir(*this, aprovado); });
 
     // A fase tutorial (Materia::tutorial): sem resultado, sem ficha, sem tentativa - so segue a

@@ -71,6 +71,9 @@ for d in libwinpthread-1.dll; do
     cp "$caminho" "$PACOTE/"
 done
 cp -r "$RAIZ/Assets" "$PACOTE/"
+# A licenca do jogo, os creditos e os avisos das bibliotecas e das fontes, que o pacote tem de levar.
+cp -r "$RAIZ/Licencas" "$PACOTE/"
+cp "$RAIZ/LICENSE" "$PACOTE/Licencas/LICENSE.txt"
 rm -f "$PACOTE/Assets/ideias.txt"
 cat > "$PACOTE/LEIA-ME.txt" <<'TXT'
 DPI Bullet Hell - Windows
