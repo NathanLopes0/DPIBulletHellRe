@@ -1,0 +1,246 @@
+{
+ "frames": [
+  {
+   "filename": "Halloween 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 36
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 1.png",
+   "frame": {
+    "x": 38,
+    "y": 0,
+    "w": 38,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 38,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 38,
+    "h": 36
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 2.png",
+   "frame": {
+    "x": 76,
+    "y": 0,
+    "w": 26,
+    "h": 27
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 27
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 27
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 3.png",
+   "frame": {
+    "x": 102,
+    "y": 0,
+    "w": 26,
+    "h": 27
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 26,
+    "h": 27
+   },
+   "sourceSize": {
+    "w": 26,
+    "h": 27
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 4.png",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 30,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 18
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 5.png",
+   "frame": {
+    "x": 158,
+    "y": 0,
+    "w": 30,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 18
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 6.png",
+   "frame": {
+    "x": 188,
+    "y": 0,
+    "w": 30,
+    "h": 18
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 30,
+    "h": 18
+   },
+   "sourceSize": {
+    "w": 30,
+    "h": 18
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 7.png",
+   "frame": {
+    "x": 218,
+    "y": 0,
+    "w": 64,
+    "h": 56
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 56
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 56
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 8.png",
+   "frame": {
+    "x": 282,
+    "y": 0,
+    "w": 17,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 9.png",
+   "frame": {
+    "x": 299,
+    "y": 0,
+    "w": 54,
+    "h": 52
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 54,
+    "h": 52
+   },
+   "sourceSize": {
+    "w": 54,
+    "h": 52
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Halloween 10.png",
+   "frame": {
+    "x": 353,
+    "y": 0,
+    "w": 44,
+    "h": 44
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 44,
+    "h": 44
+   },
+   "sourceSize": {
+    "w": 44,
+    "h": 44
+   },
+   "duration": 100
+  }
+ ]
+}

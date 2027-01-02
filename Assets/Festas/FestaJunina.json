@@ -1,0 +1,246 @@
+{
+ "frames": [
+  {
+   "filename": "FestaJunina 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 60
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 1.png",
+   "frame": {
+    "x": 58,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 60
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 2.png",
+   "frame": {
+    "x": 116,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 60
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 3.png",
+   "frame": {
+    "x": 174,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 60
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 4.png",
+   "frame": {
+    "x": 232,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 5.png",
+   "frame": {
+    "x": 245,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 6.png",
+   "frame": {
+    "x": 258,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 7.png",
+   "frame": {
+    "x": 271,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 8.png",
+   "frame": {
+    "x": 284,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 9.png",
+   "frame": {
+    "x": 297,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 13,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 13,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "FestaJunina 10.png",
+   "frame": {
+    "x": 310,
+    "y": 0,
+    "w": 20,
+    "h": 34
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 20,
+    "h": 34
+   },
+   "sourceSize": {
+    "w": 20,
+    "h": 34
+   },
+   "duration": 100
+  }
+ ]
+}

@@ -27,6 +27,7 @@
 #include "../Entrada/TeclasPresas.h"
 #include "../Aluno/Sessao.h"
 #include "Configuracao.h"
+#include "../Regras/DatasDoAno.h"
 #include "../Regras/Dificuldade.h"
 #include "../Curso/Semestre.h"
 #include "../Pesquisa/DadosDoSemestre.h"
@@ -305,9 +306,16 @@ public:
     /// O jogo rodando sozinho, para medir e fotografar (Simulacao.h): vazia, o jogo de sempre.
     [[nodiscard]] const Simulacao::Configuracao& ConfiguracaoDaSimulacao() const { return mSimulacao; }
 
-    /// O enfeite de dezembro (Regras/Natal.h): os professores de gorro e a neve na selecao de fases.
-    /// Decidido uma vez, ao abrir o jogo.
-    [[nodiscard]] bool EmNatal() const { return mEmNatal; }
+    /// As festas de hoje (Regras/DatasDoAno.h), a principal primeiro: os chapeus dos professores e os enfeites do
+    /// menu, da selecao de fases e da atracao. Vazio num dia comum e na simulacao. Decidido ao abrir o jogo
+    /// e a cada volta ao menu ou a atracao (OlharOCalendario).
+    [[nodiscard]] const std::vector<DatasDoAno::Festa>& Festas() const { return mFestas; }
+    /// O dia das festas: o do relogio na ultima vez que se olhou, ou o do --dia.
+    [[nodiscard]] const DatasDoAno::Dia& Hoje() const { return mHoje; }
+    /// O chapeu da festa principal; nulo num dia comum.
+    [[nodiscard]] const Natal::Chapeu* ChapeuDaFesta() const {
+        return mFestas.empty() ? nullptr : &DatasDoAno::Chapeu(mFestas.front());
+    }
 
     /// Quantos quadros ja foram desenhados. E o relogio do roteiro de teclas, das fotos e do fim
     /// forcado da simulacao.
@@ -655,7 +663,8 @@ private:
 
     // ---- A simulacao (Simulacao.h) ----
     Simulacao::Configuracao mSimulacao;
-    bool mEmNatal = false;
+    DatasDoAno::Dia mHoje;
+    std::vector<DatasDoAno::Festa> mFestas;
     int mQuadro = 0;
     /// O teclado de verdade, com as teclas do roteiro apertadas por cima.
     std::vector<Uint8> mTecladoDoRoteiro;
@@ -696,6 +705,8 @@ private:
     void InitializeBossFactory();
 
     void ChangeScene(Scene::SceneType sceneType);
+    /// Le o dia de hoje e as festas dele (Festas).
+    void OlharOCalendario();
 
     bool HasPassed(int subject);
 

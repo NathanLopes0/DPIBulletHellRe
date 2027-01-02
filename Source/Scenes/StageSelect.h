@@ -23,7 +23,7 @@ class CursorDaGrade;
 class Font;
 class LigacoesDaGrade;
 class MateriaAberta;
-class NeveDeCena;
+class FestasNaCena;
 class PainelDaOptativa;
 class PerguntaDeSaida;
 class RevelacaoDaSecreta;
@@ -112,7 +112,7 @@ private:
     Actor* mTituloAtor = nullptr;
 
     // ---- Os colaboradores (Selecao/), criados no Load ----
-    std::unique_ptr<NeveDeCena> mNeve;             ///< so em dezembro
+    std::unique_ptr<FestasNaCena> mFestas;         ///< os enfeites da data de hoje
     std::unique_ptr<CameraDaGrade> mCamera;
     std::unique_ptr<LigacoesDaGrade> mLigacoes;
     std::unique_ptr<RotulosDaGrade> mRotulos;

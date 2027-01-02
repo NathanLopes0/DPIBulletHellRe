@@ -826,9 +826,27 @@ Difícil.
   nova aparece do mesmo jeito.
 - **Os professores** são pixel art com quatro animações: parado, andando,
   atacando e recebendo perguntas.
-- **Em dezembro**, os professores e o D do título ganham gorro, a linha do DPI
-  encolhe para ele caber, e neva no menu, na seleção de fases e na atração, que troca
-  a chamada por "Boas festas, DPI!".
+- **Nas datas do ano**, os professores e o D do título ganham um chapéu, a linha do DPI
+  encolhe para ele caber, e o menu, a seleção de fases e a atração se enfeitam:
+
+  | Data | Quando | O que aparece |
+  |---|---|---|
+  | Ano-Novo | 31/12 a 6/1 | cartola e fogos |
+  | Carnaval | da sexta da semana anterior à quarta de cinzas | chapéu de bobo, serpentina e confete |
+  | Páscoa | do Domingo de Ramos ao de Páscoa | orelhas de coelho, ovos e coelhos |
+  | 1º de abril | o dia | boné de hélice, e o menu "com defeito" |
+  | Festa junina | junho | chapéu de palha, bandeirinhas e fogueira |
+  | Aniversário do Alan Turing | 23/6 | a fita da máquina dele, contando em binário |
+  | Aniversário da UFV | 25/8 a 31/8 | chapéu de festa, balões, bolo e as Quatro Pilastras |
+  | Dia de quem programa | o 256º dia do ano | xícara de café e chuva de bits |
+  | Dia de quem ensina | 11/10 a 17/10 | maçã, lousa e livros |
+  | Halloween | 18/10 a 31/10 | chapéu de bruxa, abóboras e morcegos |
+  | Natal | dezembro (no dia 31, com a cartola e os fogos do Ano-Novo) | gorro e neve |
+
+  O Carnaval, a Páscoa e as idades saem do ano, sem tabela que acabe (`Regras/DatasDoAno.h`).
+  O dia é o do relógio do computador: se ele voltar no tempo (a pilha da placa-mãe acabou),
+  o jogo fica sem enfeite até alguém acertar a data. Para ver uma data antes do dia, abra o
+  jogo com `--dia 2027-06-23`.
 - **A trilha** é do próprio jogo, no estilo de um console de 16 bits: uma música calma
   na seleção de fases, uma para as batalhas, uma mais pesada para a sexta e a sétima
   provas do Modo Semestre, a da última prova dele, a do TCC e a da matéria secreta, que
@@ -954,7 +972,7 @@ Source/          o jogo
   Personagem/      o catálogo de peças e a montagem da personagem
   Regras/          as regras puras: a nota, o Ponto Extra, o raspão, o ajuste, a
                    dupla (o branco, o fio, a turma, o cadeado), o poder
-                   do orientador, o Natal
+                   do orientador, as datas do ano e os chapéus delas
   Interface/       as contas da HUD, da barra da nota, da pausa, do resultado, do
                    título, da troca de tela e o manual do Como Jogar
   Simulacao/       o jogo rodando sozinho: o piloto, as fotos, o relatório
@@ -963,6 +981,7 @@ Source/          o jogo
   Attacks/         as estratégias de ataque e os comportamentos de projétil
   Scenes/          as telas: menu, matrícula, personagem, seleção, batalha...
     Battle/        a luta, e o desenho de cada poder do semestre (PoderesDoAluno/)
+    Festas/        os enfeites de cada data do ano, um arquivo por data
     Selecao/       as partes da seleção de fases (StageSelect): câmera, linhas, rótulos, cartões...
   Components/      desenho, colisão, física, máquina de estados
   Movements/       o movimento dos professores

@@ -19,6 +19,7 @@ namespace NatalArquivo {
     std::optional<Natal::Gorro> DoProfessor(const std::string& caminho, int x, int y, int w, int h);
 
     /// O gorro de uma letra que e um quadro (x, y, w, h) da imagem (o titulo em pecas, TituloDeCena),
-    /// em pixels do quadro, com a linha do quadro que fica na borda de cima da tela.
-    std::optional<Natal::Gorro> NaLetra(const std::string& caminho, int x, int y, int w, int h, float topoVisivel);
+    /// em pixels do quadro, com a linha do quadro que fica na borda de cima da tela e o 'chapeu' da data.
+    std::optional<Natal::Gorro> NaLetra(const std::string& caminho, int x, int y, int w, int h, float topoVisivel,
+                                        const Natal::Chapeu& chapeu = Natal::kGorro);
 }

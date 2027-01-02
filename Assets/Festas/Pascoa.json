@@ -1,0 +1,202 @@
+{
+ "frames": [
+  {
+   "filename": "Pascoa 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 50
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 1.png",
+   "frame": {
+    "x": 62,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 19
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 2.png",
+   "frame": {
+    "x": 77,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 19
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 3.png",
+   "frame": {
+    "x": 92,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 19
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 4.png",
+   "frame": {
+    "x": 107,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 19
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 5.png",
+   "frame": {
+    "x": 122,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 19
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 19
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 6.png",
+   "frame": {
+    "x": 137,
+    "y": 0,
+    "w": 36,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 32
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 7.png",
+   "frame": {
+    "x": 173,
+    "y": 0,
+    "w": 36,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 32
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Pascoa 8.png",
+   "frame": {
+    "x": 209,
+    "y": 0,
+    "w": 36,
+    "h": 32
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 36,
+    "h": 32
+   },
+   "sourceSize": {
+    "w": 36,
+    "h": 32
+   },
+   "duration": 100
+  }
+ ]
+}

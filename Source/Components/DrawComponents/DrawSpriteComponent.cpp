@@ -66,8 +66,18 @@ void DrawSpriteComponent::Draw(SDL_Renderer *renderer)
     DesenharGorro(renderer, srcrect, destino, 0.0, flipflag == SDL_FLIP_HORIZONTAL);
 }
 
+void DrawSpriteComponent::DefinirGorro(const Natal::Gorro& gorro, const Natal::Chapeu& chapeu) {
+    mGorroDefinido = gorro;
+    VestirGorro(chapeu.arte, chapeu);
+}
+
 void DrawSpriteComponent::DefinirGorro(const Natal::Gorro& gorro, const std::string& arte) {
     mGorroDefinido = gorro;
+    VestirGorro(arte, Natal::kGorro);
+}
+
+void DrawSpriteComponent::VestirGorro(const std::string& arte, const Natal::Chapeu& medidas) {
+    mMedidasDoGorro = medidas;
     if (arte == mArteDoGorro) return;
     mArteDoGorro = arte;
     mTexturaDoGorro = nullptr;
@@ -77,7 +87,10 @@ void DrawSpriteComponent::PrepararGorro(const std::string& caminho) {
     mFolhaDoGorro.clear();
     mQuadroDoGorro = SDL_Rect{-1, -1, 0, 0};
     mGorroDoQuadro.reset();
-    if (GetScene()->GetGame()->EmNatal() && Natal::FolhaDeProfessor(caminho)) mFolhaDoGorro = caminho;
+    const Natal::Chapeu* chapeu = GetScene()->GetGame()->ChapeuDaFesta();
+    if (!chapeu || !Natal::FolhaDeProfessor(caminho)) return;
+    mFolhaDoGorro = caminho;
+    VestirGorro(chapeu->arte, *chapeu);
 }
 
 void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& quadro, const SDL_FRect& destino,
@@ -110,7 +123,7 @@ void DrawSpriteComponent::DesenharGorro(SDL_Renderer* renderer, const SDL_Rect& 
     desenho.larguraDoQuadro = static_cast<float>(quadro.w);
     desenho.angulo = angulo;
     desenho.espelhado = espelhado;
-    const Natal::NaTelaDoGorro r = Natal::NaTela(*gorro, desenho, largura, altura);
+    const Natal::NaTelaDoGorro r = Natal::NaTela(*gorro, desenho, largura, altura, mMedidasDoGorro);
 
     // O gorro segue a cor e a transparencia do desenho: o professor congelado, sumindo ou piscando.
     Uint8 alfa = 255;

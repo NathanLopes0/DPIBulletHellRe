@@ -408,6 +408,11 @@ namespace Simulacao {
             }
             else if (a == "--natal") { c.natal = true; }
             else if (a == "--sem-natal") { c.natal = false; }
+            else if (a == "--dia") {
+                if (!valor(v)) continue;
+                c.dia = DatasDoAno::Ler(v);
+                if (!c.dia) problema(a + " precisa de um dia que exista, como 2027-06-23");
+            }
             else if (a == "--ajuste") {
                 unsigned n = 0;
                 if (!valor(v)) continue;

@@ -25,19 +25,20 @@ public:
     /// desenha em 0.5, e o resto do ator (o texto) nao muda.
     void SetEscalaPropria(const float escala) { mEscalaPropria = escala; }
 
-    /// Um gorro de Natal neste desenho, no lugar 'gorro' (em pixels da imagem): o do D do titulo
-    /// (MainMenu). As folhas de professor ganham o delas sozinhas, em dezembro (PrepararGorro).
-    /// 'arte' (em Assets) troca o gorro por outra coisa na cabeca, com as medidas do gorro (Natal::kAbaDe e
-    /// kAbaAte): o chapeu dos cosmeticos do aluno.
-    void DefinirGorro(const Natal::Gorro& gorro, const std::string& arte = Natal::kFolhaDoGorro);
+    /// O chapeu de uma data do ano neste desenho, no lugar 'gorro' (em pixels da imagem): o do D do titulo
+    /// (TituloDeCena). As folhas de professor ganham o delas sozinhas (PrepararGorro).
+    void DefinirGorro(const Natal::Gorro& gorro, const Natal::Chapeu& chapeu);
+    /// O mesmo com outra coisa na cabeca: 'arte' (em Assets), com as medidas do gorro (Natal::kAbaDe e
+    /// kAbaAte). E o chapeu dos cosmeticos do aluno.
+    void DefinirGorro(const Natal::Gorro& gorro, const std::string& arte);
     /// Tira o de DefinirGorro.
     void TirarGorro() { mGorroDefinido.reset(); }
     /// Quanto do gorro se ve, de 0 a 1, sobre a transparencia do desenho.
     void DefinirLuzDoGorro(const float luz) { mLuzDoGorro = luz; }
 
 protected:
-    /// Uma folha nova: com o jogo no Natal e a folha de um professor (Natal::FolhaDeProfessor), o
-    /// gorro sai do desenho de cada quadro (NatalArquivo::DoProfessor).
+    /// Uma folha nova: com o jogo em festa e a folha de um professor (Natal::FolhaDeProfessor), o lugar
+    /// do chapeu da data sai do desenho de cada quadro (NatalArquivo::DoProfessor).
     void PrepararGorro(const std::string& caminho);
 
     /// O gorro por cima do desenho que acabou de sair: o quadro 'quadro' da folha, desenhado em
@@ -59,13 +60,15 @@ protected:
 
     float mEscalaPropria = 1.0f;
 
-    // ---- O gorro de Natal ----
+    // ---- O gorro de Natal, e os chapeus das outras datas ----
     std::string mFolhaDoGorro;                     ///< a folha do professor; vazia, sem gorro sozinho
     std::optional<Natal::Gorro> mGorroDefinido;    ///< o de DefinirGorro, que vale em qualquer quadro
     /// O gorro do ultimo quadro desenhado, para nao perguntar a cada quadro.
     SDL_Rect mQuadroDoGorro{-1, -1, 0, 0};
     std::optional<Natal::Gorro> mGorroDoQuadro;
     std::string mArteDoGorro = Natal::kFolhaDoGorro;
+    Natal::Chapeu mMedidasDoGorro;   ///< as da arte; o caminho dela e mArteDoGorro
     float mLuzDoGorro = 1.0f;
     SDL_Texture* mTexturaDoGorro = nullptr;
+    void VestirGorro(const std::string& arte, const Natal::Chapeu& medidas);
 };

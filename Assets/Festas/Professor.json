@@ -1,0 +1,114 @@
+{
+ "frames": [
+  {
+   "filename": "Professor 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 82,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 82,
+    "h": 50
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Professor 1.png",
+   "frame": {
+    "x": 82,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 24
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Professor 2.png",
+   "frame": {
+    "x": 122,
+    "y": 0,
+    "w": 15,
+    "h": 15
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 15,
+    "h": 15
+   },
+   "sourceSize": {
+    "w": 15,
+    "h": 15
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Professor 3.png",
+   "frame": {
+    "x": 137,
+    "y": 0,
+    "w": 22,
+    "h": 17
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 22,
+    "h": 17
+   },
+   "sourceSize": {
+    "w": 22,
+    "h": 17
+   },
+   "duration": 100
+  },
+  {
+   "filename": "Professor 4.png",
+   "frame": {
+    "x": 159,
+    "y": 0,
+    "w": 32,
+    "h": 27
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 32,
+    "h": 27
+   },
+   "sourceSize": {
+    "w": 32,
+    "h": 27
+   },
+   "duration": 100
+  }
+ ]
+}
