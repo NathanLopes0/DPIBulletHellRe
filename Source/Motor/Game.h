@@ -694,7 +694,7 @@ private:
 
     /// Lidos em ProcessInput e consumidos em UpdateGame, que e onde existe
     /// deltaTime.
-    bool mHouveEntrada = false;
+    Gabinete::Mexidas mMexidas;
     bool mSaidaSegurada = false;
 
     /// A volta ao menu e a saida do operador, quadro a quadro. A tela cheia

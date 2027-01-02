@@ -4,7 +4,8 @@ O jogo foi feito para rodar num **gabinete de arcade** no departamento, com duas
 posições de jogador. Lá não há teclado, não há mouse, a máquina fica ligada o dia
 todo e ninguém fecha o jogo entre um aluno e o outro.
 
-Este documento é para quem monta e mantém essa máquina. Quem está desenvolvendo
+Este documento é para quem monta e mantém essa máquina. Quem só cuida dela no dia a dia,
+sem programar, começa pelo [guia de uma página](guia-do-gabinete.md). Quem está desenvolvendo
 não precisa de nada daqui: **o padrão é a janela**, do jeito que o CLion abre.
 
 ---
@@ -15,6 +16,7 @@ O gabinete é um Ubuntu 20.04 **sem internet**. O pacote dele sai pronto de
 
 ```bash
 bash Ferramentas/executavel-gabinete.sh   # dist/DPIBulletHellRe-gabinete.tar.gz
+                                          # e dist/atualizacao-gabinete.zip, para o pendrive
 ```
 
 e é compilado com `DPI_GABINETE` (no `CMakeLists.txt`). Esse executável **já abre no
@@ -38,10 +40,30 @@ cd DPIBulletHellRe-gabinete
 ```
 
 O `jogar.sh` **reabre o jogo se ele cair** (e anota a queda em
-`Saves/quedas.log`); só a saída do operador (abaixo) o fecha de vez. Para o jogo
+`Saves/quedas.log`); só a saída do operador (abaixo) e o desligamento da máquina o fecham de
+vez. Depois de cinco quedas seguidas, cada uma com menos de um minuto de jogo, ele passa a
+tentar uma vez por minuto; e desiste se o jogo não consegue nem abrir a tela cinco vezes
+seguidas (o código de saída 3). Os dois logs, `jogo.log` e `quedas.log`, são trocados ao
+passar de 5 MB.
+
+**Para não reabrir**, `./jogar.sh --uma-vez`: é o que serve a outro programa que cuide disso,
+como um menu de jogos. Para o jogo deixar de abrir no login,
+`./instalar.sh --nao-abrir-ao-ligar`.
+
+**Para atualizar**, o `atualizacao-gabinete.zip` leva o mesmo pacote e o `atualizar.sh`, que
+troca a versão, mantém `Saves/` e `Assets/painel.json` e guarda a versão de antes ao lado,
+com `-antigo-` no nome. Os scripts estão em `Ferramentas/pacote-gabinete/`.
+
+Para o jogo
 abrir quando a máquina liga, a sessão também precisa entrar sozinha:
 Configurações › Usuários › Login automático. O progresso, o ranking e os
 registros das tentativas ficam em `Saves/`, ao lado do jogo.
+
+**Uma vez só, nas Configurações do Ubuntu:** em Energia, a tela apagada em "Nunca" e a
+suspensão automática desligada; em Privacidade, o bloqueio de tela desligado; em
+Notificações, "Não perturbe" ligado, porque um aviso na frente do jogo pode ficar com as
+teclas do painel; e, em Data e hora, o relógio certo, porque a prova da semana, os enfeites
+das datas e os registros dependem dele.
 
 ## Como abrir
 
@@ -92,7 +114,8 @@ curioso mostraria a área de trabalho. Ver **Como sair**, abaixo.
 a tela volta ao menu principal **e o perfil do aluno é solto**. Sem isso, quem
 chegasse depois encontraria a sessão de outra pessoa e jogaria no nome dela.
 Um semestre em andamento é trancado antes disso, e fica na ficha do aluno com as
-provas que ele fez.
+provas que ele fez. "Mexer" é apertar ou soltar alguma coisa (`Gabinete::Mexidas`): um
+botão emperrado, que fica apertado o dia inteiro, não segura a tela.
 
 A **batalha não volta sozinha**: ficar parado é uma forma legítima de desviar, e
 ela já termina por tempo. A exceção é a batalha **pausada**, que ninguém retomou
@@ -268,7 +291,9 @@ Nenhuma das duas teclas existe no painel: para sair é preciso ligar um teclado
 de propósito. E são dois segundos inteiros, não um toque — um encostão não
 derruba o jogo no meio do corredor.
 
-**Se esta combinação mudar, mude aqui também.** É a única saída da máquina.
+**Se esta combinação mudar, mude aqui também.** É a única saída para quem está na frente da
+máquina. O outro jeito é o sistema pedir: no gabinete, o `SIGTERM` (a máquina desligando, ou um
+programa que abriu o jogo) o fecha em ordem, com o código 0.
 
 ---
 

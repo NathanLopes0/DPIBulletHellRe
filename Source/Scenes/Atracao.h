@@ -13,7 +13,6 @@
 #include "../Aluno/Exportacao.h"
 #include "../Aluno/Ficha.h"
 #include "../Aluno/Ranking.h"
-#include "../Entrada/Borda.h"
 #include "../Motor/Gabinete.h"
 #include "../Motor/Math.h"
 
@@ -84,5 +83,5 @@ private:
     Gabinete::Contagem mTrocaDeCartaz{kSegundosPorCartaz};
 
     /// A borda de "alguma tecla apertada".
-    Borda mBordaAlguma{true};
+    Gabinete::Mexidas mMexidas;
 };

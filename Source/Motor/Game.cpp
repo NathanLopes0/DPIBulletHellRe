@@ -2,6 +2,7 @@
 // Created by Nathan on 03/04/2024.
 //
 #include "Game.h"
+#include <csignal>
 #include <cstdlib>
 #include <cstdio>
 #include <algorithm>
@@ -93,6 +94,13 @@ void Game::SeguirSemAtualizar() {
     RequestSceneChange(semestre.value_or(Scene::SceneType::MainMenu));
 }
 
+namespace {
+    /// O sistema mandou fechar: a maquina desligando, ou quem abriu o jogo. So no gabinete.
+    volatile std::sig_atomic_t gPediramParaSair = 0;
+
+    extern "C" void AoPedidoDeSair(int) { gPediramParaSair = 1; }
+}
+
 bool Game::Initialize() {
 
     // A condicao do experimento vai para o log no comeco: quem aplica o estudo confere ali.
@@ -110,6 +118,13 @@ bool Game::Initialize() {
     // foco ele continua valendo: no gabinete, nao ha quem clique de volta na janela.
     // O GAMECONTROLLER traz o JOYSTICK junto, e o mapa dos botoes dos controles conhecidos.
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    // O SDL faz do SIGTERM um SDL_QUIT, igual ao de fechar a janela, que o gabinete ignora: a maquina
+    // desligando ficaria esperando o jogo. La o sinal e lido aqui.
+    if (mGabinete.arcade) {
+        SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+        std::signal(SIGTERM, AoPedidoDeSair);
+        std::signal(SIGINT, AoPedidoDeSair);
+    }
     if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
     {
         SDL_Log("Unable to initialize SDL: %s", SDL_GetError());
@@ -376,13 +391,7 @@ void Game::ProcessInput()
         state = mTecladoComManche.data();
     }
 
-    mHouveEntrada = false;
-    for (int i = 0; state && i < quantasTeclas; ++i) {
-        if (state[i]) {
-            mHouveEntrada = true;
-            break;
-        }
-    }
+    mMexidas.Olhar(state, quantasTeclas);
     mSaidaSegurada = state[SDL_SCANCODE_LCTRL] && state[SDL_SCANCODE_ESCAPE];
 
     // Enquanto a tela cobre para trocar, a cena velha nao le botoes: um segundo aperto nao pede
@@ -466,6 +475,12 @@ namespace {
 
 void Game::AtualizarGabinete(const float deltaTime)
 {
+    if (gPediramParaSair != 0) {
+        SDL_Log("GABINETE: o sistema pediu para fechar o jogo.");
+        Quit();
+        return;
+    }
+
     // A saida de quem mantem a maquina.
     if (mSaidaDoOperador.Passou(deltaTime, mSaidaSegurada)) {
         SDL_Log("GABINETE: Ctrl+Esc segurado por %.0fs, fechando o jogo.",
@@ -478,7 +493,7 @@ void Game::AtualizarGabinete(const float deltaTime)
 
     // As opcoes esquecidas abertas so fecham: a tela de baixo volta a andar, e a ociosidade passa a ser a dela.
     if (mOpcoes) {
-        if (mOciosidade.Passou(deltaTime, !mHouveEntrada)) FecharOpcoes();
+        if (mOciosidade.Passou(deltaTime, !mMexidas.Mexeu())) FecharOpcoes();
         return;
     }
 
@@ -490,7 +505,7 @@ void Game::AtualizarGabinete(const float deltaTime)
         return;
     }
 
-    if (mOciosidade.Passou(deltaTime, !mHouveEntrada)) {
+    if (mOciosidade.Passou(deltaTime, !mMexidas.Mexeu())) {
         // O perfil de quem jogou nao pode ficar pendurado.
         SDL_Log("GABINETE: %.0fs parado, indo para a cena %d.",
                 static_cast<double>(mGabinete.ociosidade), static_cast<int>(destino));

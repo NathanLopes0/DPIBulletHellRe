@@ -99,12 +99,13 @@ bool Gravar(const Ficha::Dados& dadosPedidos, const Materias::Lista& materias) {
             return false;
         }
         saida << Ficha::Serializar(dados, materias);
+        saida.close();   // o disco cheio so aparece aqui, e o arquivo pela metade nao pode entrar no lugar do bom
         if (!saida.good()) {
             SDL_Log("FICHA %s: erro ao escrever %s. O progresso NAO foi gravado.",
                     canonica.c_str(), temporario.c_str());
             return false;
         }
-    }   // fecha antes de renomear
+    }
 
     // A troca so acontece com o arquivo novo ja inteiro no disco.
     std::error_code ec;

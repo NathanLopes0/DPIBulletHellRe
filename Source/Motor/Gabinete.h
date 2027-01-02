@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -52,6 +53,25 @@ public:
 private:
     float mLimite;
     float mAcumulado = 0.0f;
+};
+
+/// O que mudou no painel de um quadro para o outro. Parado e nada MUDAR, e nao nada apertado: um botao
+/// que emperrou fica apertado o dia inteiro, e nao e ninguem jogando.
+class Mexidas {
+public:
+    /// Le as teclas deste quadro. Na primeira leitura, o que ja vinha apertado nao conta.
+    void Olhar(const std::uint8_t* teclas, int quantas);
+
+    /// Se alguma tecla foi apertada ou solta neste quadro.
+    [[nodiscard]] bool Mexeu() const { return mMexeu; }
+
+    /// Se alguma foi apertada neste quadro, mesmo com outra emperrada.
+    [[nodiscard]] bool Apertou() const { return mApertou; }
+
+private:
+    std::vector<bool> mAntes;
+    bool mMexeu = false;
+    bool mApertou = false;
 };
 
 } // namespace Gabinete
