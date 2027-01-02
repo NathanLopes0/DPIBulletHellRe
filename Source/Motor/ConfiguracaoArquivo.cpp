@@ -45,11 +45,12 @@ bool Gravar(const Configuracao::Dados& dados) {
             return false;
         }
         saida << Configuracao::Serializar(dados);
+        saida.close();   // o disco cheio so aparece aqui, e o arquivo pela metade nao pode entrar no lugar do bom
         if (!saida.good()) {
             SDL_Log("OPCOES: erro ao escrever %s. A opcao NAO foi gravada.", temporario.c_str());
             return false;
         }
-    }   // fecha antes de renomear
+    }
 
     std::error_code ec;
     std::filesystem::rename(temporario, caminho, ec);

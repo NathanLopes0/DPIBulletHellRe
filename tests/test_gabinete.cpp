@@ -1,5 +1,7 @@
 // O gabinete.
 
+#include <cstdint>
+
 #include "doctest.h"
 
 #include "../Source/Motor/Gabinete.h"
@@ -170,4 +172,50 @@ TEST_CASE("Gabinete: --condicao traz o texto do experimento, e sem ela fica vazi
     CHECK(c.condicao == "sem-brilho,sem-papeis");
     // Sem o valor no fim da linha, nada.
     CHECK(Gabinete::Ler({"--condicao"}).condicao.empty());
+}
+
+// Quem mexeu no painel.
+
+TEST_CASE("Mexidas: o botao emperrado nao conta como alguem jogando") {
+    Gabinete::Mexidas m;
+    std::uint8_t teclas[4] = {0, 0, 0, 0};
+    m.Olhar(teclas, 4);
+    CHECK_FALSE(m.Mexeu());
+
+    teclas[2] = 1;
+    m.Olhar(teclas, 4);
+    CHECK(m.Mexeu());
+    CHECK(m.Apertou());
+
+    // Continua apertado, sem ninguem ali: a ociosidade volta a contar.
+    Gabinete::Contagem ociosidade{1.0f};
+    bool passou = false;
+    for (int quadro = 0; quadro < 20; ++quadro) {
+        m.Olhar(teclas, 4);
+        CHECK_FALSE(m.Mexeu());
+        passou = ociosidade.Passou(0.1f, !m.Mexeu()) || passou;
+    }
+    CHECK(passou);
+}
+
+TEST_CASE("Mexidas: com um botao emperrado, outro ainda acorda a tela") {
+    Gabinete::Mexidas m;
+    std::uint8_t teclas[4] = {1, 0, 0, 0};
+    // O que ja vinha apertado da tela de antes nao conta.
+    m.Olhar(teclas, 4);
+    CHECK_FALSE(m.Mexeu());
+    CHECK_FALSE(m.Apertou());
+
+    teclas[3] = 1;
+    m.Olhar(teclas, 4);
+    CHECK(m.Apertou());
+
+    // Soltar e mexer, mas nao e apertar.
+    teclas[3] = 0;
+    m.Olhar(teclas, 4);
+    CHECK(m.Mexeu());
+    CHECK_FALSE(m.Apertou());
+
+    m.Olhar(nullptr, 0);
+    CHECK_FALSE(m.Mexeu());
 }

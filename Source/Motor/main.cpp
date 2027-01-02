@@ -47,5 +47,6 @@ int main(int argc, char** argv)
         game.RunLoop();
     }
     game.Shutdown();
-    return 0;
+    // Diferente de zero: quem abriu (o jogar.sh do gabinete) sabe que o jogo nem chegou a abrir.
+    return success ? 0 : 3;
 }

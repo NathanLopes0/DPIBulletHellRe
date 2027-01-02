@@ -319,14 +319,7 @@ void Atracao::OnProcessInput(const Uint8* keyState) {
 
     if (!keyState) return;
 
-    // Qualquer tecla.
-    bool alguma = false;
-    for (int i = 0; i < SDL_NUM_SCANCODES; ++i) {
-        if (keyState[i]) { alguma = true; break; }
-    }
-
-    if (mBordaAlguma.Bateu(alguma)) {
-        mGame->RequestSceneChange(SceneType::MainMenu);
-        return;
-    }
+    // Qualquer tecla, mesmo com outra emperrada.
+    mMexidas.Olhar(keyState, SDL_NUM_SCANCODES);
+    if (mMexidas.Apertou()) mGame->RequestSceneChange(SceneType::MainMenu);
 }
