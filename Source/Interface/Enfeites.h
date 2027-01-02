@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include "../Aluno/Cosmeticos.h"
@@ -96,6 +97,13 @@ namespace Enfeites {
     /// Se um tiro ali fica atras do chapeu, que nao pode esconde-lo. 'onde' e medido do meio do aluno, no giro
     /// dele; o chapeu vai do 'pe' ao 'topo', tambem do meio dele para cima (px), com a folga de um tiro pequeno.
     bool AtrasDoChapeu(Vector2 onde, float pe, float topo);
+
+    /// Uma frase da fala e o emote no fim dela: "Saiu nota {caveira}" e o texto "Saiu nota" e o emote "caveira".
+    struct FraseComEmote {
+        std::string texto;
+        std::string emote;   ///< vazio, sem emote
+    };
+    FraseComEmote SepararOEmote(const std::string& frase);
 
     /// Quem escolhe a frase, e por quanto tempo ela fica.
     class Fala {

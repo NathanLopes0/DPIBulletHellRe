@@ -144,6 +144,14 @@ bool AtrasDoChapeu(const Vector2 onde, const float pe, const float topo) {
            -onde.y < topo + kFolgaDoTiro;
 }
 
+FraseComEmote SepararOEmote(const std::string& frase) {
+    const std::size_t abre = frase.rfind('{');
+    if (abre == std::string::npos || frase.back() != '}') return {frase, ""};
+    const std::size_t fim = frase.find_last_not_of(' ', abre == 0 ? 0 : abre - 1);
+    return {abre == 0 || fim == std::string::npos ? "" : frase.substr(0, fim + 1),
+            frase.substr(abre + 1, frase.size() - abre - 2)};
+}
+
 Fala::Fala(const int quantas, const bool aoSerAcertado, const unsigned comeco)
     : mQuantas(std::max(1, quantas)), mAoSerAcertado(aoSerAcertado),
       mFrase(static_cast<int>(comeco % static_cast<unsigned>(mQuantas))), mSalto(mQuantas / 2 + 1) {

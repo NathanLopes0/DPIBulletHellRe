@@ -73,6 +73,8 @@ namespace Cosmeticos {
     /// Os caminhos, em Assets, da arte em jogo, do icone da loja e, da moldura, da arte embaixo da barra da nota.
     std::string Arte(const Item& item);
     std::string Icone(const Item& item);
+    /// O do emote no fim de uma frase (Enfeites::SepararOEmote).
+    std::string Emote(const std::string& nome);
     std::string Rodape(const Item& item);
 
     struct Catalogo {

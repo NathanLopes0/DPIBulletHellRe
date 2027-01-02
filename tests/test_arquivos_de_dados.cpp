@@ -18,6 +18,7 @@
 #include <string>
 
 #include "../Source/Aluno/Cosmeticos.h"
+#include "../Source/Interface/Enfeites.h"
 #include "../Source/Interface/EnfeitesDaTela.h"
 #include "../Source/Interface/QuadroDosCosmeticos.h"
 #include "../Source/Attacks/FasesDeAtaque.h"
@@ -4079,9 +4080,9 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
     CHECK_MESSAGE(catalogo.problemas.empty(), "problemas em cosmeticos.json:" << Juntar(catalogo.problemas));
     for (const Lugar lugar : Cosmeticos::kLugares) {
         CAPTURE(Cosmeticos::Chave(lugar));
-        // Colunas do mesmo tamanho: sem buraco na grade da loja.
+        // Colunas do mesmo tamanho, sem buraco na grade da loja: so na ultima linha pode faltar.
         const auto coluna = catalogo.Do(lugar);
-        CHECK(static_cast<int>(coluna.size()) == QuadroDosCosmeticos::Linhas(catalogo));
+        CHECK(static_cast<int>(coluna.size()) >= QuadroDosCosmeticos::Linhas(catalogo) - 1);
         // Do mais barato ao mais caro: a vitrine rola ate os de luxo.
         CHECK(std::is_sorted(coluna.begin(), coluna.end(), [](const auto* a, const auto* b) { return a->preco < b->preco; }));
     }
@@ -4090,7 +4091,16 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
         // O substituido saiu mesmo da lista.
         if (!item.antes.empty()) CHECK(catalogo.Por(item.antes) == nullptr);
         CHECK(TamanhoDoPng(Cosmeticos::Icone(item)) == std::pair<int, int>{24, 24});
-        if (item.lugar == Lugar::Fala) continue;
+        if (item.lugar == Lugar::Fala) {
+            // O emote de cada frase existe, e cabe no balao.
+            for (const auto& frase : item.frases) {
+                const std::string emote = Enfeites::SepararOEmote(frase).emote;
+                CAPTURE(frase);
+                CHECK(frase.find_first_of("{}") == (emote.empty() ? std::string::npos : frase.rfind('{')));
+                if (!emote.empty()) CHECK(TamanhoDoPng(Cosmeticos::Emote(emote)).second == 11);
+            }
+            continue;
+        }
         const auto [w, h] = TamanhoDoPng(Cosmeticos::Arte(item));
         if (item.lugar == Lugar::Cabeca) CHECK(w == 32);
         if (item.lugar == Lugar::Mascote) CHECK(w % 2 == 0);

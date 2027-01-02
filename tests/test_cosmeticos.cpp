@@ -377,6 +377,21 @@ TEST_CASE("Enfeites: nenhum canto do chapeu esconde um tiro, e o que passa longe
     CHECK_FALSE(AtrasDoChapeu(Vector2(0.0f, -80.0f), 22.0f, 50.0f));
 }
 
+TEST_CASE("Enfeites: o emote no fim da frase se separa do texto") {
+    const auto comEmote = Enfeites::SepararOEmote("Saiu nota {caveira}");
+    CHECK(comEmote.texto == "Saiu nota");
+    CHECK(comEmote.emote == "caveira");
+    const auto soEmote = Enfeites::SepararOEmote("{caveira}");
+    CHECK(soEmote.texto.empty());
+    CHECK(soEmote.emote == "caveira");
+    // Sem chaves no fim, a frase fica como esta.
+    for (const char* frase : {"Hoje tem prova?", "{caveira} saiu nota", ""}) {
+        CAPTURE(frase);
+        CHECK(Enfeites::SepararOEmote(frase).texto == frase);
+        CHECK(Enfeites::SepararOEmote(frase).emote.empty());
+    }
+}
+
 TEST_CASE("Enfeites: a fala passa por todas as frases antes de repetir") {
     for (int quantas = 1; quantas <= 12; ++quantas) {
         CAPTURE(quantas);

@@ -43,6 +43,8 @@ namespace {
     constexpr int kLetraDaFala = 17;
     constexpr int kAlturaDoBalao = 28;
     constexpr int kMaiorFala = 420;
+    /// Entre a frase e o emote dela.
+    constexpr int kAntesDoEmote = 6;
     // Escuro e translucido: por baixo dos tiros, um balao branco os esconderia.
     constexpr SDL_Color kFundoDoBalao{18, 22, 38, 205};
     constexpr SDL_Color kBordaDoBalao{236, 240, 255, 170};
@@ -71,6 +73,9 @@ EnfeitesDoAluno::EnfeitesDoAluno(Scene& cena, Font* fonte, Actor& aluno, const i
     mCena.AddActor(std::move(balao));
     mTexto = CriarTexto(mCena, fonte, " ", Vector2::Zero, kLetraDaFala, kMaiorFala, kAlturaDoBalao, ordem + 3);
     mTexto->SetIsVisible(false);
+    auto emote = std::make_unique<Actor>(&mCena);
+    mEmote = emote->AddComponent<DrawFigurinhasComponent>(ordem + 3);
+    mCena.AddActor(std::move(emote));
 }
 
 SDL_Texture* EnfeitesDoAluno::Textura(const Cosmeticos::Item& item) const {
@@ -207,9 +212,17 @@ void EnfeitesDoAluno::MostrarAFala() {
     const int frase = mFala ? mFala->Frase() : -1;
     mBalao->SetIsVisible(frase >= 0);
     mTexto->SetIsVisible(frase >= 0);
+    mEmote->Limpar();
     if (frase < 0) return;
-    mTexto->SetText(mUsa[static_cast<std::size_t>(Lugar::Fala)]->frases[static_cast<std::size_t>(frase)]);
-    const float largura = std::min(static_cast<float>(kMaiorFala), mTexto->LarguraNatural()) + 20.0f;
+    const auto [texto, emote] =
+        Enfeites::SepararOEmote(mUsa[static_cast<std::size_t>(Lugar::Fala)]->frases[static_cast<std::size_t>(frase)]);
+    mTexto->SetText(texto);
+    SDL_Texture* desenho = emote.empty() ? nullptr : mCena.GetGame()->LoadTexture(Caminhos::Asset(Cosmeticos::Emote(emote)));
+    int w = 0, h = 0;
+    if (desenho) SDL_QueryTexture(desenho, nullptr, nullptr, &w, &h);
+    const float doEmote = desenho ? static_cast<float>(w * kEscala + kAntesDoEmote) : 0.0f;
+    const float doTexto = std::min(static_cast<float>(kMaiorFala), mTexto->LarguraNatural());
+    const float largura = doTexto + doEmote + 20.0f;
     mBalao->SetTamanho(static_cast<int>(largura), kAlturaDoBalao);
 
     // Sempre na vertical e dentro do campo, mesmo com o aluno na borda ou de cabeca para baixo.
@@ -220,5 +233,9 @@ void EnfeitesDoAluno::MostrarAFala() {
     onde.x = std::clamp(onde.x, campo.x + meia, std::max(campo.x + meia, campo.x + campo.w - meia));
     onde.y = std::max(onde.y, campo.y + static_cast<float>(kAlturaDoBalao));
     mBalao->GetOwner()->SetPosition(onde);
-    mTexto->GetOwner()->SetPosition(onde);
+    mTexto->GetOwner()->SetPosition(onde - Vector2(doEmote / 2.0f, 0.0f));
+    if (!desenho) return;
+    mEmote->Acrescentar({desenho, SDL_Rect{0, 0, w, h},
+                         SDL_Rect{static_cast<int>(onde.x + (doTexto + doEmote) / 2.0f) - w * kEscala,
+                                  static_cast<int>(onde.y) - h * kEscala / 2, w * kEscala, h * kEscala}, 1.0f, false});
 }
