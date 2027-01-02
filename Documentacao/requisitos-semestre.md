@@ -63,7 +63,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 
 | # | Questão | Decisão |
 |---|---|---|
-| D1 | Quem abre o modo | **Decidido** (24/12/2026): **aprovado no TCC**, sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`); antes era a INF 216, a secreta. "Concluir" aqui é passar, com 60. Quem tinha aberto o modo pela INF 216 e ainda não passou no TCC o vê fechar até passar, sem perder as horas, as melhorias nem o recorde. **Proposta**: para a dupla abrir, basta um dos dois |
+| D1 | Quem abre o modo | **Decidido** (24/12/2026): **aprovado no TCC**, sozinho ou em dupla, em qualquer nível, pelo menos uma vez (`Semestre::Liberado`); antes era a INF 216, a secreta. "Concluir" aqui é passar, com 60. Quem tinha aberto o modo pela INF 216 e ainda não passou no TCC o vê fechar até passar, sem perder as horas, as melhorias nem o recorde. **Decidido** (02/01/2027): para a dupla abrir, basta um dos dois |
 | D2 | Quantas matérias | **Oito** (eram seis; D17): três de aquecimento e cinco que sobem aos poucos |
 | D3 | As três primeiras | **Decidido** (22/12/2026): a primeira no Normal; a segunda e a terceira no Difícil (eram as três no Normal). Sorteadas entre as seis mais fáceis da linha de base (seção 6), sem repetir, da mais fácil para a mais difícil; só a terceira tem extras (D4). Para serem sempre as mesmas, basta deixar três no grupo |
 | D4 | As cinco últimas, e os extras | **Decidido** (22/12/2026, e repartido em oito provas pela D17): duas médias, duas difíceis e uma optativa, no Difícil. Da terceira prova em diante, projéteis extras (agravante 1, 1, 2, 2, 3 e 3) e fases extras (1, 1, 1, 2, 2 e 2). O nível e os extras de cada etapa estão no arquivo |
@@ -74,7 +74,7 @@ quase todas moram em `Assets/semestre.json` ou numa constante.
 | D9 | Repetir um aprendizado | **Não acontece**: cada matéria cai uma vez no semestre, e as cartas são só dela. Por isso **não há níveis**: cada poder vem inteiro na primeira vez |
 | D10 | O Botão 3 | **Decidido**: no semestre, como no resto do solo fora do TCC, ele não faz nada. Os poderes do semestre são passivos (P2): não há especial |
 | D11 | O semestre e o curso | **Proposta**: as provas do semestre não mudam recorde, reprovação, ajuste, menções das matérias nem a prova da semana. O semestre tem o recorde e o ranking dele |
-| D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Proposta**: cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
+| D12 | Dupla | **Feita** no passo 15 (S11): as provas e as notas são dos dois, e cada aluno tem o caderno e a escolha dele. **Decidido** (02/01/2027): cada um tem o sorteio de cartas dele, e os dois podem ficar com o mesmo poder |
 | D13 | No gabinete | A escolha entre as provas tem tempo (acabou, escolhe sozinho; S4, feito), e o semestre largado pela ociosidade vai para a ficha como trancado (S9, feito) — menos na tela entre as provas, em que ele fica guardado para continuar (#70). As horas das provas que ele já fez ficam (S14) |
 | D14 | Quantos poderes por matéria | **Decidido**: **sete** por matéria (cinco até a D16, e seis até a D20), e a escolha mostra **três, sorteados** entre eles, para cada semestre montar uma *build* diferente. O sorteio sai da semente do semestre e tem pesos (S13): o mesmo semestre, com as mesmas escolhas, dá as mesmas cartas. **Proposta**: os sete são um de cada classe — tiro, defesa, campo, raspão, Ponto Extra e Foco — e mais um de qualquer das quatro primeiras |
 | D15 | Combos | **Decidido**: cada poder é de uma **classe** (a etiqueta da carta), e juntar **três da mesma classe** dá o **combo** dela: um poder a mais, que vem sozinho e mexe nos poderes daquela classe (S12). Os quatro primeiros combos e os números fecharam no passo 9 (S12), o quinto, o do Ponto Extra, veio com a D16, e o sexto, o do Foco, com a D20 |
@@ -1496,7 +1496,7 @@ com pesos, que dá outras cartas ao caderno do piloto, e as regras novas dos pod
 `segue`, que não vê zona nenhuma, agora zera a prova 4 com e sem o caderno do piloto. E a luta
 do *cache* passou a ser a `c126_e4`, porque a semente 193 fecha agora a redundância.
 
-**O que espera o Nathan**: as propostas D1 e D12, e jogar as provas 4 a 6. O piloto não diz se
+**O que espera o Nathan**: jogar as provas 4 a 6. O piloto não diz se
 o tamanho e o aviso das zonas são justos, se a prova 4, que continua fácil para quem só desvia
 bem, pede mais, nem quanto valem o índice, a PCA e os outros de movimento na mão de alguém.
 
