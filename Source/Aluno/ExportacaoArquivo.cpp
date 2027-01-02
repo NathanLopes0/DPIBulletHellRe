@@ -36,6 +36,7 @@ bool Regravar(const Materias::Lista& materias) {
             return false;
         }
         saida << ParaCsv(fichas, materias);
+        saida.close();   // o disco cheio so aparece aqui, e o arquivo pela metade nao pode entrar no lugar do bom
         if (!saida.good()) {
             SDL_Log("EXPORTACAO: erro ao escrever %s.", temporario.c_str());
             return false;

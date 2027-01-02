@@ -24,11 +24,14 @@
 # O SDL2 e compilado aqui do mesmo jeito minimo do executavel-linux.sh.
 #
 # Saida: dist/DPIBulletHellRe-gabinete.tar.gz, com
-#   jogar.sh          abre o jogo e o reabre se cair (Ctrl + Esc segurado sai de vez)
+#   jogar.sh          abre o jogo e o reabre se cair (Ctrl + Esc segurado sai de vez); --uma-vez nao reabre
 #   instalar.sh       o icone na area de trabalho e no menu; --abrir-ao-ligar abre o jogo no login
 #   DPIBulletHellRe   o jogo
 #   lib/              libSDL2, libSDL2_image, libSDL2_mixer, libSDL2_ttf
 #   Assets/           os dados do jogo
+# e dist/atualizacao-gabinete.zip, para levar num pendrive: o mesmo pacote com o atualizar.sh, que
+# troca a versao do gabinete sem mexer nos saves nem no painel.
+# Os scripts do pacote estao em Ferramentas/pacote-gabinete/.
 
 set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
@@ -110,72 +113,20 @@ fi
 cp -r "$RAIZ/Assets" "$PACOTE/"
 find "$PACOTE/Assets" -type f \( -name '*.ase' -o -name '*.aseprite' -o -name 'ideias.txt' \) -delete
 
-cat > "$PACOTE/jogar.sh" <<'SH'
-#!/bin/sh
-# Abre o DPI Bullet Hell no modo gabinete e o reabre se ele cair.
-# Para sair de vez: Ctrl + Esc, segurado por 2 segundos (num teclado ligado a maquina).
-cd "$(dirname "$(readlink -f "$0")")" || exit 1
-mkdir -p Saves
-while true; do
-    # O log do jogo (o que o SDL_Log diz, e o diagnostico do joystick do painel). Passado de 5 MB,
-    # comeca de novo.
-    [ -f Saves/jogo.log ] && [ "$(wc -c < Saves/jogo.log)" -gt 5000000 ] && mv Saves/jogo.log Saves/jogo.log.1
-    echo "=== $(date '+%Y-%m-%d %H:%M:%S') abrindo o jogo" >> Saves/jogo.log
-    ./DPIBulletHellRe "$@" >> Saves/jogo.log 2>&1
-    codigo=$?
-    # Saida pedida pelo operador (ou sem tela para abrir): nao reabre.
-    [ "$codigo" -eq 0 ] && exit 0
-    echo "$(date '+%Y-%m-%d %H:%M:%S') o jogo fechou com o codigo $codigo; reabrindo" >> Saves/quedas.log
-    sleep 2
-done
-SH
-
-cat > "$PACOTE/instalar.sh" <<'SH'
-#!/bin/sh
-# Poe o DPI Bullet Hell no menu de aplicativos e na area de trabalho.
-#   ./instalar.sh                    o icone
-#   ./instalar.sh --abrir-ao-ligar   o icone, e o jogo abre sozinho quando a sessao comeca
-# Nao precisa de internet nem de senha de administrador.
-set -e
-AQUI="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-chmod +x "$AQUI/jogar.sh" "$AQUI/DPIBulletHellRe"
-ENTRADA="[Desktop Entry]
-Type=Application
-Name=DPI Bullet Hell
-Comment=O jogo do gabinete do DPI
-Exec=\"$AQUI/jogar.sh\"
-Path=$AQUI
-Icon=$AQUI/Assets/DPIBHTitleMainMenu.png
-Terminal=false
-Categories=Game;
-X-GNOME-Autostart-enabled=true"
-mkdir -p "$HOME/.local/share/applications"
-printf '%s\n' "$ENTRADA" > "$HOME/.local/share/applications/dpibullethell.desktop"
-DESKTOP="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
-if [ -d "$DESKTOP" ]; then
-    printf '%s\n' "$ENTRADA" > "$DESKTOP/dpibullethell.desktop"
-    chmod +x "$DESKTOP/dpibullethell.desktop"
-    # O GNOME do 20.04 so abre o atalho da area de trabalho marcado como confiavel.
-    gio set "$DESKTOP/dpibullethell.desktop" metadata::trusted true 2>/dev/null || true
-fi
-if [ "${1:-}" = "--abrir-ao-ligar" ]; then
-    mkdir -p "$HOME/.config/autostart"
-    printf '%s\n' "$ENTRADA" > "$HOME/.config/autostart/dpibullethell.desktop"
-    echo "O jogo vai abrir sozinho quando a sessao comecar."
-fi
-echo "Pronto: procure \"DPI Bullet Hell\" no menu ou na area de trabalho."
-SH
+cp "$RAIZ/Ferramentas/pacote-gabinete/jogar.sh" "$RAIZ/Ferramentas/pacote-gabinete/instalar.sh" "$PACOTE/"
 chmod +x "$PACOTE/jogar.sh" "$PACOTE/instalar.sh" "$PACOTE/DPIBulletHellRe"
 
 cat > "$PACOTE/LEIA-ME.txt" <<'TXT'
 DPI Bullet Hell - gabinete (Ubuntu 20.04, 64 bits, sem internet)
 
 Para abrir:     ./jogar.sh
-                (abre em tela cheia, no modo gabinete, e reabre o jogo se ele cair)
+                (abre em tela cheia, no modo gabinete, e reabre o jogo se ele cair;
+                com --uma-vez, nao reabre)
 Para o icone:   ./instalar.sh
 Abrir ao ligar: ./instalar.sh --abrir-ao-ligar
                 (a sessao do usuario precisa entrar sozinha: Configuracoes > Usuarios >
                 Login automatico)
+Deixar de abrir ao ligar: ./instalar.sh --nao-abrir-ao-ligar
 Para sair:      Ctrl + Esc, segurado por 2 segundos, num teclado ligado a maquina.
 
 Se o manche ou os botoes nao responderem: o encoder pode ser joystick. Abra pelo
@@ -190,4 +141,38 @@ As teclas que o painel precisa mandar estao em Documentacao/gabinete.md, no codi
 TXT
 
 tar -czf "$PACOTE.tar.gz" -C "$DIST" "$NOME"
-echo "== pronto: $PACOTE.tar.gz ($(du -h "$PACOTE.tar.gz" | cut -f1))"
+
+# A atualizacao, para o pendrive.
+ATUALIZACAO="$DIST/atualizacao-gabinete"
+rm -rf "$ATUALIZACAO" "$ATUALIZACAO.zip"
+mkdir -p "$ATUALIZACAO"
+cp "$PACOTE.tar.gz" "$RAIZ/Ferramentas/pacote-gabinete/atualizar.sh" "$ATUALIZACAO/"
+(cd "$ATUALIZACAO" && sha256sum "$NOME.tar.gz" > "$NOME.tar.gz.sha256")
+cat > "$ATUALIZACAO/LEIA-ME.txt" <<'TXT'
+ATUALIZAR O DPI BULLET HELL NO GABINETE (sem internet)
+
+Antes: extraia o zip e copie a pasta "atualizacao-gabinete" inteira para o pendrive.
+
+1. No gabinete, ligue um teclado e feche o jogo: segure Ctrl + Esc por 2 segundos.
+2. Ponha o pendrive e abra a pasta "atualizacao-gabinete" nele.
+3. Clique com o botao direito num espaco vazio da pasta e escolha "Abrir no terminal".
+4. Digite e aperte Enter:
+       bash atualizar.sh
+   Ele confere o pacote, acha o jogo, copia os saves (fichas, ranking, tentativas) e os
+   ajustes do painel, e troca a versao. Espere aparecer "Pronto!".
+5. Abra o jogo pelo icone de sempre e confira o ranking, os manches e os botoes.
+
+Se ele disser que nao achou a pasta do jogo, diga onde ela esta:
+       bash atualizar.sh /caminho/da/pasta
+
+PARA VOLTAR ATRAS: a versao de antes fica inteira ao lado da nova, com "-antigo-" e a
+data no nome. Feche o jogo, apague ou renomeie a pasta nova e tire o "-antigo-..." do nome da outra.
+Os jogos feitos depois da atualizacao ficam na pasta Saves da nova.
+
+CONFIRA O RELOGIO da maquina: os enfeites das datas (Ano-Novo, Carnaval...) seguem a data dela.
+
+SE NUNCA HOUVE O JOGO NA MAQUINA: extraia o DPIBulletHellRe-gabinete.tar.gz numa pasta do
+computador e, dentro dela, rode: ./instalar.sh --abrir-ao-ligar
+TXT
+(cd "$DIST" && python3 -m zipfile -c atualizacao-gabinete.zip atualizacao-gabinete)
+echo "== pronto: $PACOTE.tar.gz ($(du -h "$PACOTE.tar.gz" | cut -f1)) e $ATUALIZACAO.zip"
