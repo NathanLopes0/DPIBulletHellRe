@@ -1,4 +1,4 @@
-// O Natal: quando liga, onde vai o gorro e a neve.
+// O Natal: onde vai o gorro e a neve. Quando ele liga esta em test_datas_do_ano.cpp.
 
 #include "doctest.h"
 
@@ -23,22 +23,6 @@ namespace {
         }
         return a;
     }
-}
-
-// ---- Quando liga ----
-
-TEST_CASE("Natal: liga so em dezembro") {
-    CHECK(Natal::Ativo(12, std::nullopt, false));
-    for (int mes = 1; mes <= 11; ++mes) {
-        CAPTURE(mes);
-        CHECK_FALSE(Natal::Ativo(mes, std::nullopt, false));
-    }
-}
-
-TEST_CASE("Natal: a simulacao fica sem enfeite, a nao ser que peca") {
-    CHECK_FALSE(Natal::Ativo(12, std::nullopt, true));
-    CHECK(Natal::Ativo(7, true, true));
-    CHECK_FALSE(Natal::Ativo(12, false, false));
 }
 
 TEST_CASE("Natal: so a folha do professor ganha gorro") {

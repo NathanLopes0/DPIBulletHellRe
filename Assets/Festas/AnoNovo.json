@@ -1,0 +1,224 @@
+{
+ "frames": [
+  {
+   "filename": "AnoNovo 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 1.png",
+   "frame": {
+    "x": 17,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 2.png",
+   "frame": {
+    "x": 34,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 3.png",
+   "frame": {
+    "x": 51,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 4.png",
+   "frame": {
+    "x": 68,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 5.png",
+   "frame": {
+    "x": 85,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 6.png",
+   "frame": {
+    "x": 102,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 7.png",
+   "frame": {
+    "x": 119,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 8.png",
+   "frame": {
+    "x": 136,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  },
+  {
+   "filename": "AnoNovo 9.png",
+   "frame": {
+    "x": 153,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 17,
+    "h": 23
+   },
+   "sourceSize": {
+    "w": 17,
+    "h": 23
+   },
+   "duration": 100
+  }
+ ]
+}

@@ -46,6 +46,15 @@ TEST_CASE("Simulacao: o enfeite de dezembro se liga e desliga, sem virar simulac
     CHECK_FALSE(*desliga.natal);
 }
 
+TEST_CASE("Simulacao: o --dia enfeita o jogo sem virar simulacao, e um dia que nao existe nao vale") {
+    CHECK_FALSE(Ler({}).dia.has_value());
+    const Configuracao junho = Ler({"--dia", "2027-06-23"});
+    REQUIRE(junho.dia.has_value());
+    CHECK(*junho.dia == DatasDoAno::Dia{2027, 6, 23});
+    CHECK_FALSE(junho.Ativa());
+    CHECK_FALSE(Ler({"--dia", "2027-02-30"}).dia.has_value());
+}
+
 TEST_CASE("Simulacao: a linha da medicao se le inteira") {
     std::vector<std::string> problemas;
     const Configuracao c = Ler({"--batalha", "10", "--jogadores", "2", "--orientador", "INF213", "--dificil",

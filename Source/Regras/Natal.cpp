@@ -34,12 +34,6 @@ namespace {
     constexpr float kFolgaNoAlto = 4.0f;
 }
 
-bool Ativo(const int mes, const std::optional<bool> forcado, const bool simulando) {
-    if (forcado) return *forcado;
-    if (simulando) return false;
-    return mes == 12;
-}
-
 bool FolhaDeProfessor(const std::string& caminho) {
     std::string c = caminho;
     std::replace(c.begin(), c.end(), '\\', '/');
@@ -90,7 +84,7 @@ std::optional<Gorro> NaCabeca(const Alfa& quadro) {
                  kInclinacaoNaCabeca};
 }
 
-std::optional<Gorro> NaPrimeiraLetra(const Alfa& imagem, const float topoVisivel) {
+std::optional<Gorro> NaPrimeiraLetra(const Alfa& imagem, const float topoVisivel, const Chapeu& chapeu) {
     const int limite = imagem.altura / 2;
     const auto temAlgo = [&](const int x) {
         for (int y = 0; y < limite; ++y) {
@@ -116,12 +110,13 @@ std::optional<Gorro> NaPrimeiraLetra(const Alfa& imagem, const float topoVisivel
     const auto largura = static_cast<float>(ate - de + 1);
     const float aba = kAbaNaLetra * largura;
     // Em cima da letra, se couber; se nao, so o que precisa descer para a ponta aparecer.
-    const float altura = aba * kAlturaDaImagem / (kAbaAte - kAbaDe);
+    const float altura = aba * chapeu.altura / (chapeu.abaAte - chapeu.abaDe);
     const float base = std::max(static_cast<float>(topo) + kDescidaNaLetra * largura, topoVisivel + kFolgaNoAlto + altura);
     return Gorro{static_cast<float>(de) + kMeioNaLetra * largura, base, aba, kInclinacaoNaLetra};
 }
 
-NaTelaDoGorro NaTela(const Gorro& g, const Desenho& desenho, const int larguraDaImagem, const int alturaDaImagem) {
+NaTelaDoGorro NaTela(const Gorro& g, const Desenho& desenho, const int larguraDaImagem, const int alturaDaImagem,
+                     const Chapeu& chapeu) {
     const float escala = desenho.larguraDoQuadro > 0.0f ? desenho.w / desenho.larguraDoQuadro : 1.0f;
     float centro = g.centroX;
     double inclinacao = g.angulo;
@@ -141,10 +136,10 @@ NaTelaDoGorro NaTela(const Gorro& g, const Desenho& desenho, const int larguraDa
     const double ay = my + dx * std::sin(rad) + dy * std::cos(rad);
 
     // A imagem inteira na escala em que a aba fica com a largura pedida.
-    const double k = static_cast<double>(g.largura) * escala / static_cast<double>(kAbaAte - kAbaDe);
+    const double k = static_cast<double>(g.largura) * escala / static_cast<double>(chapeu.abaAte - chapeu.abaDe);
     const double w = larguraDaImagem * k;
     const double h = alturaDaImagem * k;
-    const double meioDaAba = (kAbaDe + kAbaAte) / 2.0 * k;
+    const double meioDaAba = (chapeu.abaDe + chapeu.abaAte) / 2.0 * k;
 
     // O pivo arredonda primeiro, e o canto sai dele: o pe da aba cai no pixel certo.
     NaTelaDoGorro r;

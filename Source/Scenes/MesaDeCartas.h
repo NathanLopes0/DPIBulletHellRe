@@ -39,10 +39,10 @@ class Game;
 class PainelDosPoderes;
 class Scene;
 
-/// O lado de um aluno na escolha do aprendizado (EscolhaDoAprendizado): as cartas dele, o cursor, a
-/// linha do que ele ja sabe e o anuncio do que acabou de aprender. As cartas chegam de costas e viram; a
-/// do cursor sobe e ganha a mira na cor da classe, e as outras recuam; a escolhida voa para o caderno do
-/// aluno, no alto da mesa, e as outras se desfazem (Destaque.h). Nada disso segura o botao: confirmar
+/// O lado de um aluno na escolha do aprendizado (EscolhaDoAprendizado): as cartas dele, o cursor e
+/// o anuncio do que acabou de aprender. As cartas chegam de costas e viram; a
+/// do cursor sobe e ganha a mira na cor da classe, e as outras recuam; a escolhida voa para o alto da
+/// mesa e some, e as outras se desfazem (Destaque.h). Nada disso segura o botao: confirmar
 /// vale desde o primeiro quadro, e de novo pula o anuncio. Embaixo de cada carta ha o botao da troca, um
 /// quadradinho com duas setas em roda: o manche para baixo leva o cursor ate ele, e o Botao 1 ali troca a
 /// carta por outra da mesma materia, enquanto o aluno tem troca (Semestre::kTrocas). Cada efeito e da carta, e
@@ -96,7 +96,7 @@ public:
     /// A carta que o aluno esta olhando, antes de escolher; nada depois, ou sem carta nenhuma.
     [[nodiscard]] std::optional<Aprendizados::Id> NoCursor() const;
     /// Em dupla, a cada quadro: o parceiro esta olhando 'carta' (o NoCursor da mesa dele). Se ela se conecta com
-    /// o caderno deste aluno, a linha das conexoes dele o diz; e o que o parceiro ja escolheu entra na mesa.
+    /// o caderno deste aluno, o convite no alto da mesa o diz; e o que o parceiro ja escolheu entra na mesa.
     void VerOParceiro(std::optional<Aprendizados::Id> carta);
 
     /// Quanto a carta escolhida fica em destaque, contando o voo dela (s); a que fecha um combo ou uma
@@ -168,7 +168,6 @@ private:
     /// Uma etiqueta da carta: a caixinha com a moldura e o texto da mesma cor. Devolve o texto.
     DrawTextComponent* Etiqueta(std::size_t indice, const std::string& conteudo, const Vector2& centro, int largura,
                                 SDL_Color cor);
-    void CriarCaderno();
     void CriarCarta(std::size_t indice);
     /// O que o poder faz, numa frase, e embaixo os numeros dele: cada um com o icone e o texto curto.
     void CriarDescricao(std::size_t indice, const Vector2& topo);
@@ -190,8 +189,6 @@ private:
     [[nodiscard]] float DuracaoDoAnuncio() const { return mRecusou ? kAnuncioDaRecusa : mGrande ? kAnuncioDoCombo : kAnuncio; }
     /// Ja escolheu uma carta, ou recusou todas.
     [[nodiscard]] bool Decidiu() const { return mEscolhida >= 0 || mRecusou; }
-    /// A carta pousou no caderno: a linha dele mostra o que entrou.
-    void Pousar();
     void Aprender();
     /// O Botao 2: o primeiro aperto avisa, e o segundo segue sem carta nenhuma (a mencao Autodidata).
     void Recusar();
@@ -237,11 +234,10 @@ private:
     int mCursor = 0;
     /// O cursor desceu para o botao da troca da carta mCursor.
     bool mNaTroca = false;
-    /// O que o aluno ja sabe: e onde a carta escolhida pousa.
-    DrawTextComponent* mCaderno = nullptr;
-    DrawTextComponent* mConexoes = nullptr;
-    /// O que a linha das conexoes diz agora, e quantos poderes do parceiro a mesa ja contou.
-    std::string mConexoesEscritas;
+    /// Em dupla, no alto da mesa: a carta que o parceiro olha se conecta com uma deste aluno. Nulo sozinho.
+    DrawTextComponent* mConvite = nullptr;
+    /// O que o convite diz agora, e quantos poderes do parceiro a mesa ja contou.
+    std::string mConviteEscrito;
     std::size_t mDoParceiroVistos = 0;
     DrawTextComponent* mEstado = nullptr;
     DrawTextComponent* mLembrete = nullptr;
@@ -260,7 +256,6 @@ private:
     float mAnunciando = 0.0f;
     /// A escolhida fechou um combo ou uma conexao: o momento dela e maior.
     bool mGrande = false;
-    bool mPousou = false;
     bool mPodeTrocar = false;
     bool mRecusou = false;
     /// Os segundos que faltam para o segundo aperto do Botao 2; zero sem o primeiro.

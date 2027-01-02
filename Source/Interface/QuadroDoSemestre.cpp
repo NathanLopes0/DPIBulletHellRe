@@ -51,20 +51,6 @@ namespace {
         return itens;
     }
 
-    /// As conexoes do caderno, com as pecas de cada uma ou so com o nome.
-    std::string LinhaDasConexoes(const Aprendizados::Caderno& caderno, const bool comAsPecas) {
-        const std::vector<Aprendizados::Conexao> conexoes = Aprendizados::Conexoes::Ativas(caderno);
-        if (conexoes.empty()) return "";
-        std::string linha = conexoes.size() == 1 ? "Conexão: " : "Conexões: ";
-        for (size_t k = 0; k < conexoes.size(); ++k) {
-            const Aprendizados::Conexoes::Descricao& d = Aprendizados::Conexoes::Da(conexoes[k]);
-            if (k > 0) linha += ", ";
-            linha += d.nome;
-            if (comAsPecas && conexoes.size() <= 2) linha += " (" + Aprendizados::Da(d.a).nome + " + " + Aprendizados::Da(d.b).nome + ")";
-        }
-        return linha + ".";
-    }
-
     /// A peca da conexao que nao e a 'carta'.
     const Aprendizados::Descricao& ParDa(const Aprendizados::Conexoes::Descricao& d, const Aprendizados::Id carta) {
         return Aprendizados::Da(d.a == carta ? d.b : d.a);
@@ -95,8 +81,6 @@ std::string Caderno(const Aprendizados::Caderno& caderno) {
     return "Aprendizados: " + Itens(caderno) + ".";
 }
 
-std::string Conexoes(const Aprendizados::Caderno& caderno) { return LinhaDasConexoes(caderno, true); }
-
 std::string Nomes(const std::vector<Aprendizados::Conexao>& conexoes) {
     std::string nomes;
     for (size_t k = 0; k < conexoes.size(); ++k) {
@@ -104,22 +88,6 @@ std::string Nomes(const std::vector<Aprendizados::Conexao>& conexoes) {
         nomes += Aprendizados::Conexoes::Da(conexoes[k]).nome;
     }
     return nomes;
-}
-
-std::string Caderno(const Semestre::Andamento& a, const std::size_t quem) {
-    const Aprendizados::Caderno& dele = a.Caderno(quem);
-    if (a.Alunos() == 1) return Caderno(dele);
-    return NomeDoAluno(quem) + ": " + (dele.Vazio() ? "nenhum aprendizado ainda" : Itens(dele)) + ".";
-}
-
-std::string Conexoes(const Semestre::Andamento& a, const std::size_t quem) {
-    std::string linha = LinhaDasConexoes(a.Caderno(quem), a.Alunos() == 1);
-    const Aprendizados::Caderno* parceiro = a.DoParceiro(quem);
-    if (!parceiro) return linha;
-    const std::vector<Aprendizados::Conexao> juntos = Aprendizados::Conexoes::EntreOsDois(a.Caderno(quem), *parceiro);
-    if (juntos.empty()) return linha;
-    if (!linha.empty()) linha += " ";
-    return linha + "Com " + NomeDoAluno(1 - quem) + ": " + Nomes(juntos) + ".";
 }
 
 std::string NomeDoAluno(const std::size_t quem) { return "J" + std::to_string(quem + 1); }

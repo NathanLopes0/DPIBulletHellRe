@@ -107,6 +107,21 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/TituloDeCena.h
         Source/Scenes/NeveDeCena.cpp
         Source/Scenes/NeveDeCena.h
+        Source/Scenes/Festas/AniversarioDaUfv.cpp
+        Source/Scenes/Festas/AnoNovo.cpp
+        Source/Scenes/Festas/Carnaval.cpp
+        Source/Scenes/Festas/DiaDoProfessor.cpp
+        Source/Scenes/Festas/DiaDoProgramador.cpp
+        Source/Scenes/Festas/EnfeiteDeFesta.h
+        Source/Scenes/Festas/FestaJunina.cpp
+        Source/Scenes/Festas/FestasNaCena.cpp
+        Source/Scenes/Festas/FestasNaCena.h
+        Source/Scenes/Festas/Halloween.cpp
+        Source/Scenes/Festas/Palco.cpp
+        Source/Scenes/Festas/Palco.h
+        Source/Scenes/Festas/Pascoa.cpp
+        Source/Scenes/Festas/PrimeiroDeAbril.cpp
+        Source/Scenes/Festas/Turing.cpp
         Source/Scenes/FundoDeCena.h
         Source/Scenes/PainelDeMenu.cpp
         Source/Scenes/PainelDeMenu.h
@@ -142,6 +157,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Aluno/Boletim.h
         Source/Regras/Nota.cpp
         Source/Regras/Nota.h
+        Source/Regras/DatasDoAno.cpp
+        Source/Regras/DatasDoAno.h
         Source/Regras/Natal.cpp
         Source/Regras/Natal.h
         Source/Regras/NatalArquivo.cpp
@@ -365,6 +382,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/EnfeitesDaTela.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
+        Source/Interface/Festejo.cpp
+        Source/Interface/Festejo.h
         Source/Interface/Titulo.cpp
         Source/Interface/Defeito.cpp
         Source/Interface/Defeito.h
@@ -1193,6 +1212,8 @@ add_executable(dpi_tests
         tests/test_progresso.cpp
         tests/test_boletim.cpp
         tests/test_nota.cpp
+        tests/test_datas_do_ano.cpp
+        tests/test_festejo.cpp
         tests/test_natal.cpp
         tests/test_titulo.cpp
         tests/test_destaque.cpp
@@ -1296,6 +1317,8 @@ add_executable(dpi_tests
         Source/Aluno/Boletim.h
         Source/Regras/Nota.cpp
         Source/Regras/Nota.h
+        Source/Regras/DatasDoAno.cpp
+        Source/Regras/DatasDoAno.h
         Source/Regras/Natal.cpp
         Source/Regras/Natal.h
         Source/Regras/ContaDaNota.cpp
@@ -1458,6 +1481,8 @@ add_executable(dpi_tests
         Source/Interface/EnfeitesDaTela.h
         Source/Interface/Carregamento.cpp
         Source/Interface/Carregamento.h
+        Source/Interface/Festejo.cpp
+        Source/Interface/Festejo.h
         Source/Interface/Titulo.cpp
         Source/Interface/Defeito.cpp
         Source/Interface/Defeito.h

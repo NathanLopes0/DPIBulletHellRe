@@ -138,7 +138,7 @@ MainMenu::MainMenu(Game* game)
 void MainMenu::Load() {
 
     LoadBackground();
-    if (mGame->EmNatal()) mNeve = std::make_unique<NeveDeCena>(*this, kOrdemDaNeve);
+    mFestas = std::make_unique<FestasNaCena>(*this, mMainMenuFont.get(), Palco::Tela::Menu, kOrdemDasFestas);
     LoadTitle();
     CriarOpcoes();
     PosicionarSelecao();
@@ -231,7 +231,7 @@ void MainMenu::MostrarOSegredo() {
 }
 
 void MainMenu::OnUpdate(const float deltaTime) {
-    if (mNeve) mNeve->Atualizar(deltaTime);
+    mFestas->Atualizar(deltaTime);
     mPulso += deltaTime;
     mNoCursor += deltaTime;
     mConfirmacao.Atualizar(deltaTime);
@@ -256,7 +256,7 @@ void MainMenu::LoadBackground() {
     AddActor(std::move(background));
 }
 void MainMenu::LoadTitle() {
-    // Em pecas (TituloDeCena): em dezembro, o DPI desce e o D ganha o gorro.
+    // Em pecas (TituloDeCena): numa data com chapeu, o DPI desce e o D ganha o dela.
     const std::vector<DrawComponent*> pecas =
         CriarTitulo(*this, Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
                                    static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75,

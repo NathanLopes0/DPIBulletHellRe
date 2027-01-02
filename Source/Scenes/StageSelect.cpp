@@ -12,7 +12,7 @@
 #include "TextoDeCena.h"
 #include "../Entrada/Painel.h"
 #include "FundoDeCena.h"
-#include "NeveDeCena.h"
+#include "Festas/FestasNaCena.h"
 
 #include "../Aluno/Matricula.h"
 #include "../Curso/MapaDaGrade.h"
@@ -56,7 +56,7 @@ StageSelect::~StageSelect() = default;
 void StageSelect::Load() {
 
     CriarFundoDoCorredor(*this);
-    if (mGame->EmNatal()) mNeve = std::make_unique<NeveDeCena>(*this);
+    mFestas = std::make_unique<FestasNaCena>(*this, mStageSelectFont.get(), Palco::Tela::Selecao);
     mCamera = std::make_unique<CameraDaGrade>(*this, mStageSelectFont.get());
     CreateStageButtons();
     // Depois dos botoes: as linhas e os rotulos saem das posicoes deles.
@@ -412,7 +412,7 @@ size_t StageSelect::HandleSelectedChange(const Uint8 *keyState, const size_t cur
 void StageSelect::OnUpdate(float deltaTime) {
 
     if(mInputTimer < INPUT_DELAY) mInputTimer += deltaTime;
-    if (mNeve) mNeve->Atualizar(deltaTime);
+    mFestas->Atualizar(deltaTime);
     mCamera->Atualizar(deltaTime);
     mLigacoes->Atualizar(deltaTime);
     mMateriaAberta->Atualizar(deltaTime);
