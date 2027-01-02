@@ -17,6 +17,7 @@
 #include "../Components/DrawComponents/DrawCartaoComponent.h"
 #include "../Components/DrawComponents/DrawFaiscasComponent.h"
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/SemestreAparece.h"
 #include "../Interface/SubstitutivaChega.h"
@@ -134,7 +135,7 @@ void ChegadaDaSubstitutiva::Desenhar() {
 
     // O velho: treme a cada racha, e some quando vira cacos.
     const bool inteiro = t < kQuebra;
-    const Vector2 tranco(Tranco(t), 0.0f);
+    const Vector2 tranco(Conforto::Tremor(Tranco(t)), 0.0f);
     for (const Peca& p : mPecasDoVelho) {
         p.ator->SetPosition(p.lugar + tranco);
         Mostrar(p.ator, inteiro);
@@ -170,7 +171,7 @@ void ChegadaDaSubstitutiva::Desenhar() {
     Soltar(mCacos, SemestreAparece::Poeira(mLugar + Vector2(mLargura / 2.0f, mAltura / 2.0f), desdeOPouso));
     Soltar(mClarao, SemestreAparece::Confete(mLugar, mLargura, desdeOPouso * kPressaDoConfete, kConfetes));
     if (clarao > 0.0f) {
-        mClarao->Preencher(Vector2::Zero, Vector2(larguraDaTela, alturaDaTela), ComAlfa(kBranco, kForcaDoClarao * clarao));
+        mClarao->Preencher(Vector2::Zero, Vector2(larguraDaTela, alturaDaTela), ComAlfa(kBranco, Conforto::Clarao(kForcaDoClarao * clarao)));
     }
     mOndas->SetIsVisible(desdeOPouso >= 0.0f);
     mOndas->SetOndas(desdeOPouso);

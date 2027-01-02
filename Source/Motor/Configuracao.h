@@ -26,6 +26,9 @@ namespace Configuracao {
 
         /// O modo daltonismo (Daltonismo.h): as cores do jogo corrigidas para um tipo de daltonismo.
         Daltonismo::Modo daltonismo = Daltonismo::Modo::Desligado;
+
+        /// O conforto visual (Conforto.h): sem tremor de tela, e com os claroes e o pisca-pisca fracos.
+        bool menosFlashes = false;
     };
 
     /// O volume 'v' andado 'passo' casas, preso entre 0 e o maximo - nao da a volta: do mudo para a

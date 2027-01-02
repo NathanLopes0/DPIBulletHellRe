@@ -7,6 +7,8 @@
 #include <functional>
 #include <utility>
 
+#include "Conforto.h"
+
 /// O pisca de quem escolheu, como num fliperama. Dura pouco (kDuracao; quem tem mais a mostrar pede uma espera
 /// maior, e o pisca continua o mesmo), e quem aperta de novo pula: nada segura quem ja sabe o que quer. Puro: a cena diz quando comeca, o que fazer no fim, e desenha
 /// com o Clarao e o Tempo.
@@ -31,7 +33,7 @@ public:
     [[nodiscard]] bool Clarao() const { return ClaraoEm(mTempo); }
     /// O mesmo, 'tempo' segundos depois da escolha (Tempo).
     [[nodiscard]] static bool ClaraoEm(const float tempo) {
-        return tempo >= 0.0f && tempo < kDuracao && static_cast<int>(tempo / kPiscada) % 2 == 0;
+        return tempo >= 0.0f && tempo < kDuracao && Conforto::Firme(static_cast<int>(tempo / kPiscada) % 2 == 0);
     }
 
     void Atualizar(const float deltaTime) {

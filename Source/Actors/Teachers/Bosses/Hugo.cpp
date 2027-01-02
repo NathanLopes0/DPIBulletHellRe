@@ -24,6 +24,7 @@
 #include "../../Player/PlayerProjectile.h"
 #include "../BossFactory/IBossFactory.h"
 #include "BossesProjectiles/BossProjectile.h"
+#include "../../../Interface/Conforto.h"
 
 namespace {
     /// O tiro guardado ainda e o mesmo se a idade dele bate com a esperada: o
@@ -1189,7 +1190,7 @@ void Hugo::DesenharEscudo() {
             }
         }
     }
-    if (falta < 2.0f && std::fmod(mRelogio, 0.3f) < 0.15f) return;
+    if (falta < 2.0f && Conforto::Pisca(mRelogio, 0.3f, 0.15f)) return;
     const float total = Objetivo::Janela(mEtapa, NivelDeDificuldade());
     const float fracao = std::clamp(falta / total, 0.0f, 1.0f);
     for (const float r : {88.0f, 91.0f}) {

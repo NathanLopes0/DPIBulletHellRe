@@ -23,6 +23,7 @@
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Interface/Conforto.h"
 #include "../../../Interface/EstrelasDoBolso.h"
 #include "../../../Interface/Hud.h"
 #include "../../../Motor/AudioSystem.h"
@@ -559,7 +560,7 @@ namespace PoderesDoAluno {
     void Clarao(DrawLinhasComponent& l, const Vector2 centro, const float raio, const float u, const SDL_Color cor) {
         if (u < 0.0f || u >= 1.0f) return;
         const float abre = 1.0f - (1.0f - u) * (1.0f - u);
-        l.Clarear(centro, raio * (0.6f + 0.6f * abre), ComAlfa(cor, 0.6f * (1.0f - u) * (1.0f - u)));
+        l.Clarear(centro, raio * (0.6f + 0.6f * abre), ComAlfa(cor, Conforto::Clarao(0.6f * (1.0f - u) * (1.0f - u))));
         Circulo(l, centro, raio * (0.3f + 0.7f * abre), ComAlfa(cor, 1.0f - u * u), 32);
     }
 

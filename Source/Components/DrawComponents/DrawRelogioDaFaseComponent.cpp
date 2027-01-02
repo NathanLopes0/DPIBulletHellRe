@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "../../Actors/Actor.h"
+#include "../../Interface/Conforto.h"
 #include "../../Interface/Hud.h"
 #include "Pincel.h"
 
@@ -54,7 +55,7 @@ void DrawRelogioDaFaseComponent::Draw(SDL_Renderer* renderer) {
     float fracao = std::clamp(mRestante / mTotal, 0.0f, 1.0f);
     if (virando) fracao = Hud::JaVirou(mDesdeORecomeco) ? 1.0f : 0.0f;
     const bool urgente = Hud::Urgente(mRestante) && !virando;
-    const float pulso = 0.5f + 0.5f * std::sin(mTempo * 14.0f);
+    const float pulso = 0.5f + 0.5f * std::sin(mTempo * Conforto::Pulso(14.0f));
     const Hud::Rgb rgb = Hud::CorDaAreia(fracao);
     SDL_Color areia{rgb.r, rgb.g, rgb.b, 255};
     if (urgente) areia = Misturar(areia, SDL_Color{255, 70, 60, 255}, 0.35f + 0.5f * pulso);

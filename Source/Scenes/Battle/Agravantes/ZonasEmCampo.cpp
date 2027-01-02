@@ -14,6 +14,7 @@
 #include "../../../Actors/Teachers/Boss.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
+#include "../../../Interface/Conforto.h"
 #include "../../../Interface/Devolutiva.h"
 #include "../../TextoDeCena.h"
 
@@ -192,7 +193,7 @@ void ZonasEmCampo::DesenharUma(PoderesDoAluno::Campo& campo, const Zona& z) cons
             Hachura(l, topo, ate, 0.0f, ComAlfa(kPerigo, 0.28f));
             PoderesDoAluno::Grossa(l, topo, Vector2(ate.x, topo.y), 3.0f, ComAlfa(kPerigo, 0.8f));
             // No ultimo terco, o contorno pisca.
-            const float pisca = u > 0.66f ? 0.55f + 0.45f * std::cos((t - z.avisa) * 26.0f) : 0.6f;
+            const float pisca = u > 0.66f ? 0.55f + 0.45f * std::cos((t - z.avisa) * Conforto::Pulso(26.0f)) : 0.6f;
             PoderesDoAluno::Retangulo(l, de, ate, ComAlfa(kPerigo, pisca));
             continue;
         }

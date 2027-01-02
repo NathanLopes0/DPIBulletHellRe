@@ -20,6 +20,7 @@
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
 #include "../../../Scenes/Scene.h"
+#include "../../../Interface/Conforto.h"
 
 namespace {
     /// O que protege e o que e do aluno, em azul-claro; o objetivo e o otimo, em caramelo; o que fecha, em
@@ -433,7 +434,7 @@ void Mauro::AndarComOPivo(const float t, const float deltaTime, const bool parad
     const Vector2 centro = CentroDaRegiao();
     if (!mPivo && mRelogio < mPivoVoltaEm) {
         // Uma onda o levou: o Simplex espera, e ele volta no lugar em que estava, que pisca.
-        if (std::fmod(mRelogio, 0.2f) < 0.12f) Circulo(centro + mPivoOnde, 22.0f, kPerigo, 20);
+        if (Conforto::Pisca(mRelogio, 0.2f, 0.12f)) Circulo(centro + mPivoOnde, 22.0f, kPerigo, 20);
         return;
     }
     if (!parado && !mCaminho.empty() && t >= mPivoEsperaAte) {
@@ -533,7 +534,7 @@ void Mauro::DesenharARegiao(const float t) {
             const Simplex::Restricao& r = mRestricoes[static_cast<std::size_t>(aperta)];
             daQueAperta = std::fabs(Vector2::Dot(r.normal, (a + b) * 0.5f) - r.b) < 1.0f;
         }
-        const bool acesa = daQueAperta && std::fmod(t, 0.25f) < 0.16f;
+        const bool acesa = daQueAperta && Conforto::Firme(std::fmod(t, 0.25f) < 0.16f);
         Grossa(centro + a, centro + b, acesa ? kPerigo : kRegiao, daQueAperta ? 5 : 3);
         if (daQueAperta) {
             const Vector2 meio = centro + (a + b) * 0.5f;
@@ -745,7 +746,7 @@ void Mauro::DesenharARede(const float t) {
         // O destino cheio pisca, grande e em vermelho: vai atirar.
         const bool avisa = no == FluxoEmRede::kDestino && mDestinoAtiraEm > 0.0f;
         if (avisa) Circulo(onde, 26.0f, kPerigo, 24);
-        Disco(onde, avisa ? 18.0f : 13.0f, avisa && std::fmod(t, 0.2f) < 0.12f ? kPerigo : SDL_Color{24, 34, 56, 255});
+        Disco(onde, avisa ? 18.0f : 13.0f, avisa && Conforto::Firme(std::fmod(t, 0.2f) < 0.12f) ? kPerigo : SDL_Color{24, 34, 56, 255});
         Circulo(onde, avisa ? 18.0f : 13.0f, cortada ? kCortado : kRegiao, 20);
     }
     Rotulo("s", LugarDoNo(FluxoEmRede::kFonte), kBranco, 24, 22);
@@ -930,7 +931,7 @@ void Mauro::DesenharOTerreno(const float t) {
         const Descida::Vale& v = mVales[i];
         const bool global = static_cast<int>(i) == Descida::Global(mVales);
         const int curvas = global ? Descida::kCurvasDoGlobal : Descida::kCurvasDoLocal;
-        const bool avisa = static_cast<int>(i) == mValeDaVez && mProximoAnel - t < 0.7f && std::fmod(t, 0.2f) < 0.12f;
+        const bool avisa = static_cast<int>(i) == mValeDaVez && mProximoAnel - t < 0.7f && Conforto::Firme(std::fmod(t, 0.2f) < 0.12f);
         for (int k = 1; k <= curvas; ++k) {
             const float raio = v.raio * 1.25f * static_cast<float>(k) / static_cast<float>(curvas);
             Circulo(v.onde, raio, avisa ? kPerigo : Alfa(kRegiao, 0.95f - 0.12f * static_cast<float>(k)), 40);

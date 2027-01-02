@@ -159,10 +159,13 @@ ao menu. Num gabinete com fila, quem acabou de jogar deixa o próximo entrar na
 hora. Ao voltar de uma batalha, o cursor fica na última matéria escolhida.
 
 **As Opções** (do menu, da pausa da batalha, ou do Select em qualquer tela de menu e na luta) têm o volume da
-música e o dos efeitos, a tela cheia (só no computador; nela o cursor do mouse some) e o
-**daltonismo**: deuteranopia, protanopia ou tritanopia. Ligado, o jogo ajusta
+música e o dos efeitos, a tela cheia (só no computador; nela o cursor do mouse some), o
+**daltonismo** e os **menos flashes**. O daltonismo tem três tipos: deuteranopia, protanopia ou tritanopia. Ligado, o jogo ajusta
 todas as cores — imagens, linhas, caixas e texto — para aquela visão (a simulação
-de Machado, Oliveira e Fernandes e a correção de Fidaner). As opções são da
+de Machado, Oliveira e Fernandes e a correção de Fidaner), e o contorno de quem o tiro
+derruba vira um anel solto do desenho, branco para quem não vê o vermelho. Com **menos
+flashes**, a tela não treme, os clarões ficam fracos, nada pisca mais de duas vezes por
+segundo e o aluno protegido fica transparente em vez de piscar; a luta é a mesma. As opções são da
 máquina, e não do aluno.
 
 **Parado no menu**, o gabinete entra na tela de atração, que reveza cartazes: a

@@ -45,7 +45,9 @@ public:
 
     /// E o padrao de todo projetil que o tiro do aluno destroi (Destrutivel.h); quem liga e
     /// BossProjectile::OnUpdate.
-    void DefinirContorno(bool ligado, SDL_Color cor);
+    /// 'destacado': um anel solto do desenho, com um vao escuro no meio, que se reconhece pela forma e nao
+    /// pela cor (o modo daltonismo).
+    void DefinirContorno(bool ligado, SDL_Color cor, bool destacado = false);
 
     /// Um brilho na cor 'cor', por fora do contorno, ate 'alcance' pixels de tela alem do desenho:
     /// na dupla, o do projetil que vai num aluno (Battle::MarcarOCaminhoDosAlunos).
@@ -122,6 +124,7 @@ private:
     /// A folha, para a silhueta ser carregada so quando o contorno liga.
     std::string mCaminhoDaFolha;
     bool mContorno = false;
+    bool mContornoDestacado = false;
     SDL_Color mCorDoContorno{255, 255, 255, 255};
     bool mBrilho = false;
     SDL_Color mCorDoBrilho{0, 0, 0, 0};

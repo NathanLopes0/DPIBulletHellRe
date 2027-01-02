@@ -110,16 +110,23 @@ void DrawAnimatedComponent::Draw(SDL_Renderer *renderer) {
 
         const double angulo = Angulo();
         const bool inteiro = mOpacidade >= 1.0f;
+        // O contorno destacado vai mais longe, e empurra o brilho para fora dele.
+        const int contorno = Destrutivel::kEspessura + (mContorno && mContornoDestacado ? Destrutivel::kVao : 0);
+        const int alcance = mAlcanceDoBrilho + contorno - Destrutivel::kEspessura;
         if (inteiro && mBrilho && mAlcanceDoBrilho > Destrutivel::kEspessura) {
             // Dois aneis, o de fora mais apagado: o brilho some com a distancia, e o contorno vem
             // por cima dele.
             SDL_Color fora = mCorDoBrilho;
             fora.a = static_cast<Uint8>(mCorDoBrilho.a / 2);
-            DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip, mAlcanceDoBrilho, fora);
+            DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip, alcance, fora);
             DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip,
-                             (mAlcanceDoBrilho + Destrutivel::kEspessura) / 2, mCorDoBrilho);
+                             (alcance + contorno) / 2, mCorDoBrilho);
         }
-        if (inteiro && mContorno) {
+        if (inteiro && mContorno && mContornoDestacado) {
+            DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip, contorno,
+                             SDL_Color{mCorDoContorno.r, mCorDoContorno.g, mCorDoContorno.b, 255});
+            DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip, Destrutivel::kVao, SDL_Color{8, 9, 16, 255});
+        } else if (inteiro && mContorno) {
             DesenharSilhueta(renderer, clipRect, renderQuad, angulo, flip, Destrutivel::kEspessura, mCorDoContorno);
         }
 
@@ -225,8 +232,9 @@ SDL_Texture* DrawAnimatedComponent::Silhueta() {
     return mSilhueta;
 }
 
-void DrawAnimatedComponent::DefinirContorno(const bool ligado, const SDL_Color cor) {
+void DrawAnimatedComponent::DefinirContorno(const bool ligado, const SDL_Color cor, const bool destacado) {
     mContorno = ligado;
+    mContornoDestacado = destacado;
     mCorDoContorno = cor;
 }
 

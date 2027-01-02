@@ -12,6 +12,7 @@
 #include "../../Actors/Actor.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../Interface/Botoes.h"
+#include "../../Interface/Conforto.h"
 #include "../../Interface/Hud.h"
 
 namespace {
@@ -54,7 +55,7 @@ void MomentosDaDupla::Encerrar() {
 }
 
 bool MomentosDaDupla::Piscando() const {
-    return std::fmod(mPulso, 0.16f) < 0.08f;
+    return Conforto::Pisca(mPulso, 0.16f, 0.08f);
 }
 
 void MomentosDaDupla::Arco(const Vector2 centro, const float raio, const float de, const float ate, const SDL_Color cor,

@@ -22,6 +22,9 @@ namespace Destrutivel {
     /// A espessura do contorno, em pixels de tela, e a cor: um vermelho que se
     /// le no fundo escuro sem gritar.
     constexpr int kEspessura = 2;
+    /// No modo daltonismo o vermelho se confunde com o desenho de alguns tiros: o contorno vira um anel, com
+    /// este vao escuro entre ele e o tiro, em pixels de tela.
+    constexpr int kVao = 3;
     constexpr std::uint8_t kVermelho = 235;
     constexpr std::uint8_t kVerde = 75;
     constexpr std::uint8_t kAzul = 75;

@@ -37,7 +37,7 @@ namespace {
     const SDL_Color kMoldura{235, 235, 235, 110};
     const SDL_Color kFundo{34, 38, 48, 150};
 
-    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Daltonismo"};
+    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Daltonismo", "Menos flashes"};
 
     std::string Volume(const int v) {
         return v == 0 ? std::string("< mudo >") : "< " + std::to_string(v) + " >";
@@ -69,7 +69,7 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
 
     Texto("OPÇÕES", meio, altura * 0.15f, 52, 760);
 
-    for (const Item item : {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Daltonismo}) {
+    for (const Item item : {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Daltonismo, Item::MenosFlashes}) {
         if (item == Item::TelaCheia && mGame->NoGabinete()) continue;
         const float y = altura * (kPrimeiraLinha + kEntreLinhas * static_cast<float>(Quantos()));
         Linha linha;
@@ -127,6 +127,7 @@ void PainelDeOpcoes::Escrever() {
             case Item::Daltonismo:
                 valor->SetText(std::string("< ") + Daltonismo::Nome(mGame->ModoDeDaltonismo()) + " >");
                 break;
+            case Item::MenosFlashes: valor->SetText(SimOuNao(mGame->MenosFlashes())); break;
         }
     }
 
@@ -147,6 +148,9 @@ void PainelDeOpcoes::Escrever() {
                   (mLugar == Lugar::Pausa ? ". As imagens mudam ao sair da batalha."
                                           : ". As imagens mudam na próxima tela."));
             break;
+        case Item::MenosFlashes:
+            mDescricao->SetText("Sem tremor de tela, e com clarões e luzes piscando mais fracos.");
+            break;
     }
 }
 
@@ -165,6 +169,7 @@ void PainelDeOpcoes::Trocar(const int passo, const bool peloBotao) {
         }
         case Item::TelaCheia: mGame->DefinirTelaCheia(!mGame->TelaCheia()); break;
         case Item::Daltonismo: mGame->DefinirDaltonismo(Daltonismo::Mover(mGame->ModoDeDaltonismo(), passo)); break;
+        case Item::MenosFlashes: mGame->DefinirMenosFlashes(!mGame->MenosFlashes()); break;
     }
     Escrever();
 }

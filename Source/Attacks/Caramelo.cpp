@@ -3,6 +3,7 @@
 //
 
 #include "Caramelo.h"
+#include "../Interface/Conforto.h"
 
 #include <algorithm>
 #include <array>
@@ -46,6 +47,6 @@ namespace Caramelo {
     bool Aparece(const float t, const float espera) {
         if (t >= espera) return false;
         const float falta = espera - t;
-        return falta > kPisca || std::fmod(falta, 0.2f) < 0.12f;
+        return falta > kPisca || Conforto::Pisca(falta, 0.2f, 0.12f);
     }
 }

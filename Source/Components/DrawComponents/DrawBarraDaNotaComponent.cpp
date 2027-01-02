@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "../../Actors/Actor.h"
+#include "../../Interface/Conforto.h"
 #include "../../Interface/Destaque.h"
 #include "Pincel.h"
 #include "Recortando.h"
@@ -75,7 +76,7 @@ void DrawBarraDaNotaComponent::Draw(SDL_Renderer* renderer) {
     if (!mIsVisible) return;
 
     // O sacolejo do acerto: dois pixels, e so na vertical - a barra nao pode fugir do lugar.
-    const int tremor = static_cast<int>(std::lround(std::sin(mTempo * 55.0f) * 2.0f * mEstado.tremor));
+    const int tremor = static_cast<int>(std::lround(std::sin(mTempo * 55.0f) * Conforto::Tremor(2.0f * mEstado.tremor)));
     const Vector2 dono = mOwner->GetPosition();
     const bool girada = mPosada && (std::fabs(mAngulo) > 0.01f || mEspelhada);
     if (!girada || !SDL_RenderTargetSupported(renderer)) {
