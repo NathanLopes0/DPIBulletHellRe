@@ -7,7 +7,8 @@
 #include <SDL_render.h>
 #include "Math.h"
 
-/// Uma fonte TTF, aberta em cada tamanho na primeira vez que ele e pedido.
+/// Uma fonte TTF, aberta em cada tamanho na primeira vez que ele e pedido. Todo texto do jogo passa por ela,
+/// e e aqui que ele troca de idioma (Idioma::NaTela): tanto o desenho quanto a medida sao os da traducao.
 class Font
 {
 public:

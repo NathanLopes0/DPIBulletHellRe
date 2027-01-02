@@ -49,6 +49,7 @@ private:
     int mLargura;
     bool mNaFaixa;
     int mLetra;
+    int mIdioma;   ///< o Idioma::Versao da ultima montagem
     std::vector<Painel::Acao> mAcoes;
     std::string mRotulo;
     SDL_Color mCorDoDono{255, 255, 255, 255};

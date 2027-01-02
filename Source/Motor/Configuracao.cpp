@@ -59,7 +59,9 @@ std::string Serializar(const Dados& dados) {
           << "# daltonismo: nao, deuteranopia, protanopia ou tritanopia\n"
           << "daltonismo=" << Daltonismo::NomeNoArquivo(dados.daltonismo) << "\n"
           << "# menos_flashes: sim ou nao (sem tremor de tela, e com claroes e pisca-pisca mais fracos)\n"
-          << "menos_flashes=" << SimOuNao(dados.menosFlashes) << "\n";
+          << "menos_flashes=" << SimOuNao(dados.menosFlashes) << "\n"
+          << "# idioma: portugues ou ingles\n"
+          << "idioma=" << Idioma::NomeNoArquivo(dados.idioma) << "\n";
     return saida.str();
 }
 
@@ -109,6 +111,14 @@ Lida Ler(const std::string& texto) {
             if (!Daltonismo::DoArquivo(valor.c_str(), lida.dados.daltonismo)) {
                 lida.problemas.push_back("linha " + std::to_string(numero) + ": daltonismo \"" + valor +
                                          "\" nao e nao, deuteranopia, protanopia nem tritanopia; ficou nao");
+            }
+            continue;
+        }
+
+        if (chave == "idioma") {
+            if (!Idioma::DoArquivo(valor, lida.dados.idioma)) {
+                lida.problemas.push_back("linha " + std::to_string(numero) + ": idioma \"" + valor +
+                                         "\" nao e portugues nem ingles; ficou portugues");
             }
             continue;
         }

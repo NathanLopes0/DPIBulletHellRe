@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -18,7 +20,7 @@ class Game;
 class Scene;
 
 /// As configuracoes da maquina (Configuracao.h), uma por linha: o volume da musica e o dos efeitos, a
-/// tela cheia, o daltonismo e o conforto visual (Conforto.h). Mostra, le os botoes e troca o valor na hora;
+/// tela cheia e, no submenu "Acessibilidade", o daltonismo e o conforto visual (Conforto.h). Mostra, le os botoes e troca o valor na hora;
 /// quem a abriu decide o que fazer quando o jogador volta.
 class PainelDeOpcoes {
 public:
@@ -29,17 +31,23 @@ public:
     /// 'ordem': a de desenho do que fica mais atras; o resto vai ate ordem + 3.
     PainelDeOpcoes(Scene& cena, Font* fonte, Lugar lugar, int ordem);
 
-    /// Mostra ou esconde tudo. Ao mostrar, o que ja vinha apertado nao conta como batida.
+    /// Mostra ou esconde tudo. Ao mostrar, abre na pagina das opcoes, e o que ja vinha apertado nao conta como batida.
     void Mostrar(bool visivel);
 
-    /// Le os botoes deste quadro; true quando o jogador pediu para voltar (o Botao 2 ou o SELECT).
-    /// O ESC e de quem a abriu: na batalha ele e o mesmo que o START.
+    /// Le os botoes deste quadro; true quando o jogador pediu para sair das opcoes (o Botao 2 ou o SELECT, fora
+    /// do submenu). O ESC e de quem a abriu, que chama Voltar: na batalha ele e o mesmo que o START.
     bool Processar(const Uint8* keyState);
 
-private:
-    enum class Item { Musica, Efeitos, TelaCheia, Daltonismo, MenosFlashes };
+    /// Volta um passo: do submenu para as opcoes, e false; das opcoes, true: quem a abriu as fecha.
+    bool Voltar();
 
-    [[nodiscard]] int Quantos() const { return static_cast<int>(mLinhas.size()); }
+private:
+    enum class Item { Musica, Efeitos, TelaCheia, Acessibilidade, Daltonismo, MenosFlashes, Idioma };
+
+    [[nodiscard]] int Quantos() const { return static_cast<int>(Aberta().linhas.size()); }
+
+    /// Troca a pagina que aparece. Os botoes que ja vinham apertados nao contam nela.
+    void Abrir(std::size_t qual);
 
     /// Cria um ator de texto no tamanho natural dele, por cima do resto.
     Actor* Texto(const std::string& conteudo, float x, float y, int tamanho, int larguraMaxima);
@@ -64,11 +72,19 @@ private:
         class DrawCaixaComponent* caixa = nullptr;
         DrawTextComponent* valor = nullptr;
     };
-    std::vector<Linha> mLinhas;
+    struct Pagina {
+        std::vector<Linha> linhas;
+        std::vector<Actor*> atores;
+        int escolhida = 0;
+    };
+    static constexpr std::size_t kOpcoes = 0;
+    static constexpr std::size_t kAcessibilidade = 1;
+    std::array<Pagina, 2> mPaginas;
+    std::size_t mPagina = kOpcoes;
+    [[nodiscard]] const Pagina& Aberta() const { return mPaginas[mPagina]; }
     DrawTextComponent* mDescricao = nullptr;
-    int mEscolhida = 0;
 
-    /// Tudo o que Mostrar liga e desliga.
+    /// O que aparece nas duas paginas; o de cada uma esta nela.
     std::vector<Actor*> mAtores;
 
     /// As bordas, para uma acao por toque.

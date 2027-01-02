@@ -17,6 +17,7 @@
 #include "DesenhoSobreOsAlunos.h"
 #include "EfeitoDaTroca.h"
 #include "EfeitosDaBatalha.h"
+#include "SomDePerto.h"
 #include "FaixaDaNota.h"
 #include "MolduraDoCampo.h"
 #include "MusicaDaBatalha.h"
@@ -366,6 +367,7 @@ void Battle::CriarHUD() {
     mFonteDaNota->Load(Caminhos::Asset(Fontes::kJogo));
     mFaixa = std::make_unique<FaixaDaNota>(*this, mFonteDaNota.get(), mGame->GetWindowWidth(),
                                            mGame->GetWindowHeight(), mConta.Valor(), mNivel);
+    mSomDePerto = std::make_unique<SomDePerto>(mGame->GetAudio());
     // O quadro da sala, no canto de cima a esquerda.
     mFonteDoPlacar = std::make_unique<Font>();
     mFonteDoPlacar->Load(Caminhos::Asset(Fontes::kPlacar));
@@ -591,6 +593,7 @@ void Battle::OnUpdate(float deltaTime) {
     if (mCapturando > 0.0f) mCapturando = std::max(0.0f, mCapturando - deltaTime);
 
     if (mRelogio && mChefe && mHUD) mRelogio->Seguir(*mChefe, mHUD->Restante());
+    mSomDePerto->Avancar(deltaTime);
     mFaixa->Atualizar(mConta.Valor(), mAvisoDeFaseLimpa > 0.0f, Nota::PerdeuACheia(mConta.AcertosQueContam()));
 
     AtualizarIntercambio(deltaTime);
@@ -711,6 +714,13 @@ bool Battle::Pausada() const {
     return !mAcabando && mPausa && mPausa->Aberta();
 }
 
+SDL_Point Battle::TremorDaTela() const {
+    // Na pausa, na contagem da volta e no resultado nada anda: um tremor pela metade deixaria a tela torta.
+    if (mAcabando || !mEfeitos || (mPausa && mPausa->Parada())) return {0, 0};
+    const Vector2 t = mEfeitos->Tremor();
+    return {static_cast<int>(std::lround(t.x)), static_cast<int>(std::lround(t.y))};
+}
+
 void Battle::AoSairPorOciosidade() {
     Abandonar();
 }
@@ -786,7 +796,7 @@ void Battle::AlunoAcertado(Player& aluno, const std::string& causa, const float 
     const float perda = perdoado ? 0.0f : mConta.Descer(multiplicador);
     Avisar([&](OuvinteDaBatalha& o) { o.AoPerderNota(*this, aluno, causa, perda); });
     // O perdoado ja tem o som dele (MelhoriasEmCampo).
-    if (!perdoado) TocarODano();
+    if (!perdoado) SentirODano(aluno);
     Avisar([&](OuvinteDaBatalha& o) { o.AoSerAcertado(*this, aluno, porUmTiro); });
     ErrouNoBranco(aluno);
 }
@@ -805,10 +815,12 @@ void Battle::GolpearSemContar(Player& aluno, const float nota) {
     aluno.DefinirInvencivel(true);
     Faiscar(CentroDe(aluno), Hud::Faisca::Dano);
     if (mMoldura) mMoldura->Desenho().Acender(SDL_Color{255, 60, 50, 255}, 0.5f);
-    TocarODano();
+    SentirODano(aluno);
 }
 
-void Battle::TocarODano() {
+void Battle::SentirODano(const Player& aluno) {
+    if (mEfeitos) mEfeitos->Tremer();
+    if (const int quem = PosicaoDoAluno(&aluno); quem >= 0) mSomDePerto->Errou(static_cast<size_t>(quem));
     if (mGame && mGame->GetAudio()) mGame->GetAudio()->PlaySound("dano.wav", false);
 }
 
@@ -1066,10 +1078,14 @@ void Battle::ProfessorAcertado(const PlayerProjectile& tiro, const CircleCollide
             Avisar([&](OuvinteDaBatalha& o) { o.AoPerguntarEmTurma(*this, aluno); });
             Ajudou(static_cast<size_t>(quem), Ajuda::Tipo::Turma, tiro.GetPosition());
         }
-        // A duvida respondida: o "?" vira um "!" na cor de quem perguntou - "!!" de perto.
-        mEfeitos->Faiscar(tiro.GetPosition(),
-                          fator >= Nota::kFatorDaRespostaDupla ? Hud::Faisca::RespostaDePerto : Hud::Faisca::Resposta,
-                          quem);
+        // A duvida respondida: o "?" vira um "!" na cor de quem perguntou - "!!", dourado, de perto. E de perto
+        // ha um som, e a ponta da barra acende.
+        const bool dePerto = quem >= 0 && fator >= Nota::kFatorDaRespostaDupla;
+        mEfeitos->Faiscar(tiro.GetPosition(), dePerto ? Hud::Faisca::RespostaDePerto : Hud::Faisca::Resposta, quem);
+        if (dePerto) {
+            mSomDePerto->Acertou(static_cast<size_t>(quem));
+            mFaixa->Dourar();
+        }
     }
 
     // O acerto de um aluno carrega o poder do orientador, blindado ou nao; o do orientador (o golpe

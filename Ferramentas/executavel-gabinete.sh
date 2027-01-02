@@ -111,6 +111,9 @@ if ldd "$PACOTE/DPIBulletHellRe" | grep -E "SDL|not found" | grep -v "$PACOTE/li
 fi
 # So o que o jogo le: sem o arquivo do Aseprite e sem anotacoes.
 cp -r "$RAIZ/Assets" "$PACOTE/"
+# A licenca do jogo, os creditos e os avisos das bibliotecas e das fontes, que o pacote tem de levar.
+cp -r "$RAIZ/Licencas" "$PACOTE/"
+cp "$RAIZ/LICENSE" "$PACOTE/Licencas/LICENSE.txt"
 find "$PACOTE/Assets" -type f \( -name '*.ase' -o -name '*.aseprite' -o -name 'ideias.txt' \) -delete
 
 cp "$RAIZ/Ferramentas/pacote-gabinete/jogar.sh" "$RAIZ/Ferramentas/pacote-gabinete/instalar.sh" "$PACOTE/"

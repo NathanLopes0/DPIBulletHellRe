@@ -336,6 +336,8 @@ public:
     /// O conforto visual (Conforto.h): muda na hora.
     void DefinirMenosFlashes(bool menos);
     [[nodiscard]] bool MenosFlashes() const { return mConfiguracao.menosFlashes; }
+    /// O idioma dos textos (Idioma.h): vale na hora, em todas as telas abertas.
+    void DefinirIdioma(Idioma::Lingua lingua);
 
     /// A mesma regra que o desbloqueio le, e nao uma comparacao com 60 repetida em quem desenha. Do
     /// jogador 1.

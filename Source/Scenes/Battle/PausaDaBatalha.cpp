@@ -157,7 +157,7 @@ void PausaDaBatalha::LerAsLinhas() {
 PausaDaBatalha::Pedido PausaDaBatalha::Processar(const Uint8* keyState, const bool escNovo,
                                                  const bool selectNovo) {
     if (mNasOpcoes) {
-        if (mOpcoesDaMaquina->Processar(keyState) || escNovo) FecharAsOpcoes();
+        if (mOpcoesDaMaquina->Processar(keyState) || (escNovo && mOpcoesDaMaquina->Voltar())) FecharAsOpcoes();
         return Pedido::Nada;
     }
     const LeitorDoMenu::Batidas b = mLeitor.Ler(keyState);

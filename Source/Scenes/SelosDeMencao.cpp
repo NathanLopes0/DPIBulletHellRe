@@ -10,6 +10,7 @@
 #include "Scene.h"
 #include "../Actors/Actor.h"
 #include "../Components/DrawComponents/DrawAnimatedComponent.h"
+#include "../Interface/IdiomaArquivo.h"
 #include "../Motor/CaminhosArquivo.h"
 
 SelosDeMencao::SelosDeMencao(Scene& cena, const Vector2& esquerda, const int ordem, const bool compacta) {
@@ -23,7 +24,7 @@ SelosDeMencao::SelosDeMencao(Scene& cena, const Vector2& esquerda, const int ord
                            esquerda.y);
         auto ator = std::make_unique<Actor>(&cena);
         ator->SetPosition(onde);
-        auto* selo = ator->AddComponent<DrawAnimatedComponent>(Caminhos::Asset("Icons/DPIBHSelos.png"),
+        auto* selo = ator->AddComponent<DrawAnimatedComponent>(IdiomaArquivo::Imagem("Icons/DPIBHSelos.png"),
                                                                Caminhos::Asset("Icons/DPIBHSelos.json"), ordem);
         // Na folha, o aceso da mencao i e o quadro 2i, e o apagado o 2i + 1.
         selo->AddAnimation("aceso", {2 * i});

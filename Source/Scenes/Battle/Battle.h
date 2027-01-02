@@ -50,6 +50,7 @@ class GradeDoSemestre;
 class RelogioDaFase;
 class EfeitoDaTroca;
 class EfeitosDaBatalha;
+class SomDePerto;
 class AprendizadosEmCampo;
 class MedidaDoSemestre;
 class MelhoriasEmCampo;
@@ -316,6 +317,7 @@ public:
     [[nodiscard]] bool Pausada() const override;
     /// So com a luta valendo; carregando e na tela de fim, as opcoes abrem por cima, como nas outras telas.
     [[nodiscard]] bool CuidaDoSelect() const override { return EmCombate(); }
+    [[nodiscard]] SDL_Point TremorDaTela() const override;
     /// A pausa ficou aberta sem ninguem: a tentativa conta como abandonada.
     void AoSairPorOciosidade() override;
 
@@ -403,6 +405,8 @@ private:
 
     /// As faiscas, as ondas do Ponto Extra e as moedas (EfeitosDaBatalha.h).
     std::unique_ptr<EfeitosDaBatalha> mEfeitos;
+    /// O som do acerto de perto (SomDePerto.h).
+    std::unique_ptr<SomDePerto> mSomDePerto;
     /// Por cima dos alunos: o feixe e o escudo do Ponto Extra, o sinal, o valeu, a mira presa e a
     /// hitbox (DesenhoSobreOsAlunos.h).
     std::unique_ptr<DesenhoSobreOsAlunos> mDesenhoSobreOsAlunos;
@@ -465,8 +469,8 @@ private:
     std::array<Branco::Estado, 2> mBrancos;
     /// 'aluno' errou uma questao: na dupla, pode dar branco.
     void ErrouNoBranco(Player& aluno);
-    /// O baque de quem levou um tiro.
-    void TocarODano();
+    /// O baque de quem levou um tiro: o som, a tela que treme de leve, e a sequencia de perto dele que acaba.
+    void SentirODano(const Player& aluno);
     /// Um quadro do branco dos dois: quem esta perto de quem, quem sai sozinho, quem foi explicado, e o
     /// desenho de quem esta de branco.
     void AtualizarOsBrancos(float deltaTime);

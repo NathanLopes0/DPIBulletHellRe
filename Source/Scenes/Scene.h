@@ -75,6 +75,10 @@ public:
     /// (Battle). Nas outras, o Game abre as opcoes por cima.
     [[nodiscard]] virtual bool CuidaDoSelect() const { return false; }
 
+    /// Quanto a tela inteira esta fora do lugar neste quadro, em px do jogo (Game::GenerateOutput): o tremor do
+    /// dano, na batalha.
+    [[nodiscard]] virtual SDL_Point TremorDaTela() const { return {0, 0}; }
+
     /// A ociosidade do gabinete vai tirar o jogo desta cena: o que ela precisa fechar antes.
     virtual void AoSairPorOciosidade() {}
 

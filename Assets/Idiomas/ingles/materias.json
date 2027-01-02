@@ -1,0 +1,27 @@
+// Os nomes das materias em ingles (Assets/materias.json). O codigo "INF 110" fica, como em toda grade.
+{
+  "Nomes": {
+    "TCC": "Thesis",
+    "INF {n} - {t}": "INF {1} - {2}",
+    "TCC - {t}": "{1}",
+    "Programação 1": "Programming 1",
+    "Estruturas de Dados": "Data Structures",
+    "Organização de Computadores": "Computer Organization",
+    "Banco de Dados": "Databases",
+    "Linguagens de Programação": "Programming Languages",
+    "Linguagens Formais e Autômatos": "Formal Languages and Automata",
+    "Inteligência Artificial": "Artificial Intelligence",
+    "Engenharia de Software": "Software Engineering",
+    "Programação Web": "Web Programming",
+    "Programação Concorrente e Distribuída": "Concurrent and Distributed Programming",
+    "Trabalho de Conclusão de Curso": "Senior Thesis",
+    "Projeto e Análise de Algoritmos": "Design and Analysis of Algorithms",
+    "Sistemas Operacionais": "Operating Systems",
+    "Ciência de Dados": "Data Science",
+    "Visão Computacional": "Computer Vision",
+    "Tópicos Especiais, Bioinformática": "Special Topics: Bioinformatics",
+    "Projeto e Implementação de Jogos Digitais": "Digital Game Design and Implementation",
+    "Introdução à Ciência da Computação": "Introduction to Computer Science",
+    "Pesquisa Operacional 2": "Operations Research 2"
+  }
+}

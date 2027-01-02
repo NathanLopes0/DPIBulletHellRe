@@ -23,6 +23,7 @@
 #include "../Curso/Semestre.h"
 #include "../Entrada/Painel.h"
 #include "../Interface/Hud.h"
+#include "../Interface/Idioma.h"
 #include "../Motor/CaminhosArquivo.h"
 #include "../Motor/Font.h"
 #include "../Motor/Fontes.h"
@@ -285,7 +286,8 @@ void TelaDoBoletim::Redesenhar() {
             Escrever(mLinhas[i].periodo, " ", Color::White);
         }
         const Vector3 cor = CorDa(l);
-        const std::string nome = l.nome.empty() ? l.codigo : l.codigo + " - " + l.nome;
+        // Traduzido aqui: o nome cortado ja nao teria traducao.
+        const std::string nome = Idioma::NaTela(l.nome.empty() ? l.codigo : l.codigo + " - " + l.nome);
         // Encurta letra a letra ate caber numa linha so (a medida e a da fonte de verdade).
         std::string cabe = nome;
         for (size_t letras = nome.size(); letras > 4 && mFonte->LarguraDe(cabe, kLetraDaTabela) > kLarguraDoNome - 6; --letras) {

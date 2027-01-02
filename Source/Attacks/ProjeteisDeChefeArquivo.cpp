@@ -11,6 +11,7 @@
 #include "../Actors/Teachers/Boss.h"
 #include "../Actors/Teachers/BossFactory/BossProjectileFactory/FabricaDeProjetil.h"
 
+#include "../Interface/IdiomaArquivo.h"
 #include "../Motor/CaminhosArquivo.h"
 
 namespace {
@@ -73,7 +74,8 @@ bool RegistrarProjeteisDeArquivo(Boss* boss, const std::string& nomeDoConjunto) 
         DescricaoDeProjetil d = NoNivel(entrada.second, boss->NivelDeDificuldade());
 
         // Os caminhos sao resolvidos aqui, e nao no leitor: o leitor e puro e nao conhece a pasta base.
-        d.sprite = Caminhos::Asset(d.sprite);
+        // A folha com palavras desenhadas tem a dela em cada idioma.
+        d.sprite = IdiomaArquivo::Imagem(d.sprite);
         d.dados  = Caminhos::Asset(d.dados);
 
         boss->AddProjectileFactory(nome, std::make_unique<FabricaDeProjetil>(d, nome));

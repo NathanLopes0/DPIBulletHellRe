@@ -15,6 +15,7 @@
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/DrawComponents/DrawMotorDoJogoComponent.h"
 #include "../../../Interface/Devolutiva.h"
+#include "../../../Interface/Idioma.h"
 #include "../../../Motor/CaminhosArquivo.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
@@ -295,7 +296,7 @@ void Ferreira::AtualizarAQueda(const float te, const float deltaTime) {
     for (size_t k = 0; k < kTerminal.size(); ++k) {
         EtiquetaDeCodigo* e = Etiqueta(mTerminal, k, 900, 32, kOrdemDasEtiquetas, 24);
         if (!e) continue;
-        const std::string linha = kTerminal[k];
+        const std::string linha = Idioma::NaTela(kTerminal[k]);   // inteira: o que se digita e um pedaco dela
         const int letras = LetrasNoTerminal(static_cast<int>(k), static_cast<int>(linha.size()), te);
         if (letras <= 0 || te >= some) {
             e->Mostrar(false);

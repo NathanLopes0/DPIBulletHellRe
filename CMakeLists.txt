@@ -378,6 +378,9 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Regras/Plataforma.h
         Source/Interface/BarraDaNota.cpp
         Source/Interface/BarraDaNota.h
+        Source/Interface/SequenciaDePerto.cpp
+        Source/Interface/SequenciaDePerto.h
+        Source/Interface/TremorDoDano.h
         Source/Interface/EnfeitesDaTela.cpp
         Source/Interface/EnfeitesDaTela.h
         Source/Interface/Carregamento.cpp
@@ -395,6 +398,10 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Conforto.h
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
+        Source/Interface/Idioma.cpp
+        Source/Interface/Idioma.h
+        Source/Interface/IdiomaArquivo.cpp
+        Source/Interface/IdiomaArquivo.h
         Source/Motor/Daltonizar.cpp
         Source/Motor/Daltonizar.h
         Source/Interface/AparicaoDoFundo.cpp
@@ -581,6 +588,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Scenes/Battle/EfeitoDaTroca.h
         Source/Scenes/Battle/EfeitosDaBatalha.cpp
         Source/Scenes/Battle/EfeitosDaBatalha.h
+        Source/Scenes/Battle/SomDePerto.cpp
+        Source/Scenes/Battle/SomDePerto.h
         Source/Scenes/Battle/AprendizadosEmCampo.cpp
         Source/Scenes/Battle/Agravantes/AgravanteEmCampo.cpp
         Source/Scenes/Battle/Agravantes/AgravanteEmCampo.h
@@ -1266,6 +1275,7 @@ add_executable(dpi_tests
         tests/test_poder.cpp
         tests/test_conforto.cpp
         tests/test_daltonismo.cpp
+        tests/test_idioma.cpp
         tests/test_tutorial.cpp
         tests/test_tutorial_da_dupla.cpp
         tests/test_plataforma.cpp
@@ -1308,6 +1318,7 @@ add_executable(dpi_tests
         tests/test_teclas_presas.cpp
         tests/test_eixo_do_manche.cpp
         tests/test_barra_da_nota.cpp
+        tests/test_sequencia_de_perto.cpp
         tests/test_bolha_da_estrela.cpp
         tests/test_hud.cpp
         tests/test_fundo_do_campo.cpp
@@ -1480,6 +1491,9 @@ add_executable(dpi_tests
         Source/Regras/Plataforma.h
         Source/Interface/BarraDaNota.cpp
         Source/Interface/BarraDaNota.h
+        Source/Interface/SequenciaDePerto.cpp
+        Source/Interface/SequenciaDePerto.h
+        Source/Interface/TremorDoDano.h
         Source/Interface/EnfeitesDaTela.cpp
         Source/Interface/EnfeitesDaTela.h
         Source/Interface/Carregamento.cpp
@@ -1499,6 +1513,8 @@ add_executable(dpi_tests
         Source/Interface/Conforto.h
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
+        Source/Interface/Idioma.cpp
+        Source/Interface/Idioma.h
         Source/Interface/AparicaoDoFundo.cpp
         Source/Interface/FundoDoCampo.cpp
         Source/Interface/BolhaDaEstrela.h

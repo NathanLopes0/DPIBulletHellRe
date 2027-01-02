@@ -4,6 +4,8 @@
 
 #include "PainelDeOpcoes.h"
 
+#include <cstddef>
+#include <initializer_list>
 #include <memory>
 
 #include <SDL_scancode.h>
@@ -16,6 +18,7 @@
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Entrada/Painel.h"
+#include "../Interface/Idioma.h"
 #include "../Motor/Configuracao.h"
 #include "../Motor/Game.h"
 
@@ -37,12 +40,20 @@ namespace {
     const SDL_Color kMoldura{235, 235, 235, 110};
     const SDL_Color kFundo{34, 38, 48, 150};
 
-    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Daltonismo", "Menos flashes"};
+    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Acessibilidade", "Daltonismo", "Menos flashes e tremor", "Idioma / Language"};
 
     std::string Volume(const int v) {
         return v == 0 ? std::string("< mudo >") : "< " + std::to_string(v) + " >";
     }
     std::string SimOuNao(const bool b) { return b ? "< sim >" : "< não >"; }
+
+    void MostrarTodos(const std::vector<Actor*>& atores, const bool visivel) {
+        for (Actor* a : atores) {
+            if (auto* c = a->GetComponent<DrawCaixaComponent>()) c->SetIsVisible(visivel);
+            if (auto* t = a->GetComponent<DrawTextComponent>()) t->SetIsVisible(visivel);
+            if (auto* r = a->GetComponent<DrawRodapeComponent>()) r->SetIsVisible(visivel);
+        }
+    }
 }
 
 PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, const int ordem)
@@ -67,20 +78,27 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
     caixa(altura / 2.0f, kLarguraDaPlaca, static_cast<int>(altura * kAlturaDaPlaca), SDL_Color{120, 140, 180, 230},
           SDL_Color{12, 13, 17, 235}, 3, 1);
 
-    Texto("OPÇÕES", meio, altura * 0.15f, 52, 760);
-
-    for (const Item item : {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Daltonismo, Item::MenosFlashes}) {
-        if (item == Item::TelaCheia && mGame->NoGabinete()) continue;
-        const float y = altura * (kPrimeiraLinha + kEntreLinhas * static_cast<float>(Quantos()));
-        Linha linha;
-        linha.item = item;
-        linha.caixa = caixa(y, kLarguraDaLinha, kAlturaDaLinha, kMoldura, kFundo, 3, 2);
-        Texto(kNomes[static_cast<int>(item)], meio - kRecuoDoTexto, y, 30, 300);
-        linha.valor = Texto("", meio + kRecuoDoTexto, y, 30, 300)->GetComponent<DrawTextComponent>();
-        mLinhas.push_back(linha);
-    }
+    // O que cada pagina tem de seu sai de mAtores e fica com ela.
+    const auto montar = [&](const std::size_t qual, const char* titulo, const std::initializer_list<Item> itens) {
+        const auto comeco = static_cast<std::ptrdiff_t>(mAtores.size());
+        Pagina& pagina = mPaginas[qual];
+        Texto(titulo, meio, altura * 0.15f, 52, 760);
+        for (const Item item : itens) {
+            if (item == Item::TelaCheia && mGame->NoGabinete()) continue;
+            const float y = altura * (kPrimeiraLinha + kEntreLinhas * static_cast<float>(pagina.linhas.size()));
+            Linha linha;
+            linha.item = item;
+            linha.caixa = caixa(y, kLarguraDaLinha, kAlturaDaLinha, kMoldura, kFundo, 3, 2);
+            Texto(kNomes[static_cast<int>(item)], meio - kRecuoDoTexto, y, 30, 300);
+            linha.valor = Texto("", meio + kRecuoDoTexto, y, 30, 300)->GetComponent<DrawTextComponent>();
+            pagina.linhas.push_back(linha);
+        }
+        pagina.atores.assign(mAtores.begin() + comeco, mAtores.end());
+        mAtores.erase(mAtores.begin() + comeco, mAtores.end());
+    };
+    montar(kOpcoes, "OPÇÕES", {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Idioma, Item::Acessibilidade});
+    montar(kAcessibilidade, "ACESSIBILIDADE", {Item::Daltonismo, Item::MenosFlashes});
     mDescricao = Texto("", meio, altura * 0.76f, 22, 760)->GetComponent<DrawTextComponent>();
-    Escrever();
 
     // O botao 1 tambem troca, sem aparecer no rodape, como o enter. A faixa e a do pe da placa.
     std::vector<Painel::Acao> acoes{Painel::Manche(Painel::Jogador::Um, "escolher", Painel::kCimaEBaixo),
@@ -92,7 +110,7 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
                            kLarguraDaPlaca, 3, mOrdem + 3);
     mAtores.push_back(rodape->GetOwner());
 
-    if (mLugar == Lugar::Pausa) Mostrar(false);
+    Mostrar(mLugar == Lugar::Tela);
 }
 
 Actor* PainelDeOpcoes::Texto(const std::string& conteudo, const float x, const float y, const int tamanho,
@@ -104,26 +122,41 @@ Actor* PainelDeOpcoes::Texto(const std::string& conteudo, const float x, const f
 }
 
 void PainelDeOpcoes::Mostrar(const bool visivel) {
-    for (Actor* a : mAtores) {
-        if (auto* c = a->GetComponent<DrawCaixaComponent>()) c->SetIsVisible(visivel);
-        if (auto* t = a->GetComponent<DrawTextComponent>()) t->SetIsVisible(visivel);
-        if (auto* r = a->GetComponent<DrawRodapeComponent>()) r->SetIsVisible(visivel);
+    MostrarTodos(mAtores, visivel);
+    if (visivel) {
+        Abrir(kOpcoes);
+        return;
     }
-    if (!visivel) return;
+    for (const Pagina& p : mPaginas) MostrarTodos(p.atores, false);
+}
+
+void PainelDeOpcoes::Abrir(const std::size_t qual) {
+    mPagina = qual;
+    for (std::size_t k = 0; k < mPaginas.size(); ++k) MostrarTodos(mPaginas[k].atores, k == qual);
     for (Borda* b : {&mBordaVoltar, &mBordaTrocar, &mBordaEsquerda, &mBordaDireita, &mBordaCima, &mBordaBaixo}) b->Segurar();
     Escrever();
 }
 
+bool PainelDeOpcoes::Voltar() {
+    if (mPagina == kOpcoes) return true;
+    Abrir(kOpcoes);
+    SonsDeMenu::Mudar(mGame);
+    return false;
+}
+
 void PainelDeOpcoes::Escrever() {
+    const int escolhida = Aberta().escolhida;
     for (int k = 0; k < Quantos(); ++k) {
-        const Linha& linha = mLinhas[static_cast<size_t>(k)];
-        linha.caixa->SetMoldura(k == mEscolhida ? kMolduraEscolhida : kMoldura);
-        linha.caixa->SetFundo(k == mEscolhida ? kFundoEscolhido : kFundo);
+        const Linha& linha = Aberta().linhas[static_cast<size_t>(k)];
+        linha.caixa->SetMoldura(k == escolhida ? kMolduraEscolhida : kMoldura);
+        linha.caixa->SetFundo(k == escolhida ? kFundoEscolhido : kFundo);
         DrawTextComponent* valor = linha.valor;
         switch (linha.item) {
             case Item::Musica:    valor->SetText(Volume(mGame->VolumeDaMusica())); break;
             case Item::Efeitos:   valor->SetText(Volume(mGame->VolumeDosEfeitos())); break;
             case Item::TelaCheia: valor->SetText(SimOuNao(mGame->TelaCheia())); break;
+            case Item::Idioma:    valor->SetText(std::string("< ") + Idioma::Nome(Idioma::Atual()) + " >"); break;
+            case Item::Acessibilidade: valor->SetText("abrir"); break;
             case Item::Daltonismo:
                 valor->SetText(std::string("< ") + Daltonismo::Nome(mGame->ModoDeDaltonismo()) + " >");
                 break;
@@ -131,7 +164,7 @@ void PainelDeOpcoes::Escrever() {
         }
     }
 
-    switch (mLinhas[static_cast<size_t>(mEscolhida)].item) {
+    switch (Aberta().linhas[static_cast<size_t>(escolhida)].item) {
         case Item::Musica:
             mDescricao->SetText("O volume da música, de mudo a 10.");
             break;
@@ -140,6 +173,12 @@ void PainelDeOpcoes::Escrever() {
             break;
         case Item::TelaCheia:
             mDescricao->SetText("O jogo ocupa a tela inteira (no gabinete, sempre).");
+            break;
+        case Item::Idioma:
+            mDescricao->SetText("O idioma do jogo. / The game's language.");
+            break;
+        case Item::Acessibilidade:
+            mDescricao->SetText("Daltonismo, e menos flashes e tremor.");
             break;
         case Item::Daltonismo:
             mDescricao->SetText(mGame->ModoDeDaltonismo() == Daltonismo::Modo::Desligado
@@ -155,7 +194,7 @@ void PainelDeOpcoes::Escrever() {
 }
 
 void PainelDeOpcoes::Trocar(const int passo, const bool peloBotao) {
-    const Item item = mLinhas[static_cast<size_t>(mEscolhida)].item;
+    const Item item = Aberta().linhas[static_cast<size_t>(Aberta().escolhida)].item;
     switch (item) {
         case Item::Musica:
         case Item::Efeitos: {
@@ -168,6 +207,11 @@ void PainelDeOpcoes::Trocar(const int passo, const bool peloBotao) {
             break;
         }
         case Item::TelaCheia: mGame->DefinirTelaCheia(!mGame->TelaCheia()); break;
+        case Item::Idioma: mGame->DefinirIdioma(Idioma::Mover(Idioma::Atual(), passo)); break;
+        case Item::Acessibilidade:
+            // Uma porta, e nao um valor: a esquerda nao a abre.
+            if (passo > 0) Abrir(kAcessibilidade);
+            return;
         case Item::Daltonismo: mGame->DefinirDaltonismo(Daltonismo::Mover(mGame->ModoDeDaltonismo(), passo)); break;
         case Item::MenosFlashes: mGame->DefinirMenosFlashes(!mGame->MenosFlashes()); break;
     }
@@ -179,7 +223,7 @@ bool PainelDeOpcoes::Processar(const Uint8* keyState) {
     // O SELECT que abriu as opcoes tambem as fecha.
     const bool voltar = Painel::Apertado(keyState, Painel::Jogador::Um, Painel::Botao::Dois)
                      || Painel::AlgumApertado(keyState, Painel::Sistema::Select);
-    if (mBordaVoltar.Bateu(voltar)) return true;
+    if (mBordaVoltar.Bateu(voltar)) return Voltar();
 
     // Qualquer um dos dois troca, como na pausa: a opcao e da maquina, e nao de um jogador.
     bool esquerda = false, direita = false, cima = false, baixo = false, trocar = false;
@@ -197,7 +241,8 @@ bool PainelDeOpcoes::Processar(const Uint8* keyState) {
     if (mBordaCima.Bateu(cima)) linha -= 1;
     if (mBordaBaixo.Bateu(baixo)) linha += 1;
     if (linha != 0) {
-        mEscolhida = (mEscolhida + linha + Quantos()) % Quantos();
+        int& escolhida = mPaginas[mPagina].escolhida;
+        escolhida = (escolhida + linha + Quantos()) % Quantos();
         Escrever();
         SonsDeMenu::Mudar(mGame);
     }

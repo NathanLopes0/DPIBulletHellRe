@@ -1,0 +1,29 @@
+DPI BULLET HELL - CRÉDITOS
+
+Criação e direção
+  Genbissal
+
+Programação, arte, músicas e sons
+  Genbissal, com o Claude (Anthropic)
+
+Inteligência artificial
+  O jogo foi feito com a ajuda do Claude, um modelo de IA: no código, na arte, nas
+  músicas, nos sons e nos textos. As ideias, as escolhas e a revisão são de Genbissal.
+
+Origem
+  Reescrita do projeto que Genbissal fez na disciplina INF 216 - Projeto e
+  Implementação de Jogos Digitais, da Universidade Federal de Viçosa.
+
+Os professores
+  Os chefes são caricaturas de professores do Departamento de Informática da UFV,
+  a quem o jogo agradece: André, Arroyo, Daniel, Goulart, Hugo, Júlio, Lucas,
+  Lucas Ferreira, Luizinho, Maria Lúcia, Mauro, Michel, Ricardo, Sabrina, Salles,
+  Thiago, Vitor e Vladimir.
+
+Bibliotecas e fontes
+  SDL2, SDL2_image, SDL2_mixer e SDL2_ttf; JSON for Modern C++, de Niels Lohmann;
+  matemática e sorteio a partir de "Game Programming in C++", de Sanjay Madhav;
+  fontes Carlito, de Lukasz Dziedzic, e Saira, da Omnibus-Type.
+  A lista completa e as licenças estão em TERCEIROS.txt.
+
+Este é um projeto de estudante, e não um produto oficial da UFV.

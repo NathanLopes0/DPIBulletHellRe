@@ -1,5 +1,6 @@
 #include "Font.h"
 #include "Daltonizar.h"
+#include "../Interface/Idioma.h"
 
 #include <algorithm>
 #include <cmath>
@@ -59,7 +60,7 @@ SDL_Texture* Font::RenderText(SDL_Renderer* renderer, const std::string& text, c
 	if (!font) return nullptr;
 
 	const auto quebra = static_cast<Uint32>(std::lround(static_cast<float>(wrapLength) * escala));
-	SDL_Surface* surf = TTF_RenderUTF8_Blended_Wrapped(font, text.c_str(), sdlColor, quebra);
+	SDL_Surface* surf = TTF_RenderUTF8_Blended_Wrapped(font, Idioma::NaTela(text).c_str(), sdlColor, quebra);
 	if (!surf)
 	{
 		SDL_Log("Failed to create surface for text: %s", text.c_str());
@@ -82,7 +83,7 @@ SDL_Texture* Font::RenderText(SDL_Renderer* renderer, const std::string& text, c
 int Font::LarguraDe(const std::string& text, const int pointSize) {
 	TTF_Font* fonte = NoTamanho(pointSize);
 	int w = 0, h = 0;
-	if (!fonte || text.empty() || TTF_SizeUTF8(fonte, text.c_str(), &w, &h) != 0) return 0;
+	if (!fonte || text.empty() || TTF_SizeUTF8(fonte, Idioma::NaTela(text).c_str(), &w, &h) != 0) return 0;
 	return w;
 }
 
@@ -91,7 +92,7 @@ float Font::AlturaDe(const std::string& text, const int pointSize, const unsigne
 	if (!fonte || text.empty()) return 0.0f;
 	// O SDL_ttf so diz onde quebra desenhando.
 	const auto quebra = static_cast<Uint32>(std::lround(static_cast<float>(wrapLength) * escala));
-	SDL_Surface* surf = TTF_RenderUTF8_Blended_Wrapped(fonte, text.c_str(), SDL_Color{255, 255, 255, 255}, quebra);
+	SDL_Surface* surf = TTF_RenderUTF8_Blended_Wrapped(fonte, Idioma::NaTela(text).c_str(), SDL_Color{255, 255, 255, 255}, quebra);
 	if (!surf) return 0.0f;
 	const float altura = static_cast<float>(surf->h) / escala;
 	SDL_FreeSurface(surf);

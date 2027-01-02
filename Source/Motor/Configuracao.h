@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../Interface/Daltonismo.h"
+#include "../Interface/Idioma.h"
 
 /// Quem abre o arquivo e ConfiguracaoArquivo.cpp.
 namespace Configuracao {
@@ -29,6 +30,9 @@ namespace Configuracao {
 
         /// O conforto visual (Conforto.h): sem tremor de tela, e com os claroes e o pisca-pisca fracos.
         bool menosFlashes = false;
+
+        /// O idioma dos textos (Idioma.h).
+        Idioma::Lingua idioma = Idioma::Lingua::Portugues;
     };
 
     /// O volume 'v' andado 'passo' casas, preso entre 0 e o maximo - nao da a volta: do mudo para a
