@@ -206,7 +206,10 @@ tmp1:   .res 2
 tmp2:   .res 2
 rot:    .res 2
 wr16:   .res 2
-lento:  .res 2
+onda_r: .res 2            ; a onda no campo, em 12.4: raio (0 = nao ha) e centro
+onda_x: .res 2
+onda_y: .res 2
+lento:  .res 2            ; ha onda ou escudo no campo
 .export _spawn_prox, _spawn_base
 _spawn_prox: .res 2         ; onde o spawn parou de procurar
 _spawn_base: .res 2         ; os primeiros lugares, que um chefe escreve direto e o spawn nao toca
@@ -2015,7 +2018,25 @@ _engine_update:
         stz _ev_n
         stz dcount
         stz _bullet_count
-        lda _wave_r             ; onda ou escudo no campo: todos pelo caminho completo
+        lda _wave_r             ; a onda passa para 12.4 uma vez so, e nao a cada projetil
+        asl a
+        asl a
+        asl a
+        asl a
+        sta onda_r
+        lda _wave_x
+        asl a
+        asl a
+        asl a
+        asl a
+        sta onda_x
+        lda _wave_y
+        asl a
+        asl a
+        asl a
+        asl a
+        sta onda_y
+        lda onda_r
         ora _pshield
         ora _pshield+2
         sta lento
@@ -2026,12 +2047,10 @@ _engine_update:
         jmp @bnext
 @alive: inc _bullet_count
         bit #F_PROMISE|F_GRAV|F_DESTR|F_HARMLESS
-        bne :+
-        ldy lento
         beq @curto
-:       jmp @completo
+        jmp @completo
 @curto:
-        ; o caminho curto, do projetil comum: anda e confere os alunos
+        ; o caminho curto, do projetil comum: anda e confere a onda, os escudos e os alunos
         ldy #HB_PLAYER
         bit #F_BIG
         beq :+
@@ -2052,7 +2071,25 @@ _engine_update:
         adc #128
         cmp #3840
         bcs @some
-        lda _pcol
+        lda lento
+        beq @c1
+        lda onda_r
+        beq @c0
+        jsr na_onda
+        bcc @some
+@c0:    lda _pshield
+        beq @c1
+        lda _bx,x               ; longe do escudo nos lados, longe do aluno tambem
+        sec
+        sbc _px
+        clc
+        adc #HB_SHIELD
+        cmp #HB_SHIELD*2
+        bcs @c2
+        ldy #0
+        jsr no_escudo
+        bcc @some
+@c1:    lda _pcol
         beq @c2
         lda _bx,x
         sec
@@ -2072,7 +2109,22 @@ _engine_update:
         bcs @c2
         ldy #0
         jmp @atingiu
-@c2:    lda _pcol+2
+@some:  jmp @kill
+@c2:    lda lento
+        beq @c3
+        lda _pshield+2
+        beq @c3
+        lda _bx,x               ; longe do escudo nos lados, longe do aluno tambem
+        sec
+        sbc _px+2
+        clc
+        adc #HB_SHIELD
+        cmp #HB_SHIELD*2
+        bcs @seg
+        ldy #2
+        jsr no_escudo
+        bcc @some
+@c3:    lda _pcol+2
         beq @seg
         lda _bx,x
         sec
@@ -2092,7 +2144,6 @@ _engine_update:
         bcs @seg
         ldy #2
         jmp @atingiu
-@some:  jmp @kill
 @seg:   jmp @bnext
 @completo:
         ldy #HB_PLAYER
@@ -2174,43 +2225,10 @@ _engine_update:
         iny
         sty dcount
 @nod:
-        lda _bf,x
-        bit #F_SOLID
-        bne @nowave
-        ; a onda dourada
-        lda _wave_r
+        lda onda_r
         beq @nowave
-        lda _bx,x
-        jsr asr4
-        sec
-        sbc _wave_x
-        bpl :+
-        eor #$FFFF
-        inc a
-:       sta tmp0
-        lda _by,x
-        jsr asr4
-        sec
-        sbc _wave_y
-        bpl :+
-        eor #$FFFF
-        inc a
-:       sta tmp1
-        cmp tmp0
-        bcc :+
-        lda tmp0                ; tmp1 = max, A = min
-        pha
-        lda tmp1
-        sta tmp0
-        pla
-        sta tmp1
-:       lda tmp1
-        lsr a
-        clc
-        adc tmp0                ; max + min/2
-        cmp _wave_r
+        jsr na_onda
         bcs @nowave
-        inc _wave_cleared
         jmp @kill
 @nowave:
         lda _bf,x
@@ -2220,28 +2238,10 @@ _engine_update:
 :
         ; os alunos (0 e 1)
         ldy #0
-@pl:    lda _bf,x
-        bit #F_SOLID
-        bne @noshield
-        lda _pshield,y
+@pl:    lda _pshield,y
         beq @noshield
-        lda _bx,x
-        sec
-        sbc _px,y
-        bpl :+
-        eor #$FFFF
-        inc a
-:       cmp #HB_SHIELD
+        jsr no_escudo
         bcs @noshield
-        lda _by,x
-        sec
-        sbc _py,y
-        bpl :+
-        eor #$FFFF
-        inc a
-:       cmp #HB_SHIELD
-        bcs @noshield
-        inc _shield_kills
         jmp @kill
 @noshield:
         lda _pcol,y
@@ -2426,7 +2426,167 @@ _engine_update:
 @done:  AXY8
         rts
 
+; o projetil X esta na onda? carry limpo = esta, e a onda o desfaz. Preserva X.
+; Um eixo mais longe que o raio ja basta para dizer que nao; o solido a onda nao desfaz.
 .a16
+.i16
+na_onda:
+        lda _bx,x
+        sec
+        sbc onda_x
+        bpl :+
+        eor #$FFFF
+        inc a
+:       cmp onda_r
+        bcs @nao
+        sta tmp0
+        lda _by,x
+        sec
+        sbc onda_y
+        bpl :+
+        eor #$FFFF
+        inc a
+:       cmp onda_r
+        bcs @nao
+        cmp tmp0
+        bcs :+
+        ldy tmp0                ; A = max, tmp0 = min
+        sta tmp0
+        tya
+:       lsr tmp0
+        clc
+        adc tmp0                ; max + min/2
+        cmp onda_r
+        bcs @nao
+        lda _bf,x
+        bit #F_SOLID
+        bne @sol
+        inc _wave_cleared
+        clc
+@nao:   rts
+@sol:   sec
+        rts
+
+; o projetil X esta no escudo do aluno Y (0 ou 2)? carry limpo = esta. Preserva X e Y.
+no_escudo:
+        lda _bx,x
+        sec
+        sbc _px,y
+        bpl :+
+        eor #$FFFF
+        inc a
+:       cmp #HB_SHIELD
+        bcs @nao
+        lda _by,x
+        sec
+        sbc _py,y
+        bpl :+
+        eor #$FFFF
+        inc a
+:       cmp #HB_SHIELD
+        bcs @nao
+        lda _bf,x
+        bit #F_SOLID
+        bne @sol
+        inc _shield_kills
+        clc
+@nao:   rts
+@sol:   sec
+        rts
+
+; void wave_draw(void): os 12 brilhos da onda (o tile em ot), cada um mais um passo para fora
+.import _wave_ix, _wave_iy, _wave_ox, _wave_oy
+.segment "MAINCODE"
+.export _wave_draw
+_wave_draw:
+        AXY16
+        stz _osz
+        ldx #22
+@b:     lda _wave_ox,x
+        tay
+        clc
+        adc _wave_ix,x
+        sta _wave_ox,x
+        tya
+        jsr asr4
+        clc
+        adc _wave_x
+        sec
+        sbc #4
+        sta _ox
+        lda _wave_oy,x
+        tay
+        clc
+        adc _wave_iy,x
+        sta _wave_oy,x
+        tya
+        jsr asr4
+        clc
+        adc _wave_y
+        sec
+        sbc #4
+        sta _oy
+        lda _ox                 ; fora dos lados: o oam_put so confere a altura
+        clc
+        adc #7
+        cmp #263
+        bcs @n
+        phx
+        jsr _oam_put
+        AXY16
+        plx
+@n:     dex
+        dex
+        bpl @b
+        RET8
+
+; void shield_draw(u8 p): os 6 brilhos que giram em volta do aluno p (o tile em ot)
+.import _shield_dx, _shield_dy
+.export _shield_draw
+_shield_draw:
+        .a8
+        .i8
+        asl a
+        tax
+        AXY16
+        stz _osz
+        lda _px,x
+        jsr asr4
+        sec
+        sbc #4
+        sta gx0
+        lda _py,x
+        jsr asr4
+        sec
+        sbc #4
+        sta gy0
+        lda #6
+        sta pn
+        lda _frame_count
+        lsr a
+@b:     and #$001E              ; (frame_count >> 2) & 15, em palavras
+        tax
+        lda _shield_dx,x
+        clc
+        adc gx0
+        sta _ox
+        lda _shield_dy,x
+        clc
+        adc gy0
+        sta _oy
+        phx
+        jsr _oam_put
+        AXY16
+        pla
+        clc
+        adc #6                  ; de 3 em 3
+        dec pn
+        bne @b
+        RET8
+.segment "CODE"
+
+.a16
+.i16
 asr3:   cmp #$8000
         ror a
         cmp #$8000

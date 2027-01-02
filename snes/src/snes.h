@@ -97,6 +97,8 @@ void bg3_upload(void);
 void oam_begin(void);
 void oam_put(void);
 void oam_finish(void);
+void wave_draw(void);
+void __fastcall__ shield_draw(u8 p);
 void spawn(void);
 extern u16 spawn_base, spawn_prox;   /* o spawn so usa lugares de 'spawn_base' (em bytes: 2 * lugar) em diante */
 void bg3_guarda(void);               /* guarda as linhas 11 a 15 do texto (a pausa escreve nelas) */
