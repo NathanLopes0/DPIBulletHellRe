@@ -192,6 +192,7 @@ std::string PiadaEm(const Item& item, const int ano) {
 
 std::string Arte(const Item& item) { return kPasta + item.chave + ".png"; }
 std::string Icone(const Item& item) { return kPasta + item.chave + "-icone.png"; }
+std::string Emote(const std::string& nome) { return kPasta + ("emote-" + nome + ".png"); }
 std::string Rodape(const Item& item) { return kPasta + item.chave + "-rodape.png"; }
 
 const Item* Catalogo::Por(const std::string& chave) const {

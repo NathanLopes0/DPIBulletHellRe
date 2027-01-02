@@ -71,9 +71,9 @@
     { "chave": "impressora", "lugar": "mascote", "preco": 5,
       "nome": "Xerox da Florestal",
       "piada": "Segue você por toda parte, menos no dia da entrega." },
-    { "chave": "bug", "lugar": "mascote", "preco": 5,
-      "nome": "Bug de Estimação",
-      "piada": "Não é um defeito: é um bichinho. Se tentar matar, voltam dois." },
+    { "chave": "turing", "antes": "bug", "lugar": "mascote", "preco": 5,
+      "nome": "Alan Turing",
+      "piada": "Ateu, homossexual e pai da computação." },
     { "chave": "cigarra", "lugar": "mascote", "preco": 6,
       "nome": "Cigarra do Recanto",
       "piada": "Canta o semestre inteiro, não estuda nada e passa com 60." },
@@ -200,6 +200,7 @@
       "nome": "Memórias da Nico Lopes",
       "piada": "A marcha dura uma tarde, mas as memórias duram para sempre. Quando você se lembra." },
 
+    // Uma frase pode acabar num emote: "{caveira}" e o desenho emote-caveira.png, que a fonte nao tem.
     // "quando": "acerto" fala quando o professor acerta o aluno; "tempo", de tempos em tempos.
     { "chave": "cardapio", "lugar": "fala", "preco": 1, "quando": "tempo",
       "nome": "Fome de RU",
@@ -359,18 +360,18 @@
         "Atualiza! Atualiza!",
         "Só sobrou às sete da manhã!"
       ] },
-    { "chave": "rodeio", "lugar": "fala", "preco": 20, "quando": "tempo",
-      "nome": "Locução de Rodeio",
-      "piada": "A sua prova narrada ao vivo, direto da Semana do Fazendeiro.",
+    { "chave": "grupo-da-turma", "antes": "rodeio", "lugar": "fala", "preco": 20, "quando": "tempo",
+      "nome": "Stack Overflow CCP",
+      "piada": "Link do grupo:",
       "frases": [
-        "Seguuura, estudante!",
-        "Abre a porteira!",
-        "Oito segundos de prova!",
-        "Que montaria, minha gente!",
-        "Alô, arquibancada da Reta!",
-        "Essa questão é brava!",
-        "Olha a poeira subindo!",
-        "É dez na garupa!"
+        "A prova é HOJE?",
+        "Mensagem apagada!",
+        "Alguém tem prova antiga de...",
+        "Alguém entendeu a lista?",
+        "Alguém esqueceu a garrafa no PVB!",
+        "Saiu nota {caveira}",
+        "42 pessoas digitando...",
+        "Gente, qual é a sala mesmo?"
       ] },
     { "chave": "discurso", "lugar": "fala", "preco": 36, "quando": "tempo",
       "nome": "Discurso de Formatura",

@@ -69,6 +69,7 @@ private:
     DrawFigurinhasComponent* mFigurinhas = nullptr;
     DrawCaixaComponent* mBalao = nullptr;
     DrawTextComponent* mTexto = nullptr;
+    DrawFigurinhasComponent* mEmote = nullptr;   ///< no fim da frase, por cima do balao
 
     std::optional<Enfeites::Mascote> mMascote;
     /// No lugar do rastro, um ou o outro (Cosmeticos::Rastro::bola).
