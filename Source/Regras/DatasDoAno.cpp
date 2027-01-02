@@ -37,7 +37,7 @@ namespace {
     constexpr Natal::Chapeu kHelice{"Festas/ChapeuHelice.png", 3.0f, 29.0f, 26.0f};
     constexpr Natal::Chapeu kCaipira{"Festas/ChapeuCaipira.png", 9.0f, 37.0f, 24.0f};
     constexpr Natal::Chapeu kDeFesta{"Festas/ChapeuDeFesta.png", 2.0f, 30.0f, 32.0f};
-    constexpr Natal::Chapeu kPato{"Festas/ChapeuPato.png", 3.0f, 29.0f, 27.0f};
+    constexpr Natal::Chapeu kCafe{"Festas/ChapeuCafe.png", 3.0f, 29.0f, 36.0f};
     constexpr Natal::Chapeu kMaca{"Festas/ChapeuMaca.png", 3.0f, 29.0f, 27.0f};
     constexpr Natal::Chapeu kBruxa{"Festas/ChapeuBruxa.png", 10.0f, 38.0f, 36.0f};
 }
@@ -148,7 +148,7 @@ const Natal::Chapeu& Chapeu(const Festa festa) {
         case Festa::FestaJunina:
         case Festa::Turing:          return kCaipira;
         case Festa::Ufv:             return kDeFesta;
-        case Festa::Programador:     return kPato;
+        case Festa::Programador:     return kCafe;
         case Festa::Professor:       return kMaca;
         case Festa::Halloween:       return kBruxa;
         case Festa::Natal:           break;

@@ -24,7 +24,7 @@ namespace {
     constexpr float kMeioDaTela = 37.0f;
     constexpr float kTopoDoMonitor = 58.0f;
     constexpr float kEsquerdaDoMeio = 2.0f;
-    /// As linhas vazias debaixo do pato, que no chapeu o poem em cima do cabelo.
+    /// As linhas vazias debaixo do pato na folha.
     constexpr float kPeDoPato = 5.0f;
 
     class DiaDoProgramador : public EnfeiteDeFesta {

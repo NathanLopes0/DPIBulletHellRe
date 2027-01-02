@@ -838,7 +838,7 @@ Difícil.
   | Festa junina | junho | chapéu de palha, bandeirinhas e fogueira |
   | Aniversário do Alan Turing | 23/6 | a fita da máquina dele, contando em binário |
   | Aniversário da UFV | 25/8 a 31/8 | chapéu de festa, balões, bolo e as Quatro Pilastras |
-  | Dia de quem programa | o 256º dia do ano | pato de borracha e chuva de bits |
+  | Dia de quem programa | o 256º dia do ano | xícara de café e chuva de bits |
   | Dia de quem ensina | 11/10 a 17/10 | maçã, lousa e livros |
   | Halloween | 18/10 a 31/10 | chapéu de bruxa, abóboras e morcegos |
   | Natal | dezembro (no dia 31, com a cartola e os fogos do Ano-Novo) | gorro e neve |

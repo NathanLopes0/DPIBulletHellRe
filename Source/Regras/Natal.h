@@ -31,7 +31,7 @@ namespace Natal {
     constexpr float kAlturaDaImagem = 27.0f;
 
     /// O que vai na cabeca: o desenho (em Assets), a faixa dele que fica da largura da cabeca - de que coluna a
-    /// que coluna - e a altura da imagem. O pe e a ultima linha: quem senta mais alto (uma maca, um pato) tem
+    /// que coluna - e a altura da imagem. O pe e a ultima linha: quem senta mais alto (uma maca, uma xicara) tem
     /// linhas vazias embaixo. Cada data do ano tem o seu (DatasDoAno.h), e o gorro e o do Natal.
     struct Chapeu {
         const char* arte = kFolhaDoGorro;
