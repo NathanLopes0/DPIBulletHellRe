@@ -82,8 +82,8 @@ private:
     /// As mencoes da materia (Mencoes.h), na ultima linha: o que ainda ha para buscar nela.
     std::unique_ptr<SelosDeMencao> mMencoes;
     /// A medalha do 100 no Dificil, no canto de cima a esquerda do cartao: so quando o aluno tirou a
-    /// nota cheia na materia no Dificil (Progresso::CemNoDificil). Pixel art de
-    /// Ferramentas/gerar_interface.py (DPIBHMedalha), com um reflexo que passa de vez em quando.
+    /// nota cheia na materia no Dificil (Progresso::CemNoDificil). Pixel art
+    /// (DPIBHMedalha), com um reflexo que passa de vez em quando.
     DrawAnimatedComponent* mMedalha = nullptr;
 
     DrawLinhasComponent* mNeon = nullptr;

@@ -110,7 +110,7 @@ Battle::~Battle() {
 void Battle::Load() {
 
     // 1.
-    mProjeteis = std::make_unique<ProjectileManager>(this);
+    mProjeteis = std::make_unique<ProjectileManager>();
 
     MedidaDoSemestre* const medidaDoSemestre = CriarOuvintes();
 
@@ -357,7 +357,7 @@ void Battle::CriarHUD() {
     // A capsula do tempo segue o professor, e o BattleHUD a esvazia.
     if (mChefe) {
         mRelogio = std::make_unique<RelogioDaFase>(*this, *mChefe);
-        mHUD->SetTimeBar(mRelogio->Capsula(), mRelogio->DesenhoDaCapsula());
+        mHUD->SetTimeBar(mRelogio->DesenhoDaCapsula());
     } else {
         SDL_Log("ERRO: CriarHUD chamado antes do mChefe ser criado!");
     }

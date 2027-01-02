@@ -38,7 +38,6 @@ private:
     float mMoveSpeed;
     float mMargin;
     float mWaitTimer;
-    bool mIsMoving;
 };
 
 // ---- Estratégia 2: hover above player ----

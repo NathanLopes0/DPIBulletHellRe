@@ -27,6 +27,7 @@
 #include "PainelDeCodigo.h"
 
 #include "FerreiraComum.h"
+#include "../../../Interface/Conforto.h"
 
 using namespace FerreiraComum;
 
@@ -514,7 +515,7 @@ void Ferreira::OnUpdate(const float deltaTime) {
     if (mClarao > 0.0f) {
         const SDL_FRect c = Campo();
         SDL_Color cor = mCorDoClarao;
-        cor.a = static_cast<Uint8>(150.0f * std::clamp(mClarao / 0.25f, 0.0f, 1.0f));
+        cor.a = static_cast<Uint8>(Conforto::Clarao(150.0f * std::clamp(mClarao / 0.25f, 0.0f, 1.0f)));
         Preencher(Vector2(c.x, c.y), Vector2(c.x + c.w, c.y + c.h), cor);
         mClarao -= deltaTime;
     }
@@ -523,25 +524,27 @@ void Ferreira::OnUpdate(const float deltaTime) {
 
 void Ferreira::DesenharOGlitch(const float deltaTime) {
     if (mGlitch <= 0.0f) return;
-    const float forca = std::clamp(mGlitch / JogosDigitais::kGlitch, 0.0f, 1.0f);
+    const float forca = Conforto::Clarao(std::clamp(mGlitch / JogosDigitais::kGlitch, 0.0f, 1.0f));
     mGlitch -= deltaTime;
+    // Com o conforto ligado, as faixas trocam de lugar devagar.
+    const float relogio = Conforto::Reduzido() ? std::floor(mRelogio / Conforto::kCicloMinimo) : mRelogio;
     const SDL_FRect c = Campo();
     // Por cima de tudo, como o contador: a tela inteira falha.
     DrawLinhasComponent* doCampo = mLinhas;
     if (mLinhasDoContador) mLinhas = mLinhasDoContador;
     // Faixas da tela que saem do lugar, em magenta e ciano, e uns blocos de pixel morto.
     for (int k = 0; k < 9; ++k) {
-        const float y = c.y + c.h * Ruido(k, mRelogio);
-        const float h = 4.0f + 22.0f * Ruido(k + 40, mRelogio);
-        const float dx = (Ruido(k + 80, mRelogio) - 0.5f) * 90.0f;
+        const float y = c.y + c.h * Ruido(k, relogio);
+        const float h = 4.0f + 22.0f * Ruido(k + 40, relogio);
+        const float dx = (Ruido(k + 80, relogio) - 0.5f) * 90.0f;
         const SDL_Color cor = k % 3 == 0 ? SDL_Color{255, 60, 230, static_cast<Uint8>(110.0f * forca)}
                             : k % 3 == 1 ? SDL_Color{60, 240, 255, static_cast<Uint8>(90.0f * forca)}
                                          : SDL_Color{240, 244, 255, static_cast<Uint8>(60.0f * forca)};
         Preencher(Vector2(c.x + std::max(0.0f, dx), y), Vector2(c.x + c.w + std::min(0.0f, dx), y + h), cor);
     }
     for (int k = 0; k < 14; ++k) {
-        const Vector2 p(c.x + c.w * Ruido(k + 120, mRelogio), c.y + c.h * Ruido(k + 160, mRelogio));
-        const float lado = 6.0f + 18.0f * Ruido(k + 200, mRelogio);
+        const Vector2 p(c.x + c.w * Ruido(k + 120, relogio), c.y + c.h * Ruido(k + 160, relogio));
+        const float lado = 6.0f + 18.0f * Ruido(k + 200, relogio);
         Preencher(p, p + Vector2(lado, lado * 0.6f), SDL_Color{10, 10, 18, static_cast<Uint8>(200.0f * forca)});
     }
     mLinhas = doCampo;

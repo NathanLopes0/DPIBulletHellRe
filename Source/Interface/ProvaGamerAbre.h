@@ -30,7 +30,7 @@ namespace ProvaGamerAbre {
     constexpr float kEscuro = 4.30f;            ///< a linha do terminal comeca a ser escrita
     constexpr float kSobe = 5.70f;              ///< os cacos saem do chao
     constexpr float kImpacto = 7.00f;
-    // Do impacto em diante, tudo cai nas semicolcheias da musica (Ferramentas/musicas/abertura_gamer.py): 125 batidas por
+    // Do impacto em diante, tudo cai nas semicolcheias da musica (abertura_gamer.ogg): 125 batidas por
     // minuto, uma a cada 0,12 s, e o quadro inteiro chega em dois compassos.
     constexpr float kSemicolcheia = 0.12f;
     constexpr float kNome = kImpacto + 2 * kSemicolcheia;        ///< o nome da materia

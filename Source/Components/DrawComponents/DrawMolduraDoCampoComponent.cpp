@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "Pincel.h"
+#include "../../Interface/Conforto.h"
 
 using namespace Pincel;
 
@@ -162,7 +163,7 @@ void DrawMolduraDoCampoComponent::DesenharClarao(SDL_Renderer* r) const {
     const int e = static_cast<int>(mArea.esquerda), d = static_cast<int>(mArea.direita);
     const int b = static_cast<int>(mArea.baixo), t = 0;
     for (int k = 0; k < kFundoDoClarao; ++k) {
-        const float a = c * 0.55f * (1.0f - static_cast<float>(k) / kFundoDoClarao);
+        const float a = Conforto::Clarao(c * 0.55f) * (1.0f - static_cast<float>(k) / kFundoDoClarao);
         Cor(r, mCorDoClarao, a);
         SDL_RenderDrawLine(r, e + k, t, e + k, b - k);
         SDL_RenderDrawLine(r, d - k, t, d - k, b - k);

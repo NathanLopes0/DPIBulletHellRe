@@ -9,6 +9,7 @@
 #include "../../../../Scenes/Battle/Battle.h"
 #include "../../../Player/Player.h"
 #include "../../../../Components/RigidBodyComponent.h"
+#include "../../../../Interface/Daltonismo.h"
 #include "../../../../Regras/Destrutivel.h"
 
 // 1. O construtor passa o 'owner' para o construtor da classe base 'Projectile'.
@@ -79,9 +80,14 @@ void BossProjectile::OnUpdate(float deltaTime)
 
     // O contorno de quem o tiro do aluno destroi (Destrutivel.h).
     if (auto* anim = GetComponent<DrawAnimatedComponent>()) {
+        // Quem nao ve o vermelho recebe o contorno branco, e todo modo daltonismo o solta do desenho.
+        const Daltonismo::Modo modo = Daltonismo::Atual();
+        const bool semVermelho = modo == Daltonismo::Modo::Deuteranopia || modo == Daltonismo::Modo::Protanopia;
         anim->DefinirContorno(Destrutivel::Pode(mDerrubavel, mBlindado, mAbrigo, mEnfeite),
-                              SDL_Color{Destrutivel::kVermelho, Destrutivel::kVerde, Destrutivel::kAzul,
-                                        Destrutivel::kOpacidade});
+                              semVermelho ? SDL_Color{255, 255, 255, Destrutivel::kOpacidade}
+                                          : SDL_Color{Destrutivel::kVermelho, Destrutivel::kVerde, Destrutivel::kAzul,
+                                                      Destrutivel::kOpacidade},
+                              modo != Daltonismo::Modo::Desligado);
     }
 
     // 2.

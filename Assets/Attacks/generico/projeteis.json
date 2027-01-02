@@ -1,5 +1,5 @@
 {
-  // Os projeteis do professor generico da fase tutorial. A arte e de Ferramentas/gerar_generico.py.
+  // Os projeteis do professor generico da fase tutorial.
 
   // A bolinha: uma so, laranja, que pisca - a do tutorial nao precisa ensinar nada alem de desviar.
   "Bola": {

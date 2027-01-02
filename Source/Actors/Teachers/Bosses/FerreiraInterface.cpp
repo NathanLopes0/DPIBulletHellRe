@@ -16,6 +16,7 @@
 #include "../../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Interface/Conforto.h"
 #include "../../../Interface/Pausa.h"
 #include "../../../Regras/Nota.h"
 #include "../../../Scenes/Battle/Battle.h"
@@ -302,7 +303,8 @@ void Ferreira::MoverOMundo(const float te, const float deltaTime) {
     mCameraNoMundo = presa;
     if (mGrausDaCamera.tremor > 0) {
         if (mTremorDesde < 0.0f) mTremorDesde = te;
-        const Vector2 agora = Tremor(te - mTremorDesde, AmplitudeDoTremor(mGrausDaCamera.tremor, mDegrauDoHud.tremorDaCamera));
+        const float amplitude = Conforto::Tremor(AmplitudeDoTremor(mGrausDaCamera.tremor, mDegrauDoHud.tremorDaCamera));
+        const Vector2 agora = Tremor(te - mTremorDesde, amplitude);
         passo += mTremorAntes - agora;
         mTremorAntes = agora;
     }
@@ -347,7 +349,7 @@ void Ferreira::AtirarNaCamera(const float te, const HudHostil::Camera momento) {
     const Degrau& g = mDegrauDoHud;
     const SDL_FRect c = Campo();
     const std::vector<Player*> alunos = Jogadores();
-    const bool pisca = std::fmod(mRelogio, 0.3f) < 0.18f;
+    const bool pisca = Conforto::Pisca(mRelogio, 0.3f, 0.18f);
     // Os tiros: o anel do professor e o leque mirado; e as caixas paradas do mundo, que so a camera move.
     // Com o tremor, o anel sai no pisao dele: a tela da o tranco, e o anel vem junto.
     if (te >= kAvisoDaCamera + 0.3f) {

@@ -205,7 +205,7 @@ private:
     };
     std::vector<Trap> mTraps;
 
-    /// As cores dos processos P1 a P9 - as mesmas dos cartoes (gerar_goulart.py) - e das VMs.
+    /// As cores dos processos P1 a P9 - as mesmas dos cartoes - e das VMs.
     static constexpr std::array<SDL_Color, 9> kCores = {{
         {255, 120, 100, 230}, {110, 200, 255, 230}, {140, 230, 140, 230}, {255, 200, 90, 230}, {200, 150, 255, 230},
         {255, 140, 200, 230}, {120, 230, 210, 230}, {230, 230, 120, 230}, {180, 180, 210, 230}}};

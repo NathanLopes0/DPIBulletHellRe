@@ -9,7 +9,7 @@
 #include "Plataforma.h"
 
 /// O Lucas Ferreira (INF 216) e o unico professor com uma animacao para cada comando: a folha dele
-/// (Assets/Teachers/DPIBHFerreiraAnimado, de Ferramentas/desenhar_ferreira.py) tem, depois das quatro
+/// (Assets/Teachers/DPIBHFerreiraAnimado) tem, depois das quatro
 /// de todo professor (PoseDoProfessor.h), uma animacao por padrao de ataque - o gesto do comando que
 /// o placar anuncia, com o objeto na mao e o efeito em volta. Esta regra diz qual toca. E so o
 /// enfeite: nada aqui muda uma colisao, um tiro ou um sorteio, e a linha de base nao muda com ela.

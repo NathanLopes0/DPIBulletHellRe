@@ -18,6 +18,7 @@
 #include "../../Player/Player.h"
 #include "../../Player/PlayerProjectile.h"
 #include "BossesProjectiles/BossProjectile.h"
+#include "../../../Interface/Conforto.h"
 
 namespace {
     /// Os objetos da cena da fase 1, e a imagem de cada um (a mesma figura, de cabeca para baixo).
@@ -447,7 +448,7 @@ void Michel::DispararAsAtivacoes(const float t) {
         (void)d1;
         if (t < at.quando) {
             const SDL_Color cor = at.borda ? kBorda : kAtivo;
-            const Uint8 alfa = static_cast<int>(t / 0.07f) % 2 == 0 ? 120 : 50;
+            const Uint8 alfa = Conforto::Firme(static_cast<int>(t / 0.07f) % 2 == 0) ? 120 : 50;
             Preencher(de, ate, SDL_Color{cor.r, cor.g, cor.b, alfa});
             Retangulo(de, ate, cor);
             continue;
@@ -817,7 +818,7 @@ void Michel::SoltarOsPulsos() {
     for (const PorVir& v : mPorVir) {
         if (!v.leva || v.sai <= mRelogio) continue;
         const float falta = v.sai - mRelogio;
-        if (std::fmod(falta, falta < 0.2f ? 0.06f : 0.12f) < (falta < 0.2f ? 0.03f : 0.06f)) continue;
+        if (!Conforto::Firme(std::fmod(falta, falta < 0.2f ? 0.06f : 0.12f) >= (falta < 0.2f ? 0.03f : 0.06f))) continue;
         Sinal s;
         s.de = LugarDoNeuronio(v.camadaDe, v.de);
         s.para = LugarDoNeuronio(v.camada, v.ate);
@@ -936,7 +937,7 @@ void Michel::TreinarARede(const float t, const int etapa) {
                     Linha(onde + Vector2(Math::Cos(a0), Math::Sin(a0)) * 20.0f, onde + Vector2(Math::Cos(a1), Math::Sin(a1)) * 20.0f,
                           SDL_Color{150, 150, 170, 120});
                 }
-            } else if (static_cast<int>(t / 0.15f) % 2 == 0) {
+            } else if (static_cast<int>(t / Conforto::Metade(0.15f)) % 2 == 0) {
                 Circulo(onde, 20.0f, kPerigo, 14);
                 Circulo(onde, 26.0f, SDL_Color{kPerigo.r, kPerigo.g, kPerigo.b, 120}, 14);
             }
@@ -1067,7 +1068,7 @@ void Michel::AtualizarMascaras(const float t, const SDL_FRect& c) {
                     const Vector2 meio = (de + ate) * 0.5f, meia = (ate - de) * (0.5f * u);
                     Preencher(de, ate, SDL_Color{kPerigo.r, kPerigo.g, kPerigo.b, 26});
                     Preencher(meio - meia, meio + meia, SDL_Color{kPerigo.r, kPerigo.g, kPerigo.b, 110});
-                    if (u < 0.75f || static_cast<int>(t / 0.06f) % 2 == 0) Retangulo(de, ate, kPerigo);
+                    if (u < 0.75f || Conforto::Firme(static_cast<int>(t / 0.06f) % 2 == 0)) Retangulo(de, ate, kPerigo);
                     if (t >= m.dispara) {
                         for (const Vector2& p : Pixels(de, ate, m.espacamento)) {
                             if (BossProjectile* q = Um(kGatilhoDoPixel, p, "Pixel")) m.pixels.push_back(q);
@@ -1281,12 +1282,10 @@ void Michel::RodadaDoDetector(const float t, const float tEtapa, const SDL_FRect
                     const size_t k = static_cast<size_t>(e);
                     mDetectados.push_back(Detectado{(caixas[k].de + caixas[k].ate) * 0.5f, nomes[k],
                                                     static_cast<int>(std::lround(confiancas[k] * 100.0f)), qualAluno[k]});
-                    if (qualAluno[k] >= 0) ++mAlunosDetectados;
-                    else ++mColegasDetectados;
                 }
                 SomDoDisparo();
             }
-            const bool aceso = static_cast<int>(t / 0.1f) % 2 == 0;
+            const bool aceso = Conforto::Firme(static_cast<int>(t / 0.1f) % 2 == 0);
             for (const Detectado& d : mDetectados) {
                 const Caixa cx = CaixaEm(d.centro, kLado);
                 if (!mCercou && aceso) Preencher(cx.de, cx.ate, SDL_Color{kPerigo.r, kPerigo.g, kPerigo.b, 60});

@@ -12,8 +12,6 @@
 namespace {
     constexpr float kEsquerda = 20.0f;
     constexpr float kDireita = 1180.0f;
-
-    float Angulo(const Vector2& v) { return std::atan2(v.y, v.x) * 180.0f / Math::Pi; }
 }
 
 TEST_CASE("Escolta: sozinho ele fica de um lado, e so troca quando a parede tira o espaco") {

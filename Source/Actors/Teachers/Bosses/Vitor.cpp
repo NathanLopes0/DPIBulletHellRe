@@ -16,6 +16,7 @@
 #include "../../../Attacks/Anel.h"
 #include "../../../Attacks/Behaviors.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Interface/Conforto.h"
 
 #include <algorithm>
 #include <cmath>
@@ -30,7 +31,7 @@ namespace {
         }
     }
 
-    // A fase 1: as cores das threads, as mesmas de Ferramentas/gerar_vitor.py (CORES_DAS_THREADS):
+    // A fase 1: as cores das threads, as mesmas da arte:
     // o nome da coluna e o chip da instrucao se casam.
     constexpr SDL_Color kCorDaThread[Semaforo::kMaisThreads] = {
         {240, 160, 60, 255}, {90, 200, 235, 255}, {235, 110, 190, 255},
@@ -47,7 +48,7 @@ namespace {
 
     SDL_Color ComAlfa(SDL_Color c, const Uint8 a) { c.a = a; return c; }
 
-    // As correntes: o ferro nas cores de Ferramentas/gerar_vitor.py (COR_ELO e COR_ELO_ESCURO), a chapa
+    // As correntes: o ferro nas cores da arte (o elo claro e o escuro), a chapa
     // do canto onde ela esta presa, e a mira tracejada do aviso.
     constexpr SDL_Color kElo{186, 192, 208, 255};
     constexpr SDL_Color kEloEscuro{120, 128, 148, 255};
@@ -317,7 +318,7 @@ void Vitor::DesenharCorrentes() {
         // A chapa do canto, onde a corrente esta presa.
         mLinhas->Preencher(Vector2(c.de.x - kMeiaChapa, c.de.y - kMeiaChapa),
                            Vector2(c.de.x + kMeiaChapa, c.de.y + kMeiaChapa), kChapaDaCorrente);
-        if (c.estado == Correntes::Estado::Avisando && Correntes::MiraAcesa(c.t, mDegrauDasCorrentes.aviso)) {
+        if (c.estado == Correntes::Estado::Avisando && Conforto::Firme(Correntes::MiraAcesa(c.t, mDegrauDasCorrentes.aviso))) {
             riscar(Correntes::Tracejado(c.ponta, c.mira), kMiraDaCorrente, kMiraDaCorrente);
         }
         riscar(Correntes::Tracos(c.de, c.ponta), kEloEscuro, kElo);

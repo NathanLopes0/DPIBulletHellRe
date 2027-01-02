@@ -85,4 +85,22 @@ bool Contagem::Passou(const float deltaTime, const bool continua) {
     return true;
 }
 
+void Mexidas::Olhar(const std::uint8_t* teclas, const int quantas) {
+    mMexeu = false;
+    mApertou = false;
+    if (!teclas || quantas <= 0) return;
+
+    const auto total = static_cast<std::size_t>(quantas);
+    const bool primeira = mAntes.size() != total;
+    if (primeira) mAntes.assign(total, false);
+    for (std::size_t i = 0; i < total; ++i) {
+        const bool agora = teclas[i] != 0;
+        if (!primeira && agora != mAntes[i]) {
+            mMexeu = true;
+            mApertou = mApertou || agora;
+        }
+        mAntes[i] = agora;
+    }
+}
+
 } // namespace Gabinete

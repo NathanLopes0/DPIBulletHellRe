@@ -1,6 +1,5 @@
 {
-  // Os projeteis do Daniel (INF 425 - Ciencia de Dados, optativa). As folhas sao de
-  // Ferramentas/gerar_daniel.py (arte provisoria).
+  // Os projeteis do Daniel (INF 425 - Ciencia de Dados, optativa).
 
   // O monstrinho: a amostra da coleta (e o ponto em que ela vira ao pousar no grafico), o anel de
   // cada grupo das k-medias, os tiros do modelo, os da escolha e os do triangulo do canto. A cara e

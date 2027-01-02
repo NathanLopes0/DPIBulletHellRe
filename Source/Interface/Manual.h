@@ -17,7 +17,7 @@ namespace Manual {
 
     /// Um assunto da pagina: uma imagem ou um botao, um titulo curto e uma ou duas frases.
     struct Topico {
-        /// O nome da folha em Assets/Manual (Ferramentas/gerar_manual.py), sem a extensao.
+        /// O nome da folha em Assets/Manual, sem a extensao.
         std::string imagem;
         /// No lugar da imagem: o botao, desenhado como o jogador o tem na mao.
         Comando botao = Comando::Nenhum;
@@ -61,7 +61,7 @@ namespace Manual {
     constexpr int kImagensNoMaximo = 3;
     constexpr int kBotoesNoMaximo = 8;
 
-    /// Os quadros de cada imagem, tocados em laco (QUADROS, em Ferramentas/gerar_manual.py).
+    /// Os quadros de cada imagem, tocados em laco.
     constexpr int kQuadrosDaImagem = 8;
 
     /// A pagina 'passo' depois da 'atual', parando nas pontas: o manual e uma sequencia, e dar a

@@ -124,7 +124,7 @@ e deixar verdadeiro faria tudo aparecer amontoado no meio da tela.
 > parecidos que só mudam de cor devem ser duas animações do mesmo tipo, não dois
 > tipos.
 
-## 3. As regras dos projéteis, em `Assets/Attacks/regras.json`
+## 3. As regras dos projéteis, em `Assets/Attacks/<professor>/regras.json`
 
 Um conjunto por fase, ou um só reaproveitado. Cada regra se aplica a cada
 projétil da rajada:

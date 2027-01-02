@@ -20,6 +20,7 @@
 #include "../Motor/Fontes.h"
 #include "TextoDeCena.h"
 #include "SonsDeMenu.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Destaque.h"
 
 #include <algorithm>
@@ -239,7 +240,7 @@ void MainMenu::OnUpdate(const float deltaTime) {
     if (mTempoDoAviso <= 0.0f || !mAvisoDoSegredo) return;
     mTempoDoAviso -= deltaTime;
     // Pisca entre o dourado e o ciano da revelacao, e some no fim.
-    const bool dourado = static_cast<int>(mTempoDoAviso * 6.0f) % 2 == 0;
+    const bool dourado = static_cast<int>(mTempoDoAviso * Conforto::TrocasPorSegundo(6.0f)) % 2 == 0;
     mAvisoDoSegredo->SetColor(dourado ? Vector3(1.0f, 0.82f, 0.3f) : Vector3(0.45f, 0.9f, 1.0f));
     if (mTempoDoAviso <= 0.0f) {
         mAvisoDoSegredo->SetIsVisible(false);
@@ -252,16 +253,13 @@ void MainMenu::LoadBackground() {
     background->SetPosition(Vector2(mGame->GetWindowWidth() / 2.0f, mGame->GetWindowHeight() / 2.0f));
     background->AddComponent<DrawSpriteComponent>(Caminhos::Asset("MainMenuBackground.png"), 50);
 
-    mBackgroundActor = background.get(); //Guarda o ponteiro observador
     AddActor(std::move(background));
 }
 void MainMenu::LoadTitle() {
     // Em pecas (TituloDeCena): numa data com chapeu, o DPI desce e o D ganha o dela.
-    const std::vector<DrawComponent*> pecas =
-        CriarTitulo(*this, Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
-                                   static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75,
-                    /*balasAtrasDoMenu=*/true);
-    mTitleActor = pecas.empty() ? nullptr : pecas.front()->GetOwner();
+    CriarTitulo(*this, Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
+                               static_cast<float>(mGame->GetWindowHeight()) / 2.2f), 75,
+                /*balasAtrasDoMenu=*/true);
 }
 
 void MainMenu::CriarOpcoes() {

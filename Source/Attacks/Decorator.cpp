@@ -8,15 +8,6 @@
 
 namespace Decorator {
 
-    const char* Nome(const Camada c) {
-        switch (c) {
-            case Camada::Rapida:     return "Rápida";
-            case Camada::Dividida:   return "Dividida";
-            case Camada::Teleguiada: return "Teleguiada";
-        }
-        return "";
-    }
-
     std::string Cara(const int camadas) {
         return "D" + std::to_string(std::clamp(camadas, 0, kCamadas));
     }

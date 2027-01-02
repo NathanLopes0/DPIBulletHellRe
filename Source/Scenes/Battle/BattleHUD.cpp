@@ -123,8 +123,7 @@ void BattleHUD::UpdateVisualOrbs(float deltaTime) {
 }
 
 // ---- Metodo de injeção para Battle chamar ----- // ----
-void BattleHUD::SetTimeBar(Actor *barActor, DrawRelogioDaFaseComponent *barComp) {
-    mTimeBarActor = barActor;
+void BattleHUD::SetTimeBar(DrawRelogioDaFaseComponent *barComp) {
     mTimeBarComp = barComp;
 }
 

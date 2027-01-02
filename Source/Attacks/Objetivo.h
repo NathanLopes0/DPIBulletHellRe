@@ -20,7 +20,6 @@ namespace Objetivo {
     /// "StateOne" e a proposta, e assim por diante.
     Etapa DaFase(const std::string& fase);
 
-    constexpr const char* kPostoDoObjetivo = "objetivo";
     constexpr const char* kGatilhoDoAlvo = "alvo";     ///< assinatura, slide, correcao
     constexpr const char* kGatilhoDoBug = "bug";
 

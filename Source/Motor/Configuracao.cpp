@@ -57,7 +57,9 @@ std::string Serializar(const Dados& dados) {
           << "# tela_cheia: sim ou nao\n"
           << "tela_cheia=" << SimOuNao(dados.telaCheia) << "\n"
           << "# daltonismo: nao, deuteranopia, protanopia ou tritanopia\n"
-          << "daltonismo=" << Daltonismo::NomeNoArquivo(dados.daltonismo) << "\n";
+          << "daltonismo=" << Daltonismo::NomeNoArquivo(dados.daltonismo) << "\n"
+          << "# menos_flashes: sim ou nao (sem tremor de tela, e com claroes e pisca-pisca mais fracos)\n"
+          << "menos_flashes=" << SimOuNao(dados.menosFlashes) << "\n";
     return saida.str();
 }
 
@@ -94,8 +96,9 @@ Lida Ler(const std::string& texto) {
         // A opcao que ja existiu: o arquivo antigo ainda a tem, e ela nao vale mais nada.
         if (chave == "hitbox") continue;
 
-        if (chave == "tela_cheia") {
-            if (!DeSimOuNao(valor, lida.dados.telaCheia)) {
+        if (chave == "tela_cheia" || chave == "menos_flashes") {
+            bool& destino = (chave == "tela_cheia") ? lida.dados.telaCheia : lida.dados.menosFlashes;
+            if (!DeSimOuNao(valor, destino)) {
                 lida.problemas.push_back("linha " + std::to_string(numero) + ": " + chave + " \"" + valor +
                                          "\" nao e sim nem nao; ficou nao");
             }

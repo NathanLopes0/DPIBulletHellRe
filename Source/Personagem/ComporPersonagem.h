@@ -10,7 +10,7 @@
 
 class Game;
 
-/// A ponte entre a regra de composicao - que vive em Source/Personagens, e puro, e testado - e os
+/// A ponte entre a regra de composicao - que vive em Personagens.h, e puro, e testado - e os
 /// pixels.
 namespace Personagens {
 

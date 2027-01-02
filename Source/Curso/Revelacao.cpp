@@ -3,6 +3,7 @@
 //
 
 #include "Revelacao.h"
+#include "../Interface/Conforto.h"
 
 #include <algorithm>
 #include <cmath>
@@ -52,7 +53,8 @@ namespace Revelacao {
         if (t < kComecaACarga || t >= kEstouro) return c;
         const float u = (t - kComecaACarga) / (kEstouro - kComecaACarga);
         // Pisca cada vez mais rapido: de 3 a 14 vezes por segundo.
-        const float fase = (3.0f * u + 5.5f * u * u) * (kEstouro - kComecaACarga);
+        const float fase = Conforto::Reduzido() ? (t - kComecaACarga) / Conforto::kCicloMinimo
+                                                 : (3.0f * u + 5.5f * u * u) * (kEstouro - kComecaACarga);
         c.raio = 46.0f + 26.0f * u;
         c.opacidade = (0.25f + 0.6f * u) * (0.5f + 0.5f * std::cos(Math::TwoPi * fase));
         return c;
@@ -66,7 +68,7 @@ namespace Revelacao {
     }
 
     Vector2 Sacudida(const float t) {
-        const float a = Tremor(t);
+        const float a = Conforto::Tremor(Tremor(t));
         if (a <= 0.0f) return Vector2::Zero;
         return Vector2(std::sin(t * 71.0f) + 0.5f * std::sin(t * 113.0f),
                        std::cos(t * 59.0f) + 0.5f * std::sin(t * 97.0f)) * (a / 1.5f);

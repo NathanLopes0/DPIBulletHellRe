@@ -10,7 +10,7 @@
 #include "../Curso/Materias.h"
 #include "Progresso.h"
 
-/// Nao abre arquivo e nao sabe onde os saves moram - quem junta tudo e Source/ExportacaoArquivo.
+/// Nao abre arquivo e nao sabe onde os saves moram - quem junta tudo e ExportacaoArquivo.h.
 namespace Exportacao {
 
     /// O que se sabe de um aluno: a matricula e o progresso dele.

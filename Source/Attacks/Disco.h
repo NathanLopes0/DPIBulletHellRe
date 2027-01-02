@@ -32,8 +32,6 @@ namespace Disco {
     constexpr const char* kGatilhoDoPedido = "requisicao";
     constexpr const char* kGatilhoDaLeitura = "leitura";
 
-    const char* Nome(Algoritmo a);
-
     /// Em que etapa se esta no instante 't' da fase: 0, 1 ou 2.
     int EtapaNoTempo(float t);
 

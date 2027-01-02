@@ -272,7 +272,7 @@ private:
     BossProjectile* mTesoura = nullptr;
     float mTesouraAte = -1.0f;
 
-    // ---- As cores (as mesmas de gerar_sabrina.py) ----
+    // ---- As cores (as mesmas da arte) ----
 
     static constexpr SDL_Color kFundo = {150, 170, 210, 70};
     static constexpr SDL_Color kEsqueleto = {170, 200, 255, 120};

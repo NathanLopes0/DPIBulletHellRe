@@ -18,14 +18,18 @@
 #include "../../Personagem/ComporPersonagem.h"
 #include "../../Motor/Game.h"
 #include "../../Personagem/PersonagensArquivo.h"
+#include "../../Interface/Conforto.h"
 
 namespace {
 
     /// O pulso da sobrecarga e o da imunidade: acelera ate o fim. As duas se distinguem pela cor, e
     /// nao pelo ritmo.
     float FrequenciaDoPulso(const float decorrido) {
-        return 5.0f + decorrido * 15.0f;
+        return Conforto::Pulso(5.0f + decorrido * 15.0f);
     }
+
+    /// O contorno do aluno protegido que nao pisca (Conforto.h).
+    constexpr SDL_Color kContornoDoProtegido{235, 240, 255, 255};
 
     /// O seno de um pulso, de 0 a 255.
     Uint8 Onda(const float pulso) {
@@ -67,6 +71,7 @@ void Player::DefinirInvencivel(const bool invencivel) {
     // Comecar a invencibilidade recomeca o pisca: a primeira troca e ja no quadro seguinte.
     if (invencivel && !mInvencivel) mTempoDePiscar = kPiscar;
     mInvencivel = invencivel;
+    if (!invencivel) mDesenho->DefinirFantasma(1.0f, SDL_Color{});
 }
 
 void Player::OnProcessInput(const Uint8* keyState) {
@@ -251,8 +256,17 @@ void Player::AtualizarInvencibilidade(const float deltaTime) {
         mTempoInvencivel = 0.0f;
         mTempoDePiscar = kPiscar;
         mDesenho->SetIsVisible(true);
+        mDesenho->DefinirFantasma(1.0f, SDL_Color{});
         return;
     }
+
+    // Com o conforto ligado, ele fica transparente em vez de piscar. A opcao muda no meio da luta, pela pausa.
+    if (Conforto::Reduzido()) {
+        mDesenho->SetIsVisible(true);
+        mDesenho->DefinirFantasma(Conforto::kOpacidadeDoProtegido, kContornoDoProtegido);
+        return;
+    }
+    mDesenho->DefinirFantasma(1.0f, SDL_Color{});
 
     mTempoDePiscar += deltaTime;
     if (mTempoDePiscar >= kPiscar) {

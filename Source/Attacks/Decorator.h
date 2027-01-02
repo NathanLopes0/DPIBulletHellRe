@@ -29,9 +29,6 @@ namespace Decorator {
     constexpr std::array<Camada, 3> kOrdem = {Camada::Rapida, Camada::Dividida, Camada::Teleguiada};
     constexpr int kCamadas = static_cast<int>(kOrdem.size());
 
-    /// O nome do decorador, como no codigo: "Rapida", "Dividida", "Teleguiada" (com acento na tela).
-    const char* Nome(Camada c);
-
 
     /// A cara da bala com 'camadas' decoradores: "D0" a "D3".
     std::string Cara(int camadas);

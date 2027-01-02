@@ -8,7 +8,3 @@ Button::Button(Scene *scene) : Actor(scene) {
 
 }
 
-void Button::OnClick() {
-
-}
-

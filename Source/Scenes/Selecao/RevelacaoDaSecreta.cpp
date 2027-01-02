@@ -23,6 +23,7 @@
 #include "../../Motor/Game.h"
 #include "../Scene.h"
 #include "../TextoDeCena.h"
+#include "../../Interface/Conforto.h"
 
 namespace {
     const SDL_Color kOuro{255, 214, 90, 255};
@@ -178,7 +179,7 @@ void RevelacaoDaSecreta::Atualizar(const float deltaTime) {
     }
     for (const Faisca& f : Faiscas(meio, t, kFaiscas)) Quadrado(mFrente, f.onde, f.lado, ComAlfa(CorDe(f.cor), f.opacidade));
     if (const float clarao = Clarao(t); clarao > 0.0f) {
-        mFrente->Preencher(Vector2(0.0f, 0.0f), Vector2(largura, altura), ComAlfa(kBranco, 0.9f * clarao));
+        mFrente->Preencher(Vector2(0.0f, 0.0f), Vector2(largura, altura), ComAlfa(kBranco, Conforto::Clarao(0.9f * clarao)));
     }
 
     // Os parabens.

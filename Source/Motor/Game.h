@@ -267,11 +267,6 @@ public:
 
     // ---- Notas ----
 
-    /// A maior nota que o jogador ja tirou. Zero se nunca jogou.
-    [[nodiscard]] float GetMelhorNota(const int materia) const {
-        return ProgressoDoMapa().MelhorNota(materia);
-    }
-
     /// O 100 no Dificil nesta materia: a medalha do cartao da selecao de fases.
     [[nodiscard]] bool CemNoDificil(const int materia) const { return ProgressoDoMapa().CemNoDificil(materia); }
 
@@ -338,6 +333,9 @@ public:
     /// refeitas na proxima troca de tela (LimparTexturas).
     void DefinirDaltonismo(Daltonismo::Modo modo);
     [[nodiscard]] Daltonismo::Modo ModoDeDaltonismo() const { return mConfiguracao.daltonismo; }
+    /// O conforto visual (Conforto.h): muda na hora.
+    void DefinirMenosFlashes(bool menos);
+    [[nodiscard]] bool MenosFlashes() const { return mConfiguracao.menosFlashes; }
 
     /// A mesma regra que o desbloqueio le, e nao uma comparacao com 60 repetida em quem desenha. Do
     /// jogador 1.
@@ -691,7 +689,7 @@ private:
 
     /// Lidos em ProcessInput e consumidos em UpdateGame, que e onde existe
     /// deltaTime.
-    bool mHouveEntrada = false;
+    Gabinete::Mexidas mMexidas;
     bool mSaidaSegurada = false;
 
     /// A volta ao menu e a saida do operador, quadro a quadro. A tela cheia
@@ -707,8 +705,4 @@ private:
     void ChangeScene(Scene::SceneType sceneType);
     /// Le o dia de hoje e as festas dele (Festas).
     void OlharOCalendario();
-
-    bool HasPassed(int subject);
-
-    int CountPassedInList(const std::vector<int>& subjects);
 };

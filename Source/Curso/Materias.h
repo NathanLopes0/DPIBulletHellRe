@@ -75,7 +75,7 @@ namespace Materias {
     /// materia secreta abre sem a regra assim que o aluno passa na materia do "atalho" dela.
     std::string ChaveDoAtalho(const std::string& codigo);
 
-    // ---- As musicas (Assets/Sounds, de Ferramentas/gerar_musicas.py) ----
+    // ---- As musicas (Assets/Sounds) ----
 
     /// A de fundo das batalhas que nao pedem outra ("musica" no materias.json ou no semestre.json).
     constexpr const char* kMusicaPadrao = "batalha.ogg";

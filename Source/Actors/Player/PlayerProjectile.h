@@ -25,8 +25,8 @@ public:
     /// TCC. O tiro nasce onde o dono esta, e paga a nota do mesmo jeito.
     PlayerProjectile(class Scene* scene, class Actor* owner);
 
-    /// A duvida de um aluno: o balao com o "?" na cor dele (0 o primeiro, 1 o segundo -
-    /// Ferramentas/gerar_duvida.py). 'daTurma': a Duvida dos dois juntos, de perto (Juntos.h) - o
+    /// A duvida de um aluno: o balao com o "?" na cor dele (0 o primeiro, 1 o segundo).
+    /// 'daTurma': a Duvida dos dois juntos, de perto (Juntos.h) - o
     /// balao da turma, maior, que vale Juntos::kFatorDaTurma.
     PlayerProjectile(class Scene* scene, class Actor* owner, size_t quem, bool daTurma = false);
 

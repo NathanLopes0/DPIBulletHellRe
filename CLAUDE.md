@@ -186,7 +186,8 @@ do jogo usa ~2,5 GB (na do semestre, com a janela pequena, 0,3), então no máxi
 - Nada de `git reset --hard`, `git clean`, `git checkout --`/`git restore` em mudança
   alheia, rebase, `push --force` ou outra reescrita de histórico sem autorização.
 - Na `feat/modo-semestre` e nas branches de passo dela: commit e push liberados, e merge na
-  `feat/modo-semestre` quando a tarefa passar no CI. Fora delas, sem commit, push ou merge sem
+  `feat/modo-semestre` quando a tarefa ficar pronta, sem esperar o CI; se ele falhar, um
+  conserto ou um commit de revert. Fora delas, sem commit, push ou merge sem
   pedido explícito. Não troque de branch sem pedido.
 - Não atualize linha de base sem autorização: nunca rode `--atualizar` por conta própria.
 - Teste gerado automaticamente não está certo por definição. Confira que ele testa o

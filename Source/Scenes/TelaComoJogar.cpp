@@ -42,7 +42,7 @@ namespace {
     /// (SetAjustarAoTexto) em vez de virar duas.
     constexpr unsigned kSemQuebra = 4000;
 
-    /// Os topicos com imagem, lado a lado: a imagem (Ferramentas/gerar_manual.py), o titulo e o texto.
+    /// Os topicos com imagem, lado a lado: a imagem (Assets/Manual), o titulo e o texto.
     constexpr float kLarguraDaImagem = 290.0f;
     constexpr float kAlturaDaImagem = 190.0f;
     constexpr float kEntreImagens = 25.0f;
@@ -190,7 +190,7 @@ void TelaComoJogar::CriarAsMencoes(const float topo, const float meio) {
         ator->SetPosition(Vector2(x + 20.0f, y));
         auto* selo = ator->AddComponent<DrawAnimatedComponent>(Caminhos::Asset("Icons/DPIBHSelos.png"),
                                                                Caminhos::Asset("Icons/DPIBHSelos.json"), 200);
-        selo->AddAnimation("aceso", {2 * i});   // o aceso da mencao i (Ferramentas/gerar_interface.py)
+        selo->AddAnimation("aceso", {2 * i});   // o aceso da mencao i
         selo->SetAnimation("aceso");
         selo->SetEscalaPropria(kEscalaDoSelo);
         mSelos.push_back(selo);

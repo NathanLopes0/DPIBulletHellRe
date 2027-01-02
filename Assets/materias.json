@@ -79,7 +79,7 @@
 
     // ---- Coluna 4: o fim do curso ----
     // A "musica": a dela, no lugar da de sempre (Assets/Sounds). Tem uma parte para cada fase da luta: quem
-    // muda a duracao de uma gera a musica de novo (Ferramentas/gerar_musicas.py).
+    // muda a duracao de uma tem de refazer a musica.
     {
       "codigo": "TCC", "nome": "TCC",
       "nomeCompleto": "Trabalho de Conclusão de Curso", "professor": "Hugo",

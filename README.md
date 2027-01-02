@@ -159,10 +159,13 @@ ao menu. Num gabinete com fila, quem acabou de jogar deixa o próximo entrar na
 hora. Ao voltar de uma batalha, o cursor fica na última matéria escolhida.
 
 **As Opções** (do menu, da pausa da batalha, ou do Select em qualquer tela de menu e na luta) têm o volume da
-música e o dos efeitos, a tela cheia (só no computador; nela o cursor do mouse some) e o
-**daltonismo**: deuteranopia, protanopia ou tritanopia. Ligado, o jogo ajusta
+música e o dos efeitos, a tela cheia (só no computador; nela o cursor do mouse some), o
+**daltonismo** e os **menos flashes**. O daltonismo tem três tipos: deuteranopia, protanopia ou tritanopia. Ligado, o jogo ajusta
 todas as cores — imagens, linhas, caixas e texto — para aquela visão (a simulação
-de Machado, Oliveira e Fernandes e a correção de Fidaner). As opções são da
+de Machado, Oliveira e Fernandes e a correção de Fidaner), e o contorno de quem o tiro
+derruba vira um anel solto do desenho, branco para quem não vê o vermelho. Com **menos
+flashes**, a tela não treme, os clarões ficam fracos, nada pisca mais de duas vezes por
+segundo e o aluno protegido fica transparente em vez de piscar; a luta é a mesma. As opções são da
 máquina, e não do aluno.
 
 **Parado no menu**, o gabinete entra na tela de atração, que reveza cartazes: a
@@ -931,7 +934,7 @@ dificuldade, na das melhorias e na dos cosméticos. Nenhum pede confirmação.
 ./build/dpi_tests
 ```
 
-São **1956 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
+São **2137 casos**. Eles cobrem a parte do jogo que não depende de SDL nem de disco
 (a aritmética da nota, as regras de desbloqueio, a navegação da seleção, a
 montagem da personagem, as regras da dupla, o poder do orientador) e também **leem
 os arquivos de `Assets/` de verdade**: um JSON com erro de digitação, um chefe sem
@@ -1003,7 +1006,7 @@ tests/           a suíte
 
 A arte, os sons e as músicas do jogo já estão prontos em `Assets/`. Os scripts que os
 geraram (`gerar_*.py`, `desenhar_*.py`, `animar_professores.py`...) saíram do repositório em
-29/12/2026. Onde um comentário ainda cita um deles, ele está no histórico:
+29/12/2026. Para refazer uma folha ou um som, pegue o dele no histórico:
 `git show a5432d8:Ferramentas/<script>`.
 
 Dentro de cada pasta, o par `X.cpp` / `XArquivo.cpp` separa a camada pura (sem SDL

@@ -6,7 +6,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 
 #include "../../../Components/AIComponents/FSMComponent.h"
 #include "../../../Components/ColliderComponents/CircleColliderComponent.h"
@@ -21,27 +20,6 @@
 namespace {
     using Pareamento::Base;
     using Pareamento::Familia;
-
-    /// Um numero com virgula: 1,32.
-    std::string Decimal(const float x, const int casas) {
-        char b[32];
-        std::snprintf(b, sizeof b, "%.*f", casas, static_cast<double>(x));
-        std::string s(b);
-        for (char& ch : s) {
-            if (ch == '.') ch = ',';
-        }
-        return s;
-    }
-
-    std::string Graus(const float t) {
-        return std::to_string(static_cast<int>(std::lround(t))) + " °C";
-    }
-
-    std::string Letras(const std::vector<Base>& v, const size_t de, const size_t quantas) {
-        std::string s;
-        for (size_t k = de; k < v.size() && k < de + quantas; ++k) s += Pareamento::Letra(v[k]);
-        return s;
-    }
 
     std::string LetraDa(const Base b) {
         return std::string(1, Pareamento::Letra(b));

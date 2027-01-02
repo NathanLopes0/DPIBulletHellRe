@@ -19,6 +19,7 @@
 #include "../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Curso/MateriasArquivo.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/ProvaGamerAbre.h"
 #include "../Interface/SubstitutivaChega.h"
 #include "../Motor/CaminhosArquivo.h"
@@ -208,7 +209,7 @@ void AberturaDaProvaFinal::Atualizar(const float deltaTime) {
     mTempo += deltaTime;
     if (deltaTime > 0.0f) TocarOsSons(antes, mTempo);
     const float t = mTempo;
-    const Vector2 tremor = Abre::Tremor(t);
+    const Vector2 tremor = Abre::Tremor(t) * Conforto::Tremor(1.0f);
     for (DrawLinhasComponent* d : {mVeu, mCacos, mFundo, mNeon, mTubo, mClarao}) d->Limpar();
 
     const Vector2 tela(static_cast<float>(mCena.GetGame()->GetWindowWidth()), static_cast<float>(mCena.GetGame()->GetWindowHeight()));
@@ -260,8 +261,8 @@ void AberturaDaProvaFinal::DesenharOsCartoes(const float t, const Vector2& tremo
         const bool inteiro = t < quebra;
         const bool racha = inteiro && t >= quebra - Abre::kAntesDeQuebrar;
         Vector2 desvio = tremor;
-        if (Abre::Falhando(t)) desvio.x += (Math::RuidoFixo(k + 10 * static_cast<int>(t / 0.04f), 21) - 0.5f) * 30.0f;
-        if (racha) desvio.x += static_cast<int>(t / 0.033f) % 2 == 0 ? 5.0f : -5.0f;
+        if (Abre::Falhando(t)) desvio.x += Conforto::Tremor(1.0f) * (Math::RuidoFixo(k + 10 * static_cast<int>(t / 0.04f), 21) - 0.5f) * 30.0f;
+        if (racha) desvio.x += Conforto::Tremor(static_cast<int>(t / 0.033f) % 2 == 0 ? 5.0f : -5.0f);
         for (std::size_t a = 0; a < c.atores.size(); ++a) {
             // Antes da primeira falha quem os move e a fila da cena.
             if (t >= Abre::kFalha) c.atores[a]->SetPosition(mLugares[i][a] + desvio);
@@ -403,7 +404,7 @@ void AberturaDaProvaFinal::DesenharAsEstrelas(const float t, const Vector2& trem
 void AberturaDaProvaFinal::DesenharOImpacto(const float t) {
     const float d = t - Abre::kImpacto;
     const Vector2 tela(static_cast<float>(mCena.GetGame()->GetWindowWidth()), static_cast<float>(mCena.GetGame()->GetWindowHeight()));
-    if (const float clarao = Abre::Clarao(t); clarao > 0.0f) mClarao->Preencher(Vector2::Zero, tela, ComAlfa(kBranco, 210.0f * clarao));
+    if (const float clarao = Abre::Clarao(t); clarao > 0.0f) mClarao->Preencher(Vector2::Zero, tela, ComAlfa(kBranco, Conforto::Clarao(210.0f * clarao)));
     // As ondas do impacto: o contorno do quadro, que se abre para fora da tela.
     for (int k = 0; k < 4; ++k) {
         const float u = (d - 0.09f * static_cast<float>(k)) / 0.7f;
@@ -431,7 +432,7 @@ void AberturaDaProvaFinal::DesenharOImpacto(const float t) {
 }
 
 void AberturaDaProvaFinal::DesenharAFalha(const float t) {
-    if (!Abre::Falhando(t)) return;
+    if (!Abre::Falhando(t) || Conforto::Reduzido()) return;
     // As faixas da tela que escorregam, trocando a cada kPorVez.
     constexpr float kPorVez = 0.053f;
     const int vez = static_cast<int>(t / kPorVez);
@@ -451,7 +452,7 @@ void AberturaDaProvaFinal::EscreverOTitulo(const float t, const Vector2& tremor)
     // "SEMESTRE CONCLUIDO", que falha e vira pergunta, some no escuro, e volta como o do quadro.
     std::string titulo;
     if (t < Abre::kFalha) titulo = mTituloDeAntes;
-    else if (Abre::Falhando(t)) titulo = static_cast<int>(t / 0.053f) % 2 == 0 ? "S3M3STR3 C0NCLU!D0" : "5EM&STR# CO#CLU?DO";
+    else if (Abre::Falhando(t)) titulo = static_cast<int>(t / Conforto::Metade(0.053f)) % 2 == 0 ? "S3M3STR3 C0NCLU!D0" : "5EM&STR# CO#CLU?DO";
     else if (t < Abre::kQuebras.back()) titulo = mTituloDeAntes + "?";
     else if (t >= Abre::kNome) titulo = mTituloDoQuadro;
     if (titulo != mTituloEscrito) {

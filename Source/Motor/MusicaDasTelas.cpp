@@ -9,7 +9,7 @@
 #include "../Curso/Materias.h"
 
 namespace {
-    /// Enquanto a prova final do semestre espera (Ferramentas/musicas/convite_gamer.py).
+    /// Enquanto a prova final do semestre espera.
     constexpr const char* kDaProvaGamer = "convite_gamer.ogg";
 
     /// As telas em que ela comeca, se ainda nao toca.

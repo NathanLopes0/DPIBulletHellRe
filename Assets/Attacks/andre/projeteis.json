@@ -23,7 +23,7 @@
     "margemDivisorDeTela": 0
   },
 
-  // A fase 1 - o desvio condicional (Condicional.h). Arte de Ferramentas/gerar_andre.py, no estilo
+  // A fase 1 - o desvio condicional (Condicional.h), no estilo
   // de pixel do balao acima.
   "Balao": {
     "sprite": "Teachers/Projectiles/DPIBHAndreBaloes.png",

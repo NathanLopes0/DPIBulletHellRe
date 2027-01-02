@@ -26,7 +26,7 @@ namespace {
     const SDL_Color kCorDoCursor{255, 214, 90, 255};
     const SDL_Color kNada{0, 0, 0, 0};
 
-    /// Na folha, o aceso da mencao i e o quadro 2i, e a silhueta o 2i + 1 (gerar_interface.py).
+    /// Na folha, o aceso da mencao i e o quadro 2i, e a silhueta o 2i + 1.
     DrawAnimatedComponent* Criar(Scene& cena, const Vector2& onde, const int ordem) {
         auto ator = std::make_unique<Actor>(&cena);
         ator->SetPosition(onde);
