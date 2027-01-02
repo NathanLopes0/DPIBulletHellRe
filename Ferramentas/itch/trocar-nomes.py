@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-A VERSAO DO ITCH.IO: o mesmo jogo, com os nomes dos professores trocados (nomes.py).
+A VERSAO DO ITCH.IO: o mesmo jogo, com os nomes dos professores trocados (nomes.py) e as cores da roupa e do
+cabelo deles tambem (visual.py, que precisa do Pillow: apt install python3-pil).
 
     python3 Ferramentas/itch/trocar-nomes.py --no-lugar [pasta]   troca na copia de trabalho
     python3 Ferramentas/itch/trocar-nomes.py --conferir <pasta>   procura nome real num pacote montado
@@ -21,6 +22,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 import nomes  # noqa: E402 - ao lado deste arquivo
+import visual  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 ONDE = ['Source', 'Assets', 'Licencas', 'tests', 'Ferramentas/pacote-de-teste', 'Ferramentas/pacote-linux',
@@ -100,6 +102,8 @@ def no_lugar(pasta):
     substituir(pasta, 'Source/Motor/SistemaDoAtualizadorWindows.cpp', antes + 'teste-semestre', base + nomes.PAGINA_DO_WINDOWS)
     substituir(pasta, 'Ferramentas/pacote-de-teste/Atualizador/atualizar.ps1', antes + 'teste-semestre', base + nomes.PAGINA_DO_WINDOWS)
     substituir(pasta, 'Ferramentas/pacote-linux/Atualizador/atualizar.sh', antes + 'linux-master', base + nomes.PAGINA_DO_LINUX)
+
+    visual.trocar_visual(pasta)
 
     destinos, mudados = {}, 0
     for a in arquivos:
