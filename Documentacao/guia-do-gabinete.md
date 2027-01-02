@@ -1,6 +1,6 @@
 # Guia do gabinete do DPI Bullet Hell
 
-O jogo liga, joga e volta à abertura sozinho. Para cuidar dele, bastam um teclado e um pendrive.
+O jogo liga, joga e volta à abertura sozinho. Para cuidar dele, bastam um teclado e um pendrive ([mais detalhes](gabinete.md)).
 
 Pasta do jogo: ______________ · Quem cuida: ______________ · Quem tem a senha: ______________
 
@@ -12,12 +12,12 @@ Pasta do jogo: ______________ · Quem cuida: ______________ · Quem tem a senha:
 
 ## Todo mês
 
-1. Com o jogo fechado, copie a pasta **Saves**, que fica na pasta do jogo, para um pendrive. Para recuperar os dados, ponha a cópia no lugar dela.
+1. Com o jogo fechado, copie a pasta **Saves**, da pasta do jogo, para um pendrive.
 2. Confira a data e a hora. Sem internet o relógio pode se perder, e a prova da semana depende dele.
 
 ## Para atualizar
 
-1. Copie a Saves, como acima, e leve no pendrive a pasta atualizacao-gabinete, já extraída do zip.
+1. Copie a Saves e leve no pendrive a pasta atualizacao-gabinete, já extraída do zip.
 2. Com o jogo fechado, abra essa pasta, clique com o botão direito num espaço vazio e escolha "Abrir no terminal".
 3. Digite `bash atualizar.sh` e espere o "Pronto!". A versão anterior fica ao lado, com "-antigo-" no nome.
 
@@ -32,6 +32,4 @@ Pasta do jogo: ______________ · Quem cuida: ______________ · Quem tem a senha:
 
 ## Dados pessoais
 
-A Saves guarda matrículas, notas e o histórico das partidas: não a publique nem a envie por grupos. O histórico (arquivos "tentativas") pode ser apagado sem perder o ranking. **A decidir:** quem pode ver os dados e quando apagar o histórico.
-
-Mais detalhes, no [documento técnico do gabinete](gabinete.md).
+A Saves guarda matrículas e notas: não a publique. O histórico (arquivos "tentativas") pode ser apagado sem perder o ranking. **A decidir:** quem pode ver os dados e quando apagar o histórico.

@@ -7,6 +7,9 @@ cd "$(dirname "$(readlink -f "$0")")" || exit 1
 REABRIR=sim
 if [ "${1:-}" = "--uma-vez" ]; then REABRIR=nao; shift; fi
 mkdir -p Saves
+# So uma tela de verdade: sem nenhuma, o SDL desenharia numa invisivel ("offscreen"), e o jogo ficaria aberto
+# sem ninguem ver, ate depois de encerrada a sessao.
+export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-x11,wayland}"
 
 # Um log passado de 5 MB vira o .1, no lugar do .1 de antes: nenhum cresce sem limite.
 aparar() { if [ -f "$1" ] && [ "$(wc -c < "$1")" -gt 5000000 ]; then mv "$1" "$1.1"; fi; }

@@ -12,6 +12,7 @@ JOGAR = os.path.join(RAIZ, 'Ferramentas', 'pacote-gabinete', 'jogar.sh')
 
 JOGO = '''#!/bin/sh
 echo "$@" >> argumentos
+echo "$SDL_VIDEODRIVER" >> telas
 codigo=$(head -1 codigos)
 sed -i 1d codigos
 exit "${codigo:-0}"
@@ -43,7 +44,8 @@ class JogarDoGabinete(unittest.TestCase):
     def _rodar(self, codigos, *argumentos):
         with open(os.path.join(self.pasta, 'codigos'), 'w') as f:
             f.writelines(f'{c}\n' for c in codigos)
-        ambiente = dict(os.environ, PATH=os.path.join(self.pasta, 'falsos') + ':' + os.environ['PATH'])
+        ambiente = {k: v for k, v in os.environ.items() if k != 'SDL_VIDEODRIVER'}
+        ambiente.update(PATH=os.path.join(self.pasta, 'falsos') + ':' + os.environ['PATH'])
         return subprocess.run(['sh', os.path.join(self.pasta, 'jogar.sh'), *argumentos], env=ambiente,
                               timeout=30).returncode
 
@@ -65,6 +67,10 @@ class JogarDoGabinete(unittest.TestCase):
     def test_sem_conseguir_abrir_desiste(self):
         self.assertEqual(self._rodar([3] * 10), 3)
         self.assertEqual(len(self._linhas('argumentos')), 5)
+
+    def test_so_abre_numa_tela_de_verdade(self):
+        self._rodar([0])
+        self.assertEqual(self._linhas('telas'), ['x11,wayland'])
 
     def test_uma_vez_nao_reabre(self):
         self.assertEqual(self._rodar([139, 0], '--uma-vez', '--ociosidade', '30'), 139)
