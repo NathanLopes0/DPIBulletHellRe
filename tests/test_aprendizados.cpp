@@ -2276,20 +2276,6 @@ TEST_CASE("Semestre: a tela diz o que o aluno aprendeu") {
     Aprendizados::Combos::Aprender(c, Id::Agentes);
     CHECK(QuadroDoSemestre::Caderno(c) ==
           "Aprendizados: overclock, árvore de busca, SELECT, agentes, linkagem (combo).");
-    // As conexoes, numa linha so delas, com as duas pecas.
-    Aprendizados::Caderno d;
-    d.Aprender(Id::Guardrails);
-    d.Aprender(Id::Redirecionado);
-    CHECK(QuadroDoSemestre::Conexoes(c).empty());
-    CHECK(QuadroDoSemestre::Caderno(d) == "Aprendizados: guardrails, 301.");
-    CHECK(QuadroDoSemestre::Conexoes(d) == "Conexão: desvio 301 (301 + guardrails).");
-    d.Aprender(Id::Rejeita);
-    d.Aprender(Id::Retropropagacao);
-    CHECK(QuadroDoSemestre::Conexoes(d) ==
-          "Conexões: desvio 301 (301 + guardrails), dados de treino (o autômato rejeita + retropropagação).");
-    // Com tres, so os nomes: as pecas nao cabem na linha.
-    d.Aprender(Id::Rpc);
-    CHECK(QuadroDoSemestre::Conexoes(d) == "Conexões: desvio 301, dados de treino, proxy reverso.");
     using Aprendizados::Conexao;
     CHECK(QuadroDoSemestre::Nomes({Conexao::Desvio}) == "desvio 301");
     CHECK(QuadroDoSemestre::Nomes({Conexao::Desvio, Conexao::Await, Conexao::Finally}) == "desvio 301, await e finally");

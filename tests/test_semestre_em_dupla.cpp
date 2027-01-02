@@ -191,23 +191,6 @@ TEST_CASE("Semestre em dupla: cada um tem o sorteio de cartas dele, e o do prime
     CHECK(diferentes >= 18);
 }
 
-TEST_CASE("Semestre em dupla: as linhas das telas dizem de quem e cada caderno") {
-    Aprendizados::Caderno deUm, deDois;
-    deDois.Aprender(Id::Guardrails);
-    deDois.Aprender(Id::Redirecionado);
-    const Semestre::Andamento a(Provas(3), std::vector<Aprendizados::Caderno>{deUm, deDois});
-    CHECK(QuadroDoSemestre::Caderno(a, 0) == "J1: nenhum aprendizado ainda.");
-    CHECK(QuadroDoSemestre::Caderno(a, 1) == "J2: guardrails, 301.");
-    // Em meia tela a conexao so diz o nome: as duas pecas ja estao na linha de cima.
-    CHECK(QuadroDoSemestre::Conexoes(a, 0).empty());
-    CHECK(QuadroDoSemestre::Conexoes(a, 1) == "Conexão: desvio 301.");
-
-    // Sozinho, as linhas sao as de sempre.
-    const Semestre::Andamento so(Provas(3), deDois);
-    CHECK(QuadroDoSemestre::Caderno(so, 0) == QuadroDoSemestre::Caderno(deDois));
-    CHECK(QuadroDoSemestre::Conexoes(so, 0) == "Conexão: desvio 301 (301 + guardrails).");
-}
-
 TEST_CASE("Semestre em dupla: as telas dizem o que se conecta entre os dois") {
     using Aprendizados::Conexao;
     Aprendizados::Caderno deUm, deDois;
@@ -219,8 +202,6 @@ TEST_CASE("Semestre em dupla: as telas dizem o que se conecta entre os dois") {
     REQUIRE(a.DoParceiro(0) != nullptr);
     CHECK(a.DoParceiro(0)->Itens() == deDois.Itens());
     CHECK(a.DoParceiro(1)->Itens() == deUm.Itens());
-    CHECK(QuadroDoSemestre::Conexoes(a, 0) == "Com J2: desvio 301.");
-    CHECK(QuadroDoSemestre::Conexoes(a, 1) == "Conexão: dados de treino. Com J1: desvio 301.");
 
     // Na escolha, quem olha a carta le o que ela faz, e o parceiro le o convite.
     const auto recados = QuadroDoSemestre::RecadosDasConexoes(Id::Redirecionado, {Conexao::ProxyReverso}, {Conexao::Desvio}, 1);

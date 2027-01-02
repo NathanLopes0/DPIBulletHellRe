@@ -62,9 +62,11 @@ namespace {
     constexpr int kLarguraDoCarimbo = 270;
     constexpr int kAlturaDoCarimbo = 48;
     /// O tanto que a tela escurece atras de quem fecha um combo, e quando ela volta a clarear, antes de a
-    /// carta voar para o caderno (s, contando do fim do anuncio).
+    /// carta voar para o alto da mesa (s, contando do fim do anuncio).
     constexpr float kForcaDoVeuDaTela = 165.0f;
     constexpr float kClareia = 0.8f;
+    /// Onde o voo da escolhida acaba: no alto da mesa (px).
+    constexpr float kAltoDaMesa = 88.0f;
     /// Quanto a carta sai para o lado no meio do voo (px).
     constexpr float kCurvaDoVoo = 46.0f;
     /// As faiscas da carta que fecha um combo, e quanto delas se ve com o cursor noutra.
@@ -82,8 +84,7 @@ namespace {
     };
     /// As linhas da mesa e a altura do meio das cartas, com a tela inteira e com metade dela.
     struct Medidas {
-        Linha caderno;
-        Linha conexoes;
+        Linha convite;
         float cartas;
         Linha estado;
         /// A altura da linha de estado com o lembrete da conexao embaixo dela, e a dele.
@@ -91,8 +92,8 @@ namespace {
         Linha lembrete;
     };
     // Tudo acima do rodape (Rodape::kAltura), que comeca em y = 752.
-    constexpr Medidas kTelaInteira{{88.0f, 18, 1100, 1}, {110.0f, 16, 1100, 1}, 398.0f, {733.0f, 18, 1170, 1}, 721.0f, {742.0f, 16, 1170, 1}};
-    constexpr Medidas kMetade{{80.0f, 16, 570, 2}, {110.0f, 14, 570, 1}, 398.0f, {729.0f, 15, 570, 2}, 720.0f, {742.0f, 14, 570, 1}};
+    constexpr Medidas kTelaInteira{{96.0f, 16, 1100, 1}, 398.0f, {733.0f, 18, 1170, 1}, 721.0f, {742.0f, 16, 1170, 1}};
+    constexpr Medidas kMetade{{96.0f, 15, 570, 1}, 398.0f, {729.0f, 15, 570, 2}, 720.0f, {742.0f, 14, 570, 1}};
     const Medidas& MedidasDa(const MesaDeCartas::Lugar& lugar) { return lugar.metade ? kMetade : kTelaInteira; }
 
     // ---- Os poderes, por cima da mesa ----
@@ -164,7 +165,6 @@ MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t 
       mMeio(lugar.tela.x + lugar.tela.w / 2.0f), mTexturaDasFolhas(std::move(textura))
 {
     const Medidas& medidas = MedidasDa(mLugar);
-    CriarCaderno();
     if (const Aprendizados::Caderno* parceiro = DoParceiro()) mDoParceiroVistos = parceiro->Itens().size();
     auto veu = std::make_unique<Actor>(&mCena);
     veu->SetPosition(Vector2(mMeio, mLugar.tela.y + mLugar.tela.h / 2.0f));
@@ -189,7 +189,11 @@ MesaDeCartas::MesaDeCartas(Scene& cena, const Letras& letras, const std::size_t 
                     medidas.estado.linhas, kOrdemDasFaiscas);
     mLembrete = Texto(" ", Vector2(mMeio, medidas.lembrete.y), medidas.lembrete.letra, medidas.lembrete.largura,
                       Color::LightYellow, medidas.lembrete.linhas, kOrdemDasFaiscas);
-    if (mLugar.metade) CriarEspera();
+    if (mLugar.metade) {
+        mConvite = Texto(" ", Vector2(mMeio, medidas.convite.y), medidas.convite.letra, medidas.convite.largura,
+                         CorDoTextoDoAluno(Parceiro()), medidas.convite.linhas);
+        CriarEspera();
+    }
     CriarBotaoDaTroca();
 
     mPodeTrocar = !mCartas.empty() && mGame->CartaDaTrocaDoSemestre(NaMesa(), mQuem).has_value();
@@ -223,10 +227,9 @@ std::optional<Aprendizados::Id> MesaDeCartas::NoCursor() const {
 }
 
 void MesaDeCartas::VerOParceiro(const std::optional<Aprendizados::Id> carta) {
-    const Semestre::Andamento* a = mGame->SemestreEmCurso();
     const Aprendizados::Caderno* meu = Caderno();
     const Aprendizados::Caderno* parceiro = DoParceiro();
-    if (!a || !meu || !parceiro || !mConexoes) return;
+    if (!meu || !parceiro || !mConvite) return;
 
     // O parceiro aprendeu mais um, e o que as cartas da mesa fecham com ele pode ter mudado: ele fechou sozinho a
     // conexao que uma delas prometia, ou, no Veterano, em que as materias dos dois sao outras, trouxe o par de uma.
@@ -240,17 +243,15 @@ void MesaDeCartas::VerOParceiro(const std::optional<Aprendizados::Id> carta) {
         }
     }
 
-    // A linha das conexoes: o convite enquanto ele olha uma carta que se conecta com as deste aluno; senao, as que
-    // valem. A escolhida deste aluno so entra nela quando pousa.
-    if (mEscolhida >= 0 && !mPousou) return;
+    // O convite, enquanto ele olha uma carta que se conecta com as deste aluno. A escolhida deste aluno so conta
+    // depois do voo dela.
+    if (mEscolhida >= 0 && Destaque::Voo(mAnunciando, DuracaoDoAnuncio()) < 1.0f) return;
     const std::string convite =
         carta ? QuadroDoSemestre::Convite(*carta, Aprendizados::Conexoes::FechaComOParceiro(*parceiro, *meu, *carta), Parceiro())
               : std::string();
-    const std::string linha = convite.empty() ? QuadroDoSemestre::Conexoes(*a, mQuem) : convite;
-    if (linha == mConexoesEscritas) return;
-    mConexoesEscritas = linha;
-    mConexoes->SetText(linha.empty() ? " " : linha);
-    mConexoes->SetColor(convite.empty() ? ParaVector3(kCiano) : CorDoTextoDoAluno(Parceiro()));
+    if (convite == mConviteEscrito) return;
+    mConviteEscrito = convite;
+    mConvite->SetText(convite.empty() ? " " : convite);
 }
 
 DrawTextComponent* MesaDeCartas::Texto(const std::string& conteudo, const Vector2& onde, const int tamanho,
@@ -277,21 +278,6 @@ DrawTextComponent* MesaDeCartas::Etiqueta(const std::size_t indice, const std::s
     caixa->AddComponent<DrawCaixaComponent>(largura, 22, cor, kFundoDaPrevia, 1, OrdemDaCarta(indice, kDaCartaAPrevia + 2));
     mCartas[indice].pecas.emplace_back(mCena.AddActor(std::move(caixa)), centro);
     return TextoDaCarta(indice, conteudo, centro, 14, largura - 6, ParaVector3(cor), 1, kDaCartaAPrevia + 3);
-}
-
-void MesaDeCartas::CriarCaderno() {
-    const Medidas& medidas = MedidasDa(mLugar);
-    const Semestre::Andamento* a = mGame->SemestreEmCurso();
-    if (a) {
-        mCaderno = Texto(QuadroDoSemestre::Caderno(*a, mQuem), Vector2(mMeio, medidas.caderno.y), medidas.caderno.letra,
-                         medidas.caderno.largura, mLugar.metade ? CorDoTextoDoAluno(mQuem) : Color::LightYellow,
-                         medidas.caderno.linhas);
-    }
-    // As conexoes que ele ja tem, logo embaixo.
-    const std::string conexoes = a ? QuadroDoSemestre::Conexoes(*a, mQuem) : "";
-    mConexoes = Texto(conexoes.empty() ? " " : conexoes, Vector2(mMeio, medidas.conexoes.y), medidas.conexoes.letra,
-                      medidas.conexoes.largura, ParaVector3(kCiano), medidas.conexoes.linhas);
-    mConexoesEscritas = conexoes;
 }
 
 void MesaDeCartas::CriarCarta(const std::size_t indice) {
@@ -591,13 +577,12 @@ void MesaDeCartas::Animar(const float deltaTime) {
         AnimarBotaoDaTroca(i, mCartas[i].centro.x + fila[i].x, deltaTime);
     }
 
-    // Atras de quem fechou um combo a tela escurece, e volta a clarear antes do voo para o caderno.
+    // Atras de quem fechou um combo a tela escurece, e volta a clarear antes do voo dela.
     if (mGrande) {
         const float clareia = Destaque::Suave((mAnunciando - (DuracaoDoAnuncio() - kClareia)) / 0.2f);
         const float veu = Destaque::Suave(mAnunciando / 0.18f) * (1.0f - clareia);
         mVeuDaTela->SetFundo({0, 0, 0, static_cast<Uint8>(kForcaDoVeuDaTela * veu)});
     }
-    if (mEscolhida >= 0 && !mPousou && Destaque::Voo(mAnunciando, DuracaoDoAnuncio()) >= 1.0f) Pousar();
     for (DrawTextComponent* t : mEspera) {
         if (t) t->SetIsVisible(Terminou());
     }
@@ -617,7 +602,7 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     const Vector2 desvio(lugar.x, -(kSobe * foco - virada.descida));
     const Vector2 naTela = carta.centro + desvio;
 
-    // A folha: virando na entrada, encolhida ao lado da do cursor, voando para o caderno a escolhida, e se
+    // A folha: virando na entrada, encolhida ao lado da do cursor, voando para o alto da mesa a escolhida, e se
     // desfazendo as outras.
     DrawFolhaComponent::Pose pose;
     pose.centro = naTela;
@@ -633,8 +618,8 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
         pose.desfeita = Destaque::Desfeita(mAnunciando);
     } else if (voo > 0.0f) {
         naFolha = true;
-        const Vector2 caderno(mMeio, MedidasDa(mLugar).caderno.y);
-        pose.centro = Vector2::Lerp(naTela, caderno, voo) + Vector2(kCurvaDoVoo * std::sin(Math::Pi * voo), 0.0f);
+        const Vector2 alto(mMeio, kAltoDaMesa);
+        pose.centro = Vector2::Lerp(naTela, alto, voo) + Vector2(kCurvaDoVoo * std::sin(Math::Pi * voo), 0.0f);
         pose.escalaX = pose.escalaY = Destaque::EscalaNoVoo(voo);
         pose.opacidade = voo >= 1.0f ? 0.0f : 1.0f;
     }
@@ -681,22 +666,6 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     if (Decidiu()) vistas = escolhida && voo <= 0.0f ? 1.0f : 0.0f;
     carta.faiscas->SetForca(vistas);
     carta.faiscas->SetOndas(escolhida ? mAnunciando : -1.0f);
-}
-
-void MesaDeCartas::Pousar() {
-    mPousou = true;
-    const Semestre::Andamento* a = mGame->SemestreEmCurso();
-    if (!a) return;
-    if (mCaderno) {
-        mCaderno->SetText(QuadroDoSemestre::Caderno(*a, mQuem));
-        mCaderno->SetColor(ParaVector3(kDourado));
-    }
-    const std::string conexoes = QuadroDoSemestre::Conexoes(*a, mQuem);
-    if (mConexoes && !conexoes.empty()) {
-        mConexoes->SetText(conexoes);
-        mConexoes->SetColor(ParaVector3(kCiano));
-        mConexoesEscritas = conexoes;
-    }
 }
 
 void MesaDeCartas::AtualizarEstado() {
