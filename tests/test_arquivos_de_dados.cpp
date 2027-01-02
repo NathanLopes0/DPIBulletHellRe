@@ -4080,9 +4080,9 @@ TEST_CASE("Dados: Assets/cosmeticos.json nao tem problema nenhum, e cada cosmeti
     CHECK_MESSAGE(catalogo.problemas.empty(), "problemas em cosmeticos.json:" << Juntar(catalogo.problemas));
     for (const Lugar lugar : Cosmeticos::kLugares) {
         CAPTURE(Cosmeticos::Chave(lugar));
-        // Colunas do mesmo tamanho, sem buraco na grade da loja: so na ultima linha pode faltar.
+        // Colunas do mesmo tamanho: sem buraco na grade da loja.
         const auto coluna = catalogo.Do(lugar);
-        CHECK(static_cast<int>(coluna.size()) >= QuadroDosCosmeticos::Linhas(catalogo) - 1);
+        CHECK(static_cast<int>(coluna.size()) == QuadroDosCosmeticos::Linhas(catalogo));
         // Do mais barato ao mais caro: a vitrine rola ate os de luxo.
         CHECK(std::is_sorted(coluna.begin(), coluna.end(), [](const auto* a, const auto* b) { return a->preco < b->preco; }));
     }

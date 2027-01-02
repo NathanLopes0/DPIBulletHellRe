@@ -71,9 +71,9 @@
     { "chave": "impressora", "lugar": "mascote", "preco": 5,
       "nome": "Xerox da Florestal",
       "piada": "Segue você por toda parte, menos no dia da entrega." },
-    { "chave": "bug", "lugar": "mascote", "preco": 5,
-      "nome": "Bug de Estimação",
-      "piada": "Não é um defeito: é um bichinho. Se tentar matar, voltam dois." },
+    { "chave": "turing", "antes": "bug", "lugar": "mascote", "preco": 5,
+      "nome": "Alan Turing",
+      "piada": "Ateu, homossexual e pai da computação. No Dia dos Pais, seu computador trava de emoção." },
     { "chave": "cigarra", "lugar": "mascote", "preco": 6,
       "nome": "Cigarra do Recanto",
       "piada": "Canta o semestre inteiro, não estuda nada e passa com 60." },
@@ -96,10 +96,6 @@
     { "chave": "piscina", "lugar": "mascote", "preco": 45,
       "nome": "Piscina do DCE",
       "piada": "Ficou anos fechada. Quando abriu, você achou mais seguro levar para casa." },
-    // Uma homenagem: ele corria maratonas (2h46min em 1947). E o unico na ultima linha da vitrine.
-    { "chave": "turing", "lugar": "mascote", "preco": 50,
-      "nome": "Alan Turing",
-      "piada": "Pai da computação e maratonista. Se ele vai parar, ninguém consegue prever." },
 
     { "chave": "pao-de-queijo", "lugar": "duvida", "preco": 1,
       "nome": "Pão de Queijo",
