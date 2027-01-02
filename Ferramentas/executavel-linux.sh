@@ -91,6 +91,9 @@ if ldd "$PACOTE/DPIBulletHellRe" | grep -E "SDL|not found" | grep -v "$PACOTE/li
     echo "!!! o executavel ainda pede bibliotecas de fora do pacote (acima)"; exit 1
 fi
 cp -r "$RAIZ/Assets" "$PACOTE/"
+# A licenca do jogo, os creditos e os avisos das bibliotecas e das fontes, que o pacote tem de levar.
+cp -r "$RAIZ/Licencas" "$PACOTE/"
+cp "$RAIZ/LICENSE" "$PACOTE/Licencas/LICENSE.txt"
 rm -f "$PACOTE/Assets/ideias.txt"
 cat > "$PACOTE/LEIA-ME.txt" <<'TXT'
 DPI Bullet Hell - Linux (64 bits)

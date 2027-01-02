@@ -269,6 +269,7 @@ class OCompartilhado(RepositorioDeMentira):
 class OQueNaoEntraNoJogo(RepositorioDeMentira):
 
     def test_so_documentacao_nao_roda_linha_de_base(self):
+        self.escrever('Licencas/CREDITOS.txt', 'creditos\n')
         self.acrescentar('README.md')
         self.escrever('Documentacao/requisitos.md', '# nada\n')
         s, _ = self.escolha()
