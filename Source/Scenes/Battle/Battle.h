@@ -50,7 +50,7 @@ class GradeDoSemestre;
 class RelogioDaFase;
 class EfeitoDaTroca;
 class EfeitosDaBatalha;
-class NumeroDePerto;
+class SomDePerto;
 class AprendizadosEmCampo;
 class MedidaDoSemestre;
 class MelhoriasEmCampo;
@@ -405,8 +405,8 @@ private:
 
     /// As faiscas, as ondas do Ponto Extra e as moedas (EfeitosDaBatalha.h).
     std::unique_ptr<EfeitosDaBatalha> mEfeitos;
-    /// A nota ganha de perto, ao lado do professor (NumeroDePerto.h).
-    std::unique_ptr<NumeroDePerto> mNumeroDePerto;
+    /// O som do acerto de perto (SomDePerto.h).
+    std::unique_ptr<SomDePerto> mSomDePerto;
     /// Por cima dos alunos: o feixe e o escudo do Ponto Extra, o sinal, o valeu, a mira presa e a
     /// hitbox (DesenhoSobreOsAlunos.h).
     std::unique_ptr<DesenhoSobreOsAlunos> mDesenhoSobreOsAlunos;
@@ -469,7 +469,7 @@ private:
     std::array<Branco::Estado, 2> mBrancos;
     /// 'aluno' errou uma questao: na dupla, pode dar branco.
     void ErrouNoBranco(Player& aluno);
-    /// O baque de quem levou um tiro: o som, a tela que treme de leve, e a soma de perto dele que acaba.
+    /// O baque de quem levou um tiro: o som, a tela que treme de leve, e a sequencia de perto dele que acaba.
     void SentirODano(const Player& aluno);
     /// Um quadro do branco dos dois: quem esta perto de quem, quem sai sozinho, quem foi explicado, e o
     /// desenho de quem esta de branco.

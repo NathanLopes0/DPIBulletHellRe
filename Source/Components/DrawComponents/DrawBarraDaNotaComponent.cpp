@@ -273,15 +273,15 @@ void DrawBarraDaNotaComponent::DesenharODourado(SDL_Renderer* renderer, const in
     // Na nota cheia a barra ja e dourada; e fora do rodape ela e o golpe do Ferreira.
     const float luz = Conforto::Clarao(mEstado.dourado);
     if (luz <= 0.0f || mCheia || mPosada) return;
-    constexpr int kCamadas = 5;
+    constexpr int kCamadas = 3;
     for (int k = kCamadas; k >= 1; --k) {
-        const int lado = 3 + 7 * k;                     // para os lados
-        const int sobra = kMoldura + 2 * k;             // para cima e para baixo da barra
+        const int lado = 2 + 3 * k;                     // para os lados
+        const int sobra = k;                            // para cima e para baixo da barra
         Caixa(renderer, x + xNota - lado, y - sobra, 2 * lado, mAltura + 2 * sobra, kRaio + sobra,
-              [&](float) { SDL_Color c = kOuro; c.a = static_cast<Uint8>(255.0f * 0.27f * luz); return c; });
+              [&](float) { SDL_Color c = kOuro; c.a = static_cast<Uint8>(255.0f * 0.16f * luz); return c; });
     }
-    Cor(renderer, {255, 250, 215, 255}, luz);
-    const SDL_Rect ponta{x + xNota - 3, y - 2, 5, mAltura + 4};
+    Cor(renderer, kOuro, luz);
+    const SDL_Rect ponta{x + xNota - 2, y + 1, 3, mAltura - 2};
     SDL_RenderFillRect(renderer, &ponta);
 }
 
