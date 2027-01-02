@@ -9,6 +9,7 @@
 #include "../../Motor/EscalaDaTela.h"
 #include "../../Motor/Font.h"
 #include "../../Actors/Actor.h"
+#include "../../Interface/Idioma.h"
 #include "../../Motor/Game.h"
 #include "../../Scenes/Scene.h"
 
@@ -18,6 +19,7 @@ DrawTextComponent::DrawTextComponent(Actor *owner, const std::string &text, Font
     mHeight(height),
     mSize(fontSize),
     mFont(font),
+    mIdioma(Idioma::Versao()),
     mTexto(text)
 {
     SDL_Renderer* renderer = owner->GetScene()->GetGame()->GetRenderer();
@@ -96,9 +98,11 @@ void DrawTextComponent::Draw(SDL_Renderer *renderer)
     if (!IsVisible()) return;
 
     // A tela mudou de tamanho: o texto e desenhado de novo, nitido no tamanho novo.
+    // O idioma trocado nas opcoes vale na hora, tambem na tela que ficou por baixo.
     const float escalaDaTela = EscalaDaTela(renderer);
-    if (std::fabs(escalaDaTela - mEscala) > 0.001f) {
+    if (std::fabs(escalaDaTela - mEscala) > 0.001f || mIdioma != Idioma::Versao()) {
         mEscala = escalaDaTela;
+        mIdioma = Idioma::Versao();
         Redesenhar();
     }
 

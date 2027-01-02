@@ -11,6 +11,7 @@
 #include "../../Components/DrawComponents/DrawAnimatedComponent.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../Interface/Carimbo.h"
+#include "../../Interface/IdiomaArquivo.h"
 #include "../../Motor/CaminhosArquivo.h"
 #include "../../Motor/Game.h"
 #include "../Scene.h"
@@ -24,7 +25,7 @@ CarimboDaMatricula::CarimboDaMatricula(Scene& cena) : mGame(cena.GetGame()) {
     auto ator = std::make_unique<Actor>(&cena);
     ator->SetPosition(Vector2(static_cast<float>(mGame->GetWindowWidth()) / 2.0f,
                               static_cast<float>(mGame->GetWindowHeight()) / 2.0f - 20.0f));
-    mDesenho = ator->AddComponent<DrawAnimatedComponent>(Caminhos::Asset("Icons/DPIBHCarimbo.png"),
+    mDesenho = ator->AddComponent<DrawAnimatedComponent>(IdiomaArquivo::Imagem("Icons/DPIBHCarimbo.png"),
                                                          Caminhos::Asset("Icons/DPIBHCarimbo.json"), kOrdem + 1);
     mDesenho->AddAnimation("NoAr", {0});
     mDesenho->AddAnimation("Batido", {1});

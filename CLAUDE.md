@@ -27,7 +27,8 @@ seção com `grep -n` e leia só ela.
 - `Source/Aluno/`, `Personagem/`, `Interface/`, `Entrada/`, `Pesquisa/`: perfil,
   personagem, contas da HUD, painel do gabinete e registro das tentativas.
 - `Assets/`: sprites, sons e os JSON (`materias.json`, `semestre.json`, `personagens.json`,
-  `cosmeticos.json`, `painel.json`, `como-jogar.json`, `Attacks/<chefe>/`). Os formatos estão em
+  `cosmeticos.json`, `painel.json`, `como-jogar.json`, `Attacks/<chefe>/`) e as traduções
+  (`Idiomas/`). Os formatos estão em
   `Documentacao/arquivos-de-dados.md`, e o professor novo em `adicionar-um-chefe.md`.
 - `tests/`: a suíte (doctest), só da camada pura.
 
@@ -93,6 +94,9 @@ Teste novo tem de ser visto falhando pelo motivo certo antes de valer (`build-e-
   quando não houver uma natural, a forma com "e" ("Aprovade", "MATRICULADE", "Veterane").
   Professores e professoras reais ficam como são; nomes no código, chaves salvas e rótulos de
   sorteio (`Variacao::Rotulo`) não mudam.
+- **Idiomas.** O texto é escrito em português, no código ou no JSON; quem traduz é a `Font`, com
+  `Assets/Idiomas/ingles/*.json`. Texto novo ou mudado numa tela já traduzida ganha a tradução no
+  mesmo commit (`Documentacao/idiomas.md`).
 - Mensagem de commit em português, só ASCII, em lista, com título
   `tipo(área): ...` (feat, fix, refactor, docs, test, chore). Escreva-a num arquivo e use
   `git commit -F`.

@@ -18,6 +18,7 @@
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Entrada/Painel.h"
+#include "../Interface/Idioma.h"
 #include "../Motor/Configuracao.h"
 #include "../Motor/Game.h"
 
@@ -39,7 +40,7 @@ namespace {
     const SDL_Color kMoldura{235, 235, 235, 110};
     const SDL_Color kFundo{34, 38, 48, 150};
 
-    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Acessibilidade", "Daltonismo", "Menos flashes e tremor"};
+    const char* const kNomes[] = {"Música", "Efeitos", "Tela cheia", "Acessibilidade", "Daltonismo", "Menos flashes e tremor", "Idioma / Language"};
 
     std::string Volume(const int v) {
         return v == 0 ? std::string("< mudo >") : "< " + std::to_string(v) + " >";
@@ -95,7 +96,7 @@ PainelDeOpcoes::PainelDeOpcoes(Scene& cena, Font* fonte, const Lugar lugar, cons
         pagina.atores.assign(mAtores.begin() + comeco, mAtores.end());
         mAtores.erase(mAtores.begin() + comeco, mAtores.end());
     };
-    montar(kOpcoes, "OPÇÕES", {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Acessibilidade});
+    montar(kOpcoes, "OPÇÕES", {Item::Musica, Item::Efeitos, Item::TelaCheia, Item::Idioma, Item::Acessibilidade});
     montar(kAcessibilidade, "ACESSIBILIDADE", {Item::Daltonismo, Item::MenosFlashes});
     mDescricao = Texto("", meio, altura * 0.76f, 22, 760)->GetComponent<DrawTextComponent>();
 
@@ -154,6 +155,7 @@ void PainelDeOpcoes::Escrever() {
             case Item::Musica:    valor->SetText(Volume(mGame->VolumeDaMusica())); break;
             case Item::Efeitos:   valor->SetText(Volume(mGame->VolumeDosEfeitos())); break;
             case Item::TelaCheia: valor->SetText(SimOuNao(mGame->TelaCheia())); break;
+            case Item::Idioma:    valor->SetText(std::string("< ") + Idioma::Nome(Idioma::Atual()) + " >"); break;
             case Item::Acessibilidade: valor->SetText("abrir"); break;
             case Item::Daltonismo:
                 valor->SetText(std::string("< ") + Daltonismo::Nome(mGame->ModoDeDaltonismo()) + " >");
@@ -171,6 +173,9 @@ void PainelDeOpcoes::Escrever() {
             break;
         case Item::TelaCheia:
             mDescricao->SetText("O jogo ocupa a tela inteira (no gabinete, sempre).");
+            break;
+        case Item::Idioma:
+            mDescricao->SetText("O idioma do jogo. / The game's language.");
             break;
         case Item::Acessibilidade:
             mDescricao->SetText("Daltonismo, e menos flashes e tremor.");
@@ -202,6 +207,7 @@ void PainelDeOpcoes::Trocar(const int passo, const bool peloBotao) {
             break;
         }
         case Item::TelaCheia: mGame->DefinirTelaCheia(!mGame->TelaCheia()); break;
+        case Item::Idioma: mGame->DefinirIdioma(Idioma::Mover(Idioma::Atual(), passo)); break;
         case Item::Acessibilidade:
             // Uma porta, e nao um valor: a esquerda nao a abre.
             if (passo > 0) Abrir(kAcessibilidade);

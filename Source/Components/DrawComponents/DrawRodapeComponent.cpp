@@ -11,6 +11,7 @@
 #include "Pincel.h"
 #include "Pixels.h"
 #include "../../Actors/Actor.h"
+#include "../../Interface/Idioma.h"
 #include "../../Motor/EscalaDaTela.h"
 #include "../../Motor/Font.h"
 #include "../../Motor/Game.h"
@@ -104,7 +105,7 @@ namespace {
 
 DrawRodapeComponent::DrawRodapeComponent(Actor* owner, Font* font, const int largura,
                                          const bool naFaixa, const int letra, const int drawOrder)
-    : DrawComponent(owner, drawOrder), mFont(font), mJeitos(owner->GetScene()->GetGame()->JeitosDosBotoes()), mLargura(largura), mNaFaixa(naFaixa), mLetra(letra) {}
+    : DrawComponent(owner, drawOrder), mFont(font), mJeitos(owner->GetScene()->GetGame()->JeitosDosBotoes()), mLargura(largura), mNaFaixa(naFaixa), mLetra(letra), mIdioma(Idioma::Versao()) {}
 
 DrawRodapeComponent::~DrawRodapeComponent() { SoltarTextos(); }
 
@@ -370,8 +371,11 @@ void DrawRodapeComponent::Draw(SDL_Renderer* renderer) {
     if (!IsVisible()) return;
 
     // Alguem ligou um controle, ou voltou para o teclado: as imagens trocam na hora.
-    if (const Painel::Jeitos agora = mOwner->GetScene()->GetGame()->JeitosDosBotoes(); agora != mJeitos) {
+    // O idioma trocado nas opcoes tambem muda a largura de cada texto.
+    if (const Painel::Jeitos agora = mOwner->GetScene()->GetGame()->JeitosDosBotoes();
+        agora != mJeitos || mIdioma != Idioma::Versao()) {
         mJeitos = agora;
+        mIdioma = Idioma::Versao();
         Montar();
     }
 

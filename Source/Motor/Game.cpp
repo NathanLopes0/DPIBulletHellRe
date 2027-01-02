@@ -58,6 +58,8 @@
 #include "CaminhosArquivo.h"
 #include "ConfiguracaoArquivo.h"
 #include "../Interface/Conforto.h"
+#include "../Interface/Idioma.h"
+#include "../Interface/IdiomaArquivo.h"
 
 // O commit de onde o executavel saiu (CMakeLists.txt).
 #ifndef DPI_VERSAO
@@ -205,6 +207,13 @@ void Game::LoadInitialScene()
     // Antes de qualquer textura: a primeira imagem ja nasce corrigida.
     Daltonismo::Definir(mConfiguracao.daltonismo);
     Conforto::Definir(mConfiguracao.menosFlashes);
+    // O --idioma da simulacao vale so nela, e diz no log o que ficou sem traducao.
+    Idioma::Lingua lingua = mConfiguracao.idioma;
+    if (!mSimulacao.idioma.empty()) {
+        if (Idioma::DoArquivo(mSimulacao.idioma, lingua)) Idioma::AnotarFaltas(true);
+        else SDL_Log("SIMULACAO: --idioma: nao ha o '%s'.", mSimulacao.idioma.c_str());
+    }
+    IdiomaArquivo::Usar(lingua);
     AplicarVolumes();
     AplicarTelaCheia();
 
@@ -554,6 +563,7 @@ void Game::GenerateOutput()
     DesenharTransicao();
 
     ++mQuadro;
+    for (const std::string& texto : Idioma::RetirarFaltas()) SDL_Log("IDIOMA: falta: \"%s\"", texto.c_str());
     FotografarSePedido();
 
     // Swap front buffer and back buffer.
@@ -1176,6 +1186,13 @@ void Game::DefinirMenosFlashes(const bool menos) {
     if (mConfiguracao.menosFlashes == menos) return;
     mConfiguracao.menosFlashes = menos;
     Conforto::Definir(menos);
+    ConfiguracaoArquivo::Gravar(mConfiguracao);
+}
+
+void Game::DefinirIdioma(const Idioma::Lingua lingua) {
+    if (Idioma::Atual() == lingua) return;
+    mConfiguracao.idioma = lingua;
+    IdiomaArquivo::Usar(lingua);
     ConfiguracaoArquivo::Gravar(mConfiguracao);
 }
 
