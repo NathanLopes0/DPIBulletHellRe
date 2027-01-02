@@ -338,6 +338,9 @@ public:
     /// refeitas na proxima troca de tela (LimparTexturas).
     void DefinirDaltonismo(Daltonismo::Modo modo);
     [[nodiscard]] Daltonismo::Modo ModoDeDaltonismo() const { return mConfiguracao.daltonismo; }
+    /// O conforto visual (Conforto.h): muda na hora.
+    void DefinirMenosFlashes(bool menos);
+    [[nodiscard]] bool MenosFlashes() const { return mConfiguracao.menosFlashes; }
 
     /// A mesma regra que o desbloqueio le, e nao uma comparacao com 60 repetida em quem desenha. Do
     /// jogador 1.

@@ -26,6 +26,7 @@
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF110.h"
+#include "../../../Interface/Conforto.h"
 #include "../../../Interface/Hud.h"
 
 namespace PoderesDoAluno {
@@ -125,7 +126,7 @@ namespace {
             if (mRetorno) {
                 // O retorno: o cartao com o numero de chamadas seguidas; piscando no fim da espera.
                 const float sobra = Sobra(campo);
-                const bool pisca = sobra < 1.0f && std::fmod(sobra, 0.25f) < 0.12f;
+                const bool pisca = sobra < 1.0f && Conforto::Pisca(sobra, 0.25f, 0.12f);
                 if (!pisca) {
                     Cartao(l, mRetorno->onde, campo.Cor(), 1.6f);
                     Escrever("return " + std::to_string(mRetorno->seguidas), mRetorno->onde + Vector2(0.0f, -1.0f));

@@ -57,6 +57,7 @@
 
 #include "CaminhosArquivo.h"
 #include "ConfiguracaoArquivo.h"
+#include "../Interface/Conforto.h"
 
 // O commit de onde o executavel saiu (CMakeLists.txt).
 #ifndef DPI_VERSAO
@@ -203,6 +204,7 @@ void Game::LoadInitialScene()
     mConfiguracao = ConfiguracaoArquivo::Carregar();
     // Antes de qualquer textura: a primeira imagem ja nasce corrigida.
     Daltonismo::Definir(mConfiguracao.daltonismo);
+    Conforto::Definir(mConfiguracao.menosFlashes);
     AplicarVolumes();
     AplicarTelaCheia();
 
@@ -1156,6 +1158,13 @@ void Game::DefinirDaltonismo(const Daltonismo::Modo modo) {
     mConfiguracao.daltonismo = modo;
     Daltonismo::Definir(modo);
     mRecarregarTexturas = true;
+    ConfiguracaoArquivo::Gravar(mConfiguracao);
+}
+
+void Game::DefinirMenosFlashes(const bool menos) {
+    if (mConfiguracao.menosFlashes == menos) return;
+    mConfiguracao.menosFlashes = menos;
+    Conforto::Definir(menos);
     ConfiguracaoArquivo::Gravar(mConfiguracao);
 }
 

@@ -11,6 +11,7 @@
 #include "../Scene.h"
 #include "../../Actors/Actor.h"
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../Interface/Conforto.h"
 #include "../../Interface/Hud.h"
 #include "../../Regras/Intercambio.h"
 
@@ -129,7 +130,7 @@ void EfeitoDaTroca::DesenharViagem(const Viagem& v) {
     }
 
     // Onde chegou: o clarao, dois aneis que se abrem e os raios.
-    mLinhas->Clarear(v.para, 40.0f + 50.0f * abre, Com(cor, 0.6f * resto));
+    mLinhas->Clarear(v.para, 40.0f + 50.0f * abre, Com(cor, Conforto::Clarao(0.6f * resto)));
     const float raio = 26.0f + 62.0f * abre;
     for (int k = 0; k < 3; ++k) Arco(v.para, raio - static_cast<float>(k), 1.0f, Com(kClaro, resto));
     Arco(v.para, 0.7f * raio, 1.0f, Com(cor, resto));

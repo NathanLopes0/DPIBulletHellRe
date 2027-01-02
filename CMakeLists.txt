@@ -392,6 +392,8 @@ add_executable(DPIBulletHellRe Source/Motor/main.cpp
         Source/Interface/Transicao.cpp
         Source/Interface/Titulo.h
         Source/Interface/Hud.cpp
+        Source/Interface/Conforto.cpp
+        Source/Interface/Conforto.h
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
         Source/Motor/Daltonizar.cpp
@@ -1263,6 +1265,7 @@ add_executable(dpi_tests
         tests/test_tcc.cpp
         tests/test_cronograma.cpp
         tests/test_poder.cpp
+        tests/test_conforto.cpp
         tests/test_daltonismo.cpp
         tests/test_tutorial.cpp
         tests/test_tutorial_da_dupla.cpp
@@ -1493,6 +1496,8 @@ add_executable(dpi_tests
         Source/Interface/Hud.cpp
         Source/Attacks/Tutorial.cpp
         Source/Attacks/TutorialDaDupla.cpp
+        Source/Interface/Conforto.cpp
+        Source/Interface/Conforto.h
         Source/Interface/Daltonismo.cpp
         Source/Interface/Daltonismo.h
         Source/Interface/AparicaoDoFundo.cpp

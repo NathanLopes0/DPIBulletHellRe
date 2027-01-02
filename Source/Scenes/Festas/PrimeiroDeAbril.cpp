@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "../../Components/DrawComponents/DrawLinhasComponent.h"
+#include "../../Interface/Conforto.h"
 #include "../../Interface/Festejo.h"
 
 namespace {
@@ -49,7 +50,7 @@ namespace {
         void Desenhar(const double t) override {
             if (mCanto) Janela();
             if (!Festejo::Bugado(t)) return;
-            const int vez = static_cast<int>(std::fmod(t * kTrocasPorSegundo, 1.0e6));
+            const int vez = static_cast<int>(std::fmod(t * static_cast<double>(Conforto::TrocasPorSegundo(static_cast<float>(kTrocasPorSegundo))), 1.0e6));
             for (int i = 0; i < kBlocos; ++i) {
                 const int k = i + kBlocos * vez;
                 // Num quadriculado grosso, como memoria de video estragada.

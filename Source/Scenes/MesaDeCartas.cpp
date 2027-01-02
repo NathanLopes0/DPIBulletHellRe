@@ -30,6 +30,7 @@
 #include "../Curso/Aprendizados/Foco.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Entrada/Painel.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Hud.h"
 #include "../Interface/QuadroDoSemestre.h"
 #include "../Interface/QuadroDosPoderes.h"
@@ -647,7 +648,7 @@ void MesaDeCartas::AnimarCarta(const std::size_t indice, const Destaque::NaFila&
     // Com o cursor no botao da troca, a mira e dele.
     carta.caixa->SetFoco(NoBotaoDaTroca() ? 0.0f : carta.foco, Destaque::Pulso(mTempo));
     const float clarao = escolhida ? 1.0f - Destaque::Suave(mAnunciando / kDuracaoDoClarao) : 0.0f;
-    const SDL_Color veu = clarao > 0.0f ? SDL_Color{255, 255, 255, static_cast<Uint8>(kForcaDoClarao * clarao)}
+    const SDL_Color veu = clarao > 0.0f ? SDL_Color{255, 255, 255, static_cast<Uint8>(Conforto::Clarao(kForcaDoClarao * clarao))}
                                         : SDL_Color{0, 0, 0, static_cast<Uint8>(kForcaDoVeu * (1.0f - foco))};
     carta.veu->SetCores({kNada, veu}, {kNada, veu});
     if (escolhida) {

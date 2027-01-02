@@ -13,6 +13,7 @@
 
 #include "../../../Attacks/JogosDigitais.h"
 #include "../../../Motor/Math.h"
+#include "../../../Interface/Conforto.h"
 
 namespace FerreiraComum {
 
@@ -28,7 +29,7 @@ namespace FerreiraComum {
 
     /// Se pisca aceso em 't', a cada 'periodo' segundos.
     inline bool Aceso(const float t, const float periodo) {
-        return static_cast<int>(std::floor(t / periodo)) % 2 == 0;
+        return static_cast<int>(std::floor(t / Conforto::Metade(periodo))) % 2 == 0;
     }
 
     /// Um numero de 0 a 1 que parece sorteado, de 'k' e do quadro: so para o desenho (o glitch, o

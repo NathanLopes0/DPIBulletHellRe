@@ -20,6 +20,7 @@
 #include "../Motor/Fontes.h"
 #include "TextoDeCena.h"
 #include "SonsDeMenu.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Destaque.h"
 
 #include <algorithm>
@@ -239,7 +240,7 @@ void MainMenu::OnUpdate(const float deltaTime) {
     if (mTempoDoAviso <= 0.0f || !mAvisoDoSegredo) return;
     mTempoDoAviso -= deltaTime;
     // Pisca entre o dourado e o ciano da revelacao, e some no fim.
-    const bool dourado = static_cast<int>(mTempoDoAviso * 6.0f) % 2 == 0;
+    const bool dourado = static_cast<int>(mTempoDoAviso * Conforto::TrocasPorSegundo(6.0f)) % 2 == 0;
     mAvisoDoSegredo->SetColor(dourado ? Vector3(1.0f, 0.82f, 0.3f) : Vector3(0.45f, 0.9f, 1.0f));
     if (mTempoDoAviso <= 0.0f) {
         mAvisoDoSegredo->SetIsVisible(false);

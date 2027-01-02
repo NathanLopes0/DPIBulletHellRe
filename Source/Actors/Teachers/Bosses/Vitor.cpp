@@ -16,6 +16,7 @@
 #include "../../../Attacks/Anel.h"
 #include "../../../Attacks/Behaviors.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Interface/Conforto.h"
 
 #include <algorithm>
 #include <cmath>
@@ -317,7 +318,7 @@ void Vitor::DesenharCorrentes() {
         // A chapa do canto, onde a corrente esta presa.
         mLinhas->Preencher(Vector2(c.de.x - kMeiaChapa, c.de.y - kMeiaChapa),
                            Vector2(c.de.x + kMeiaChapa, c.de.y + kMeiaChapa), kChapaDaCorrente);
-        if (c.estado == Correntes::Estado::Avisando && Correntes::MiraAcesa(c.t, mDegrauDasCorrentes.aviso)) {
+        if (c.estado == Correntes::Estado::Avisando && Conforto::Firme(Correntes::MiraAcesa(c.t, mDegrauDasCorrentes.aviso))) {
             riscar(Correntes::Tracejado(c.ponta, c.mira), kMiraDaCorrente, kMiraDaCorrente);
         }
         riscar(Correntes::Tracos(c.de, c.ponta), kEloEscuro, kElo);

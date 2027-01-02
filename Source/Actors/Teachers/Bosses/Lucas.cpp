@@ -21,6 +21,7 @@
 #include "../../../Scenes/Battle/Battle.h"
 #include "../../../Scenes/Battle/ProjectileManager.h"
 #include "../../../Scenes/Scene.h"
+#include "../../../Interface/Conforto.h"
 
 namespace {
     // A <div>: o azul do CSS na fase 1, o amarelo do JavaScript na fase 2.
@@ -370,7 +371,7 @@ void Lucas::DesenharDiv(const DivViva& d, const float agora, const bool js) {
     // A bomba do setTimeout pisca mais rapido conforme o pavio acaba.
     if (d.div.bombaEm >= agora) {
         const float falta = d.div.bombaEm - agora;
-        if (std::fmod(agora, std::max(0.08f, falta / 6.0f)) < 0.05f) {
+        if (Conforto::Firme(std::fmod(agora, std::max(0.08f, falta / 6.0f)) < 0.05f)) {
             Circulo(d.div.centro, caixas.front().altura * 0.4f + 6.0f, SDL_Color{255, 90, 60, 255}, 24);
         }
     }
@@ -404,7 +405,7 @@ void Lucas::AtualizarDom(const float t, const float deltaTime, const bool js) {
     for (DivViva& d : mDivs) {
         Dom::Andar(d.div, deltaTime, agora, aluno, c, mSorteioDoDom);
         // Math.random(): o lugar do salto pisca antes - longe do aluno.
-        if (d.div.saltando && std::fmod(agora, 0.2f) < 0.12f) {
+        if (d.div.saltando && Conforto::Firme(std::fmod(agora, 0.2f) < 0.12f)) {
             const float e = Dom::Escala(d.div, agora);
             Retangulo(d.div.saltoPara, d.div.largura * e, d.div.altura * e, SDL_Color{255, 220, 90, 230});
             Retangulo(d.div.saltoPara, d.div.largura * e - 4.0f, d.div.altura * e - 4.0f, SDL_Color{255, 220, 90, 150});

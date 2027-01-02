@@ -19,6 +19,7 @@
 #include "../../../Components/DrawComponents/DrawTextComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Curso/Aprendizados/Poderes/INF310.h"
+#include "../../../Interface/Conforto.h"
 #include "../../../Interface/Hud.h"
 
 namespace PoderesDoAluno {
@@ -123,7 +124,7 @@ namespace {
                 if (const BossProjectile* p = Achar(c, soltos, agora)) Circulo(l, CentroDe(*p), 12.0f, campo.Cor(150), 12);
             }
             for (const Chave& c : mPassando) {
-                if (std::fmod(c.pisca, 0.15f) >= 0.08f) continue;
+                if (!Conforto::Pisca(c.pisca, 0.15f, 0.08f)) continue;
                 if (const BossProjectile* p = Achar(c, soltos, agora)) Circulo(l, CentroDe(*p), 14.0f, kBranco, 12);
             }
         }

@@ -24,6 +24,7 @@
 #include "../Curso/FestaDaMatricula.h"
 #include "../Curso/SemestreArquivo.h"
 #include "../Entrada/Painel.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Destaque.h"
 #include "../Motor/AudioSystem.h"
 #include "../Motor/Game.h"
@@ -263,7 +264,7 @@ void ListaDeMelhorias::Mostrar(const float deltaTime) {
         mLinhas[k].caixa->SetClarao(k == mNaFesta && carimbou && mTempoDaFesta < FestaDaMatricula::Carimbo(mMoedas) + 0.1f);
     }
     if (mNegado > 0.0f) {
-        const bool aceso = Destaque::QuadroEm(kPiscaDoNegado - mNegado, kPiscadasPorSegundo, 2) == 0;
+        const bool aceso = Destaque::QuadroEm(kPiscaDoNegado - mNegado, Conforto::TrocasPorSegundo(kPiscadasPorSegundo), 2) == 0;
         mLinhas[static_cast<std::size_t>(mCursor)].preco->SetColor(aceso ? kNegado : kSemHoras);
     }
     mFesta->Limpar();

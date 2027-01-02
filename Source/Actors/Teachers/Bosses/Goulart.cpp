@@ -13,6 +13,7 @@
 #include "../../../Components/RigidBodyComponent.h"
 #include "../../../Scenes/Battle/Battle.h"
 #include "BossesProjectiles/BossProjectile.h"
+#include "../../../Interface/Conforto.h"
 
 Goulart::Goulart(Scene* scene) : Boss(scene) {
 }
@@ -409,7 +410,7 @@ void Goulart::AtualizarPaginacao(const float t, const float deltaTime) {
     for (Cortina& c : mCortinas) {
         const float x0 = InicioDaPagina(c.pagina, campo.x, campo.w), largura = LarguraDaPagina(campo.w);
         if (t < c.inicio) {
-            const bool aceso = static_cast<int>((t - c.marcada) / 0.08f) % 2 == 0;
+            const bool aceso = Conforto::Firme(static_cast<int>((t - c.marcada) / 0.08f) % 2 == 0);
             if (aceso) {
                 for (const float x : {x0 + 2.0f, x0 + largura - 2.0f}) {
                     Linha(Vector2(x, campo.y + 110.0f), Vector2(x, campo.y + campo.h), kPerigo);

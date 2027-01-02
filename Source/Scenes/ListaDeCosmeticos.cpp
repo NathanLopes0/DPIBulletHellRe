@@ -25,6 +25,7 @@
 #include "../Components/DrawComponents/DrawTextComponent.h"
 #include "../Entrada/Painel.h"
 #include "../Interface/BarraDaNota.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/QuadroDasMelhorias.h"
 #include "../Motor/AudioSystem.h"
@@ -384,7 +385,7 @@ void ListaDeCosmeticos::Atualizar(const float deltaTime) {
         c.foco = Destaque::Andar(c.foco, noCursor, deltaTime);
         c.caixa->SetFoco(c.foco, pulso);
         if (noCursor && mNegado > 0.0f) {
-            const bool aceso = Destaque::QuadroEm(kPiscaDoNegado - mNegado, kPiscadasPorSegundo, 2) == 0;
+            const bool aceso = Destaque::QuadroEm(kPiscaDoNegado - mNegado, Conforto::TrocasPorSegundo(kPiscadasPorSegundo), 2) == 0;
             c.texto->SetColor(aceso ? kNegado : kSemHoras);
         }
     }

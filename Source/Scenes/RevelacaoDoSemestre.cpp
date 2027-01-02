@@ -24,6 +24,7 @@
 #include "../Components/DrawComponents/DrawTrilhaDoSemestreComponent.h"
 #include "../Components/DrawComponents/DrawRodapeComponent.h"
 #include "../Entrada/Painel.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/SemestreAparece.h"
 #include "../Motor/AudioSystem.h"
@@ -287,6 +288,6 @@ void RevelacaoDoSemestre::DesenharAFrente(const float t) {
     mFrente->Limpar();
     Soltar(mFrente, Confete(mMeio, static_cast<float>(mFaixa.largura), t - Abre(quantas), kConfetes));
     if (const float clarao = Clarao(t, quantas); clarao > 0.0f) {
-        mFrente->Preencher(Vector2::Zero, mMeio * 2.0f, ComAlfa(kBranco, clarao));
+        mFrente->Preencher(Vector2::Zero, mMeio * 2.0f, ComAlfa(kBranco, Conforto::Clarao(clarao)));
     }
 }

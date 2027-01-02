@@ -15,6 +15,7 @@
 #include "../../../Actors/Player/PlayerProjectile.h"
 #include "../../../Components/DrawComponents/DrawLinhasComponent.h"
 #include "../../../Components/RigidBodyComponent.h"
+#include "../../../Interface/Conforto.h"
 
 namespace S = Aprendizados::Sinais;
 
@@ -70,7 +71,7 @@ namespace PoderesDoAluno {
                 const SDL_Color cor = ComAlfa(v.cor, onda.opacidade);
                 // O clarao: na onda que fecha, e na primeira das do combo.
                 if (k == 0 && (v.grande || v.sinal == S::Sinal::Pronto)) {
-                    l.Clarear(centro, kClarao * onda.raio, ComAlfa(v.cor, kForcaDoClarao * onda.opacidade));
+                    l.Clarear(centro, kClarao * onda.raio, ComAlfa(v.cor, Conforto::Clarao(kForcaDoClarao * onda.opacidade)));
                 }
                 for (const S::Risco& r : forma) {
                     l.Acrescentar(centro + Vector2(r.x0, r.y0) * onda.raio, centro + Vector2(r.x1, r.y1) * onda.raio, cor);

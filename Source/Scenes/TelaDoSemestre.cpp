@@ -26,6 +26,7 @@
 #include "../Aluno/Boletim.h"
 #include "../Curso/MateriasArquivo.h"
 #include "../Curso/SemestreArquivo.h"
+#include "../Interface/Conforto.h"
 #include "../Interface/Destaque.h"
 #include "../Interface/ProvaGamerAbre.h"
 #include "../Interface/QuadroDasMelhorias.h"
@@ -483,7 +484,7 @@ void TelaDoSemestre::OnUpdate(const float deltaTime) {
     for (std::size_t k = 0; k < mOpcoes.size(); ++k) {
         mOpcoes[k].Atualizar(deltaTime, k == mOpcao, Destaque::Pulso(mTempo));
         mOpcoes[k].Piscar(k == mOpcao && mConfirmacao.Andando() &&
-                          static_cast<int>(mConfirmacao.Tempo() / Confirmacao::kPiscada) % 2 == 0);
+                          Conforto::Firme(static_cast<int>(mConfirmacao.Tempo() / Confirmacao::kPiscada) % 2 == 0));
     }
     if (mTrancando > 0.0f) {
         mTrancando -= deltaTime;
