@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.26)
 project(DPIBulletHellRe)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Os fontes sao UTF-8: os acentos vao direto nos literais ("Matéria", "→"). O GCC e o Clang ja
 # leem UTF-8; o MSVC, sem /utf-8, le o arquivo na pagina de codigo do Windows e troca os acentos.
