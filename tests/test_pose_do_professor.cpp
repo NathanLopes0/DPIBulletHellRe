@@ -23,6 +23,8 @@ TEST_CASE("Pose: o ritmo cabe os quadros da folha no tempo de cada animacao") {
     // A folha curta (a do Ferreira) respira como sempre; a comprida, em tres segundos.
     CHECK(Ritmo(Animacao::Parado, 4) == doctest::Approx(2.5f));
     CHECK(24.0f / Ritmo(Animacao::Parado, 24) == doctest::Approx(3.0f));
+    // A do Hugo tem o dobro dos quadros, para o rabo de cavalo correr liso, no mesmo tempo.
+    CHECK(48.0f / Ritmo(Animacao::Parado, 48) == doctest::Approx(3.0f));
     CHECK(Ritmo(Animacao::Andando, 0) > 0.0f);
 }
 

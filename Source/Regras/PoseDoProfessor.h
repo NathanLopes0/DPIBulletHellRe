@@ -34,6 +34,8 @@ namespace PoseDoProfessor {
     constexpr Ataque kAtaqueComObjeto{0.72f, 1.6f};
     Ataque AtaqueDe(int quadros);
 
+    /// Parado, a folha comprida da uma volta neste tempo, em segundos.
+    constexpr float kDuracaoDaRespiracao = 3.0f;
     /// Um passo com cada perna, em segundos.
     constexpr float kDuracaoDoPasso = 0.5f;
     /// Cada pergunta ouvida segura a pose por este tempo; o aluno perguntando sem parar a mantem.

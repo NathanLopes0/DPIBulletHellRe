@@ -30,7 +30,7 @@ float Ritmo(const Animacao a, const int quadros) {
         case Animacao::Perguntado: return n / kDuracaoDaPergunta;
         case Animacao::Parado: break;
     }
-    return quadros > kFolhaCurta ? 8.0f : 2.5f;
+    return quadros > kFolhaCurta ? n / kDuracaoDaRespiracao : 2.5f;
 }
 
 Estado::Estado(const int quadrosDoAtaque)
