@@ -998,7 +998,7 @@ namespace Lancamento {
     /// O obrigado ja nasce dourado.
     constexpr std::array<const char*, 8> kCreditos = {
         "UMA PARÓDIA DA VIDA ACADÊMICA",
-        "PROGRAMAÇÃO · NATHAN LOPES",
+        "PROGRAMAÇÃO · GENBISSAL",
         "ARTE · FEITA NO ASEPRITE",
         "IDE · CLION, EM C++20 E SDL2",
         "COMEÇOU NA · INF 216, JOGOS DIGITAIS",
