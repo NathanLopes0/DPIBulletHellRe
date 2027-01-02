@@ -1,6 +1,6 @@
 DPI BULLET HELL - LICENÇA DO CONTEÚDO
 
-Copyright (c) 2026-2027 Nathan da Silva Lopes. Todos os direitos reservados.
+Copyright (c) 2026-2027 Nathan da Silva Lopes (Genbissal). Todos os direitos reservados.
 
 O código do jogo é livre, sob a licença MIT (arquivo LICENSE). O conteúdo não é.
 

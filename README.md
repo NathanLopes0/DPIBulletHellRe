@@ -16,7 +16,7 @@ notas viram ranking e planilha.
   <img src="Documentacao/imagens/prof-ricardo.png" width="32%" alt="A prova do Ricardo: palavras de bits atravessando portas lógicas">
 </p>
 
-Autor: Nathan da Silva Lopes. Esta é uma reescrita do
+Autor: Genbissal (Nathan da Silva Lopes). Esta é uma reescrita do
 [projeto original](https://github.com/ufv-inf216/projeto-final-NathanLopes0), feito na
 disciplina INF 216.
 
