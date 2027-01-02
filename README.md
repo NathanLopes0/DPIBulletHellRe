@@ -5,7 +5,7 @@ chefes são os professores do DPI. No lugar de vidas há uma **Nota**: os tiros 
 aluno são **Dúvidas**, que sobem a nota quando chegam ao professor, e ser
 atingido a derruba. Passar numa matéria é terminar a prova com 60 ou mais.
 
-O jogo é escrito em C++17 com SDL2 e roda num **gabinete de fliperama de duas
+O jogo é escrito em C++20 com SDL2 e roda num **gabinete de fliperama de duas
 posições** no departamento. Isso explica boa parte das decisões: tudo se joga com
 manche e botões, o aluno se identifica pela matrícula, dá para jogar em dupla e as
 notas viram ranking e planilha.
@@ -893,7 +893,7 @@ JSON não muda a nota de ninguém.
 
 ### Como compilar
 
-Precisa de **CMake 3.26+**, um compilador **C++17** e as quatro bibliotecas da SDL2
+Precisa de **CMake 3.26+**, um compilador **C++20** e as quatro bibliotecas da SDL2
 (`SDL2`, `SDL2_image`, `SDL2_mixer`, `SDL2_ttf`). Em Linux, os pacotes
 `libsdl2-dev`, `libsdl2-image-dev`, `libsdl2-mixer-dev` e `libsdl2-ttf-dev`
 bastam; no Windows, o

@@ -1000,7 +1000,7 @@ namespace Lancamento {
         "UMA PARÓDIA DA VIDA ACADÊMICA",
         "PROGRAMAÇÃO · NATHAN LOPES",
         "ARTE · FEITA NO ASEPRITE",
-        "IDE · CLION, EM C++17 E SDL2",
+        "IDE · CLION, EM C++20 E SDL2",
         "COMEÇOU NA · INF 216, JOGOS DIGITAIS",
         "ELENCO · OS PROFESSORES DO DPI",
         "BUGS CONHECIDOS · NENHUM",

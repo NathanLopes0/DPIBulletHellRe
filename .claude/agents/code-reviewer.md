@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Revisa mudanças do DPIBulletHellRe (C++17 + SDL2) atrás de bugs, problemas de memória, dependências desnecessárias, violações da arquitetura e regressões no jogo de sempre e no Modo Semestre. Use em mudanças significativas ou antes de fechar um passo importante. Só lê arquivos: não tem terminal nem ferramenta de edição. Passe no pedido o diff (ou o caminho de um arquivo com ele) e o que mudou.
+description: Revisa mudanças do DPIBulletHellRe (C++20 + SDL2) atrás de bugs, problemas de memória, dependências desnecessárias, violações da arquitetura e regressões no jogo de sempre e no Modo Semestre. Use em mudanças significativas ou antes de fechar um passo importante. Só lê arquivos: não tem terminal nem ferramenta de edição. Passe no pedido o diff (ou o caminho de um arquivo com ele) e o que mudou.
 tools: Read, Grep, Glob
 disallowedTools: Bash, Edit, Write, NotebookEdit, mcp__*
 model: sonnet

@@ -49,6 +49,7 @@ std::vector<Fio> Rota(const std::vector<Ramo>& ramos, const int anterior, const 
 
     const Ponto entra{sai->xTronco, sai->ponta.y};
     const Ponto deixa{chega->xTronco, chega->ponta.y};
+    caminho.reserve(3);
     caminho.push_back({sai->ponta, entra, 0.0f, false, true});
     caminho.push_back({entra, deixa, Alcance(caminho), true, true});
     caminho.push_back({deixa, chega->ponta, Alcance(caminho), true, false});
