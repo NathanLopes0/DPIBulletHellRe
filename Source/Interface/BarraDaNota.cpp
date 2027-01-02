@@ -47,6 +47,8 @@ namespace BarraDaNota {
         return e;
     }
 
+    void Dourar(Estado& e) { e.dourado = 1.0f; }
+
     void Avancar(Estado& e, const float nota, const float dt) {
         // Subiu: o clarao, e o rastro vai junto (nao ha o que mostrar perdido).
         if (nota > e.nota + 1e-4f) e.brilho = 1.0f;
@@ -74,6 +76,7 @@ namespace BarraDaNota {
 
         e.brilho = std::max(0.0f, e.brilho - kApagaBrilho * dt);
         e.tremor = std::max(0.0f, e.tremor - kApagaTremor * dt);
+        e.dourado = std::max(0.0f, e.dourado - kApagaDourado * dt);
     }
 
     std::array<Ponto, kPontosDoRaio> Raio(const int qual, const float tempo, const int largura, const int altura) {

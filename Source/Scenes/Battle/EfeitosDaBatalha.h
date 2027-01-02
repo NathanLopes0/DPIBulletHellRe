@@ -34,6 +34,11 @@ public:
     /// nao e a dele: sai nessa cor, e os tiros que apaga nao viram moeda.
     void SoltarOnda(const Vector2& centro, float alcance = PontoExtra::kTelaToda, std::optional<SDL_Color> cor = std::nullopt);
 
+    /// A tela treme de leve, junto com o som do dano (TremorDoDano).
+    void Tremer() { mDesdeODano = 0.0f; }
+    /// Quanto a tela esta fora do lugar agora. Com "menos flashes e tremor" (Conforto), nada.
+    [[nodiscard]] Vector2 Tremor() const;
+
     /// Anda as ondas; cada projetil do chefe que uma alcanca se dissolve, faisca e vira moeda.
     void AvancarOndas(float deltaTime, const std::vector<std::unique_ptr<BossProjectile>>& projeteis);
 
@@ -67,6 +72,8 @@ private:
     std::vector<const BossProjectile*> mDissolvidos;
     std::vector<Moeda> mMoedas;
     DrawLinhasComponent* mLinhas = nullptr;
+    /// Segundos desde o ultimo dano; negativo, nenhum ainda.
+    float mDesdeODano = -1.0f;
 
     static constexpr std::size_t kMaximoDeFaiscas = 64;
     static constexpr std::size_t kMaximoDeMoedas = 40;

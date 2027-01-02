@@ -91,8 +91,13 @@ void DrawMolduraEnfeitadaComponent::DesenharForaDoJogo(SDL_Renderer* r, const in
     const int colunas = std::min(kFora, static_cast<int>(std::ceil(sobra / static_cast<float>(kEscala))));
     if (colunas <= 0) return;
     // Sem a janela do jogo, as coordenadas comecam no canto do monitor. O tamanho logico a poe de volta.
+    // Com a tela tremendo (Scene::TremorDaTela), a janela estava deslocada, e volta deslocada.
+    SDL_Rect antes, depois;
+    SDL_RenderGetViewport(r, &antes);
     SDL_RenderSetViewport(r, nullptr);
     DesenharLado(r, 0, {kFora - colunas, 0, colunas, kAlturaDoLado}, sobra - static_cast<float>(colunas * kEscala), 0.0f, mLuzDeFora);
     DesenharLado(r, 1, {kTrilho, 0, colunas, kAlturaDoLado}, sobra + static_cast<float>(w), 0.0f, mLuzDeFora);
     SDL_RenderSetLogicalSize(r, w, h);
+    SDL_RenderGetViewport(r, &depois);
+    if (antes.x != depois.x || antes.y != depois.y) SDL_RenderSetViewport(r, &antes);
 }

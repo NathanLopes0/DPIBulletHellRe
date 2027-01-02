@@ -532,10 +532,21 @@ void Game::GenerateOutput()
     SDL_RenderClear(mRenderer);
 
     if (mScene) {
+        // O tremor desloca a janela do jogo, e com ela tudo o que a cena desenha; o tamanho logico a poe de volta.
+        const SDL_Point tremor = mScene->TremorDaTela();
+        const bool treme = tremor.x != 0 || tremor.y != 0;
+        if (treme) {
+            SDL_Rect janela;
+            SDL_RenderGetViewport(mRenderer, &janela);
+            janela.x += tremor.x;
+            janela.y += tremor.y;
+            SDL_RenderSetViewport(mRenderer, &janela);
+        }
         const auto drawables = mScene->GetDrawables();
         for (const auto drawable : drawables) {
             drawable->Draw(mRenderer);
         }
+        if (treme) SDL_RenderSetLogicalSize(mRenderer, mWindowWidth, mWindowHeight);
     }
     if (mOpcoes) {
         for (const auto drawable : mOpcoes->GetDrawables()) drawable->Draw(mRenderer);

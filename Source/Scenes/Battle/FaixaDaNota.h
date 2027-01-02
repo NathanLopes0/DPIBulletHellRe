@@ -31,6 +31,9 @@ public:
     /// 100 nao e mais possivel (Nota::PerdeuACheia); no quadro em que passa a ser assim, o "100" se quebra.
     void Atualizar(float nota, bool faseLimpa, bool perdeuACheia);
 
+    /// Um acerto de perto: a ponta da barra acende em dourado (DrawBarraDaNotaComponent::Dourar).
+    void Dourar();
+
     /// O cosmetico da barra, na metade esquerda e na direita (DrawBarraDaNotaComponent::Vestir).
     void Vestir(const DrawBarraDaNotaComponent::Roupa& esquerda, const DrawBarraDaNotaComponent::Roupa& direita);
 

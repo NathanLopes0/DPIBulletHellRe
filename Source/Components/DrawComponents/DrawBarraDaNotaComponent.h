@@ -42,6 +42,8 @@ public:
     /// A nota deste quadro e a cor dela (Battle escolhe a cor da faixa). 'perigo' acende a moldura
     /// vermelha; 'cheia', a dourada, com os raios que atravessam a barra (BarraDaNota::Raio).
     void SetNota(float nota, SDL_Color cor, bool perigo, bool cheia);
+    /// Um acerto de perto: a ponta do cheio acende em dourado, e se apaga sozinha.
+    void Dourar() { BarraDaNota::Dourar(mEstado); }
     /// A cor do cheio agora (a da nota): a dos cacos, quando a barra se quebra (FaixaDaNota::Quebrar).
     [[nodiscard]] SDL_Color GetCor() const { return mCor; }
 
@@ -62,6 +64,8 @@ private:
     /// 'ancora'. Tudo em px a partir do comeco da barra.
     static void Ladrilhar(SDL_Renderer* renderer, const Roupa& roupa, int peca, int x, int y, int de, int ate, int ancora);
     void DesenharAPonta(SDL_Renderer* renderer, const Roupa& roupa, int x, int y, int xNota) const;
+    /// A luz dourada do acerto de perto, em volta da ponta do cheio.
+    void DesenharODourado(SDL_Renderer* renderer, int x, int y, int xNota) const;
     void DesenharOsRaios(SDL_Renderer* renderer, int x, int y) const;
 
     int mLargura;

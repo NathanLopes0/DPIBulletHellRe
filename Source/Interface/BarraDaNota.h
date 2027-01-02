@@ -17,6 +17,7 @@ namespace BarraDaNota {
         float rastroParado = 0.0f;   ///< quanto tempo o rastro ainda fica antes de encolher
         float brilho = 0.0f;         ///< 0 a 1
         float tremor = 0.0f;         ///< 0 a 1
+        float dourado = 0.0f;        ///< 0 a 1: a ponta acesa pelo acerto de perto (Dourar)
         float nota = 0.0f;           ///< a ultima nota recebida
     };
 
@@ -29,6 +30,8 @@ namespace BarraDaNota {
     /// O brilho e o tremor se apagam a isto por segundo.
     constexpr float kApagaBrilho = 3.0f;
     constexpr float kApagaTremor = 4.0f;
+    /// A luz dourada, mais devagar: entre um acerto de perto e o seguinte ela mal cai, e nao pisca.
+    constexpr float kApagaDourado = 1.6f;
     /// Uma queda menor que isto nao sacode (o ganho por segundo do chefe que
     /// oscila nao deve fazer a barra tremer).
     constexpr float kQuedaQueSacode = 0.5f;
@@ -42,6 +45,9 @@ namespace BarraDaNota {
 
     /// A barra parada em 'nota': sem rastro, sem brilho.
     Estado Comecar(float nota);
+
+    /// Um acerto de perto (Nota::FatorDePerto): a ponta da barra acende em dourado.
+    void Dourar(Estado& e);
 
     /// Um quadro de 'dt' segundos com a nota em 'nota'.
     void Avancar(Estado& e, float nota, float dt);
